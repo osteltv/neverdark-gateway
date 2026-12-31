@@ -58,11 +58,11 @@ this gateway, so no environment variables, endpoints, credential format or model
 | --- | --- |
 | Repository | <https://github.com/osteltv/neverdark-gateway/> |
 | Authoritative development branch | **`repository-audit`** (this branch) |
-| Latest verified application commit | **`cf32ebb`** — `Implement system-wide settings, themes, and database management features`: the settings centre, the light theme and the first-run checklist (§4.6). It sits on **`761927b`** — `feat(windows): package the gateway as a Windows installer with a full-height resizable sidebar` (application, packaging and the built installer). The commit that carries §4.6 is the one containing this text: `git log -1 -- HANDOVER.md` is authoritative for it, because the document is committed together with the work it describes. |
+| Latest verified application commit | **`fecbed0a8f77b72af296808cce521fd8c6879b8d`** — `Add settings centre documentation and implementation status to handover guide`: the verified branch tip on 2026-12-31. It sits above **`cf32ebb`** — `Implement system-wide settings, themes, and database management features` (§4.6) — which sits on **`761927b`** — `feat(windows): package the gateway as a Windows installer with a full-height resizable sidebar` (application, packaging and the built installer). The commit that carries this text is the one containing it: `git log -1 -- HANDOVER.md` is authoritative for it, because the document is committed together with the work it describes. |
 | Handover commit | **`984f490`** — `docs: rewrite HANDOVER.md as the permanent continuity record`, pushed to `origin/repository-audit` and verified there (`git rev-list --count origin/repository-audit...HEAD` = 0). Later commits, including this phase, sit above it; `git log -1 -- HANDOVER.md` is authoritative for the newest one. |
 | `main` | `7afc891` *Add initial Neverdark Gateway App README* — **README only, no application code** |
-| Consolidation status | Pull request **#1** (`repository-audit` → `main`) is **open and mergeable**, with no reviews, no review threads and **no CI** (the repository has no GitHub Actions workflows). It has **not been merged**, so `main` still contains no application. |
-| Unpushed changes | None at the time of writing; every commit of this phase was pushed to `origin/repository-audit`. |
+| Consolidation status | On 2026-12-31 pull request **#1** (`repository-audit` → `main`) was verified **open, unmerged and mergeable/clean**, with **no CI** (the repository has no GitHub Actions workflows), **no reviews** and **no review threads**. The PR diff is exactly this branch's **88 files** — nothing missing, nothing unrelated. Its title and description were updated to describe the complete PR (title: "feat(gateway): land the full gateway on main — settings centre, themes, onboarding and Windows packaging"). No merge, release, tag, installer publication or installation was performed. Because it is unmerged, `main` still contains no application. |
+| Unpushed changes | None at the time of writing; the working tree is clean and every commit of this phase was pushed to `origin/repository-audit`. |
 | Delivery | One artifact exists: the Windows acceptance installer in `releases/windows/`, built from `761927b` (§8). It predates §4.6, so it does **not** contain the settings centre, the light theme or the setup checklist until it is rebuilt. No release or tag was published. |
 
 This document is committed on top of the application commit above, so the SHA of the document commit differs from it;
@@ -405,12 +405,14 @@ npm run dev        # API :8787, UI :3000
 Run them from the repository root. In the Base44 sandbox the host has no language runtimes — run them inside the app's
 container (`docker compose ... exec -T <service> …`, or the running dev container).
 
-### 5.2 Current results (observed 2026-12-31, re-run on the settings-centre commit `cf32ebb`)
+### 5.2 Current results (observed 2026-12-31, re-run on the branch tip `fecbed0`)
 
 | Check | Result |
 | --- | --- |
+| `npm ci` | Installed **280 packages** from the lockfile. |
 | `npm test` | **5 files, 51 tests passed** (`clients` 8, `gateway` 20, `settings` 15, `admin-account` 7, `admin-cli-create` 1). The `settings` file boots the real app against a mock upstream and covers defaults, onboarding, validation, connection-test persistence, recording off, retention, session lifetime, revocation, backups, diagnostics, the default key budget and persistence across a restart. |
 | `npm run typecheck` | Clean for `server` and `web`. |
+| `npm run build` | Vite v6.4.6, 1615 modules transformed; `dist/index.html` 1.47 kB, CSS 43.03 kB, JS 339.01 kB. |
 | CI | None configured — the repository has no GitHub Actions workflows, so nothing runs automatically. The results above are from a manual run. |
 
 ### 5.3 Behavioural checks performed against a running instance
@@ -474,6 +476,28 @@ OpenAI-compatible upstream, signed in through the app's own setup form. Each row
 
 Not covered: the settings centre has no browser test harness, so these checks were performed by hand and nothing re-runs
 them automatically (§6).
+
+### 5.7 Final verification (2026-12-31)
+
+Re-run on the branch tip `fecbed0a8f77b72af296808cce521fd8c6879b8d`, against the **production build** (`npm run build` then
+`PORT=3000 npm start`) with a throwaway `NDG_DATA_DIR` and a mock OpenAI-compatible upstream. Each row was observed, not
+inferred.
+
+| Check | Result |
+| --- | --- |
+| Onboarding | A fresh instance reported **1/6** steps done; the configured instance reported **6/6**. |
+| Recording off | With **Record requests** off, a completion answered `200`; `requests` rows stayed 1→1 while the key's `requestCount` rose 1→2 and spend `$0.00075`→`$0.0015`. Switched back on, the next call was recorded (rows 1→2). |
+| Retention | Two `requests` rows dated 10 days earlier were present; saving a **1-day** window pruned them (**pruned 2**), and providers and keys were untouched. |
+| Session revocation | Revoking other sessions reported **revoked 1**; the other session then answered `authenticated: false` and `401` on an admin route, while the caller's own session remained valid. |
+| Backup | **Create backup** produced `neverdark-2026-12-31T18-02-03-610Z.db`, listed in Settings. Downloading it returned `200 application/vnd.sqlite3` with the SQLite file header, `integrity_check` `ok`, **9 tables** and a request count matching the live database. The backup was then deleted. |
+| Real process restart | The server process was killed and started again on the same data directory. It kept `retentionDays` 30, `sessionTtlHours` 2 and `onboardingDismissed` true, the stored credentials, provider credential decryption, the 6/6 checklist and a `200` completion. |
+| Theme | Selecting a theme applied it immediately in the browser, and a stored `light`, `system` or `dark` preference was applied on real document loads. Explicit note: the automation browser clears storage between top-level loads, so a top-level reload could not be used for this check. |
+
+**Not verified in this run:** the Windows/Wine checks in §5.5 were **not** re-run; no live vendor API was called; a
+top-level browser reload was not usable for the theme check (above); and there is no CI. The Windows installer still
+matches **25,462,262 bytes** and SHA-256
+`02fd16c20791547e26f93b95fba28ec2aab9113ef6d57ee1649fbaf0f9fd98ed` (§8); it was not rebuilt, republished or installed in this
+run.
 
 ---
 
@@ -566,7 +590,9 @@ installation.
 
 ## 9. Next developer instructions
 
-**Exact starting point:** branch `repository-audit` at the build commit recorded in §8, pull request #1 open against `main`.
+**Exact starting point:** branch `repository-audit` at the verified starting commit
+`fecbed0a8f77b72af296808cce521fd8c6879b8d`, pull request #1 open against `main`. The handover commit is the one containing
+this text — `git log -1 -- HANDOVER.md` — because the SHA of this documentation commit cannot be known before it is pushed.
 
 1. `npm install && npm test && npm run typecheck` — confirm 51 tests pass and typecheck is clean before changing anything.
    If the counts differ, the branch has moved; trust the run, not this table.
