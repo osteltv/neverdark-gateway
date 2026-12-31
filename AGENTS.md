@@ -17,6 +17,10 @@ Notes for anyone — human or agent — working in this repository. Read this be
 - **Credentials never leave the server.** Provider keys are encrypted with `encryptSecret` and exposed only as a masked hint.
   Never add an endpoint that returns a decrypted key.
 - **Prices are estimates.** Every cost figure in the UI is labelled as an estimate because prices are editable references.
+- **An unknown price is not a zero price.** `models.priced = 0` means no price is configured for that model. Such requests
+  are stored with `requests.unpriced = 1` and their cost is unknown, not `$0`; a key that carries a spend budget refuses the
+  model with `402 unpriced_model`. Setting a model's prices — even to `0` for a model that genuinely costs nothing — is what
+  makes it priceable. Never default a missing price to a free model.
 
 ## Adding a provider adapter
 

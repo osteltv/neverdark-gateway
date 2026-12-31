@@ -89,6 +89,8 @@ export interface ModelRow {
   context_window: number | null;
   input_price: number;
   output_price: number;
+  /** 0 when no price is configured, so this model's usage cannot be costed. */
+  priced: number;
   enabled: number;
   created_at: number;
 }

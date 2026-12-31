@@ -44,6 +44,7 @@ function publicModel(model: ModelRow) {
     contextWindow: model.context_window,
     inputPrice: model.input_price,
     outputPrice: model.output_price,
+    priced: Boolean(model.priced),
     enabled: Boolean(model.enabled),
   };
 }

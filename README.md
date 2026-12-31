@@ -67,6 +67,11 @@ with its status, latency and error.
 
 Token counts come from the provider. Costs are an estimate: prices are editable list-price references, not invoices.
 
+A price the gateway does not know is never treated as a price of zero. A discovered model with no reference price and no
+price set by the operator is stored as *unpriced*; its requests record `unpriced` in the log instead of a fabricated `$0`,
+and a key that carries a spend budget refuses it with `402 unpriced_model` until its prices are set. Setting the prices —
+even to `0` for a model that genuinely costs nothing — is what makes a model priceable.
+
 ### MCP
 
 Remote MCP servers using the Streamable HTTP transport can be registered. Discovery performs a genuine `initialize` →
@@ -209,6 +214,8 @@ Stated plainly, because a gateway that overstates itself is worse than a small o
 - Anthropic, Google Gemini and OpenAI-compatible upstream adapters with model discovery.
 - Priority, cheapest, fastest and balanced routing with retry, failover and circuit breaking.
 - API key budgets, request audit trail, dashboard metrics, MCP tool discovery.
+- Honest cost accounting: a model with no configured price records its usage as `unpriced` rather than `$0`, and a key
+  with a spend budget refuses it (`402 unpriced_model`) instead of letting unbudgeted spend through uncounted.
 - First-class clients: a key bound to a client, with its own budget, provisioned, rotated and revoked from the Clients
   screen, and per-client usage aggregated from the request log.
 - The client-neutral capability descriptor at `GET /v1/gateway/capabilities`.
@@ -223,15 +230,16 @@ Stated plainly, because a gateway that overstates itself is worse than a small o
   record zero tokens and therefore zero cost.
 - Verified configuration for Jael, Grok Build or Antigravity. Jael is a declared flagship client with no verified
   configuration; the other two are not listed.
-- Known-versus-unknown pricing. A model that is not in the reference price table is stored with price `0`, so its requests
-  record an estimated cost of `$0` and a USD budget on the key never blocks them. See [HANDOVER.md](HANDOVER.md); this is
-  the next defect scheduled for repair and it is not safe to rely on budgets for unpriced cloud models until then.
+- Cost for models the operator has not priced is *unknown*, not measured. The gateway records those requests as `unpriced`
+  and refuses them for budgeted keys, but it cannot tell you what they would have cost.
 
 **Verification status**
 
 The suite in `server/test/gateway.test.ts` exercises the real HTTP server against a mock upstream: key authentication, a
 non-streaming completion, a streamed completion, cross-dialect translation in both directions, failover with an attempt
-trace, `404` for an unknown model, budget enforcement and CSRF rejection. Run `npm test` to reproduce.
+trace, `404` for an unknown model, budget enforcement and CSRF rejection. Cost integrity has its own cases: an unpriced
+model is refused for a budgeted key, its usage is logged as `unpriced`, and it becomes priceable once its prices are set.
+Run `npm test` to reproduce.
 
 Provider adapters are written against each provider's published protocol. They have been verified against a local mock that
 implements those protocols, not against every live vendor account — live credentials are the operator's to supply.

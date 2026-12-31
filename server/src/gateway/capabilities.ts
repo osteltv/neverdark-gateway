@@ -3,7 +3,7 @@ import { config } from '../env.ts';
 import { db, getSetting } from '../db.ts';
 import { openaiErrorPayload } from '../errors.ts';
 import { authenticateGateway, type GatewayIdentity } from './auth.ts';
-import { listProviders, listModels } from '../providers/index.ts';
+import { findModel, listProviders, listModels } from '../providers/index.ts';
 
 /**
  * Bump when the shape of the descriptor changes incompatibly, so clients can
@@ -48,6 +48,8 @@ export interface GatewayCapabilities {
     contextWindow: number | null;
     inputPrice: number;
     outputPrice: number;
+    /** False when no price is configured, so the figures above are unknown, not zero. */
+    priced: boolean;
   }[];
   mcpServers: { name: string; status: string; toolCount: number }[];
   key: {
@@ -65,6 +67,7 @@ interface RouteRow {
   alias: string;
   strategy: string;
   description: string | null;
+  targets: string;
 }
 
 interface McpRow {
@@ -77,10 +80,24 @@ function gatewayBaseUrl(): string {
   return getSetting('publicBaseUrl') ?? `http://localhost:${config.port}`;
 }
 
+/** A route is priceable only when every model it can reach has a configured price. */
+function routeTargetsPriced(raw: string): boolean {
+  try {
+    const targets = JSON.parse(raw) as { providerId: string; model: string }[];
+    if (!Array.isArray(targets) || targets.length === 0) return false;
+    return targets.every((target) => {
+      const model = findModel(target.providerId, target.model);
+      return Boolean(model && model.priced);
+    });
+  } catch {
+    return false;
+  }
+}
+
 export function buildCapabilities(identity: GatewayIdentity): GatewayCapabilities {
   const baseUrl = gatewayBaseUrl();
   const root = baseUrl.replace(/\/+$/, '');
-  const routes = db.prepare('SELECT alias, strategy, description FROM routes WHERE enabled = 1 ORDER BY alias').all() as RouteRow[];
+  const routes = db.prepare('SELECT alias, strategy, description, targets FROM routes WHERE enabled = 1 ORDER BY alias').all() as RouteRow[];
 
   const models: GatewayCapabilities['models'] = routes.map((route) => ({
     id: route.alias,
@@ -89,6 +106,7 @@ export function buildCapabilities(identity: GatewayIdentity): GatewayCapabilitie
     contextWindow: null,
     inputPrice: 0,
     outputPrice: 0,
+    priced: routeTargetsPriced(route.targets),
   }));
   for (const provider of listProviders()) {
     if (!provider.enabled) continue;
@@ -101,6 +119,7 @@ export function buildCapabilities(identity: GatewayIdentity): GatewayCapabilitie
         contextWindow: model.context_window,
         inputPrice: model.input_price,
         outputPrice: model.output_price,
+        priced: Boolean(model.priced),
       });
     }
   }
@@ -161,6 +180,7 @@ export function buildCapabilities(identity: GatewayIdentity): GatewayCapabilitie
       'Structured output (response_format / JSON schema) is not translated; treat it as unsupported.',
       'MCP servers are discovered as metadata. The gateway does not invoke their tools on a client behalf.',
       'Model prices are editable references, so every cost figure is an estimate.',
+      'A model with no configured price is recorded as unpriced rather than $0, and a key with a spend budget refuses it until its prices are set.',
       'Prompt and completion text is never stored: request records hold routing metadata and token counts only.',
     ],
   };

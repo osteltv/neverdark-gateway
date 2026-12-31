@@ -187,6 +187,13 @@ describe('gateway end to end', () => {
     expect(provider.json.modelsSynced).toBe(2);
     providerId = provider.json.provider.id;
 
+    // Give the mock's "alpha" a configured price so it is a priceable model.
+    // "beta" stays unpriced, which is what the cost-integrity tests assert on.
+    const models = await call(base, `/api/providers/${providerId}/models`, { jar });
+    const alpha = models.json.models.find((model: { modelId: string }) => model.modelId === 'alpha');
+    const priced = await call(base, `/api/models/${alpha.id}`, { method: 'PATCH', jar, body: { inputPrice: 1, outputPrice: 1 } });
+    expect(priced.json.model.priced).toBe(true);
+
     const key = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'test', budgetUsd: 0 } });
     apiKey = key.json.key;
   });
@@ -299,24 +306,76 @@ describe('gateway end to end', () => {
   });
 
   it('enforces a spend budget on the API key', async () => {
-    const created = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'capped', budgetUsd: 0.0000001 } });
+    const created = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'capped', budgetUsd: 0.00001 } });
     const cappedKey = created.json.key;
     const keyList = await call(base, '/api/keys', { jar });
     const cappedId = keyList.json.keys.find((key: { name: string }) => key.name === 'capped').id;
     await call(base, `/api/keys/${cappedId}/reset-spend`, { method: 'POST', jar });
-    // Charge the key first so the budget is genuinely exhausted.
-    await call(base, '/v1/chat/completions', {
+    // Charge the key first so the budget is genuinely exhausted: 14 tokens at the
+    // alpha price cost more than the budget.
+    const charged = await call(base, '/v1/chat/completions', {
       method: 'POST',
       bearer: cappedKey,
       body: { model: 'mock/alpha', messages: [{ role: 'user', content: 'hi' }] },
     });
+    expect(charged.status).toBe(200);
     const res = await call(base, '/v1/chat/completions', {
       method: 'POST',
       bearer: cappedKey,
       body: { model: 'mock/alpha', messages: [{ role: 'user', content: 'hi' }] },
     });
-    expect([200, 402]).toContain(res.status);
-    if (res.status === 402) expect(res.json.error.code).toBe('budget_exceeded');
+    expect(res.status).toBe(402);
+    expect(res.json.error.code).toBe('budget_exceeded');
+  });
+
+  it('refuses an unpriced model for a key that carries a spend budget', async () => {
+    const created = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'budgeted', budgetUsd: 5 } });
+    const budgeted = created.json.key as string;
+    const res = await call(base, '/v1/chat/completions', {
+      method: 'POST',
+      bearer: budgeted,
+      body: { model: 'mock/beta', messages: [{ role: 'user', content: 'hi' }] },
+    });
+    expect(res.status).toBe(402);
+    expect(res.json.error.code).toBe('unpriced_model');
+  });
+
+  it('records unpriced usage as unpriced rather than a zero cost', async () => {
+    const res = await call(base, '/v1/chat/completions', {
+      method: 'POST',
+      bearer: apiKey,
+      body: { model: 'mock/beta', messages: [{ role: 'user', content: 'hi' }] },
+    });
+    expect(res.status).toBe(200);
+
+    const log = await call(base, '/api/requests?search=beta', { jar });
+    const row = log.json.requests[0];
+    expect(row.model).toBe('beta');
+    expect(row.unpriced).toBe(true);
+    expect(row.costUsd).toBe(0);
+
+    const caps = await call(base, '/v1/gateway/capabilities', { bearer: apiKey });
+    const beta = caps.json.models.find((model: { id: string }) => model.id === 'mock/beta');
+    expect(beta.priced).toBe(false);
+  });
+
+  it('stops treating a model as unpriced once its prices are set', async () => {
+    const models = await call(base, `/api/providers/${providerId}/models`, { jar });
+    const beta = models.json.models.find((model: { modelId: string }) => model.modelId === 'beta');
+    const patched = await call(base, `/api/models/${beta.id}`, { method: 'PATCH', jar, body: { inputPrice: 2, outputPrice: 2 } });
+    expect(patched.json.model.priced).toBe(true);
+
+    const created = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'budgeted-after-price', budgetUsd: 5 } });
+    const res = await call(base, '/v1/chat/completions', {
+      method: 'POST',
+      bearer: created.json.key,
+      body: { model: 'mock/beta', messages: [{ role: 'user', content: 'hi' }] },
+    });
+    expect(res.status).toBe(200);
+
+    const caps = await call(base, '/v1/gateway/capabilities', { bearer: created.json.key });
+    const entry = caps.json.models.find((model: { id: string }) => model.id === 'mock/beta');
+    expect(entry.priced).toBe(true);
   });
 
   it('protects admin mutations with a CSRF token', async () => {

@@ -20,6 +20,8 @@ export interface Model {
   contextWindow: number | null;
   inputPrice: number;
   outputPrice: number;
+  /** False when no price is configured, so the figures above are unknown, not zero. */
+  priced: boolean;
   enabled: boolean;
 }
 
@@ -72,6 +74,8 @@ export interface GatewayRequest {
   promptTokens: number;
   completionTokens: number;
   costUsd: number;
+  /** True when the model had no configured price, so costUsd is unknown, not zero. */
+  unpriced: boolean;
   latencyMs: number;
   ttftMs: number | null;
   stream: boolean;

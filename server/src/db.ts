@@ -41,6 +41,9 @@ CREATE TABLE IF NOT EXISTS models (
   context_window INTEGER,
   input_price REAL NOT NULL DEFAULT 0,
   output_price REAL NOT NULL DEFAULT 0,
+  -- 0 means no price has been configured for this model, so its usage cannot be
+  -- costed. It is not the same thing as a model that genuinely costs nothing.
+  priced INTEGER NOT NULL DEFAULT 1,
   enabled INTEGER NOT NULL DEFAULT 1,
   created_at INTEGER NOT NULL,
   UNIQUE(provider_id, model_id)
@@ -87,6 +90,8 @@ CREATE TABLE IF NOT EXISTS requests (
   prompt_tokens INTEGER NOT NULL DEFAULT 0,
   completion_tokens INTEGER NOT NULL DEFAULT 0,
   cost_usd REAL NOT NULL DEFAULT 0,
+  -- 1 when the model had no configured price, so cost_usd is unknown, not zero.
+  unpriced INTEGER NOT NULL DEFAULT 0,
   latency_ms INTEGER NOT NULL DEFAULT 0,
   ttft_ms INTEGER,
   stream INTEGER NOT NULL DEFAULT 0,
@@ -130,6 +135,15 @@ function addColumnIfMissing(table: string, column: string, definition: string): 
 // instead of guessed from a user-agent string. The gateway attaches no meaning
 // to the value.
 addColumnIfMissing('api_keys', 'client', 'TEXT');
+
+// Whether a model's prices were actually configured. Rows created before this
+// column existed keep the default and are treated as priced, so an operator can
+// confirm them; only a model the gateway could not price at discovery is marked.
+addColumnIfMissing('models', 'priced', 'INTEGER NOT NULL DEFAULT 1');
+
+// Marks a request whose model had no configured price, so its cost is unknown
+// rather than a fabricated $0.
+addColumnIfMissing('requests', 'unpriced', 'INTEGER NOT NULL DEFAULT 0');
 
 export function nowMs(): number {
   return Date.now();

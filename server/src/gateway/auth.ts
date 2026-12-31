@@ -2,7 +2,7 @@ import type { FastifyRequest } from 'fastify';
 import { db, nowMs } from '../db.ts';
 import { sha256 } from '../crypto.ts';
 import { ApiError } from '../errors.ts';
-import type { AttemptRecord, Usage } from '../types.ts';
+import type { AttemptRecord, RouteTarget, Usage } from '../types.ts';
 import { estimateCostUsd } from '../pricing.ts';
 import { findModel } from '../providers/index.ts';
 
@@ -67,6 +67,28 @@ export function authenticateGateway(request: FastifyRequest): GatewayIdentity {
   };
 }
 
+/**
+ * A key with a spend budget must be able to measure what it spends. Unpriced
+ * models are dropped from the resolution and, when nothing priceable is left,
+ * the request is refused rather than letting unbudgeted spend through uncounted.
+ */
+export function requirePriceableTargets(identity: GatewayIdentity, resolution: { targets: RouteTarget[] }): void {
+  if (identity.budgetUsd <= 0) return;
+  const priced = resolution.targets.filter((target) => {
+    const model = findModel(target.providerId, target.model);
+    return Boolean(model && model.priced);
+  });
+  if (priced.length === 0) {
+    const model = resolution.targets[0]?.model ?? 'this model';
+    throw new ApiError(
+      402,
+      'unpriced_model',
+      `Model "${model}" has no configured price, so spend on it cannot be measured against the budget on key "${identity.name}". Set its prices in Providers or remove the budget.`,
+    );
+  }
+  resolution.targets = priced;
+}
+
 export interface RequestLog {
   key: GatewayIdentity | null;
   alias: string | null;
@@ -100,16 +122,23 @@ export function recordRequest(request: FastifyRequest, log: RequestLog): { costU
   const promptTokens = log.usage?.prompt_tokens ?? 0;
   const completionTokens = log.usage?.completion_tokens ?? 0;
   let costUsd = 0;
+  let unpriced = 0;
   if (log.providerId && log.model) {
     const modelRow = findModel(log.providerId, log.model);
-    if (modelRow) costUsd = estimateCostUsd({ input: modelRow.input_price, output: modelRow.output_price }, promptTokens, completionTokens);
+    if (modelRow && modelRow.priced) {
+      costUsd = estimateCostUsd({ input: modelRow.input_price, output: modelRow.output_price }, promptTokens, completionTokens);
+    } else {
+      // An unknown price is not a zero price. Recording it as unpriced keeps the
+      // request log from claiming spend that was never measured.
+      unpriced = 1;
+    }
   }
 
   const requestId = `req_${Math.random().toString(36).slice(2, 12)}`;
   db.prepare(
     `INSERT INTO requests (id, ts, key_id, key_name, alias, strategy, provider_id, provider_name, model, endpoint, status, http_status,
-      error, prompt_tokens, completion_tokens, cost_usd, latency_ms, ttft_ms, stream, attempts, client)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      error, prompt_tokens, completion_tokens, cost_usd, unpriced, latency_ms, ttft_ms, stream, attempts, client)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).run(
     requestId,
     nowMs(),
@@ -127,6 +156,7 @@ export function recordRequest(request: FastifyRequest, log: RequestLog): { costU
     promptTokens,
     completionTokens,
     costUsd,
+    unpriced,
     log.latencyMs,
     log.ttftMs ?? null,
     log.stream ? 1 : 0,

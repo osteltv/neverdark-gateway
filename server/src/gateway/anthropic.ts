@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { config } from '../env.ts';
 import { ApiError } from '../errors.ts';
 import { executeChat, executeStream, resolveRoute, type ExecutionTrace } from '../routing.ts';
-import { authenticateGateway, recordRequest, type GatewayIdentity } from './auth.ts';
+import { authenticateGateway, recordRequest, requirePriceableTargets, type GatewayIdentity } from './auth.ts';
 import { clientAbort } from './abort.ts';
 import type { ChatMessage, ChatRequest, FinishReason, StreamEvent } from '../types.ts';
 
@@ -162,6 +162,13 @@ export async function registerAnthropicRoutes(app: FastifyInstance): Promise<voi
     if (resolution.targets.length === 0) {
       const message = `No route, provider model or alias named "${body.model}".`;
       return reply.code(404).send({ type: 'error', error: { type: 'not_found_error', message } });
+    }
+
+    try {
+      requirePriceableTargets(identity, resolution);
+    } catch (error) {
+      const status = error instanceof ApiError ? error.status : 402;
+      return reply.code(status).send(anthropicError(error as Error, status));
     }
 
     const { signal, cleanup } = clientAbort(reply);

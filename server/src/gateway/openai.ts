@@ -3,7 +3,7 @@ import { config } from '../env.ts';
 import { db } from '../db.ts';
 import { ApiError, openaiErrorPayload } from '../errors.ts';
 import { executeChat, executeStream, resolveRoute, type ExecutionTrace } from '../routing.ts';
-import { authenticateGateway, recordRequest, type GatewayIdentity } from './auth.ts';
+import { authenticateGateway, recordRequest, requirePriceableTargets, type GatewayIdentity } from './auth.ts';
 import { clientAbort } from './abort.ts';
 import type { ChatMessage, ChatRequest, FinishReason, StreamEvent, ToolCall } from '../types.ts';
 import { listProviders, listModels } from '../providers/index.ts';
@@ -97,6 +97,13 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
     if (resolution.targets.length === 0) {
       const message = `No route, provider model or alias named "${body.model}". Add a model in Providers or create an alias in Routes.`;
       return reply.code(404).send({ error: { message, type: 'model_not_found', code: 'model_not_found' } });
+    }
+
+    try {
+      requirePriceableTargets(identity, resolution);
+    } catch (error) {
+      const payload = openaiErrorPayload(error as Error, 402);
+      return reply.code(payload.status).send(payload.body);
     }
 
     const { signal, cleanup } = clientAbort(reply);

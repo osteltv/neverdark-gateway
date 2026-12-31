@@ -20,6 +20,7 @@ interface RequestRow {
   prompt_tokens: number;
   completion_tokens: number;
   cost_usd: number;
+  unpriced: number;
   latency_ms: number;
   ttft_ms: number | null;
   stream: number;
@@ -49,6 +50,8 @@ function publicRequest(row: RequestRow) {
     promptTokens: row.prompt_tokens,
     completionTokens: row.completion_tokens,
     costUsd: row.cost_usd,
+    // True when the model had no configured price, so costUsd is unknown, not zero.
+    unpriced: Boolean(row.unpriced),
     latencyMs: row.latency_ms,
     ttftMs: row.ttft_ms,
     stream: Boolean(row.stream),

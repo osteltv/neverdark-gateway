@@ -526,7 +526,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
                 </label>
               </div>
               <div className="mt-1.5 text-right font-mono text-[10.5px] text-slate-600">
-                ${model.inputPrice} in / ${model.outputPrice} out per 1M tokens
+                {model.priced ? `$${model.inputPrice} in / $${model.outputPrice} out per 1M tokens` : 'no price set — usage is recorded as unpriced'}
               </div>
             </div>
           ))}

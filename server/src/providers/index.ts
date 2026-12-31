@@ -112,10 +112,13 @@ export function upsertModel(providerId: string, modelId: string, extra: { displa
   if (existing) {
     return existing;
   }
+  // With neither an explicit price nor a reference price this model is unpriced:
+  // its usage is recorded as unknown instead of a fabricated zero cost.
+  const priced = extra.inputPrice !== undefined || extra.outputPrice !== undefined || reference ? 1 : 0;
   const modelRowId = id('mdl');
   db.prepare(
-    `INSERT INTO models (id, provider_id, model_id, display_name, context_window, input_price, output_price, enabled, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)`,
+    `INSERT INTO models (id, provider_id, model_id, display_name, context_window, input_price, output_price, priced, enabled, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
   ).run(
     modelRowId,
     providerId,
@@ -124,13 +127,16 @@ export function upsertModel(providerId: string, modelId: string, extra: { displa
     extra.contextWindow ?? null,
     extra.inputPrice ?? reference?.input ?? 0,
     extra.outputPrice ?? reference?.output ?? 0,
+    priced,
     nowMs(),
   );
   return db.prepare('SELECT * FROM models WHERE id = ?').get(modelRowId) as ModelRow;
 }
 
 export function updateModelPricing(modelRowId: string, inputPrice: number, outputPrice: number, enabled: boolean): void {
-  db.prepare('UPDATE models SET input_price = ?, output_price = ?, enabled = ? WHERE id = ?').run(
+  // An operator setting the prices — even to zero for a genuinely free model —
+  // is what makes the model priced.
+  db.prepare('UPDATE models SET input_price = ?, output_price = ?, priced = 1, enabled = ? WHERE id = ?').run(
     inputPrice,
     outputPrice,
     enabled ? 1 : 0,
