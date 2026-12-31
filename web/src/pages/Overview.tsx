@@ -1,0 +1,291 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, CircleDollarSign, Clock3, Gauge, RefreshCw, Server, Sparkles, Waypoints } from 'lucide-react';
+import { PageHeader } from '../components/Shell.tsx';
+import { Badge, Button, Card, CardHeader, EmptyState, ProgressBar, Spinner, StatusDot, Tabs, cn } from '../components/ui.tsx';
+import { AreaChart, BarList, StatTile } from '../components/charts.tsx';
+import { get } from '../lib/api.ts';
+import { formatClock, formatMs, formatNumber, formatPercent, formatUsd, relativeTime } from '../lib/format.ts';
+import type { GatewayRequest, Overview as OverviewData, Provider, SystemInfo } from '../lib/types.ts';
+
+const RANGES = [
+  { id: '1h', label: '1h' },
+  { id: '24h', label: '24h' },
+  { id: '7d', label: '7d' },
+  { id: '30d', label: '30d' },
+];
+
+export default function Overview() {
+  const [range, setRange] = useState('24h');
+  const [data, setData] = useState<OverviewData | null>(null);
+  const [info, setInfo] = useState<SystemInfo | null>(null);
+  const [providers, setProviders] = useState<Provider[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [stats, system, providerList] = await Promise.all([
+        get<OverviewData>(`/api/stats/overview?range=${range}`),
+        get<SystemInfo>('/api/system/info'),
+        get<{ providers: Provider[] }>('/api/providers'),
+      ]);
+      setData(stats);
+      setInfo(system);
+      setProviders(providerList.providers);
+    } finally {
+      setLoading(false);
+    }
+  }, [range]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const hasProviders = providers.length > 0;
+  const openCircuits = info?.circuits.filter((circuit) => circuit.state !== 'closed') ?? [];
+
+  return (
+    <>
+      <PageHeader
+        eyebrow="Control plane"
+        title="Gateway overview"
+        description="Traffic, reliability and spend across every provider and route this gateway serves."
+        actions={
+          <>
+            <Tabs tabs={RANGES} value={range} onChange={setRange} />
+            <Button size="sm" variant="secondary" onClick={() => void load()} loading={loading}>
+              <RefreshCw className="h-3.5 w-3.5" />
+              Refresh
+            </Button>
+          </>
+        }
+      />
+
+      {!hasProviders && !loading ? (
+        <Card className="mb-6 overflow-hidden">
+          <div className="grid-noise flex flex-col items-start gap-4 px-6 py-8 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-4">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-ember-500/30 bg-ember-500/10 text-ember-400">
+                <Sparkles className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-[15px] font-semibold text-white">Connect your first provider</h2>
+                <p className="mt-1 max-w-xl text-[13px] leading-relaxed text-slate-500">
+                  Add an API key for Anthropic, OpenAI, Google, or any OpenAI-compatible endpoint. The gateway discovers the
+                  provider's models, then you can route to them through a stable alias.
+                </p>
+              </div>
+            </div>
+            <Link to="/providers">
+              <Button variant="primary">
+                Add a provider
+                <ArrowUpRight className="h-4 w-4" />
+              </Button>
+            </Link>
+          </div>
+        </Card>
+      ) : null}
+
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <StatTile
+          label="Requests"
+          value={formatNumber(data?.totals.requests ?? 0)}
+          hint={`${formatNumber(data?.totals.promptTokens ?? 0)} in · ${formatNumber(data?.totals.completionTokens ?? 0)} out tokens`}
+          icon={<Waypoints className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Success rate"
+          value={data ? formatPercent(data.totals.successRate) : '—'}
+          hint={data ? `${formatNumber(data.totals.errors)} failed in this window` : undefined}
+          tone={!data || data.totals.requests === 0 ? 'default' : data.totals.successRate < 0.95 ? 'danger' : data.totals.successRate < 0.995 ? 'accent' : 'success'}
+          icon={<Gauge className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Estimated spend"
+          value={formatUsd(data?.totals.costUsd ?? 0)}
+          hint={`${formatUsd(data?.today.costUsd ?? 0)} today · list-price estimate`}
+          tone="accent"
+          icon={<CircleDollarSign className="h-4 w-4" />}
+        />
+        <StatTile
+          label="p95 latency"
+          value={formatMs(data?.totals.p95LatencyMs ?? 0)}
+          hint={`${formatMs(data?.totals.avgTtftMs ?? 0)} average time to first token`}
+          icon={<Clock3 className="h-4 w-4" />}
+        />
+      </div>
+
+      <Card className="mt-4">
+        <CardHeader
+          title="Traffic"
+          subtitle="Requests per bucket, with failures overlaid."
+          action={
+            <div className="flex items-center gap-3 text-[11.5px] text-slate-500">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-3 rounded-full bg-ember-500" /> requests
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-3 rounded-full bg-rose-400" /> errors
+              </span>
+            </div>
+          }
+        />
+        <div className="px-5 pb-9 pt-6">
+          {loading && !data ? (
+            <div className="flex h-[190px] items-center justify-center">
+              <Spinner />
+            </div>
+          ) : (
+            <AreaChart
+              points={(data?.series ?? []).map((point) => ({
+                label: formatClock(point.t, range),
+                value: point.requests,
+                secondary: point.errors,
+              }))}
+              primaryLabel="requests"
+              secondaryLabel="errors"
+            />
+          )}
+        </div>
+      </Card>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader
+            title="Provider health"
+            subtitle={openCircuits.length ? `${openCircuits.length} circuit${openCircuits.length === 1 ? '' : 's'} currently open` : 'All circuits closed'}
+            action={
+              <Link to="/providers" className="text-[12px] text-slate-500 transition-colors hover:text-ember-400">
+                Manage
+              </Link>
+            }
+          />
+          <div className="divide-y divide-line/60">
+            {providers.length === 0 ? (
+              <EmptyState icon={<Server className="h-5 w-5" />} title="No providers connected" description="Add a provider to start routing traffic." />
+            ) : (
+              providers.map((provider) => {
+                const circuit = openCircuits.find((item) => item.target.startsWith(`${provider.id}:`));
+                return (
+                  <div key={provider.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <StatusDot tone={!provider.enabled ? 'neutral' : circuit ? 'danger' : 'success'} pulse={Boolean(circuit)} />
+                      <div className="min-w-0">
+                        <div className="truncate text-[13px] text-slate-200">{provider.name}</div>
+                        <div className="truncate font-mono text-[11px] text-slate-600">{provider.baseUrl}</div>
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <Badge tone="neutral">{provider.kind}</Badge>
+                      <span className="font-mono text-[11.5px] text-slate-500">{provider.modelCount} models</span>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </Card>
+
+        <Card>
+          <CardHeader title="Top models" subtitle="Most requested in this window." />
+          <div className="px-5 py-4">
+            <BarList
+              items={(data?.models ?? []).map((model) => ({
+                label: model.model,
+                sublabel: model.providerName,
+                value: model.requests,
+              }))}
+              valueFormatter={(value) => `${formatNumber(value)} req`}
+            />
+          </div>
+        </Card>
+      </div>
+
+      <Card className="mt-4">
+        <CardHeader
+          title="Recent requests"
+          subtitle="Every call is recorded with its routing decision and outcome."
+          action={
+            <Link to="/requests" className="text-[12px] text-slate-500 transition-colors hover:text-ember-400">
+              View all
+            </Link>
+          }
+        />
+        {data && data.recent.length > 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-[12.5px]">
+              <thead>
+                <tr className="border-b border-line/60 text-[11px] uppercase tracking-[0.12em] text-slate-600">
+                  <th className="px-5 py-2.5 font-medium">Time</th>
+                  <th className="px-3 py-2.5 font-medium">Model</th>
+                  <th className="px-3 py-2.5 font-medium">Provider</th>
+                  <th className="px-3 py-2.5 font-medium">Status</th>
+                  <th className="px-3 py-2.5 text-right font-medium">Latency</th>
+                  <th className="px-5 py-2.5 text-right font-medium">Cost</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line/50">
+                {data.recent.map((request: GatewayRequest) => (
+                  <tr key={request.id} className="transition-colors hover:bg-white/[0.02]">
+                    <td className="whitespace-nowrap px-5 py-2.5 text-slate-500">{relativeTime(request.ts)}</td>
+                    <td className="max-w-[220px] truncate px-3 py-2.5 font-mono text-[12px] text-slate-300">{request.model ?? '—'}</td>
+                    <td className="px-3 py-2.5 text-slate-400">{request.providerName ?? '—'}</td>
+                    <td className="px-3 py-2.5">
+                      <span
+                        className={cn(
+                          'inline-flex items-center gap-1.5',
+                          request.status === 'success' ? 'text-mint-400' : 'text-rose-400',
+                        )}
+                      >
+                        <StatusDot tone={request.status === 'success' ? 'success' : 'danger'} />
+                        {request.status === 'success' ? 'ok' : `error ${request.httpStatus ?? ''}`}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2.5 text-right font-mono text-slate-400">{formatMs(request.latencyMs)}</td>
+                    <td className="px-5 py-2.5 text-right font-mono text-slate-400">{formatUsd(request.costUsd)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <EmptyState
+            icon={<Waypoints className="h-5 w-5" />}
+            title="No requests yet"
+            description="Send a message from the Playground, or point an existing client at the gateway's /v1 endpoint."
+            action={
+              <Link to="/playground">
+                <Button size="sm" variant="secondary">
+                  Open playground
+                </Button>
+              </Link>
+            }
+          />
+        )}
+      </Card>
+
+      {data && data.providers.length > 0 ? (
+        <Card className="mt-4">
+          <CardHeader title="Reliability by provider" subtitle="Share of traffic each provider served in this window." />
+          <div className="divide-y divide-line/60">
+            {data.providers.map((provider) => (
+              <div key={provider.providerName} className="flex items-center gap-4 px-5 py-3">
+                <div className="w-32 shrink-0 truncate text-[12.5px] text-slate-300">{provider.providerName}</div>
+                <div className="flex-1">
+                  <ProgressBar
+                    value={provider.successRate}
+                    tone={provider.successRate < 0.9 ? 'danger' : provider.successRate < 0.99 ? 'accent' : 'success'}
+                  />
+                </div>
+                <div className="w-16 shrink-0 text-right font-mono text-[12px] text-slate-400">{formatPercent(provider.successRate)}</div>
+                <div className="w-20 shrink-0 text-right font-mono text-[12px] text-slate-500">{formatNumber(provider.requests)} req</div>
+                <div className="hidden w-24 shrink-0 text-right font-mono text-[12px] text-slate-500 sm:block">{formatMs(provider.avgLatencyMs)}</div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      ) : null}
+    </>
+  );
+}

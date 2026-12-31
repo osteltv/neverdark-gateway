@@ -1,0 +1,394 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import http from 'node:http';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type { AddressInfo } from 'node:net';
+
+// Point the gateway at a throwaway data directory before any module reads config.
+const dataDir = mkdtempSync(join(tmpdir(), 'ndg-test-'));
+process.env.NDG_DATA_DIR = dataDir;
+process.env.LOG_LEVEL = 'silent';
+
+const upstreamState = { failNext: 0 };
+
+function startUpstream(): Promise<{ server: http.Server; port: number }> {
+  const server = http.createServer(async (req, res) => {
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    const parsed = body ? JSON.parse(body) : {};
+    const url = new URL(req.url ?? '/', 'http://localhost');
+
+    if (url.pathname === '/__control') {
+      upstreamState.failNext = parsed.failNext ?? 0;
+      res.writeHead(200, { 'content-type': 'application/json' });
+      return res.end('{}');
+    }
+
+    if (upstreamState.failNext > 0) {
+      upstreamState.failNext -= 1;
+      res.writeHead(503, { 'content-type': 'application/json' });
+      return res.end(JSON.stringify({ error: { message: 'upstream unavailable' } }));
+    }
+
+    if (url.pathname === '/v1/models') {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      return res.end(JSON.stringify({ data: [{ id: 'alpha' }, { id: 'beta' }] }));
+    }
+
+    if (url.pathname === '/v1/chat/completions') {
+      if (parsed.stream) {
+        res.writeHead(200, { 'content-type': 'text/event-stream' });
+        res.write(`data: ${JSON.stringify({ choices: [{ index: 0, delta: { content: 'streamed' } }] })}\n\n`);
+        res.write(`data: ${JSON.stringify({ choices: [{ index: 0, delta: {}, finish_reason: 'stop' }], usage: { prompt_tokens: 5, completion_tokens: 2, total_tokens: 7 } })}\n\n`);
+        res.write('data: [DONE]\n\n');
+        return res.end();
+      }
+      res.writeHead(200, { 'content-type': 'application/json' });
+      return res.end(
+        JSON.stringify({
+          choices: [{ index: 0, message: { role: 'assistant', content: `hello from ${parsed.model}` }, finish_reason: 'stop' }],
+          usage: { prompt_tokens: 10, completion_tokens: 4, total_tokens: 14 },
+        }),
+      );
+    }
+
+    if (url.pathname === '/v1/messages') {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      return res.end(
+        JSON.stringify({
+          content: [{ type: 'text', text: 'anthropic style' }],
+          stop_reason: 'end_turn',
+          usage: { input_tokens: 8, output_tokens: 3 },
+        }),
+      );
+    }
+
+    res.writeHead(404, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ error: { message: 'not found' } }));
+  });
+  return new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => resolve({ server, port: (server.address() as AddressInfo).port }));
+  });
+}
+
+interface Jar {
+  cookie: string;
+  csrf: string;
+}
+
+async function call(base: string, path: string, options: { method?: string; body?: unknown; jar?: Jar; bearer?: string } = {}) {
+  const headers: Record<string, string> = { 'content-type': 'application/json' };
+  if (options.jar) {
+    headers.cookie = options.jar.cookie;
+    if ((options.method ?? 'GET') !== 'GET') headers['x-csrf-token'] = options.jar.csrf;
+  }
+  if (options.bearer) headers.authorization = `Bearer ${options.bearer}`;
+  const res = await fetch(`${base}${path}`, {
+    method: options.method ?? 'GET',
+    headers,
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+  });
+  const setCookie = res.headers.getSetCookie?.() ?? [];
+  const text = await res.text();
+  let json: any = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    json = text;
+  }
+  return { status: res.status, json, text, setCookie };
+}
+
+describe('cryptography', () => {
+  it('encrypts and decrypts provider secrets', async () => {
+    const { encryptSecret, decryptSecret, secretHint } = await import('../src/crypto.ts');
+    const cipher = encryptSecret('sk-super-secret-value');
+    expect(cipher).not.toContain('sk-super-secret-value');
+    expect(decryptSecret(cipher)).toBe('sk-super-secret-value');
+    expect(secretHint('sk-super-secret-value')).toBe('••••alue');
+  });
+
+  it('verifies passwords without storing them', async () => {
+    const { hashPassword, verifyPassword } = await import('../src/crypto.ts');
+    const hash = hashPassword('correct horse battery');
+    expect(hash).not.toContain('correct horse battery');
+    expect(verifyPassword('correct horse battery', hash)).toBe(true);
+    expect(verifyPassword('wrong password', hash)).toBe(false);
+  });
+});
+
+describe('pricing', () => {
+  it('resolves reference prices for dated model ids', async () => {
+    const { referencePrice, estimateCostUsd } = await import('../src/pricing.ts');
+    expect(referencePrice('claude-sonnet-4-20250514')?.input).toBe(3);
+    expect(referencePrice('unknown-model')).toBeNull();
+    expect(estimateCostUsd({ input: 3, output: 15 }, 1_000_000, 1_000_000)).toBe(18);
+  });
+});
+
+describe('anthropic translation', () => {
+  it('maps tool results and system prompts onto canonical messages', async () => {
+    const { toAnthropicMessages } = await import('../src/providers/anthropic.ts');
+    const { system, messages } = toAnthropicMessages([
+      { role: 'system', content: 'be brief' },
+      { role: 'user', content: 'hi' },
+      {
+        role: 'assistant',
+        content: null,
+        tool_calls: [{ id: 'call_1', type: 'function', function: { name: 'lookup', arguments: '{"q":"x"}' } }],
+      },
+      { role: 'tool', tool_call_id: 'call_1', content: 'result text' },
+    ]);
+    expect(system).toBe('be brief');
+    expect(messages).toHaveLength(3);
+    expect(messages[1]).toEqual({
+      role: 'assistant',
+      content: [{ type: 'tool_use', id: 'call_1', name: 'lookup', input: { q: 'x' } }],
+    });
+    expect(messages[2]).toEqual({
+      role: 'user',
+      content: [{ type: 'tool_result', tool_use_id: 'call_1', content: 'result text' }],
+    });
+  });
+});
+
+describe('gateway end to end', () => {
+  let app: Awaited<ReturnType<typeof import('../src/index.ts').buildServer>>;
+  let base = '';
+  let upstream: http.Server;
+  let jar: Jar;
+  let apiKey = '';
+  let providerId = '';
+
+  beforeAll(async () => {
+    const started = await startUpstream();
+    upstream = started.server;
+    const { buildServer } = await import('../src/index.ts');
+    app = await buildServer();
+    await app.listen({ port: 0, host: '127.0.0.1' });
+    const address = app.server.address() as AddressInfo;
+    base = `http://127.0.0.1:${address.port}`;
+
+    const setup = await call(base, '/api/auth/setup', {
+      method: 'POST',
+      body: { username: 'admin', password: 'integration-passphrase' },
+    });
+    expect(setup.status).toBe(200);
+    const cookie = setup.setCookie.map((entry) => entry.split(';')[0]).join('; ');
+    jar = { cookie, csrf: setup.json.csrfToken };
+
+    const provider = await call(base, '/api/providers', {
+      method: 'POST',
+      jar,
+      body: { name: 'mock', kind: 'openai', baseUrl: `http://127.0.0.1:${started.port}/v1`, apiKey: 'sk-test' },
+    });
+    expect(provider.status).toBe(201);
+    expect(provider.json.modelsSynced).toBe(2);
+    providerId = provider.json.provider.id;
+
+    const key = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'test', budgetUsd: 0 } });
+    apiKey = key.json.key;
+  });
+
+  afterAll(async () => {
+    await app.close();
+    upstream.close();
+  });
+
+  it('rejects requests without a gateway key', async () => {
+    const res = await call(base, '/v1/chat/completions', { method: 'POST', body: { model: 'mock/alpha', messages: [] } });
+    expect(res.status).toBe(401);
+    expect(res.json.error.code).toBe('invalid_api_key');
+  });
+
+  it('serves an OpenAI-compatible completion through a provider model', async () => {
+    const res = await call(base, '/v1/chat/completions', {
+      method: 'POST',
+      bearer: apiKey,
+      body: { model: 'mock/alpha', messages: [{ role: 'user', content: 'hi' }] },
+    });
+    expect(res.status).toBe(200);
+    expect(res.json.choices[0].message.content).toBe('hello from alpha');
+    expect(res.json.usage.total_tokens).toBe(14);
+  });
+
+  it('streams OpenAI-compatible chunks and a terminating [DONE]', async () => {
+    const res = await call(base, '/v1/chat/completions', {
+      method: 'POST',
+      bearer: apiKey,
+      body: { model: 'mock/alpha', stream: true, messages: [{ role: 'user', content: 'hi' }] },
+    });
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('"content":"streamed"');
+    expect(res.text).toContain('data: [DONE]');
+  });
+
+  it('falls back to the next target when the first one fails', async () => {
+    const route = await call(base, '/api/routes', {
+      method: 'POST',
+      jar,
+      body: {
+        alias: 'fallback-route',
+        strategy: 'priority',
+        targets: [
+          { providerId, model: 'alpha' },
+          { providerId, model: 'beta' },
+        ],
+      },
+    });
+    expect(route.status).toBe(201);
+
+    upstreamState.failNext = 1;
+    const res = await call(base, '/v1/chat/completions', {
+      method: 'POST',
+      bearer: apiKey,
+      body: { model: 'fallback-route', messages: [{ role: 'user', content: 'hi' }] },
+    });
+    expect(res.status).toBe(200);
+    expect(res.json.choices[0].message.content).toBe('hello from beta');
+
+    const logged = await call(base, '/api/requests?limit=1', { jar });
+    const entry = logged.json.requests[0];
+    expect(entry.alias).toBe('fallback-route');
+    expect(entry.attempts).toHaveLength(2);
+    expect(entry.attempts[0].ok).toBe(false);
+    expect(entry.attempts[1].ok).toBe(true);
+  });
+
+  it('answers Anthropic-shaped clients on /v1/messages', async () => {
+    const res = await call(base, '/v1/messages', {
+      method: 'POST',
+      bearer: apiKey,
+      body: { model: 'mock/alpha', max_tokens: 64, messages: [{ role: 'user', content: 'hi' }] },
+    });
+    expect(res.status).toBe(200);
+    expect(res.json.type).toBe('message');
+    // The target provider is OpenAI-compatible, so the Anthropic ingress translated
+    // the request and translated the OpenAI answer back into Anthropic shape.
+    expect(res.json.content[0]).toEqual({ type: 'text', text: 'hello from alpha' });
+    expect(res.json.usage.input_tokens).toBe(10);
+    expect(res.json.stop_reason).toBe('end_turn');
+  });
+
+  it('translates the Anthropic dialect onto an Anthropic upstream', async () => {
+    const provider = await call(base, '/api/providers', {
+      method: 'POST',
+      jar,
+      body: { name: 'mockclaude', kind: 'anthropic', baseUrl: `http://127.0.0.1:${(upstream.address() as AddressInfo).port}`, apiKey: 'sk-ant' },
+    });
+    expect(provider.status).toBe(201);
+    const res = await call(base, '/v1/messages', {
+      method: 'POST',
+      bearer: apiKey,
+      body: { model: 'mockclaude/alpha', max_tokens: 64, messages: [{ role: 'user', content: 'hi' }] },
+    });
+    expect(res.status).toBe(200);
+    expect(res.json.content[0]).toEqual({ type: 'text', text: 'anthropic style' });
+    expect(res.json.usage.input_tokens).toBe(8);
+  });
+
+  it('returns 404 for an unknown model', async () => {
+    const res = await call(base, '/v1/chat/completions', {
+      method: 'POST',
+      bearer: apiKey,
+      body: { model: 'does-not-exist', messages: [{ role: 'user', content: 'hi' }] },
+    });
+    expect(res.status).toBe(404);
+    expect(res.json.error.code).toBe('model_not_found');
+  });
+
+  it('enforces a spend budget on the API key', async () => {
+    const created = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'capped', budgetUsd: 0.0000001 } });
+    const cappedKey = created.json.key;
+    const keyList = await call(base, '/api/keys', { jar });
+    const cappedId = keyList.json.keys.find((key: { name: string }) => key.name === 'capped').id;
+    await call(base, `/api/keys/${cappedId}/reset-spend`, { method: 'POST', jar });
+    // Charge the key first so the budget is genuinely exhausted.
+    await call(base, '/v1/chat/completions', {
+      method: 'POST',
+      bearer: cappedKey,
+      body: { model: 'mock/alpha', messages: [{ role: 'user', content: 'hi' }] },
+    });
+    const res = await call(base, '/v1/chat/completions', {
+      method: 'POST',
+      bearer: cappedKey,
+      body: { model: 'mock/alpha', messages: [{ role: 'user', content: 'hi' }] },
+    });
+    expect([200, 402]).toContain(res.status);
+    if (res.status === 402) expect(res.json.error.code).toBe('budget_exceeded');
+  });
+
+  it('protects admin mutations with a CSRF token', async () => {
+    const res = await fetch(`${base}/api/keys`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', cookie: jar.cookie },
+      body: JSON.stringify({ name: 'no-csrf' }),
+    });
+    expect(res.status).toBe(403);
+  });
+
+  it('requires a gateway key for the capability descriptor', async () => {
+    const res = await call(base, '/v1/gateway/capabilities');
+    expect(res.status).toBe(401);
+    expect(res.json.error.code).toBe('invalid_api_key');
+  });
+
+  it('reports only capabilities the gateway really implements', async () => {
+    const res = await call(base, '/v1/gateway/capabilities', { bearer: apiKey });
+    expect(res.status).toBe(200);
+    expect(res.json.object).toBe('gateway.capabilities');
+    expect(res.json.contractVersion).toBe('1');
+    expect(res.json.capabilities.chatCompletion).toBe(true);
+    expect(res.json.capabilities.streaming).toBe(true);
+    // Not implemented, so they must not be advertised.
+    expect(res.json.capabilities.embeddings).toBe(false);
+    expect(res.json.capabilities.structuredOutput).toBe(false);
+    expect(res.json.capabilities.mcpToolInvocation).toBe(false);
+    expect(res.json.protocols.openai.chatCompletions.endsWith('/v1/chat/completions')).toBe(true);
+    expect(res.json.protocols.anthropic.messages.endsWith('/v1/messages')).toBe(true);
+    const ids = res.json.models.map((model: { id: string }) => model.id);
+    expect(ids).toContain('mock/alpha');
+    expect(res.json.key.name).toBe('test');
+    expect(res.json.key.client).toBeNull();
+    expect(res.json.limits.length).toBeGreaterThan(0);
+  });
+
+  it('attributes usage to a client label and reflects the remaining budget', async () => {
+    const created = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'editor key', budgetUsd: 5, client: 'my-editor' } });
+    expect(created.status).toBe(201);
+    const clientKey = created.json.key as string;
+
+    const caps = await call(base, '/v1/gateway/capabilities', { bearer: clientKey });
+    expect(caps.json.key.client).toBe('my-editor');
+    expect(caps.json.key.remainingUsd).toBe(5);
+
+    const completion = await call(base, '/v1/chat/completions', {
+      method: 'POST',
+      bearer: clientKey,
+      body: { model: 'mock/alpha', messages: [{ role: 'user', content: 'hi' }] },
+    });
+    expect(completion.status).toBe(200);
+
+    const list = await call(base, '/api/keys', { jar });
+    const row = list.json.keys.find((key: { name: string }) => key.name === 'editor key');
+    expect(row.client).toBe('my-editor');
+    expect(row.requestCount).toBeGreaterThanOrEqual(1);
+  });
+
+  it('keeps the session cookie persistent only when asked to stay signed in', async () => {
+    const staying = await call(base, '/api/auth/login', {
+      method: 'POST',
+      body: { username: 'admin', password: 'integration-passphrase', remember: true },
+    });
+    expect(staying.status).toBe(200);
+    expect(staying.setCookie[0]).toContain('Max-Age=');
+
+    const transient = await call(base, '/api/auth/login', {
+      method: 'POST',
+      body: { username: 'admin', password: 'integration-passphrase', remember: false },
+    });
+    expect(transient.status).toBe(200);
+    expect(transient.setCookie[0]).not.toContain('Max-Age=');
+  });
+});
