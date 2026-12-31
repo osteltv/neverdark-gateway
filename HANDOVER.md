@@ -47,7 +47,7 @@ its model traffic through the gateway instead of holding provider credentials of
 key contract every other client uses.
 
 Jael is flagged `flagship` in the client registry for ordering and emphasis only — it goes through exactly the same
-contract as everything else. **Jael's actual integration is unverified** (§4.7): no Jael build has ever been run against
+contract as everything else. **Jael's actual integration is unverified** (§3.7): no Jael build has ever been run against
 this gateway, so no environment variables, endpoints, credential format or model-routing mechanism are claimed for it.
 
 ---
@@ -58,15 +58,15 @@ this gateway, so no environment variables, endpoints, credential format or model
 | --- | --- |
 | Repository | <https://github.com/osteltv/neverdark-gateway/> |
 | Authoritative development branch | **`repository-audit`** (this branch) |
-| Latest verified application commit | **`724f465`** — `feat(gateway): restore client-owned keys and honest unpriced cost accounting` |
+| Latest verified application commit | **`761927b`** — `feat(windows): package the gateway as a Windows installer with a full-height resizable sidebar` (application, packaging and the built installer). The gateway functionality it builds on landed in `724f465`. |
 | Handover commit | **`984f490`** — `docs: rewrite HANDOVER.md as the permanent continuity record`, pushed to `origin/repository-audit` and verified there (`git rev-list --count origin/repository-audit...HEAD` = 0). Later documentation-only commits sit above it; `git log -1 -- HANDOVER.md` is authoritative for the newest one. |
 | `main` | `7afc891` *Add initial Neverdark Gateway App README* — **README only, no application code** |
 | Consolidation status | Pull request **#1** (`repository-audit` → `main`) is **open and mergeable**, with no reviews, no review threads and **no CI** (the repository has no GitHub Actions workflows). It has **not been merged**, so `main` still contains no application. |
 | Unpushed changes | None at the time of writing; the working tree was clean. Any later work is committed to `repository-audit` and pushed to the same pull request. |
-| Delivery | No release artifacts exist (§8). |
+| Delivery | One artifact exists: the Windows acceptance installer in `releases/windows/`, built from `761927b` (§8). No release or tag was published. |
 
 This document is committed on top of the application commit above, so the SHA of the document commit differs from it;
-`git log -1 -- HANDOVER.md` shows the newest handover commit, and the application state it describes is `724f465` plus any
+`git log -1 -- HANDOVER.md` shows the newest handover commit, and the application state it describes is `761927b` plus any
 later commits on the branch.
 
 ### 2.1 Branch inventory
@@ -76,7 +76,7 @@ later commits on the branch.
 | `main` | `7afc891` | One commit: the README. No application code. |
 | `initial-project-setup` | `7470c9d` | The full gateway in four commits: `d0e81ab` gateway with multi-dialect routing, `99cf299` administrator account and password reset, `8380144` Jael agent manifest with agent-scoped keys, `7470c9d` a refactor that replaced the Jael-specific integration with a client-neutral capability descriptor. |
 | `initialize-development-environment` | `d3508ec` | An independent implementation forked from the same README commit: `9a3f5b7` gateway protocols, routing, security, storage and MCP; `17f86e7` MVP with CLI, agent wiring, desktop UI, tests and a Windows build; `d3508ec` a dashboard rebuilt around nine workspaces. It shares no code with `initial-project-setup` (4 commits unique to the latter, 3 unique to this one). |
-| `repository-audit` | `724f465` + handover commits | The development baseline: `main` plus the `initial-project-setup` code (63 files) with the client registry restored and the unpriced-cost defect fixed (§5). |
+| `repository-audit` | `761927b` + later docs | The development baseline: `main` plus the `initial-project-setup` code (63 files) with the client registry restored, the unpriced-cost defect fixed (§4.3) and the Windows application build added (§4.5, §8). |
 
 ### 2.2 Branch strategy (established — do not re-investigate)
 
@@ -415,7 +415,7 @@ hints only, client-neutral request path, unknown-price handling, and the single-
 | Version | `0.1.0` (`package.json`, both workspaces) |
 | Milestone | Windows acceptance build of the consolidated gateway (backend + built UI + bundled runtime + installer) |
 | Branch | `repository-audit` |
-| Build commit SHA | `PENDING_SHA` — the commit that contains this file's application, packaging and installer changes |
+| Build commit SHA | `761927b36b690ed1ba1b1d03a481dbab3832984a` (`761927b`) on `repository-audit` — the commit that contains the application, packaging and installer changes this artifact was built from |
 | Artifact | `releases/windows/Neverdark-Gateway-Setup-0.1.0.exe` |
 | Artifact size | 25,462,262 bytes (24.3 MiB) |
 | SHA-256 | `02fd16c20791547e26f93b95fba28ec2aab9113ef6d57ee1649fbaf0f9fd98ed` |
