@@ -84,6 +84,10 @@ Rules that keep the installed application honest:
   desktop/build-resources/icon.ico` (multi-resolution, 16–256 px). Regenerate it when the mark changes.
 - Rebuild the installer after changing server, web, desktop or packaging code, and update the artifact size, SHA-256 and
   build commit in `HANDOVER.md` §8; a recorded hash that no longer matches the file is worse than none.
+- The installer and the unpacked application are **build output, not sources**: `releases/windows/win-unpacked/` and
+  `releases/windows/*.exe` are gitignored because the Electron installer is ~133 MB, above GitHub's 100 MB per-file limit,
+  and cannot be committed. Only `releases/windows/SHA256SUMS.txt` is tracked. Never commit the binary or its unpacked
+  files; deliver it by building it, or by uploading it to a GitHub Release (assets allow up to 2 GiB).
 
 ## Clients
 

@@ -59,11 +59,11 @@ this gateway, so no environment variables, endpoints, credential format or model
 | Repository | <https://github.com/osteltv/neverdark-gateway/> |
 | Authoritative development branch | **`1-windows-app-packaging-a6a1d89e86`** (this branch). It was fast-forwarded to **`2802599`** — the tip of pull request #2's branch, which carries the whole gateway — so the desktop work continues on the verified baseline rather than on `main`, which holds only the README. |
 | Latest verified application commit before this phase | **`2802599`** — `fix(auth): stop the sign-in form pre-filling a username, and record the verified login cause` (application code `cf32ebb` plus the sign-in fix in §4.7). Below it: **`0e5f7a3`** (`Restore admin access and update Windows installer`), **`678d8b3`**, **`fecbed0`**, **`cf32ebb`** (§4.6), **`761927b`**. The commit that carries this text is the one containing it: `git log -1 -- HANDOVER.md` is authoritative for it, because the document is committed together with the work it describes. |
-| This phase | **The rejected Windows installer was replaced with a real desktop application** (§4.8): `desktop/` (Electron shell), a graceful-shutdown contract in `server/src/index.ts`, a rebuilt icon, new packaging scripts, version **0.2.0** and a new installer (§8). `packaging/windows/launcher/` and `packaging/windows/installer.nsi`'s predecessor are gone. |
+| This phase | **The rejected Windows installer was replaced with a real desktop application** (§4.8): `desktop/` (Electron shell), a graceful-shutdown contract in `server/src/index.ts`, a rebuilt icon, new packaging scripts, version **0.2.0** and a new installer (§8). `packaging/windows/launcher/` and `packaging/windows/installer.nsi`'s predecessor are gone. The application code of this phase is **`8d4c734`** (`Migrate Windows launcher to Electron desktop shell`); everything after it on this branch is documentation, `.gitignore` and the rebuilt artifact. |
 | `main` | `7afc891` *Add initial Neverdark Gateway App README* — **README only, no application code** |
 | Consolidation status | Pull requests **#1** (`repository-audit` → `main`) and **#2** (`1-admin-login-failure-…` → `main`) are **open and unmerged**, as the owner instructed. This branch sits on #2's tip, so its diff against `main` includes both PRs' content. Nothing was merged, force-pushed, tagged or released. |
 | Unpushed changes | None: the working tree is clean and this phase's commits are pushed to `origin/1-windows-app-packaging-a6a1d89e86`. |
-| Delivery | One artifact exists: `releases/windows/Neverdark-Gateway-Setup-0.2.0.exe`, the **desktop application** installer built in this phase (§8). The rejected 0.1.0 console-launcher installer was deleted from the branch so it cannot be downloaded by mistake; it remains in git history. No release or tag was published. |
+| Delivery | One artifact was built in this phase: `releases/windows/Neverdark-Gateway-Setup-0.2.0.exe`, the **desktop application** installer — **139,658,271 bytes**, SHA-256 `d2bc1631…07fe51` (§8). It is **not committed**: an Electron installer is larger than GitHub's 100 MB per-file limit, so the binary exists only as a build product. The rejected 0.1.0 console-launcher installer was deleted from the branch so it cannot be downloaded by mistake; it remains in git history. No release or tag was published. |
 
 This document is committed on top of the application commit above, so the SHA of the document commit differs from it;
 `git log -1 -- HANDOVER.md` shows the newest handover commit, and the application state it describes is `761927b` plus any
@@ -117,7 +117,14 @@ web/src                 React 18 + Vite + Tailwind v4 SPA
   components/           design system (ui.tsx), shell, charts
   pages/                Overview, Playground, Providers, Routes, Requests, Keys, MCP, Clients, Settings
   lib/                  typed API client, formatters, shared types
-server/test/            vitest suites (§6)
+server/test/            vitest suites (§5)
+desktop/                Electron shell (its own npm project, deliberately not a workspace)
+  src/main.js           window, lifecycle, menus, dialogs
+  src/gateway.js        gateway supervisor: port choice, readiness, restart, stop (no Electron imports)
+  src/splash.html       the window shown while the gateway starts
+  test/                 node --test lifecycle suite against a fixture gateway
+packaging/windows/      stage.sh (payload), build-installer.sh, installer.nsi, icon/, install-directory README.txt
+releases/windows/       SHA256SUMS.txt only — the unpacked application and the .exe are build output (gitignored)
 ```
 
 The layering is deliberate: ingress dialects never talk to providers directly, and providers never know about routing.
@@ -363,6 +370,9 @@ packaged; the changes were:
 No mock provider, placeholder data or dead control was added: the installed application starts with no provider, no
 model and no route, and says so.
 
+**Superseded by §4.8:** the Go launcher and the 0.1.0 installer described here were rejected by the owner and replaced by
+the Electron desktop application; that artifact has been deleted from the branch.
+
 ### 4.6 Settings centre, light theme and first-run checklist (`cf32ebb`)
 
 The owner's brief was working functionality before interface work: make Settings a real configuration centre, expose only
@@ -495,14 +505,14 @@ npm run dev        # API :8787, UI :3000
 Run them from the repository root. In the Base44 sandbox the host has no language runtimes — run them inside the app's
 container (`docker compose ... exec -T <service> …`, or the running dev container).
 
-### 5.2 Current results (observed 2026-12-31; re-run on the tip carrying §4.7)
+### 5.2 Current results (observed 2026-12-31; re-run on the tip carrying the desktop application, `8d4c734`)
 
 | Check | Result |
 | --- | --- |
 | `npm ci` | Installed **280 packages** from the lockfile. |
-| `npm test` | **5 files, 51 tests passed** (`clients` 8, `gateway` 20, `settings` 15, `admin-account` 7, `admin-cli-create` 1). The `settings` file boots the real app against a mock upstream and covers defaults, onboarding, validation, connection-test persistence, recording off, retention, session lifetime, revocation, backups, diagnostics, the default key budget and persistence across a restart. |
+| `npm test` | **5 files, 51 tests passed** (`clients` 8, `gateway` 20, `settings` 15, `admin-account` 7, `admin-cli-create` 1) **plus the desktop lifecycle suite, 6 tests passed**. The `settings` file boots the real app against a mock upstream and covers defaults, onboarding, validation, connection-test persistence, recording off, retention, session lifetime, revocation, backups, diagnostics, the default key budget and persistence across a restart. `desktop/test/gateway.test.js` drives the supervisor against a fixture gateway: port choice, readiness, startup failure with the gateway's own output, crash reporting, the stdin shutdown contract and orphan reaping. |
 | `npm run typecheck` | Clean for `server` and `web`. |
-| `npm run build` | Vite v6.4.6, 1615 modules transformed; `dist/index.html` 1.47 kB, CSS 43.03 kB, JS 339.01 kB. |
+| `npm run build` | Vite v6.4.6, 1615 modules transformed; `dist/index.html` 1.47 kB, CSS 43.03 kB, JS 339.00 kB (`index-C3c5pfXe.css`, `index-CDMkrMHz.js`). |
 | CI | None configured — the repository has no GitHub Actions workflows, so nothing runs automatically. The results above are from a manual run. |
 
 ### 5.3 Behavioural checks performed against a running instance
@@ -533,7 +543,9 @@ The build host is Linux and no Windows machine is available, so the **Windows** 
 To get real evidence instead of a build log, the same shell was packaged for Linux by the same electron-builder
 configuration (`--linux dir`, so `app.isPackaged` is true, the asar and `resources/payload` layout are identical and the
 same `main.js`/`gateway.js` run) and driven under Xvfb with the repository's real server bundle, real `web/dist` and a
-real SQLite database. Everything below was observed; nothing is inferred from the code.
+real SQLite database. Everything below was observed; nothing is inferred from the code. The desktop sources exercised are
+those of `8d4c734`, which is also the tree the Windows artifact in §8 was built from; the commits after it are
+documentation and `.gitignore` only, so these observations still describe the delivered shell.
 
 | Check | Result |
 | --- | --- |
@@ -546,8 +558,21 @@ real SQLite database. Everything below was observed; nothing is inferred from th
 | Restart and persistence | Relaunching on the same data directory brought up the same window, now on the **Sign in** screen instead of first-run; `POST /api/auth/login` succeeded for the same account, the provider still reported `hasApiKey: true` with the same hint (the master key still decrypts it) and `retentionDays 30` / `sessionTtlHours 2` were unchanged. |
 | Second launch | Launching the application again while it was running left exactly **one** main process, **one** window and the **same** gateway pid; the second process exited by itself. |
 | Port conflict | With all eleven ports 8787–8797 held by another program, the application did **not** start a gateway and showed its own dialog — a window titled `Neverdark Gateway could not start` (verified by title query; the native dialog is not part of the X11 root capture). This was observed twice, the second time unintentionally. |
-| Installer contents | `7z l` of `releases/windows/Neverdark-Gateway-Setup-0.2.0.exe` lists **115 entries** including `Neverdark Gateway.exe` (GUI subsystem, 251,025,920 bytes), `resources/app.asar`, `resources/payload/node.exe`, `resources/payload/app/server/index.mjs`, `resources/payload/app/web/dist/**`, `resources/payload/app/node_modules/better-sqlite3/build/Release/better_sqlite3.node` and `README.txt`. There is **no** `neverdark-gateway.exe` and no console launcher of any kind. |
-| Regression | `npm test` — server 5 files / 51 tests **plus** the new desktop suite 6/6 — and `npm run typecheck` clean for `server` and `web`. |
+| Installer contents | `7z l` of the final `releases/windows/Neverdark-Gateway-Setup-0.2.0.exe` lists **115 files** (466,597,381 bytes unpacked) including `Neverdark Gateway.exe` (251,025,920 bytes), `resources/app.asar` (25,086 bytes), `resources/payload/node.exe` (87,428,936 bytes), `resources/payload/app/server/index.mjs` (2,155,472 bytes), `resources/payload/app/web/dist/**`, `resources/payload/app/node_modules/better-sqlite3/build/Release/better_sqlite3.node` and `README.txt`. `npx asar list` of `resources/app.asar` shows `/package.json`, `/src/main.js`, `/src/gateway.js` and `/src/splash.html` — the Electron shell itself. There is **no** `neverdark-gateway.exe`, no top-level `node.exe` and no console launcher of any kind. |
+| Packaged UI is current source | The three files extracted from the installer (`index.html`, `index-C3c5pfXe.css`, `index-CDMkrMHz.js`) are **byte-identical** (`cmp`) to a fresh `npm run build -w web` from the branch tip, so the window serves the code in this repository, not a stale bundle. |
+| Regression | `npm test` — server 5 files / 51 tests **plus** the desktop suite 6/6 — and `npm run typecheck` clean for `server` and `web` (§5.2). |
+
+**Re-run after the final Windows build (2026-12-31).** The same shell was packaged again for Linux from this tree (`--linux
+dir`, with a Linux runtime payload: the host `node` and the repository's `better_sqlite3.node`) and driven under Xvfb a
+second time, so the rows above were observed on the code the Windows artifact was built from, not only on an earlier
+package. Observed again: one window titled `Neverdark Gateway` with the gateway's own first-run screen (`/`,
+`/assets/index-CDMkrMHz.js`, `/assets/index-C3c5pfXe.css`, `/api/auth/session` all `200`); `desktop-gateway.pid` holding
+`{"pid":…,"port":8787}`; no `xdg-open`, Chrome or Firefox process anywhere; a second launch exiting by itself with the same
+single main process, one window and the same gateway pid; `SIGTERM` to the shell producing
+`shutting down (stop requested by the desktop application)`, no remaining process, a free port and the pid file gone; a
+relaunch showing the sign-in screen, accepting the account created before, decrypting the stored provider credential
+(`hasApiKey: true`, hint `••••0001`) and keeping `retentionDays 30` / `sessionTtlHours 2`; and, with all eleven ports held by
+another program, a window titled `Neverdark Gateway could not start` with **no** gateway process started.
 
 **Not verified here, and therefore still open (see §6 item 1):** installing on Windows (the NSIS wizard, per-user install,
 Start menu and desktop shortcuts, the components page), SmartScreen/antivirus behaviour, the uninstaller's removal and its
@@ -691,11 +716,14 @@ is the empty one the application initialises itself on first start.
 
 Prioritised. Nothing here is started unless it says so.
 
-1. **Windows acceptance run** — install `releases/windows/Neverdark-Gateway-Setup-0.1.0.exe` on a Windows 10/11 machine and
-   confirm the checks that Wine could not cover (§5.5): the wizard, the Start menu/desktop shortcuts, first-run setup in
-   the browser, a restart, an upgrade over the previous version, and the uninstaller's removal of files, shortcuts and
-   registry entries while keeping `%APPDATA%\Neverdark Gateway` unless asked. Code signing is not configured, so expect a
-   SmartScreen warning.
+1. **Windows acceptance run** — install `Neverdark-Gateway-Setup-0.2.0.exe` (§8; build it with the two scripts if the binary
+   is not at hand) on a Windows 10/11 machine and confirm what Linux could not cover (§5.5): the wizard and per-user
+   install, the Start menu shortcut and the optional desktop one, first-run setup **inside the application window**, the
+   window opening without a console window and without a browser, closing the window ending `node.exe` in Task Manager, a
+   second launch focusing the existing window, a restart keeping the data, an upgrade over an installed 0.1.0 build (its
+   `node.exe`, `neverdark-gateway.exe` and `app\` removed, its data kept), and the uninstaller's removal of files, shortcuts
+   and registry entries while keeping `%APPDATA%\Neverdark Gateway` unless asked. Code signing is not configured, so expect
+   a SmartScreen warning.
 2. **Merge pull request #1** so `main` stops being README-only. It is open and mergeable; it needs the owner's merge, not
    more code.
 3. **Verify the Jael integration for real** — needs the Jael application. Run it against a provisioned key, record the
@@ -716,11 +744,18 @@ Prioritised. Nothing here is started unless it says so.
     and stated in the UI, not a defect.
 11. **Restore is manual by design.** There is no restore control: stop the gateway, copy a backup over `neverdark.db`, start
     again (§3.11). Do not add a button that swaps a live database.
-12. **The Windows installer was rebuilt on 2026-12-31 from `678d8b3`** (§8) and now contains the settings centre, the light
-    theme and the checklist. It has not yet been installed on a real Windows machine (§6 item 1). The artifact is not
-    stale against the branch: the only application change since then is the sign-in form's default username (§4.7), which
-    the next packaging run picks up — rebuild before the acceptance run if that line matters to the check.
-13. **The Base44 preview's database is sandbox-local.** It is created on first start in `data/` (gitignored) and is lost
+12. **The 0.2.0 desktop installer is built but cannot be committed.** At **139,658,271 bytes** it is above GitHub's 100 MB
+    per-file limit, so the binary is a local build product and not part of the branch; `git` leaves it out. The repository
+    carries what reproduces it (scripts, icon, installer script), the build commit and the recorded size and SHA-256 (§8).
+    Two ways to get the file to a tester: build it with `packaging/windows/stage.sh` then
+    `packaging/windows/build-installer.sh`, or upload the built `.exe` to a GitHub **Release**, whose assets allow up to
+    2 GiB each — a release is a publishing step, so it needs the owner. Rebuilding on another machine changes the SHA-256
+    (NSIS output is not byte-reproducible), so re-record it there.
+13. **Build output is no longer tracked.** `releases/windows/win-unpacked/` and `releases/windows/*.exe` are gitignored
+    (§2); commit `8d4c734` had accidentally committed ~200 MB of the unpacked Electron application, which was removed from
+    the tree afterwards. It remains in that commit's history and cannot be removed without rewriting history, which this
+    repository does not do.
+14. **The Base44 preview's database is sandbox-local.** It is created on first start in `data/` (gitignored) and is lost
     when the sandbox is recreated, taking any account created there with it. The durable data location is the installed
     Windows application's `%APPDATA%\Neverdark Gateway\data`; a preview account is a scratch account, not the owner's
     long-term one (§5.8).
@@ -749,6 +784,12 @@ Known defects: none recorded beyond the items above. There is no known failing t
 | Backups, but no restore button | SQLite's online backup API is safe to run against a live database; replacing a live database is not, so restoration stays a documented stop-copy-start procedure. |
 | One theme implementation over semantic tokens, dark by default | Two palettes of the same markup keep the screens honest; a second stylesheet per theme would drift. Existing installations keep the interface they were designed in. |
 | The checklist is derived from stored state | Progress from a visited page would be fabricated evidence. Each step cites what the gateway has actually stored, and an already-configured gateway shows its steps ticked. |
+| The Windows application is an Electron desktop shell, not a launcher that opens a browser | The rejected 0.1.0 build was a console program: the terminal *was* the application and closing it killed the gateway. A window is what a desktop application is. Electron was the only candidate that could be built from this Linux host without a second native toolchain and without a runtime the user must install separately (§4.8). |
+| The shell owns the gateway's lifecycle; the gateway stays a child process | One gateway code path serves both the browser and the desktop application. The shell picks the port, waits for `/api/health`, restarts after a crash and stops it on close, so the window never shows an interface against a dead gateway. |
+| The stdin shutdown contract is opt-in (`NDG_SHUTDOWN_ON_STDIN=1`) | `npm start` and `npm run dev` behave exactly as before. The closing pipe is also what stops the gateway if the shell dies, which is what makes an orphan impossible without an HTTP shutdown endpoint. |
+| Per-user install, data outside the install directory, uninstall keeps data by default | The operator's database, master key, providers, keys and history must survive upgrades and uninstallation. A per-user install needs no administrator rights and matches where the 0.1.0 build installed. |
+| The installer is built with `makensis`, not electron-builder's NSIS target | electron-builder's NSIS target needs Wine on Linux to generate its uninstaller; `makensis` produces the per-user installer natively, and its script is readable in `packaging/windows/installer.nsi`. |
+| Build output is not versioned | The unpacked application (~450 MB) and the installer (~133 MB) are products of the scripts, not sources. The repository keeps the scripts, the installer script and the recorded size and SHA-256; committing the output bloated one commit by ~200 MB before it was removed (§6 item 13). |
 
 Constraints that must not be reversed: the no-fabrication rule, metadata-only logging, encrypted credentials with masked
 hints only, client-neutral request path, unknown-price handling, and the single-administrator model.
@@ -759,53 +800,38 @@ hints only, client-neutral request path, unknown-price handling, and the single-
 
 | Item | Value |
 | --- | --- |
-| Version | `0.1.0` (`package.json`, both workspaces) |
-| Milestone | Windows acceptance build of the consolidated gateway (backend + built UI + bundled runtime + installer) |
-| Branch | `repository-audit` |
-| Build commit SHA | `678d8b3132029a5ff18fd6567e67242f704db1ce` (`678d8b3`) on `repository-audit` — the branch tip on 2026-12-31 when this artifact was rebuilt; it contains the settings centre, themes, onboarding and Windows packaging |
-| Artifact | `releases/windows/Neverdark-Gateway-Setup-0.1.0.exe` |
-| Artifact size | 25,470,852 bytes (24.3 MiB) |
-| SHA-256 | `be90b40f1c419e0ba5e1be6475d4f9ec1ed9af0504944390dccebaaad5a33a4e` |
-| Direct download | <https://raw.githubusercontent.com/osteltv/neverdark-gateway/repository-audit/releases/windows/Neverdark-Gateway-Setup-0.1.0.exe> — public repository, no sign-in, serves the committed file as `application/octet-stream`. The same file is browsable at <https://github.com/osteltv/neverdark-gateway/blob/repository-audit/releases/windows/Neverdark-Gateway-Setup-0.1.0.exe> and its checksum is `releases/windows/SHA256SUMS.txt`. |
-| Contents | Bundled Node 22.24.0 (`node.exe`), launcher (`neverdark-gateway.exe`), server bundle (`app/server/index.mjs`), built UI (`app/web/dist` with `index-C3c5pfXe.css` and `index-DTZxRYFm.js`), Windows `better-sqlite3` binary and its two runtime packages, `icon.ico`, `README.txt`, `Uninstall.exe` — 45 entries listed by `7z l` |
-| Install location | `%LOCALAPPDATA%\Programs\Neverdark Gateway` (per-user, no administrator rights) |
-| Data location | `%APPDATA%\Neverdark Gateway\data` — kept across restarts, upgrades and uninstallation unless the user answers Yes |
-| Build inputs | Web UI built from this branch (`vite v6.4.6`, 1615 modules), server bundled with esbuild from `server/src/index.ts`, `better-sqlite3` 11.10.0 win32-x64 prebuild for Node ABI 127 |
-| Verified here | §5.2 (`npm test` 5 files / 51 tests, `npm run typecheck` clean, `npm run build`), installer contents and checksum, the extracted payload served and driven on Linux, and the same payload running on the real Windows binaries under Wine 10.0 (launcher, `node.exe`, `better_sqlite3.node`, first-run setup, login, settings, provider sync/test, route, key, completion, restart persistence) — see below |
-| Not verified here | The NSIS wizard, Start menu/desktop shortcuts, SmartScreen/antivirus behaviour, the uninstaller's removal and data question, a real Windows kernel, and any live provider call — see §5.5 and §6 item 1 |
-| Delivery location | GitHub branch `repository-audit` and pull request #1; nothing was merged into `main` and no release or tag was created |
-| Later commits | The only application change after this artifact was built is the sign-in form's default username (§4.7), which does not affect the settings centre, themes or onboarding this artifact carries. Rebuild it if server, web or packaging code changes (§9 item 4) and update the size and SHA-256 above. |
+| Version | `0.2.0` (`package.json`, both workspaces, `desktop/package.json` and the installer) |
+| Milestone | Windows **desktop application** build: Electron shell + bundled gateway (server bundle, built UI, Windows Node runtime, Windows `better-sqlite3`) + per-user installer |
+| Branch | `1-windows-app-packaging-a6a1d89e86` |
+| Build commit SHA | `8d4c7348d5` (`8d4c734`, `Migrate Windows launcher to Electron desktop shell`) — the working tree carried no source changes when the artifact was built; everything after it on the branch is documentation and `.gitignore` |
+| Artifact | `releases/windows/Neverdark-Gateway-Setup-0.2.0.exe` |
+| Artifact size | **139,658,271 bytes** (133.2 MiB) |
+| SHA-256 | `d2bc1631c2c7c9d83610c4832f1d14b52dacb605ab70ed39cc9fa4347d07fe51` |
+| Checksum file | `releases/windows/SHA256SUMS.txt` (tracked, one line, matches the file above — verified with `sha256sum -c`) |
+| Direct download | **None.** The installer is above GitHub's 100 MB per-file limit, so it cannot be committed and no raw URL serves it. Reproduce it with `packaging/windows/stage.sh` then `packaging/windows/build-installer.sh` (the output directory defaults to `releases/windows`), or upload a built copy to a GitHub Release, whose assets allow up to 2 GiB each. |
+| Contents | **115 files**, 466,597,381 bytes unpacked: `Neverdark Gateway.exe` (251,025,920 bytes, the Electron shell), `resources/app.asar` (25,086 bytes — `/src/main.js`, `/src/gateway.js`, `/src/splash.html`, `/package.json`), `resources/payload/node.exe` (87,428,936 bytes, Node 22.24.0 win-x64), `resources/payload/app/server/index.mjs` (2,155,472 bytes, esbuild bundle), `resources/payload/app/web/dist/{index.html,assets/index-C3c5pfXe.css,assets/index-CDMkrMHz.js}`, `resources/payload/app/node_modules/better-sqlite3/build/Release/better_sqlite3.node` (1,721,344 bytes) with `bindings` and `file-uri-to-path`, `README.txt`, `Uninstall.exe` and Electron's own runtime files. No `neverdark-gateway.exe`, no top-level `node.exe` and no console launcher. |
+| Install location | `%LOCALAPPDATA%\Programs\Neverdark Gateway` (per-user, no administrator rights). The installer removes the 0.1.0 launcher's leftover `node.exe`, `neverdark-gateway.exe`, `icon.ico`, `README.txt` and `app\` from that directory first. |
+| Data location | `%APPDATA%\Neverdark Gateway\data` — database, master key and settings, kept across restarts, upgrades and uninstallation unless the user answers Yes. Gateway output is appended to `%APPDATA%\Neverdark Gateway\logs\gateway.log` (rotated at 2 MB). |
+| Build inputs | Web UI built from this branch (`vite v6.4.6`, 1615 modules); server bundled with esbuild from `server/src/index.ts`; Node 22.24.0 win-x64 `node.exe`; `better-sqlite3` 11.10.0 win32-x64 prebuild for Node ABI 127; Electron 45.8.3 and electron-builder 26.18.0 (`--win dir`); `makensis` compiling `packaging/windows/installer.nsi` with `desktop/build-resources/icon.ico` |
+| Verified here | `npm test` — server 5 files / 51 tests **plus** the desktop suite 6/6 — and `npm run typecheck` clean (§5.2); the packaged UI byte-identical to a fresh build (§5.5); the installer's contents, its checksum and the absence of the console launcher (§5.5); the desktop lifecycle on a Linux package of the same shell under Xvfb — window identity, first run, sign-in, closing with no orphan, second launch, port conflict, restart persistence (§5.5) |
+| Not verified here | Installing and running on Windows: the NSIS wizard, per-user install, shortcuts, SmartScreen/antivirus behaviour, the uninstaller's removal and data question, an upgrade over an installed 0.1.0 build, Chromium's rendering/GPU behaviour on a real Windows kernel, and the Windows `node.exe` + `better_sqlite3.node` pair under the shell — see §5.5 and §6 item 1. No live provider call was made from the packaged build. |
+| Delivery location | GitHub branch `1-windows-app-packaging-a6a1d89e86` and its pull request; nothing was merged into `main` and no release or tag was created. The binary itself is not in the repository (§6 item 12). |
 
-**Re-verification of the artifact (2026-12-31, this phase).** The committed file was hashed in the checkout —
-**25,470,852 bytes**, SHA-256 `be90b40f1c419e0ba5e1be6475d4f9ec1ed9af0504944390dccebaaad5a33a4e`, identical to
-`releases/windows/SHA256SUMS.txt`. The public raw URL above was downloaded anonymously: `200`, the same length, the same
-SHA-256, and `cmp` reported it **byte-identical** to the committed file. `7z l` lists it as an NSIS-3 Unicode installer with
-**45 entries**, including `node.exe`, `neverdark-gateway.exe`, `app/server/index.mjs`, `app/web/dist/index.html`,
-`app/web/dist/assets/index-C3c5pfXe.css`, `app/web/dist/assets/index-DTZxRYFm.js`,
-`app/node_modules/better-sqlite3/build/Release/better_sqlite3.node`, `icon.ico`, `README.txt` and `Uninstall.exe`. Building
-`web` from the branch tip produces assets **byte-identical** to the ones inside the installer (`cmp` on all three files), so
-the packaged UI is exactly the source that carries the settings centre, the Light/Dark/System themes and the onboarding
-checklist.
+**How the artifact was checked (2026-12-31, this phase).** `sha256sum -c releases/windows/SHA256SUMS.txt` matched;
+`7z l` lists it as an NSIS-3 Unicode installer with **115 files** (466,597,381 bytes unpacked) and no console launcher;
+`npx asar list` of `resources/app.asar` shows the shell's four files; and the three UI files extracted from the installer
+are **byte-identical** (`cmp`) to a fresh `npm run build -w web` from the branch tip, so the window serves this repository's
+code rather than a stale bundle.
 
-**Checks run against this artifact (2026-12-31).** `npm test` (5 files, 51 tests), `npm run typecheck` (clean for `server`
-and `web`) and `npm run build` (vite v6.4.6, 1615 modules, `dist/index.html` 1.47 kB, CSS 43.03 kB, JS 339.01 kB) passed on
-`678d8b3` before packaging. `stage.sh` and `build-installer.sh` produced the installer above; `sha256sum -c` matched
-`SHA256SUMS.txt`. `7z l` listed `node.exe`, `neverdark-gateway.exe`, `icon.ico`, `README.txt`, `Uninstall.exe`,
-`app/server/index.mjs`, `app/web/dist/{index.html,assets/*}`, `app/node_modules/better-sqlite3/build/Release/better_sqlite3.node`,
-`bindings` and `file-uri-to-path`. The payload extracted from the installer was run twice in throwaway environments:
+**Why the binary is not committed.** Electron's runtime is ~250 MB and the payload ~88 MB, so the installer is 133 MB —
+above GitHub's 100 MB per-file limit. `git` cannot accept it, and the platform leaves it out of the commit. The branch
+therefore carries the scripts, the installer script, the icon, the checksum record and the build commit, and the artifact is
+reproduced with the two commands above. NSIS output is not byte-reproducible, so a rebuild elsewhere produces a different
+SHA-256; record the new numbers here when that happens.
 
-- **On Linux** (bundled server + built UI with a throwaway `NDG_DATA_DIR`): first-run setup, login, settings save/read,
-  provider creation and model sync against a mock upstream, connection test, route, client key, a `200` completion,
-  checklist `6/6`, and a real process restart keeping credentials, settings, provider credential decryption and a
-  completion.
-- **Under Wine 10.0** (the payload's real Windows `node.exe`, launcher and `better_sqlite3.node`, isolated Wine prefix):
-  the launcher resolved its directory, created `%APPDATA%\Neverdark Gateway\data`, bound `127.0.0.1:8787`, printed "Ready",
-  and served `/api/health`, the UI and `setupRequired: true` on a fresh data directory; first-run setup, login, settings,
-  provider sync/test, route, key and completion all passed; killing and relaunching the launcher kept the credentials,
-  settings, provider credential and checklist. The NSIS installer itself was not executed (the installer stub is 32-bit;
-  only the extracted payload was exercised).
-
-Not verified: the wizard, shortcuts, SmartScreen/antivirus, the uninstaller and any live provider API.
+**Re-verification of an earlier artifact is not carried over.** The 0.1.0 numbers recorded in the previous version of this
+section (25,470,852 bytes, SHA-256 `be90b40f…`) described the rejected console launcher and its file has been deleted from
+the branch. They are not evidence for this artifact and must not be quoted as such.
 
 Do not claim a release or a Windows-verified installation until the acceptance run in §6 item 1 has been performed and
 recorded here. The artifact above exists and was exercised as described; that is not the same as a tested Windows
@@ -815,21 +841,26 @@ installation.
 
 ## 9. Next developer instructions
 
-**Exact starting point:** branch `repository-audit` at the commit containing this text — `git log -1 -- HANDOVER.md` —
-above `0e5f7a3` and `678d8b3`, with pull request #1 open against `main`. Read §4.7 and §5.8 before touching
-`server/src/admin/auth.ts` or `web/src/pages/Auth.tsx`: the sign-in cause is established there, and the sign-in form must
-never pre-fill a username.
+**Exact starting point:** branch `1-windows-app-packaging-a6a1d89e86` at the commit containing this text —
+`git log -1 -- HANDOVER.md` — above `8d4c734` (the desktop application), which sits on `2802599` from pull request #2.
+Pull requests **#1** and **#2** are still open against `main`, and this branch's own pull request carries the desktop work.
+Read §4.8 and §5.5 before changing anything under `desktop/`, and §4.7 / §5.8 before touching `server/src/admin/auth.ts` or
+`web/src/pages/Auth.tsx`: the sign-in cause is established there, and the sign-in form must never pre-fill a username.
 
-1. `npm install && npm test && npm run typecheck` — confirm 51 tests pass and typecheck is clean before changing anything.
-   If the counts differ, the branch has moved; trust the run, not this table.
-2. Confirm the branch tip and that PR #1 is still the consolidation path.
-3. **Immediate next task:** the owner's Windows acceptance run (§6 item 1). After that, the highest-value unstarted work is
-   a CI workflow (item 4) and a browser harness for the settings centre (item 9); merging PR #1 (item 2) and the Jael
-   verification (item 3) need the owner and the Jael application respectively. Before touching the settings screen, read
-   §3.9 and `server/src/settings.ts` — a control without an effect is a defect here.
-4. Repackaging after a code change: `packaging/windows/stage.sh`, copy `/tmp/ndg-win-stage` out of the container, then
-   `packaging/windows/build-installer.sh`. Record the new size and SHA-256 in §8 — the old numbers are stale the moment the
-   artifact changes.
+1. `npm install && npm test && npm run typecheck` — confirm 51 server tests **plus 6 desktop lifecycle tests** pass and
+   typecheck is clean before changing anything. If the counts differ, the branch has moved; trust the run, not this table.
+2. Confirm the branch tip, that PR #1 is still the consolidation path, and whether this branch's pull request is open.
+3. **Immediate next task:** the owner's Windows acceptance run (§6 item 1), which needs a Windows machine and the installer
+   from §8. After that, the highest-value unstarted work is a CI workflow (item 4) and a browser harness for the settings
+   centre (item 9); merging PR #1 (item 2) and the Jael verification (item 3) need the owner and the Jael application
+   respectively. Before touching the settings screen, read §3.9 and `server/src/settings.ts` — a control without an effect is
+   a defect here.
+4. Repackaging after a code change: `packaging/windows/stage.sh` (writes `desktop/payload`, gitignored), then
+   `packaging/windows/build-installer.sh` (assembles the application and compiles the installer into `releases/windows`,
+   writing `SHA256SUMS.txt`). Both run in this dev container; the `makensis` step LZMA-compresses 466 MB and takes roughly a
+   quarter of an hour. Record the new size and SHA-256 in §8 — the old numbers are stale the moment the artifact changes,
+   and a rebuild elsewhere produces a different hash. Neither the unpacked application nor the installer is committed
+   (`.gitignore`, §6 item 13).
 5. Before touching the cost path, read `server/src/gateway/auth.ts`, `server/src/pricing.ts`,
    `server/src/providers/index.ts` and `AGENTS.md`; the unknown-price rule is a constraint, not a preference.
 6. Before touching clients, read `server/src/clients/registry.ts`, `server/src/admin/clients.ts` and
@@ -879,10 +910,13 @@ Rules:
 | Administrator account and CLI | `server/src/admin/auth.ts`, `server/src/scripts/admin.ts` |
 | UI design system | `web/src/components/ui.tsx` |
 | App shell, sidebar width persistence | `web/src/components/Shell.tsx` |
-| Windows packaging scripts | `packaging/windows/stage.sh`, `packaging/windows/build-installer.sh` |
-| Windows launcher (Go) | `packaging/windows/launcher/main.go` |
-| Installer script and icon generator | `packaging/windows/installer.nsi`, `packaging/windows/icon/main.go` |
-| Built installer and checksum | `releases/windows/` |
+| Windows packaging scripts | `packaging/windows/stage.sh` (payload), `packaging/windows/build-installer.sh` (application + installer) |
+| Desktop shell: window, lifecycle, menus | `desktop/src/main.js`, `desktop/src/splash.html` |
+| Gateway supervisor: port, readiness, restart, stop | `desktop/src/gateway.js` |
+| Desktop lifecycle tests | `desktop/test/gateway.test.js`, `desktop/test/fixtures/fake-gateway.js` |
+| Graceful shutdown contract (opt-in) | `server/src/index.ts` (`NDG_SHUTDOWN_ON_STDIN`) |
+| Installer script, icon and icon generator | `packaging/windows/installer.nsi`, `desktop/build-resources/icon.ico`, `packaging/windows/icon/main.go` |
+| Installer checksum (the `.exe` is not committed) | `releases/windows/SHA256SUMS.txt`, §8 |
 | Operator settings (read, validate, write) | `server/src/settings.ts` |
 | Request-history retention sweep | `server/src/retention.ts` |
 | SQLite online backups | `server/src/backups.ts` |
