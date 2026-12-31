@@ -46,6 +46,17 @@ The API is run with `tsx` (no watch by default in `npm start`; `npm run dev` use
 preview proxy reaches the dev server through a host name that changes between environments. With the flag unset, Vite's
 default host checking applies unchanged.
 
+## The administrator account
+
+There is exactly one administrator and it is never seeded — a fresh `NDG_DATA_DIR` has no `admins` row, so the UI renders
+`Create your administrator account` and `POST /api/auth/setup` claims it. Never add default credentials, a demo login or a
+seeded hash; if you need a signed-in session for a check, create one through the setup form against a throwaway
+`NDG_DATA_DIR` and leave the real one unclaimed.
+
+Recovery lives outside HTTP: `npm run admin:reset -w server` (`server/src/scripts/admin.ts`) creates the account or
+replaces its credentials and deletes every session. `setAdministrator()` in `server/src/admin/auth.ts` is the single write
+path used by setup, the CLI and password rotation, so policy changes belong there.
+
 ## Testing
 
 ```bash

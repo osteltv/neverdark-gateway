@@ -93,7 +93,7 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
           </h2>
           <p className="mt-1.5 text-[13px] leading-relaxed text-slate-500">
             {setupRequired
-              ? 'This gateway has no administrator yet. The account is stored locally with a scrypt-hashed password.'
+              ? 'This gateway has no administrator yet. The username and password you enter here are the ones you sign in with from now on — there are no default credentials.'
               : 'Use the administrator credentials you created on this gateway.'}
           </p>
 
@@ -137,6 +137,27 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
               {!busy ? <ArrowRight className="h-4 w-4" /> : null}
             </Button>
           </form>
+
+          {setupRequired ? null : (
+            <details className="mt-6 rounded-xl border border-line bg-panel/60 px-3.5 py-3">
+              <summary className="cursor-pointer text-[12px] font-medium text-slate-300">
+                Lost the administrator password?
+              </summary>
+              <div className="mt-2.5 space-y-2 text-[11.5px] leading-relaxed text-slate-500">
+                <p>
+                  This gateway has one administrator account and no password-reset email. Recover it from a shell on the
+                  host that runs the gateway:
+                </p>
+                <code className="block overflow-x-auto rounded-lg border border-line bg-void px-2.5 py-2 font-mono text-[11px] text-ember-300">
+                  npm run admin:reset -w server
+                </code>
+                <p>
+                  It prompts for a new password and signs out every active session. The same command creates the account
+                  if none exists.
+                </p>
+              </div>
+            </details>
+          )}
 
           <div className="mt-6 flex items-start gap-2 rounded-xl border border-line bg-panel/60 px-3.5 py-3">
             <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />

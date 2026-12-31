@@ -100,7 +100,30 @@ npm install
 npm run dev
 ```
 
-Then open <http://localhost:3000> and create the administrator account on first launch.
+Then open <http://localhost:3000>.
+
+### First-run setup and password recovery
+
+There are no default, demo or seeded credentials — the gateway ships with no administrator at all.
+
+1. Open the UI. While no administrator exists, the page shows **Create your administrator account** instead of a sign-in
+   form.
+2. Choose a username (3+ characters) and a password (10+ characters). Submitting the form creates the single
+   administrator row in `data/neverdark.db` (scrypt hash), signs you in and opens the dashboard.
+3. From then on the same page is a sign-in form. The first visitor to a fresh instance claims the account, so start the
+   gateway before exposing it to a network you do not control.
+
+Forgot the password, or inherited a database whose password you do not have? Reset it from a shell on the host that runs
+the gateway — shell access is the only proof of ownership this local-first tool accepts, and no HTTP endpoint can reset
+the account:
+
+```bash
+npm run admin:reset -w server                          # prompts for username and password (input is not echoed)
+npm run admin:reset -w server -- --username admin      # keep the username, set a new password
+```
+
+The command creates the administrator if none exists, otherwise replaces its credentials and deletes every session, so
+old cookies stop working. It is safe to run while the gateway is up.
 
 ```bash
 # Production-style single process: build the UI, then serve everything from one port
@@ -113,6 +136,7 @@ Other commands:
 ```bash
 npm test          # vitest: unit + full end-to-end suite against a mock upstream
 npm run typecheck # tsc for server and web
+npm run admin:reset -w server   # create or reset the administrator account
 ```
 
 ### Configuration
@@ -156,6 +180,7 @@ server/src
     auth.ts             Gateway key authentication, budget enforcement, request logging
     abort.ts            Client-disconnect cancellation
   admin/                Admin API: auth, providers, observability, playground, MCP, system
+  scripts/admin.ts      Operator CLI: create or reset the administrator account
   mcp.ts                MCP Streamable HTTP client (initialize + tools/list)
 
 web/src

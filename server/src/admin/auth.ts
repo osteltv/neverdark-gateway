@@ -30,6 +30,38 @@ function parseCookies(request: FastifyRequest): Record<string, string> {
   return result;
 }
 
+export const MIN_USERNAME_LENGTH = 3;
+export const MIN_PASSWORD_LENGTH = 10;
+
+/** Shared credential policy for the setup endpoint and the operator CLI. */
+export function validateCredentials(username: string, password: string): string | null {
+  if (username.length < MIN_USERNAME_LENGTH) return `Username must be at least ${MIN_USERNAME_LENGTH} characters.`;
+  if (password.length < MIN_PASSWORD_LENGTH) return `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
+  return null;
+}
+
+/**
+ * Create the administrator account, or replace its credentials if one already
+ * exists. Used by first-run setup, the operator CLI and password rotation; every
+ * existing session is invalidated so old cookies stop working immediately.
+ */
+export function setAdministrator(username: string, password: string): { created: boolean } {
+  const existing = db.prepare('SELECT * FROM admins LIMIT 1').get() as AdminRow | undefined;
+  const hash = hashPassword(password);
+  if (existing) {
+    db.prepare('UPDATE admins SET username = ?, password_hash = ? WHERE id = ?').run(username, hash, existing.id);
+  } else {
+    db.prepare('INSERT INTO admins (id, username, password_hash, created_at) VALUES (?, ?, ?, ?)').run(
+      id('adm'),
+      username,
+      hash,
+      nowMs(),
+    );
+  }
+  db.prepare('DELETE FROM sessions').run();
+  return { created: !existing };
+}
+
 export function adminExists(): boolean {
   const row = db.prepare('SELECT COUNT(*) AS count FROM admins').get() as { count: number };
   return row.count > 0;
@@ -119,14 +151,9 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
     const body = (request.body ?? {}) as { username?: string; password?: string };
     const username = (body.username ?? '').trim();
     const password = body.password ?? '';
-    if (username.length < 3) return reply.code(400).send({ error: { message: 'Username must be at least 3 characters.' } });
-    if (password.length < 10) return reply.code(400).send({ error: { message: 'Password must be at least 10 characters.' } });
-    db.prepare('INSERT INTO admins (id, username, password_hash, created_at) VALUES (?, ?, ?, ?)').run(
-      id('adm'),
-      username,
-      hashPassword(password),
-      nowMs(),
-    );
+    const invalid = validateCredentials(username, password);
+    if (invalid) return reply.code(400).send({ error: { message: invalid } });
+    setAdministrator(username, password);
     const csrf = issueSession(reply);
     return reply.send({ ok: true, username, csrfToken: csrf });
   });
@@ -165,8 +192,8 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
     if (!verifyPassword(body.currentPassword ?? '', admin.password_hash)) {
       return reply.code(401).send({ error: { message: 'Current password is incorrect.' } });
     }
-    if ((body.newPassword ?? '').length < 10) {
-      return reply.code(400).send({ error: { message: 'New password must be at least 10 characters.' } });
+    if ((body.newPassword ?? '').length < MIN_PASSWORD_LENGTH) {
+      return reply.code(400).send({ error: { message: `New password must be at least ${MIN_PASSWORD_LENGTH} characters.` } });
     }
     db.prepare('UPDATE admins SET password_hash = ? WHERE id = ?').run(hashPassword(body.newPassword!), admin.id);
     db.prepare('DELETE FROM sessions').run();
