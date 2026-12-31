@@ -18,6 +18,7 @@
     "gateway": "node src/cli/main.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"test/*.test.ts\"",
+    "test:e2e": "node --test --test-concurrency=1 \"test/e2e/*.test.ts\"",
     "build:ui": "vite build ui",
     "build:core": "node scripts/build.mjs",
     "build": "npm run build:ui && npm run build:core",

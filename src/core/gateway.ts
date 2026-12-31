@@ -22,6 +22,8 @@ export class Gateway {
   toolExtras = new Map<string, unknown>();
   /** Set once the server is listening. */
   url = '';
+  /** The address actually bound, which an environment or CLI override can change. */
+  boundHost = '';
   started = Date.now();
   #internal = new Map<string, Token>();
 

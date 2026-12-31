@@ -4,33 +4,41 @@ Read this first, and check it against the repository before continuing.
 
 ## Current state (2026-12-31)
 
-- **Objective:** local-first AI gateway and Windows desktop app (product mandate from the owner). Two standing rules:
-  1. **No mock logos or mock data** in the product: show only real state, "Unknown" for unknown values, designed empty states, no dead controls, official logos (with recorded source) or plain text, no Neverdark logo until the owner supplies one, test doubles only in tests, and a build check that keeps fixtures out of production.
-  2. **Keep this file current** after every meaningful step.
-- **Branch:** `initialize-development-environment` (from `main` at `7afc891`, which held only `README.md`). Do not push to `main` without the owner's approval.
-- **Latest commit:** see `git log -1`; the platform commits this branch.
-- **Process note:** this file was added after the first core sources were written, because the handover rule arrived mid-session.
+MVP 0.1.0 is built and passes its tests on Linux. It is **not** production-ready: nothing has run on real Windows and no cloud provider has been called.
 
-### Completed (written, NOT yet type-checked or tested)
-- Protocol codecs: `src/core/protocols/` (Chat Completions, Responses, Anthropic Messages, SSE).
-- Config (versioned, validated, migration hook), encrypted vault, redaction, SQLite storage, provider presets and discovery, routing with circuit breaker, inference pipeline, MCP client hub and MCP server.
+- **Objective:** local-first AI gateway and Windows desktop app. Standing rules from the owner:
+  1. No mock logos or mock data: show only real state ("Unknown" otherwise), designed empty states, no dead controls, official logos with recorded source or plain text, no Neverdark logo until supplied, test doubles only in tests, build check against fixtures.
+  2. Keep this file current after every meaningful step.
+  3. No pushes to `main`, releases, paid services or production changes without approval.
+- **Branch:** `initialize-development-environment` (from `main` at `7afc891`, which held only `README.md`). Latest commit: `git log -1` (the platform commits this branch).
 
-### In progress
-- Audit of the new code against the no-mock-data rule.
+### Completed
+Gateway core, admin API, CLI, stdio bridge, agent wiring, React UI, Electron shell, build verification, Windows installer build, docs (`docs/`). Verification results: [docs/testing.md](docs/testing.md). Feature status: [docs/requirements.md](docs/requirements.md).
+
+### Broken or not working
+- Silent install of the setup exe timed out under Wine (cause unknown; the unpacked app works there). Needs a real Windows test.
+- Node prints an "SQLite is experimental" warning on CLI commands.
 
 ### Next steps
-1. HTTP server and admin API, agent wiring, CLI.
-2. Tests (mock providers under `test/` only), then real checks: Ollama with a small local model, real Claude Code and Codex CLIs.
-3. Desktop UI (React), Electron shell, Windows installer, build check for fixtures, docs.
+1. Windows: install/upgrade/uninstall, DPAPI, Claude Desktop inside the real app.
+2. Cloud providers with the owner's keys; then real agents against real models.
+3. Grok Build and Antigravity live tests.
+4. Official provider/agent logos after a terms review.
+5. Start-with-Windows and tray, auto-update, OpenTelemetry, MCP resources/prompts and OAuth.
 
-### Blocked / needed from the owner
-- **"Jael":** no public product, docs or config format could be found (searched web, npm, PyPI, GitHub). Need the vendor link or install command and where its config lives.
-- **Neverdark logo:** not supplied; the app uses the text name.
-- **Cloud provider verification:** needs the owner's API keys (and any usage costs need approval).
-- **Windows installation testing:** no Windows machine in the development sandbox.
+### Needed from the owner
+- **Jael:** no public product, docs or config format found (web, npm, PyPI, GitHub). Vendor link or install command and config location.
+- **Neverdark logo / app icon.**
+- **API keys** for cloud providers (usage costs need approval); optionally a code-signing certificate (paid).
+- A Windows machine test, or approval for CI with a Windows runner.
 
-## Verified
-Nothing yet. No code has been run.
+## Mock-data audit (2026-12-31)
+Found and fixed in code written this session (the repository had no code before):
+- `src/core/storage/db.ts` usage totals returned 0 tokens/cost with no data → now `null` ("Unknown").
+- `src/core/routing/health.ts` listed never-contacted models as healthy → omitted.
+- `src/core/protocols/chat.ts`, `responses.ts` reported zero usage when a provider sent none → omitted.
+- `src/core/providers/presets.ts` "custom" preset had an invented URL → empty, user must enter it.
+Known limit: the Anthropic response shape requires numeric usage, so missing counts appear as 0 to Anthropic clients (the gateway log still records them as unknown).
 
 ## Research facts that shape the design (2026-12-31)
 - Claude Desktop: local MCP is stdio only (`claude_desktop_config.json`); MSIX installs may read a virtualised path under `%LOCALAPPDATA%` (anthropics/claude-code#26073). Models can use a gateway via "third-party inference" mode, loopback HTTP allowed, `POST /v1/messages` required (claude.com/docs/third-party/claude-desktop/gateway).
@@ -50,5 +58,17 @@ Nothing yet. No code has been run.
 `src/core` gateway, `src/cli` CLI, `src/desktop` Electron, `ui` React app, `test` tests, `scripts` build, `docs` documentation.
 
 ## Run, build, test
-Needs Node ≥ 22.18. `npm ci`, `npm run typecheck`, `npm test`, `npm run build`.
-In the development sandbox there is no host Node; use a `node:22` container with the repository mounted.
+Needs Node ≥ 22.18. `npm ci`, `npm run typecheck`, `npm test`, `npm run test:e2e`, `npm run build`, `npm run dist:win`.
+UI type check: `npx tsc --noEmit --ignoreConfig --jsx react-jsx --module esnext --moduleResolution bundler --allowImportingTsExtensions --strict --noImplicitAny false --skipLibCheck --target es2023 --lib es2023,dom,dom.iterable --types vite/client ui/src/main.tsx`
+
+### Development sandbox
+No host Node. Containers used (recreate if gone):
+```
+docker run -d --name ndev -v /app:/app -v nd_modules:/app/node_modules -w /app -p 3000:3000 node:22 sleep infinity
+docker network create ndnet; docker network connect ndnet ndev
+docker run -d --name ndollama --network ndnet -v nd_ollama:/root/.ollama ollama/ollama
+docker exec -d -e NEVERDARK_HOME=/tmp/preview -e NEVERDARK_HOST=0.0.0.0 -e NEVERDARK_ALLOWED_HOSTS=".$BASE44_SANDBOX_HOST_DOMAIN,3000-$BASE44_PUBLIC_HOST_SUFFIX" ndev node /app/dist/cli.js start --port 3000
+docker exec -e NEVERDARK_HOME=/tmp/preview ndev node /app/dist/cli.js dashboard   # sign-in code
+```
+Windows installer: run `npm run build`, then `npx electron-builder --win --x64 --publish never` in `electronuserland/builder:wine`.
+The two `NEVERDARK_*` overrides exist only for the sandbox preview; unset, the gateway listens on loopback with loopback hosts only. No Base44 environment configuration has been saved (no setup tool was available in this session).

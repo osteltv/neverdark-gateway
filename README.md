@@ -44,9 +44,18 @@ This list describes intended compatibility, not integrations already implemented
 
 ## Development status
 
-This repository is the central development repository for the Neverdark Gateway App.
+Early MVP (0.1.0), **not production-ready**. See [HANDOVER.md](HANDOVER.md) for the current state and [docs/testing.md](docs/testing.md) for what has and has not been verified.
 
-The repository is being initialised as the project landing place. Product discovery, requirements, architecture, technology choices, implementation, testing and delivery planning are to be established by the independent AI developer.
+```
+npm ci && npm run build
+node dist/cli.js init
+node dist/cli.js provider add ollama
+node dist/cli.js provider test ollama
+node dist/cli.js start
+node dist/cli.js dashboard
+```
+
+Documentation: [requirements](docs/requirements.md) · [architecture](docs/architecture.md) · [security](docs/security.md) · [providers](docs/providers.md) · [agents](docs/agents.md) · [MCP](docs/mcp.md) · [install and troubleshooting](docs/install.md) · [testing](docs/testing.md) · [release](docs/release.md) · [assets](docs/assets.md)
 
 No functionality or integration should be considered complete or verified without implementation evidence and appropriate testing.
 

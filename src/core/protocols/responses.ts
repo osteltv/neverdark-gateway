@@ -181,13 +181,14 @@ export function streamFormatter(model: string, ir: IRRequest) {
       out += frame('response.reasoning_summary_text.done', { ...at, text: o.text }) + frame('response.reasoning_summary_part.done', { ...at, part });
       item = { id: o.id, type: 'reasoning', summary: [part] };
     } else {
-      item = toolItem(o.id, o.callId, o.name, o.args, ir.tools, 'completed');
+      const call = o as Extract<Open, { kind: 'tool' }>;
+      item = toolItem(call.id, call.callId, call.name, call.args, ir.tools, 'completed');
       const at = { item_id: o.id, output_index };
       if (item.type === 'custom_tool_call') {
         out += frame('response.custom_tool_call_input.delta', { ...at, delta: item.input });
         out += frame('response.custom_tool_call_input.done', { ...at, input: item.input });
       } else {
-        out += frame('response.function_call_arguments.done', { ...at, arguments: o.args });
+        out += frame('response.function_call_arguments.done', { ...at, arguments: call.args });
       }
     }
     output.push(item);
