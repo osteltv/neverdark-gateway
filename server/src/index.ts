@@ -10,8 +10,7 @@ import { registerObservabilityRoutes } from './admin/observability.ts';
 import { registerMcpRoutes } from './admin/mcp.ts';
 import { registerSystemRoutes } from './admin/system.ts';
 import { registerPlaygroundRoutes } from './admin/playground.ts';
-import { registerAgentRoutes } from './admin/agents.ts';
-import { registerAgentManifestRoute } from './agents/manifest.ts';
+import { registerCapabilitiesRoute } from './gateway/capabilities.ts';
 import { registerOpenAiRoutes } from './gateway/openai.ts';
 import { registerAnthropicRoutes } from './gateway/anthropic.ts';
 
@@ -54,8 +53,7 @@ export async function buildServer() {
   await registerMcpRoutes(app);
   await registerSystemRoutes(app);
   await registerPlaygroundRoutes(app);
-  await registerAgentRoutes(app);
-  await registerAgentManifestRoute(app);
+  await registerCapabilitiesRoute(app);
   await registerOpenAiRoutes(app);
   await registerAnthropicRoutes(app);
 

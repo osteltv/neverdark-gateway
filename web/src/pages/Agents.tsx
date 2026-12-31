@@ -139,8 +139,8 @@ export default function Agents() {
             <strong className="font-medium text-slate-300">Scope of support.</strong> The gateway speaks the OpenAI Chat Completions
             API and the Anthropic Messages API. Any client that can override a base URL and an API key works. Tools that require a
             provider-native endpoint the gateway does not implement — for example OpenAI's Responses API or Anthropic's batch API —
-            are not proxied. Jael is the flagship agent and has its own page: it takes a gateway key and reads the agent manifest,
-            so its catalogue, routes and budget come from the gateway instead of a copied provider config. Grok Build and
+            are not proxied. Any client can read what this gateway supports from{' '}
+            <code className="font-mono text-slate-400">GET /v1/gateway/capabilities</code> using its gateway key. Jael, Grok Build and
             Antigravity are not verified here — they are not part of this repository's test coverage, so no configuration is
             claimed for them.
           </div>

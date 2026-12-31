@@ -83,6 +83,7 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
         budgetUsd: row.budget_usd,
         spendUsd: row.spend_usd,
         enabled: Boolean(row.enabled),
+        client: row.client ?? null,
         createdAt: row.created_at,
         lastUsedAt: row.last_used_at,
         requestCount: row.request_count,
@@ -92,15 +93,16 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
 
   app.post('/api/keys', async (request, reply) => {
     if (!requireAdmin(request, reply)) return;
-    const body = (request.body ?? {}) as { name?: string; budgetUsd?: number };
+    const body = (request.body ?? {}) as { name?: string; budgetUsd?: number; client?: string };
     const name = String(body.name ?? '').trim();
+    const client = typeof body.client === 'string' && body.client.trim() ? body.client.trim().slice(0, 60) : null;
     if (name.length < 2) return reply.code(400).send({ error: { message: 'Give the key a name of at least 2 characters.' } });
     const budget = typeof body.budgetUsd === 'number' && body.budgetUsd > 0 ? body.budgetUsd : 0;
     const generated = newGatewayKey();
     db.prepare(
-      'INSERT INTO api_keys (id, name, key_hash, key_prefix, budget_usd, spend_usd, enabled, created_at, request_count) VALUES (?, ?, ?, ?, ?, 0, 1, ?, 0)',
-    ).run(id('key'), name, generated.hash, generated.prefix, budget, nowMs());
-    return reply.code(201).send({ key: generated.key, name, budgetUsd: budget });
+      'INSERT INTO api_keys (id, name, key_hash, key_prefix, budget_usd, spend_usd, enabled, created_at, request_count, client) VALUES (?, ?, ?, ?, ?, 0, 1, ?, 0, ?)',
+    ).run(id('key'), name, generated.hash, generated.prefix, budget, nowMs(), client);
+    return reply.code(201).send({ key: generated.key, name, budgetUsd: budget, client });
   });
 
   app.patch('/api/keys/:id', async (request, reply) => {

@@ -1,0 +1,180 @@
+import type { FastifyInstance } from 'fastify';
+import { config } from '../env.ts';
+import { db, getSetting } from '../db.ts';
+import { openaiErrorPayload } from '../errors.ts';
+import { authenticateGateway, type GatewayIdentity } from './auth.ts';
+import { listProviders, listModels } from '../providers/index.ts';
+
+/**
+ * Bump when the shape of the descriptor changes incompatibly, so clients can
+ * detect a gateway they do not understand instead of failing in odd ways.
+ */
+export const CONTRACT_VERSION = '1';
+
+/**
+ * The capability descriptor is the gateway's client-neutral discovery contract.
+ *
+ * Any client holding a gateway key can call it once to learn what the gateway
+ * actually does: which protocols it speaks, which models and route aliases it
+ * exposes, and what its key may still spend. Every flag is a fact about this
+ * gateway's implementation, not an aspiration, and the document names what is
+ * not supported. It carries nothing specific to any one client.
+ */
+export interface GatewayCapabilities {
+  object: 'gateway.capabilities';
+  contractVersion: string;
+  gateway: { name: string; version: string; baseUrl: string };
+  capabilities: {
+    modelDiscovery: boolean;
+    chatCompletion: boolean;
+    streaming: boolean;
+    cancellation: boolean;
+    usageReporting: boolean;
+    toolCalls: boolean;
+    imageInput: boolean;
+    embeddings: boolean;
+    structuredOutput: boolean;
+    mcpToolInvocation: boolean;
+  };
+  protocols: {
+    openai: { baseUrl: string; chatCompletions: string; models: string; auth: string };
+    anthropic: { baseUrl: string; messages: string; auth: string };
+  };
+  routes: { alias: string; strategy: string; description: string | null }[];
+  models: {
+    id: string;
+    source: 'route' | 'provider';
+    ownedBy: string;
+    contextWindow: number | null;
+    inputPrice: number;
+    outputPrice: number;
+  }[];
+  mcpServers: { name: string; status: string; toolCount: number }[];
+  key: {
+    name: string;
+    client: string | null;
+    budgetUsd: number;
+    spendUsd: number;
+    remainingUsd: number | null;
+    requestCount: number;
+  };
+  limits: string[];
+}
+
+interface RouteRow {
+  alias: string;
+  strategy: string;
+  description: string | null;
+}
+
+interface McpRow {
+  name: string;
+  status: string;
+  tools: string | null;
+}
+
+function gatewayBaseUrl(): string {
+  return getSetting('publicBaseUrl') ?? `http://localhost:${config.port}`;
+}
+
+export function buildCapabilities(identity: GatewayIdentity): GatewayCapabilities {
+  const baseUrl = gatewayBaseUrl();
+  const root = baseUrl.replace(/\/+$/, '');
+  const routes = db.prepare('SELECT alias, strategy, description FROM routes WHERE enabled = 1 ORDER BY alias').all() as RouteRow[];
+
+  const models: GatewayCapabilities['models'] = routes.map((route) => ({
+    id: route.alias,
+    source: 'route',
+    ownedBy: 'neverdark-gateway',
+    contextWindow: null,
+    inputPrice: 0,
+    outputPrice: 0,
+  }));
+  for (const provider of listProviders()) {
+    if (!provider.enabled) continue;
+    for (const model of listModels(provider.id)) {
+      if (!model.enabled) continue;
+      models.push({
+        id: `${provider.name}/${model.model_id}`,
+        source: 'provider',
+        ownedBy: provider.name,
+        contextWindow: model.context_window,
+        inputPrice: model.input_price,
+        outputPrice: model.output_price,
+      });
+    }
+  }
+
+  const mcpServers = (db.prepare('SELECT name, status, tools FROM mcp_servers ORDER BY name').all() as McpRow[]).map((row) => {
+    let toolCount = 0;
+    try {
+      toolCount = row.tools ? (JSON.parse(row.tools) as unknown[]).length : 0;
+    } catch {
+      toolCount = 0;
+    }
+    return { name: row.name, status: row.status, toolCount };
+  });
+
+  return {
+    object: 'gateway.capabilities',
+    contractVersion: CONTRACT_VERSION,
+    gateway: { name: 'Neverdark Gateway', version: config.version, baseUrl },
+    capabilities: {
+      modelDiscovery: true,
+      chatCompletion: true,
+      streaming: true,
+      // Closing the client connection aborts the in-flight upstream call.
+      cancellation: true,
+      usageReporting: true,
+      toolCalls: true,
+      imageInput: true,
+      embeddings: false,
+      structuredOutput: false,
+      mcpToolInvocation: false,
+    },
+    protocols: {
+      openai: {
+        baseUrl: `${root}/v1`,
+        chatCompletions: `${root}/v1/chat/completions`,
+        models: `${root}/v1/models`,
+        auth: 'Authorization: Bearer <gateway key>',
+      },
+      anthropic: {
+        baseUrl: root,
+        messages: `${root}/v1/messages`,
+        auth: 'x-api-key: <gateway key> (Authorization: Bearer also accepted)',
+      },
+    },
+    routes,
+    models,
+    mcpServers,
+    key: {
+      name: identity.name,
+      client: identity.client,
+      budgetUsd: identity.budgetUsd,
+      spendUsd: identity.spendUsd,
+      remainingUsd: identity.budgetUsd > 0 ? Math.max(0, identity.budgetUsd - identity.spendUsd) : null,
+      requestCount: identity.requestCount,
+    },
+    limits: [
+      'Chat completions and messages only. /v1/responses, embeddings, batch, files and fine-tuning are not proxied.',
+      'Structured output (response_format / JSON schema) is not translated; treat it as unsupported.',
+      'MCP servers are discovered as metadata. The gateway does not invoke their tools on a client behalf.',
+      'Model prices are editable references, so every cost figure is an estimate.',
+      'Prompt and completion text is never stored: request records hold routing metadata and token counts only.',
+    ],
+  };
+}
+
+export async function registerCapabilitiesRoute(app: FastifyInstance): Promise<void> {
+  app.get('/v1/gateway/capabilities', async (request, reply) => {
+    let identity: GatewayIdentity;
+    try {
+      identity = authenticateGateway(request);
+    } catch (error) {
+      const payload = openaiErrorPayload(error as Error, 401);
+      return reply.code(payload.status).send(payload.body);
+    }
+    return reply.send(buildCapabilities(identity));
+  });
+}

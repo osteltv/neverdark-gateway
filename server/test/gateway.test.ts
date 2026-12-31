@@ -328,64 +328,52 @@ describe('gateway end to end', () => {
     expect(res.status).toBe(403);
   });
 
-  it('requires a gateway key for the agent manifest', async () => {
-    const res = await call(base, '/v1/agents/manifest');
+  it('requires a gateway key for the capability descriptor', async () => {
+    const res = await call(base, '/v1/gateway/capabilities');
     expect(res.status).toBe(401);
     expect(res.json.error.code).toBe('invalid_api_key');
   });
 
-  it('describes the live catalogue, dialects and budget in the agent manifest', async () => {
-    const res = await call(base, '/v1/agents/manifest', { bearer: apiKey });
+  it('reports only capabilities the gateway really implements', async () => {
+    const res = await call(base, '/v1/gateway/capabilities', { bearer: apiKey });
     expect(res.status).toBe(200);
-    expect(res.json.object).toBe('agent.manifest');
-    expect(res.json.identity.keyName).toBe('test');
-    expect(res.json.identity.agent).toBeNull();
-    expect(res.json.dialects.openai.chatCompletions.endsWith('/v1/chat/completions')).toBe(true);
-    expect(res.json.dialects.anthropic.messages.endsWith('/v1/messages')).toBe(true);
-    const modelIds = res.json.models.map((model: { id: string }) => model.id);
-    expect(modelIds).toContain('mock/alpha');
-    expect(res.json.models.find((model: { id: string }) => model.id === 'mock/alpha').source).toBe('provider');
+    expect(res.json.object).toBe('gateway.capabilities');
+    expect(res.json.contractVersion).toBe('1');
+    expect(res.json.capabilities.chatCompletion).toBe(true);
+    expect(res.json.capabilities.streaming).toBe(true);
+    // Not implemented, so they must not be advertised.
+    expect(res.json.capabilities.embeddings).toBe(false);
+    expect(res.json.capabilities.structuredOutput).toBe(false);
+    expect(res.json.capabilities.mcpToolInvocation).toBe(false);
+    expect(res.json.protocols.openai.chatCompletions.endsWith('/v1/chat/completions')).toBe(true);
+    expect(res.json.protocols.anthropic.messages.endsWith('/v1/messages')).toBe(true);
+    const ids = res.json.models.map((model: { id: string }) => model.id);
+    expect(ids).toContain('mock/alpha');
+    expect(res.json.key.name).toBe('test');
+    expect(res.json.key.client).toBeNull();
     expect(res.json.limits.length).toBeGreaterThan(0);
-    expect(res.json.tools.mcpToolInvocation).toBe(false);
   });
 
-  it('provisions a Jael key, attributes traffic to the agent and revokes it', async () => {
-    const provisioned = await call(base, '/api/agents/jael/provision', { method: 'POST', jar, body: { budgetUsd: 5 } });
-    expect(provisioned.status).toBe(201);
-    const agentKey = provisioned.json.key as string;
-    expect(agentKey.startsWith('ndg_')).toBe(true);
+  it('attributes usage to a client label and reflects the remaining budget', async () => {
+    const created = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'editor key', budgetUsd: 5, client: 'my-editor' } });
+    expect(created.status).toBe(201);
+    const clientKey = created.json.key as string;
 
-    const manifest = await call(base, '/v1/agents/manifest', { bearer: agentKey });
-    expect(manifest.json.identity.agent).toBe('jael');
-    expect(manifest.json.identity.budgetUsd).toBe(5);
-    expect(manifest.json.identity.remainingUsd).toBe(5);
+    const caps = await call(base, '/v1/gateway/capabilities', { bearer: clientKey });
+    expect(caps.json.key.client).toBe('my-editor');
+    expect(caps.json.key.remainingUsd).toBe(5);
 
     const completion = await call(base, '/v1/chat/completions', {
       method: 'POST',
-      bearer: agentKey,
+      bearer: clientKey,
       body: { model: 'mock/alpha', messages: [{ role: 'user', content: 'hi' }] },
     });
     expect(completion.status).toBe(200);
 
-    const list = await call(base, '/api/agents', { jar });
-    const jael = list.json.agents.find((agent: { id: string }) => agent.id === 'jael');
-    expect(jael.key.prefix.startsWith('ndg_')).toBe(true);
-    expect(jael.usage.requests).toBeGreaterThanOrEqual(1);
-    expect(jael.usage.promptTokens).toBeGreaterThan(0);
-
-    // Rotating replaces the stored hash, so the old key stops working.
-    const rotated = await call(base, '/api/agents/jael/provision', { method: 'POST', jar, body: { rotate: true } });
-    expect(rotated.json.rotated).toBe(true);
-    expect(rotated.json.key).not.toBe(agentKey);
-    const stale = await call(base, '/v1/agents/manifest', { bearer: agentKey });
-    expect(stale.status).toBe(401);
-    const fresh = await call(base, '/v1/agents/manifest', { bearer: rotated.json.key });
-    expect(fresh.status).toBe(200);
-
-    const revoked = await call(base, '/api/agents/jael', { method: 'DELETE', jar, body: {} });
-    expect(revoked.status).toBe(200);
-    const afterRevoke = await call(base, '/v1/agents/manifest', { bearer: rotated.json.key });
-    expect(afterRevoke.status).toBe(401);
+    const list = await call(base, '/api/keys', { jar });
+    const row = list.json.keys.find((key: { name: string }) => key.name === 'editor key');
+    expect(row.client).toBe('my-editor');
+    expect(row.requestCount).toBeGreaterThanOrEqual(1);
   });
 
   it('keeps the session cookie persistent only when asked to stay signed in', async () => {

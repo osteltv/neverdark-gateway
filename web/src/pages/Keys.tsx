@@ -25,6 +25,7 @@ export default function Keys() {
   const [createOpen, setCreateOpen] = useState(false);
   const [name, setName] = useState('');
   const [budget, setBudget] = useState('');
+  const [clientLabel, setClientLabel] = useState('');
   const [created, setCreated] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const toast = useToast();
@@ -48,10 +49,11 @@ export default function Keys() {
   const create = async () => {
     setSaving(true);
     try {
-      const result = await post<{ key: string }>('/api/keys', { name, budgetUsd: budget ? Number(budget) : 0 });
+      const result = await post<{ key: string }>('/api/keys', { name, budgetUsd: budget ? Number(budget) : 0, client: clientLabel });
       setCreated(result.key);
       setName('');
       setBudget('');
+      setClientLabel('');
       await load();
     } catch (error) {
       toast.push(error instanceof Error ? error.message : 'Could not create key', 'error');
@@ -138,6 +140,7 @@ export default function Keys() {
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-slate-500">
                       <span className="font-mono text-slate-400">{key.prefix}…</span>
+                      {key.client ? <span>client: <span className="text-slate-400">{key.client}</span></span> : null}
                       <span>{formatNumber(key.requestCount)} requests</span>
                       <span>last used {relativeTime(key.lastUsedAt)}</span>
                     </div>
@@ -226,6 +229,9 @@ export default function Keys() {
           <div className="space-y-4">
             <Field label="Name" hint="For example: laptop, ci-runner, claude-code.">
               <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="claude-code" autoFocus />
+            </Field>
+            <Field label="Client label (optional)" hint="Which client this key is for, such as an editor or a CI job. Used only to group usage; it grants nothing.">
+              <Input value={clientLabel} onChange={(event) => setClientLabel(event.target.value)} placeholder="my-editor" maxLength={60} />
             </Field>
             <Field label="Spend budget (USD)" hint="Leave empty for unlimited. Requests are rejected with 402 once the estimate reaches the budget.">
               <Input type="number" min="0" step="1" value={budget} onChange={(event) => setBudget(event.target.value)} placeholder="25" />

@@ -11,7 +11,6 @@ import {
   Route as RouteIcon,
   Server,
   Settings as SettingsIcon,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { cn } from './ui.tsx';
@@ -21,7 +20,6 @@ import { formatDuration } from '../lib/format.ts';
 
 const NAV = [
   { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/jael', label: 'Jael', icon: Sparkles },
   { to: '/playground', label: 'Playground', icon: MessagesSquare },
   { to: '/providers', label: 'Providers', icon: Server },
   { to: '/routes', label: 'Routes', icon: RouteIcon },

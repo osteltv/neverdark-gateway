@@ -86,6 +86,7 @@ export interface ApiKey {
   budgetUsd: number;
   spendUsd: number;
   enabled: boolean;
+  client: string | null;
   createdAt: number;
   lastUsedAt: number | null;
   requestCount: number;
@@ -137,54 +138,6 @@ export interface Overview {
   providers: { providerName: string; requests: number; successRate: number; costUsd: number; avgLatencyMs: number }[];
   models: { model: string; providerName: string; requests: number; costUsd: number }[];
   recent: GatewayRequest[];
-}
-
-export interface AgentManifestModel {
-  id: string;
-  source: 'route' | 'provider';
-  ownedBy: string;
-  contextWindow: number | null;
-  inputPrice: number;
-  outputPrice: number;
-}
-
-export interface AgentManifest {
-  object: 'agent.manifest';
-  schemaVersion: number;
-  gateway: { name: string; version: string; baseUrl: string };
-  identity: {
-    keyName: string;
-    agent: string | null;
-    budgetUsd: number;
-    spendUsd: number;
-    remainingUsd: number | null;
-    requestCount: number;
-  };
-  dialects: {
-    openai: { baseUrl: string; chatCompletions: string; models: string; auth: string; streaming: boolean; toolCalls: boolean };
-    anthropic: { baseUrl: string; messages: string; auth: string; streaming: boolean; toolCalls: boolean };
-  };
-  routes: { alias: string; strategy: string; description: string | null }[];
-  models: AgentManifestModel[];
-  tools: { functionCalling: boolean; mcpServers: { name: string; status: string; toolCount: number }[]; mcpToolInvocation: boolean };
-  limits: string[];
-}
-
-export interface AgentIntegration {
-  id: string;
-  name: string;
-  summary: string;
-  provides: string[];
-  key: ApiKey | null;
-  usage: {
-    requests: number;
-    errors: number;
-    costUsd: number;
-    promptTokens: number;
-    completionTokens: number;
-    lastRequestAt: number | null;
-  } | null;
-  manifest: AgentManifest;
 }
 
 export interface AgentTemplate {

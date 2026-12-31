@@ -12,7 +12,6 @@ import Requests from './pages/Requests.tsx';
 import Keys from './pages/Keys.tsx';
 import Mcp from './pages/Mcp.tsx';
 import Agents from './pages/Agents.tsx';
-import Jael from './pages/Jael.tsx';
 import Settings from './pages/Settings.tsx';
 
 interface SessionState {
@@ -92,7 +91,6 @@ export default function App() {
     <Shell username={session.username ?? 'admin'} onSignOut={signOut}>
       <Routes>
         <Route path="/" element={<Overview />} />
-        <Route path="/jael" element={<Jael />} />
         <Route path="/playground" element={<Playground />} />
         <Route path="/providers" element={<Providers />} />
         <Route path="/routes" element={<RoutesPage />} />

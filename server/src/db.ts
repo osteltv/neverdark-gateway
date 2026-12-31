@@ -125,10 +125,11 @@ function addColumnIfMissing(table: string, column: string, definition: string): 
   db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
 }
 
-// An agent-labelled key attributes its traffic to a coding agent (for example
-// Jael) so usage and budgets can be reported per agent instead of per client
-// user-agent string.
-addColumnIfMissing('api_keys', 'agent', 'TEXT');
+// Optional free-text label saying which client a key was issued to (for example
+// "ci-runner" or "my-editor"), so usage and budgets can be read per client
+// instead of guessed from a user-agent string. The gateway attaches no meaning
+// to the value.
+addColumnIfMissing('api_keys', 'client', 'TEXT');
 
 export function nowMs(): number {
   return Date.now();
