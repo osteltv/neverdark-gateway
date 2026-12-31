@@ -59,6 +59,7 @@ this gateway, so no environment variables, endpoints, credential format or model
 | Repository | <https://github.com/osteltv/neverdark-gateway/> |
 | Authoritative development branch | **`repository-audit`** (this branch) |
 | Latest verified application commit | **`724f465`** — `feat(gateway): restore client-owned keys and honest unpriced cost accounting` |
+| Handover commit | **`984f490`** — `docs: rewrite HANDOVER.md as the permanent continuity record`, pushed to `origin/repository-audit` and verified there (`git rev-list --count origin/repository-audit...HEAD` = 0). Later documentation-only commits sit above it; `git log -1 -- HANDOVER.md` is authoritative for the newest one. |
 | `main` | `7afc891` *Add initial Neverdark Gateway App README* — **README only, no application code** |
 | Consolidation status | Pull request **#1** (`repository-audit` → `main`) is **open and mergeable**, with no reviews, no review threads and **no CI** (the repository has no GitHub Actions workflows). It has **not been merged**, so `main` still contains no application. |
 | Unpushed changes | None at the time of writing; the working tree was clean. Any later work is committed to `repository-audit` and pushed to the same pull request. |
