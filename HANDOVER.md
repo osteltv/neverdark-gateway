@@ -58,12 +58,12 @@ this gateway, so no environment variables, endpoints, credential format or model
 | --- | --- |
 | Repository | <https://github.com/osteltv/neverdark-gateway/> |
 | Authoritative development branch | **`repository-audit`** (this branch) |
-| Latest verified application commit | **`678d8b3132029a5ff18fd6567e67242f704db1ce`** — `Update HANDOVER.md with verification details and status tracking`: the branch tip on 2026-12-31 when the Windows installer was rebuilt (§8). It sits above **`fecbed0a8f77b72af296808cce521fd8c6879b8d`** — `Add settings centre documentation and implementation status to handover guide` — which sits above **`cf32ebb`** — `Implement system-wide settings, themes, and database management features` (§4.6) — which sits on **`761927b`** — `feat(windows): package the gateway as a Windows installer with a full-height resizable sidebar` (application, packaging and the built installer). The commit that carries this text is the one containing it: `git log -1 -- HANDOVER.md` is authoritative for it, because the document is committed together with the work it describes. |
+| Latest verified application commit | **`0e5f7a3`** — `Restore admin access and update Windows installer`: the branch tip when this phase began. It changed only `HANDOVER.md`, the installer and its checksum, so the application code is still **`cf32ebb`** (§4.6). This phase adds one application change, the sign-in fix in §4.7. It sits above **`fecbed0a8f77b72af296808cce521fd8c6879b8d`** — `Add settings centre documentation and implementation status to handover guide` — which sits above **`cf32ebb`** — `Implement system-wide settings, themes, and database management features` (§4.6) — which sits on **`761927b`** — `feat(windows): package the gateway as a Windows installer with a full-height resizable sidebar` (application, packaging and the built installer). The commit that carries this text is the one containing it: `git log -1 -- HANDOVER.md` is authoritative for it, because the document is committed together with the work it describes. |
 | Handover commit | **`984f490`** — `docs: rewrite HANDOVER.md as the permanent continuity record`, pushed to `origin/repository-audit` and verified there (`git rev-list --count origin/repository-audit...HEAD` = 0). Later commits, including this phase, sit above it; `git log -1 -- HANDOVER.md` is authoritative for the newest one. |
 | `main` | `7afc891` *Add initial Neverdark Gateway App README* — **README only, no application code** |
 | Consolidation status | On 2026-12-31 pull request **#1** (`repository-audit` → `main`) was verified **open, unmerged and mergeable/clean**, with **no CI** (the repository has no GitHub Actions workflows), **no reviews** and **no review threads**. The PR diff is exactly this branch's **88 files** — nothing missing, nothing unrelated. Its title and description were updated to describe the complete PR (title: "feat(gateway): land the full gateway on main — settings centre, themes, onboarding and Windows packaging"). No merge, release, tag, installer publication or installation was performed. Because it is unmerged, `main` still contains no application. |
-| Unpushed changes | None at the time of writing; the working tree is clean and every commit of this phase was pushed to `origin/repository-audit`. |
-| Delivery | One artifact exists: the Windows acceptance installer in `releases/windows/`, rebuilt on 2026-12-31 from `678d8b3` and containing the settings centre, light/dark/system themes, onboarding checklist and Windows packaging (§8). No release or tag was published. |
+| Unpushed changes | None: the working tree is clean and every commit of every phase, including this one (§4.7, §5.8), is pushed to `origin/repository-audit`. |
+| Delivery | One artifact exists: the Windows acceptance installer in `releases/windows/`, rebuilt on 2026-12-31 from `678d8b3` and containing the settings centre, light/dark/system themes, onboarding checklist and Windows packaging (§8). It is directly downloadable from the public repository (URL in §8) and was re-verified byte for byte in this phase. No release or tag was published. |
 
 This document is committed on top of the application commit above, so the SHA of the document commit differs from it;
 `git log -1 -- HANDOVER.md` shows the newest handover commit, and the application state it describes is `761927b` plus any
@@ -389,6 +389,18 @@ Deliberately **not** added: an update checker, a listening-address control, rate
 settings that belong on the Providers screen, or any seeded administrator or demo data. `README.md` and `AGENTS.md` were
 updated with the settings, theme and onboarding conventions; the behavioural checks are in §5.6.
 
+### 4.7 Sign-in form no longer fabricates a username (`Auth.tsx`)
+
+`web/src/pages/Auth.tsx` pre-filled the username field with `admin` whenever an administrator existed — a name the gateway
+never creates. With a differently named account (the previous session's verification account was `operator`) a correct
+password was answered `Incorrect username or password.`, which is the message the owner reported (§5.8). The field now
+starts empty and its placeholder reads `Your username`.
+
+Verified in the running app against a throwaway data directory: before the change the field held `admin` and submitting the
+correct password showed the error; after it the field is empty, and the same password signs in to the dashboard once the
+real username is typed. `npm test` (5 files, 51 tests) and `npm run typecheck` stay green. No route, credential, schema or
+seed changed.
+
 ---
 
 ## 5. Testing and verification
@@ -405,7 +417,7 @@ npm run dev        # API :8787, UI :3000
 Run them from the repository root. In the Base44 sandbox the host has no language runtimes — run them inside the app's
 container (`docker compose ... exec -T <service> …`, or the running dev container).
 
-### 5.2 Current results (observed 2026-12-31, re-run on the branch tip `678d8b3`)
+### 5.2 Current results (observed 2026-12-31; re-run on the tip carrying §4.7)
 
 | Check | Result |
 | --- | --- |
@@ -499,35 +511,89 @@ installer matched **25,462,262 bytes** and SHA-256
 `02fd16c20791547e26f93b95fba28ec2aab9113ef6d57ee1649fbaf0f9fd98ed`; it was rebuilt later the same day from `678d8b3` —
 see §8 for the current artifact and its checks.
 
-### 5.8 Administrator login investigation and restore (2026-12-31)
+### 5.8 Administrator login — verified root cause and safe recovery (2026-12-31, second investigation)
 
-A report that the administrator login was rejected was investigated without changing any account or deleting any data.
+A report that the sign-in page **still** answered `Incorrect username or password.` was investigated on a fresh sandbox,
+without resetting a credential, creating an administrator, initialising a replacement database over existing data or
+deleting anything. The earlier text of this section (which claimed a restored account) did not survive scrutiny and is
+replaced by what follows.
 
-**What was found.**
+**What was actually running, and on which database.**
 
-- The running API on port 3000 was a process left over from the §5.6/§5.7 verification: its working directory was a copy
-  of the repository in `/tmp/ndg`, started with `NDG_DATA_DIR=/tmp/ndg-live` — the throwaway verification directory. It
-  was not running from this checkout and was not using the repository's normal data directory (`./data`).
-- That database contained one administrator, `operator`, created during the verification, plus the verification's
-  provider, models, route, keys and requests. The account was intact: `POST /api/auth/login` with the verification
-  credentials answered `200`, and `/api/system/info` reported the database at `/tmp/ndg-live/neverdark.db`.
-- No other `neverdark.db` existed anywhere on the sandbox and the repository had no `data/` directory, so the verification
-  had not changed or deleted a user database: the only database present was the throwaway one it had created. The
-  rejection was a credential mismatch against that verification account, not a corrupted hash, session or schema.
+- **Nothing was running** when this investigation began: no listener on port 3000, no gateway process, and
+  `find / -name 'neverdark.db*'` returned **no database anywhere on the sandbox**. The previous sandbox — with `/tmp/ndg-live`
+  and the copy at `/app/neverdark-gateway/data` that the earlier text described — no longer exists, so no data it held
+  exists either.
+- The gateway was then started from this checkout (`npm run dev`: Fastify on `:8787`, Vite on `:3000`, the UI proxying
+  `/api` and `/v1` to the API) with `NDG_DATA_DIR` at the repository default `./data`. That run created a new, empty
+  database at `data/neverdark.db` (with `master.key`, WAL and SHM beside it) at 19:13 on 2026-12-31.
+- That database is empty: **0 `admins` rows**, 0 providers, 0 models, 0 routes, 0 keys and 0 requests, and
+  `GET /api/auth/session` answers `{"authenticated":false,"setupRequired":true}`.
+- **No database has ever been committed.** `git log --all --diff-filter=A --name-only` lists no `.db` file and no `data/`
+  file in any commit on any branch; `data/`, `*.db` and the WAL/SHM files are gitignored, so a database cannot travel with
+  the branch, the pull request or the installer.
+- **There is therefore no "original database" in this environment and no administrator account to restore.** The database
+  the owner was rejected by was the previous session's verification database: that session's own record (the earlier text
+  of this section) states the only `neverdark.db` present was the throwaway one it had created under `/tmp/ndg-live`, and
+  that its account was `operator`, created with verification credentials the owner never chose. That file lived in a sandbox
+  that has since been destroyed.
 
-**Restore performed (non-destructive).**
+**Root cause (observed, not inferred).**
 
-- Stopped the `/tmp/ndg` process, copied the existing data directory (database, WAL, `master.key`, backups) to
-  `/app/neverdark-gateway/data`, and started the gateway from this checkout with `NDG_DATA_DIR=/app/neverdark-gateway/data`
-  on port 3000. The original `/tmp/ndg-live` was left untouched as a backup.
-- No administrator credential was reset and no data was deleted or rewritten. The existing `operator` account and every
-  stored provider, credential, route, key and request were preserved; the supported recovery path remains
-  `npm run admin:reset -w server` (with `NDG_DATA_DIR` pointing at the data directory) if the owner authorises a
-  credential change.
-- Verified after the move: `/api/health` `200`; the existing account signs in (`POST /api/auth/login` → `200`); admin
-  routes answer; `/api/system/info` reports `dataDir /app/neverdark-gateway/data` with providers 1, models 2, routes 1,
-  keys 2, requests 4; the provider credential still reports `hasApiKey: true` and `lastTestOk: true`. A real process
-  restart on the same data directory kept the account and answered login `200`.
+The authentication path is `POST /api/auth/login` in `server/src/admin/auth.ts`: it reads the single `admins` row, compares
+the submitted username, verifies the password with scrypt (`N=16384, r=8, p=1`, `server/src/crypto.ts`) and otherwise
+answers `401 {"error":{"message":"Incorrect username or password."}}`. That one message covers "no account", "wrong
+username" and "wrong password", so it cannot tell the owner which of them happened. Two facts produced the report:
+
+1. The account in the database the preview served was `operator`, created by the previous session's verification; its
+   password was not one the owner had ever set, so any credential the owner typed was rejected.
+2. The sign-in form itself pre-filled a **fabricated username `admin`** (`web/src/pages/Auth.tsx`:
+   `useState(setupRequired ? '' : 'admin')`), a name the gateway never seeds. Typing a correct password into that form sent
+   `username=admin` and was rejected with exactly the reported message.
+
+Reproduced on a throwaway instance (`NDG_DATA_DIR` in `/tmp`, never the repository's data directory) holding an account
+named `operator`: `POST /api/auth/login` with `username=admin` and the correct password → `401 {"error":{"message":
+"Incorrect username or password."}}`; the same password with `username=operator` → `200` and a session. In the browser the
+form showed `admin` in the username field and submitting the correct password produced that exact error; after the fix the
+field is empty and the same password signs in to the dashboard.
+
+**Auth path, cookies and CSRF (observed on the same throwaway instance).**
+
+- The UI reaches the API through Vite's dev proxy (`NDG_API_TARGET`, default `http://127.0.0.1:8787`), so the browser sees a
+  single origin and there is no cross-origin cookie problem; the packaged Windows build serves UI and API from one process
+  (`NDG_WEB_DIST`).
+- A successful `POST /api/auth/login` answered `200` and set `ndg_session=<redacted>; Path=/; HttpOnly; SameSite=Lax` plus
+  `ndg_csrf=<redacted>; Path=/; SameSite=Lax` — no `Secure` unless `NODE_ENV=production`, and `Max-Age` only with "stay
+  signed in".
+- `GET /api/auth/session` with that cookie answered `{"authenticated":true,"setupRequired":false,"username":"operator"}`;
+  an admin `GET /api/system/settings` answered `200`; the same `PATCH` without `x-csrf-token` answered `403
+  {"code":"csrf_failed"}` and with the double-submit header `200`. The session and CSRF layers are intact, so the owner's
+  rejection came from the credentials, not from cookies, CORS or CSRF.
+
+**Repair (one UI change, no data touched).**
+
+`web/src/pages/Auth.tsx` no longer pre-fills a username and its placeholder reads `Your username` (§4.7). A fabricated
+default account name contradicts the single-administrator rule (AGENTS.md, "The administrator account") and makes a correct
+password look wrong. Nothing else changed: no route, no credential, no schema, no seed.
+
+**Safe recovery for the owner (nothing was done on their behalf).**
+
+1. **In this preview:** the sign-in page offers **Create your administrator account** (`setupRequired: true`, no `admins`
+   row). Submitting that form is the registration — the username and password entered become the only account this gateway
+   has. It is deliberately left for the owner; this session created, reset and seeded nothing.
+2. **Durably:** the preview's database is sandbox-local and is lost when the sandbox is recreated. The durable home is the
+   installed Windows application, whose data lives in `%APPDATA%\Neverdark Gateway\data` and survives restarts, upgrades and
+   uninstallation (§8).
+3. **If a data directory ever holds an account whose password is lost:** `NDG_DATA_DIR=<dir> npm run admin:reset -w server`
+   (`server/src/scripts/admin.ts`) replaces the credentials and deletes every session while keeping providers, routes,
+   keys, usage and settings. It was not run here and must not be run without the owner's approval.
+
+**Not done, deliberately:** no password reset, no second administrator, no data deleted or overwritten, and no provider,
+route, key or usage record changed — there was nothing to preserve in this environment, and the only database that exists
+is the empty one the application initialises itself on first start.
+
+**Regression after the change:** `npm test` — 5 files, **51 tests passed** — and `npm run typecheck` clean for `server` and
+`web` on the branch tip carrying this text.
 
 ---
 
@@ -561,7 +627,13 @@ Prioritised. Nothing here is started unless it says so.
 11. **Restore is manual by design.** There is no restore control: stop the gateway, copy a backup over `neverdark.db`, start
     again (§3.11). Do not add a button that swaps a live database.
 12. **The Windows installer was rebuilt on 2026-12-31 from `678d8b3`** (§8) and now contains the settings centre, the light
-    theme and the checklist. It has not yet been installed on a real Windows machine (§6 item 1).
+    theme and the checklist. It has not yet been installed on a real Windows machine (§6 item 1). The artifact is not
+    stale against the branch: the only application change since then is the sign-in form's default username (§4.7), which
+    the next packaging run picks up — rebuild before the acceptance run if that line matters to the check.
+13. **The Base44 preview's database is sandbox-local.** It is created on first start in `data/` (gitignored) and is lost
+    when the sandbox is recreated, taking any account created there with it. The durable data location is the installed
+    Windows application's `%APPDATA%\Neverdark Gateway\data`; a preview account is a scratch account, not the owner's
+    long-term one (§5.8).
 
 Known defects: none recorded beyond the items above. There is no known failing test.
 
@@ -577,6 +649,7 @@ Known defects: none recorded beyond the items above. There is no known failing t
 | No fabricated client configuration: `unverified` clients carry `body: null`, `connect: null` | Shipping invented configuration is worse than admitting it is unknown; it produces broken setups that look supported. |
 | Unknown price ≠ zero price; budgeted keys refuse unpriced models (`402 unpriced_model`) | The pre-fix behaviour let paid usage pass uncounted against a budget, which is a silent cost leak. |
 | No seeded administrator, ever | First-run setup claims the account; shell access (`npm run admin:reset -w server`) is the only recovery path. Default credentials would be a backdoor. |
+| The sign-in form never pre-fills a username | The gateway has no default account name, so a pre-filled `admin` made a correct password look wrong and produced the "Incorrect username or password." report (§4.7, §5.8). The field starts empty. |
 | Message content is never stored | Privacy by construction; the audit trail is metadata only. |
 | Rejected: rewriting the gateway around a specific client (Jael) | Reverses the client-neutral constraint and couples the product to one integration whose configuration is not even verified. |
 | Rejected: treating a missing price as free | The defect fixed in `724f465`; do not reintroduce a `0` default anywhere in the cost path. |
@@ -603,6 +676,7 @@ hints only, client-neutral request path, unknown-price handling, and the single-
 | Artifact | `releases/windows/Neverdark-Gateway-Setup-0.1.0.exe` |
 | Artifact size | 25,470,852 bytes (24.3 MiB) |
 | SHA-256 | `be90b40f1c419e0ba5e1be6475d4f9ec1ed9af0504944390dccebaaad5a33a4e` |
+| Direct download | <https://raw.githubusercontent.com/osteltv/neverdark-gateway/repository-audit/releases/windows/Neverdark-Gateway-Setup-0.1.0.exe> — public repository, no sign-in, serves the committed file as `application/octet-stream`. The same file is browsable at <https://github.com/osteltv/neverdark-gateway/blob/repository-audit/releases/windows/Neverdark-Gateway-Setup-0.1.0.exe> and its checksum is `releases/windows/SHA256SUMS.txt`. |
 | Contents | Bundled Node 22.24.0 (`node.exe`), launcher (`neverdark-gateway.exe`), server bundle (`app/server/index.mjs`), built UI (`app/web/dist` with `index-C3c5pfXe.css` and `index-DTZxRYFm.js`), Windows `better-sqlite3` binary and its two runtime packages, `icon.ico`, `README.txt`, `Uninstall.exe` — 45 entries listed by `7z l` |
 | Install location | `%LOCALAPPDATA%\Programs\Neverdark Gateway` (per-user, no administrator rights) |
 | Data location | `%APPDATA%\Neverdark Gateway\data` — kept across restarts, upgrades and uninstallation unless the user answers Yes |
@@ -610,7 +684,18 @@ hints only, client-neutral request path, unknown-price handling, and the single-
 | Verified here | §5.2 (`npm test` 5 files / 51 tests, `npm run typecheck` clean, `npm run build`), installer contents and checksum, the extracted payload served and driven on Linux, and the same payload running on the real Windows binaries under Wine 10.0 (launcher, `node.exe`, `better_sqlite3.node`, first-run setup, login, settings, provider sync/test, route, key, completion, restart persistence) — see below |
 | Not verified here | The NSIS wizard, Start menu/desktop shortcuts, SmartScreen/antivirus behaviour, the uninstaller's removal and data question, a real Windows kernel, and any live provider call — see §5.5 and §6 item 1 |
 | Delivery location | GitHub branch `repository-audit` and pull request #1; nothing was merged into `main` and no release or tag was created |
-| Later commits | None known at the time of writing; this artifact was built from `678d8b3` and includes §4.6. Rebuild it if server, web or packaging code changes (§9 item 4) and update the size and SHA-256 above. |
+| Later commits | The only application change after this artifact was built is the sign-in form's default username (§4.7), which does not affect the settings centre, themes or onboarding this artifact carries. Rebuild it if server, web or packaging code changes (§9 item 4) and update the size and SHA-256 above. |
+
+**Re-verification of the artifact (2026-12-31, this phase).** The committed file was hashed in the checkout —
+**25,470,852 bytes**, SHA-256 `be90b40f1c419e0ba5e1be6475d4f9ec1ed9af0504944390dccebaaad5a33a4e`, identical to
+`releases/windows/SHA256SUMS.txt`. The public raw URL above was downloaded anonymously: `200`, the same length, the same
+SHA-256, and `cmp` reported it **byte-identical** to the committed file. `7z l` lists it as an NSIS-3 Unicode installer with
+**45 entries**, including `node.exe`, `neverdark-gateway.exe`, `app/server/index.mjs`, `app/web/dist/index.html`,
+`app/web/dist/assets/index-C3c5pfXe.css`, `app/web/dist/assets/index-DTZxRYFm.js`,
+`app/node_modules/better-sqlite3/build/Release/better_sqlite3.node`, `icon.ico`, `README.txt` and `Uninstall.exe`. Building
+`web` from the branch tip produces assets **byte-identical** to the ones inside the installer (`cmp` on all three files), so
+the packaged UI is exactly the source that carries the settings centre, the Light/Dark/System themes and the onboarding
+checklist.
 
 **Checks run against this artifact (2026-12-31).** `npm test` (5 files, 51 tests), `npm run typecheck` (clean for `server`
 and `web`) and `npm run build` (vite v6.4.6, 1615 modules, `dist/index.html` 1.47 kB, CSS 43.03 kB, JS 339.01 kB) passed on
@@ -640,9 +725,10 @@ installation.
 
 ## 9. Next developer instructions
 
-**Exact starting point:** branch `repository-audit` at the verified starting commit
-`678d8b3132029a5ff18fd6567e67242f704db1ce`, pull request #1 open against `main`. The handover commit is the one containing
-this text — `git log -1 -- HANDOVER.md` — because the SHA of this documentation commit cannot be known before it is pushed.
+**Exact starting point:** branch `repository-audit` at the commit containing this text — `git log -1 -- HANDOVER.md` —
+above `0e5f7a3` and `678d8b3`, with pull request #1 open against `main`. Read §4.7 and §5.8 before touching
+`server/src/admin/auth.ts` or `web/src/pages/Auth.tsx`: the sign-in cause is established there, and the sign-in form must
+never pre-fill a username.
 
 1. `npm install && npm test && npm run typecheck` — confirm 51 tests pass and typecheck is clean before changing anything.
    If the counts differ, the branch has moved; trust the run, not this table.

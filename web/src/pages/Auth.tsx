@@ -15,7 +15,9 @@ function initialRemember(): boolean {
 }
 
 export default function AuthPage({ setupRequired, onDone }: { setupRequired: boolean; onDone: () => void }) {
-  const [username, setUsername] = useState(setupRequired ? '' : 'admin');
+  // Never pre-fill a username: the gateway has no default account, and a guessed
+  // name makes a correct password look wrong ("Incorrect username or password.").
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -125,7 +127,7 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
                 autoComplete="username"
-                placeholder="admin"
+                placeholder="Your username"
                 autoFocus
               />
             </Field>
