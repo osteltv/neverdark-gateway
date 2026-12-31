@@ -58,12 +58,12 @@ this gateway, so no environment variables, endpoints, credential format or model
 | --- | --- |
 | Repository | <https://github.com/osteltv/neverdark-gateway/> |
 | Authoritative development branch | **`repository-audit`** (this branch) |
-| Latest verified application commit | **`fecbed0a8f77b72af296808cce521fd8c6879b8d`** — `Add settings centre documentation and implementation status to handover guide`: the verified branch tip on 2026-12-31. It sits above **`cf32ebb`** — `Implement system-wide settings, themes, and database management features` (§4.6) — which sits on **`761927b`** — `feat(windows): package the gateway as a Windows installer with a full-height resizable sidebar` (application, packaging and the built installer). The commit that carries this text is the one containing it: `git log -1 -- HANDOVER.md` is authoritative for it, because the document is committed together with the work it describes. |
+| Latest verified application commit | **`678d8b3132029a5ff18fd6567e67242f704db1ce`** — `Update HANDOVER.md with verification details and status tracking`: the branch tip on 2026-12-31 when the Windows installer was rebuilt (§8). It sits above **`fecbed0a8f77b72af296808cce521fd8c6879b8d`** — `Add settings centre documentation and implementation status to handover guide` — which sits above **`cf32ebb`** — `Implement system-wide settings, themes, and database management features` (§4.6) — which sits on **`761927b`** — `feat(windows): package the gateway as a Windows installer with a full-height resizable sidebar` (application, packaging and the built installer). The commit that carries this text is the one containing it: `git log -1 -- HANDOVER.md` is authoritative for it, because the document is committed together with the work it describes. |
 | Handover commit | **`984f490`** — `docs: rewrite HANDOVER.md as the permanent continuity record`, pushed to `origin/repository-audit` and verified there (`git rev-list --count origin/repository-audit...HEAD` = 0). Later commits, including this phase, sit above it; `git log -1 -- HANDOVER.md` is authoritative for the newest one. |
 | `main` | `7afc891` *Add initial Neverdark Gateway App README* — **README only, no application code** |
 | Consolidation status | On 2026-12-31 pull request **#1** (`repository-audit` → `main`) was verified **open, unmerged and mergeable/clean**, with **no CI** (the repository has no GitHub Actions workflows), **no reviews** and **no review threads**. The PR diff is exactly this branch's **88 files** — nothing missing, nothing unrelated. Its title and description were updated to describe the complete PR (title: "feat(gateway): land the full gateway on main — settings centre, themes, onboarding and Windows packaging"). No merge, release, tag, installer publication or installation was performed. Because it is unmerged, `main` still contains no application. |
 | Unpushed changes | None at the time of writing; the working tree is clean and every commit of this phase was pushed to `origin/repository-audit`. |
-| Delivery | One artifact exists: the Windows acceptance installer in `releases/windows/`, built from `761927b` (§8). It predates §4.6, so it does **not** contain the settings centre, the light theme or the setup checklist until it is rebuilt. No release or tag was published. |
+| Delivery | One artifact exists: the Windows acceptance installer in `releases/windows/`, rebuilt on 2026-12-31 from `678d8b3` and containing the settings centre, light/dark/system themes, onboarding checklist and Windows packaging (§8). No release or tag was published. |
 
 This document is committed on top of the application commit above, so the SHA of the document commit differs from it;
 `git log -1 -- HANDOVER.md` shows the newest handover commit, and the application state it describes is `761927b` plus any
@@ -405,7 +405,7 @@ npm run dev        # API :8787, UI :3000
 Run them from the repository root. In the Base44 sandbox the host has no language runtimes — run them inside the app's
 container (`docker compose ... exec -T <service> …`, or the running dev container).
 
-### 5.2 Current results (observed 2026-12-31, re-run on the branch tip `fecbed0`)
+### 5.2 Current results (observed 2026-12-31, re-run on the branch tip `678d8b3`)
 
 | Check | Result |
 | --- | --- |
@@ -494,10 +494,40 @@ inferred.
 | Theme | Selecting a theme applied it immediately in the browser, and a stored `light`, `system` or `dark` preference was applied on real document loads. Explicit note: the automation browser clears storage between top-level loads, so a top-level reload could not be used for this check. |
 
 **Not verified in this run:** the Windows/Wine checks in §5.5 were **not** re-run; no live vendor API was called; a
-top-level browser reload was not usable for the theme check (above); and there is no CI. The Windows installer still
-matches **25,462,262 bytes** and SHA-256
-`02fd16c20791547e26f93b95fba28ec2aab9113ef6d57ee1649fbaf0f9fd98ed` (§8); it was not rebuilt, republished or installed in this
-run.
+top-level browser reload was not usable for the theme check (above); and there is no CI. At the time of that run the Windows
+installer matched **25,462,262 bytes** and SHA-256
+`02fd16c20791547e26f93b95fba28ec2aab9113ef6d57ee1649fbaf0f9fd98ed`; it was rebuilt later the same day from `678d8b3` —
+see §8 for the current artifact and its checks.
+
+### 5.8 Administrator login investigation and restore (2026-12-31)
+
+A report that the administrator login was rejected was investigated without changing any account or deleting any data.
+
+**What was found.**
+
+- The running API on port 3000 was a process left over from the §5.6/§5.7 verification: its working directory was a copy
+  of the repository in `/tmp/ndg`, started with `NDG_DATA_DIR=/tmp/ndg-live` — the throwaway verification directory. It
+  was not running from this checkout and was not using the repository's normal data directory (`./data`).
+- That database contained one administrator, `operator`, created during the verification, plus the verification's
+  provider, models, route, keys and requests. The account was intact: `POST /api/auth/login` with the verification
+  credentials answered `200`, and `/api/system/info` reported the database at `/tmp/ndg-live/neverdark.db`.
+- No other `neverdark.db` existed anywhere on the sandbox and the repository had no `data/` directory, so the verification
+  had not changed or deleted a user database: the only database present was the throwaway one it had created. The
+  rejection was a credential mismatch against that verification account, not a corrupted hash, session or schema.
+
+**Restore performed (non-destructive).**
+
+- Stopped the `/tmp/ndg` process, copied the existing data directory (database, WAL, `master.key`, backups) to
+  `/app/neverdark-gateway/data`, and started the gateway from this checkout with `NDG_DATA_DIR=/app/neverdark-gateway/data`
+  on port 3000. The original `/tmp/ndg-live` was left untouched as a backup.
+- No administrator credential was reset and no data was deleted or rewritten. The existing `operator` account and every
+  stored provider, credential, route, key and request were preserved; the supported recovery path remains
+  `npm run admin:reset -w server` (with `NDG_DATA_DIR` pointing at the data directory) if the owner authorises a
+  credential change.
+- Verified after the move: `/api/health` `200`; the existing account signs in (`POST /api/auth/login` → `200`); admin
+  routes answer; `/api/system/info` reports `dataDir /app/neverdark-gateway/data` with providers 1, models 2, routes 1,
+  keys 2, requests 4; the provider credential still reports `hasApiKey: true` and `lastTestOk: true`. A real process
+  restart on the same data directory kept the account and answered login `200`.
 
 ---
 
@@ -530,8 +560,8 @@ Prioritised. Nothing here is started unless it says so.
     and stated in the UI, not a defect.
 11. **Restore is manual by design.** There is no restore control: stop the gateway, copy a backup over `neverdark.db`, start
     again (§3.11). Do not add a button that swaps a live database.
-12. **The Windows installer predates this phase.** It was built from `761927b` and does not contain the settings centre, the
-    light theme or the checklist until `packaging/windows/stage.sh` and `build-installer.sh` are re-run and §8 updated.
+12. **The Windows installer was rebuilt on 2026-12-31 from `678d8b3`** (§8) and now contains the settings centre, the light
+    theme and the checklist. It has not yet been installed on a real Windows machine (§6 item 1).
 
 Known defects: none recorded beyond the items above. There is no known failing test.
 
@@ -569,18 +599,38 @@ hints only, client-neutral request path, unknown-price handling, and the single-
 | Version | `0.1.0` (`package.json`, both workspaces) |
 | Milestone | Windows acceptance build of the consolidated gateway (backend + built UI + bundled runtime + installer) |
 | Branch | `repository-audit` |
-| Build commit SHA | `761927b36b690ed1ba1b1d03a481dbab3832984a` (`761927b`) on `repository-audit` — the commit that contains the application, packaging and installer changes this artifact was built from |
+| Build commit SHA | `678d8b3132029a5ff18fd6567e67242f704db1ce` (`678d8b3`) on `repository-audit` — the branch tip on 2026-12-31 when this artifact was rebuilt; it contains the settings centre, themes, onboarding and Windows packaging |
 | Artifact | `releases/windows/Neverdark-Gateway-Setup-0.1.0.exe` |
-| Artifact size | 25,462,262 bytes (24.3 MiB) |
-| SHA-256 | `02fd16c20791547e26f93b95fba28ec2aab9113ef6d57ee1649fbaf0f9fd98ed` |
-| Contents | Bundled Node 22.24.0 (`node.exe`), launcher (`neverdark-gateway.exe`), server bundle (`app/server/index.mjs`), built UI (`app/web/dist`), Windows `better-sqlite3` binary and its two runtime packages, `icon.ico`, `README.txt`, `Uninstall.exe` |
+| Artifact size | 25,470,852 bytes (24.3 MiB) |
+| SHA-256 | `be90b40f1c419e0ba5e1be6475d4f9ec1ed9af0504944390dccebaaad5a33a4e` |
+| Contents | Bundled Node 22.24.0 (`node.exe`), launcher (`neverdark-gateway.exe`), server bundle (`app/server/index.mjs`), built UI (`app/web/dist` with `index-C3c5pfXe.css` and `index-DTZxRYFm.js`), Windows `better-sqlite3` binary and its two runtime packages, `icon.ico`, `README.txt`, `Uninstall.exe` — 45 entries listed by `7z l` |
 | Install location | `%LOCALAPPDATA%\Programs\Neverdark Gateway` (per-user, no administrator rights) |
 | Data location | `%APPDATA%\Neverdark Gateway\data` — kept across restarts, upgrades and uninstallation unless the user answers Yes |
-| Build inputs | Web UI built from this branch, server bundled with esbuild from `server/src/index.ts`, `better-sqlite3` 11.10.0 win32-x64 prebuild for Node ABI 127 |
-| Verified here | §5.2 (tests, typecheck), §5.5 (installer contents and the packaged application running on the real Windows binaries under Wine) |
-| Not verified here | The Windows installer wizard, shortcuts, SmartScreen/antivirus behaviour, the uninstaller's removal and data question, and any live provider call — see §5.5 and §6 item 1 |
+| Build inputs | Web UI built from this branch (`vite v6.4.6`, 1615 modules), server bundled with esbuild from `server/src/index.ts`, `better-sqlite3` 11.10.0 win32-x64 prebuild for Node ABI 127 |
+| Verified here | §5.2 (`npm test` 5 files / 51 tests, `npm run typecheck` clean, `npm run build`), installer contents and checksum, the extracted payload served and driven on Linux, and the same payload running on the real Windows binaries under Wine 10.0 (launcher, `node.exe`, `better_sqlite3.node`, first-run setup, login, settings, provider sync/test, route, key, completion, restart persistence) — see below |
+| Not verified here | The NSIS wizard, Start menu/desktop shortcuts, SmartScreen/antivirus behaviour, the uninstaller's removal and data question, a real Windows kernel, and any live provider call — see §5.5 and §6 item 1 |
 | Delivery location | GitHub branch `repository-audit` and pull request #1; nothing was merged into `main` and no release or tag was created |
-| Later commits | The settings centre, light theme and first-run checklist (§4.6, `cf32ebb`) postdate this artifact. The installer must be rebuilt (§6 item 12) before it contains them; the size and SHA-256 above describe the artifact built from `761927b` only. |
+| Later commits | None known at the time of writing; this artifact was built from `678d8b3` and includes §4.6. Rebuild it if server, web or packaging code changes (§9 item 4) and update the size and SHA-256 above. |
+
+**Checks run against this artifact (2026-12-31).** `npm test` (5 files, 51 tests), `npm run typecheck` (clean for `server`
+and `web`) and `npm run build` (vite v6.4.6, 1615 modules, `dist/index.html` 1.47 kB, CSS 43.03 kB, JS 339.01 kB) passed on
+`678d8b3` before packaging. `stage.sh` and `build-installer.sh` produced the installer above; `sha256sum -c` matched
+`SHA256SUMS.txt`. `7z l` listed `node.exe`, `neverdark-gateway.exe`, `icon.ico`, `README.txt`, `Uninstall.exe`,
+`app/server/index.mjs`, `app/web/dist/{index.html,assets/*}`, `app/node_modules/better-sqlite3/build/Release/better_sqlite3.node`,
+`bindings` and `file-uri-to-path`. The payload extracted from the installer was run twice in throwaway environments:
+
+- **On Linux** (bundled server + built UI with a throwaway `NDG_DATA_DIR`): first-run setup, login, settings save/read,
+  provider creation and model sync against a mock upstream, connection test, route, client key, a `200` completion,
+  checklist `6/6`, and a real process restart keeping credentials, settings, provider credential decryption and a
+  completion.
+- **Under Wine 10.0** (the payload's real Windows `node.exe`, launcher and `better_sqlite3.node`, isolated Wine prefix):
+  the launcher resolved its directory, created `%APPDATA%\Neverdark Gateway\data`, bound `127.0.0.1:8787`, printed "Ready",
+  and served `/api/health`, the UI and `setupRequired: true` on a fresh data directory; first-run setup, login, settings,
+  provider sync/test, route, key and completion all passed; killing and relaunching the launcher kept the credentials,
+  settings, provider credential and checklist. The NSIS installer itself was not executed (the installer stub is 32-bit;
+  only the extracted payload was exercised).
+
+Not verified: the wizard, shortcuts, SmartScreen/antivirus, the uninstaller and any live provider API.
 
 Do not claim a release or a Windows-verified installation until the acceptance run in §6 item 1 has been performed and
 recorded here. The artifact above exists and was exercised as described; that is not the same as a tested Windows
@@ -591,7 +641,7 @@ installation.
 ## 9. Next developer instructions
 
 **Exact starting point:** branch `repository-audit` at the verified starting commit
-`fecbed0a8f77b72af296808cce521fd8c6879b8d`, pull request #1 open against `main`. The handover commit is the one containing
+`678d8b3132029a5ff18fd6567e67242f704db1ce`, pull request #1 open against `main`. The handover commit is the one containing
 this text — `git log -1 -- HANDOVER.md` — because the SHA of this documentation commit cannot be known before it is pushed.
 
 1. `npm install && npm test && npm run typecheck` — confirm 51 tests pass and typecheck is clean before changing anything.
