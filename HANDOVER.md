@@ -58,7 +58,7 @@ this gateway, so no environment variables, endpoints, credential format or model
 | --- | --- |
 | Repository | <https://github.com/osteltv/neverdark-gateway/> |
 | Authoritative development branch | **`repository-audit`** (this branch) |
-| Latest verified application commit | **`761927b`** — `feat(windows): package the gateway as a Windows installer with a full-height resizable sidebar` (application, packaging and the built installer), plus the settings/theme/onboarding phase recorded in §4.6 on top of `84ac8ba`. The commit that carries §4.6 is the one containing this text: `git log -1 -- HANDOVER.md` is authoritative for it, because the document is committed together with the work it describes. |
+| Latest verified application commit | **`cf32ebb`** — `Implement system-wide settings, themes, and database management features`: the settings centre, the light theme and the first-run checklist (§4.6). It sits on **`761927b`** — `feat(windows): package the gateway as a Windows installer with a full-height resizable sidebar` (application, packaging and the built installer). The commit that carries §4.6 is the one containing this text: `git log -1 -- HANDOVER.md` is authoritative for it, because the document is committed together with the work it describes. |
 | Handover commit | **`984f490`** — `docs: rewrite HANDOVER.md as the permanent continuity record`, pushed to `origin/repository-audit` and verified there (`git rev-list --count origin/repository-audit...HEAD` = 0). Later commits, including this phase, sit above it; `git log -1 -- HANDOVER.md` is authoritative for the newest one. |
 | `main` | `7afc891` *Add initial Neverdark Gateway App README* — **README only, no application code** |
 | Consolidation status | Pull request **#1** (`repository-audit` → `main`) is **open and mergeable**, with no reviews, no review threads and **no CI** (the repository has no GitHub Actions workflows). It has **not been merged**, so `main` still contains no application. |
@@ -252,6 +252,53 @@ gateway, record what actually works here, and only then change `status` and fill
 - Deployment is manual and self-hosted: copy the checkout, `npm install`, `npm run build`, run `npm start` under the
   operator's own process manager. State lives entirely in `NDG_DATA_DIR`; back that directory up, master key included.
 
+### 3.9 Operator settings and their effects
+
+Operator settings live in the existing `settings` key/value table and are read through `server/src/settings.ts`, which is
+the single place they are read, validated and written. Each value is read at the moment it matters — nothing is cached at
+boot — and a missing key means "behave as before", so an existing database needs no migration.
+
+| Setting (stored key) | What it actually changes | Read at |
+| --- | --- | --- |
+| `publicBaseUrl` | The base URL shown in Settings and printed in client configuration and copy buttons. It does **not** move the listener; `HOST`/`PORT` do that. | `gatewayBaseUrl()`, used by `/api/system/info` and the UI |
+| `requestLogging` (`0` = off) | When off, `recordRequest()` writes no `requests` row. Spend, request count and last use are still written to the key, so a privacy choice never turns into unbudgeted usage. | `server/src/gateway/auth.ts` |
+| `retentionDays` (0 = keep everything, max 3650) | Days of request history kept. Pruning runs at startup, hourly, and immediately when a shorter window is saved. Only `requests` rows are deleted. | `server/src/retention.ts` |
+| `sessionTtlHours` (1–720, default 12) | Lifetime of an admin session created afterwards. Existing sessions keep their expiry. | `server/src/admin/auth.ts` |
+| `defaultKeyBudgetUsd` (0 = none, max 10000) | Budget applied to a new gateway key when no explicit budget is given. | `server/src/admin/observability.ts` |
+| `onboardingDismissed` | Whether the Overview checklist is hidden; reopening it writes `0`. | `/api/system/onboarding` |
+
+`validateSettingsPatch()` rejects the whole update on the first invalid field, so a setting never half-applies, and a
+`PATCH /api/system/settings` that shortens retention returns how many rows it pruned. The Settings screen shows a fact
+rather than a control wherever the architecture cannot honour a setting: the listening address (set by `HOST`/`PORT`),
+rate limiting, an update check and restore-from-backup are all explained instead of offered.
+
+### 3.10 Appearance and themes
+
+One implementation, two palettes. `web/src/index.css` defines the dark tokens in `@theme` (the default) and overrides them
+under `[data-theme="light"]`; components use the semantic tokens (`bg-void`, `bg-panel`, `text-ink`, `border-line`, …) so
+nothing is duplicated per theme. Text-bearing accent colours are darkened for light surfaces, while the `500` steps stay as
+fills.
+
+The preference is `light`, `dark` or `system`, stored in this browser under `ndg.theme`. `web/src/lib/theme.tsx` holds the
+resolution rule and `web/index.html` applies the stored preference before first paint with a small inline script — keep the
+key and the rule in sync in both places. `system` follows the operating system and keeps following it while the page is
+open; dark stays the default for a browser that has never chosen.
+
+### 3.11 Request history, retention, backups and the first-run checklist
+
+- **Retention** (`server/src/retention.ts`, started from `server/src/index.ts`) prunes `requests` rows older than
+  `retentionDays` at startup, once an hour and when a shorter window is saved. Providers, models, routes, keys, sessions and
+  already-charged spend are configuration and accounting, not history, and are never deleted by a sweep.
+- **Backups** (`server/src/backups.ts`) use `better-sqlite3`'s online backup API, so a copy is consistent while the gateway
+  keeps serving, and land in `NDG_DATA_DIR/backups` as `neverdark-<timestamp>.db`. `GET /api/system/backups/:name` downloads
+  one as `application/vnd.sqlite3`; the name is matched against `^neverdark-[0-9A-Za-z-]+\.db$`, so a traversal attempt
+  answers 404. **Restore is deliberately not a control**: stop the gateway, copy the file over `neverdark.db`, start again.
+- **First-run checklist** (`GET /api/system/onboarding`, rendered by `web/src/components/OnboardingCard.tsx`) derives six
+  steps from stored state: an `admins` row, an enabled provider (with the result of its last connection test), discovered
+  models, a route, a key bound to a client, and a successful `requests` row. No step is marked done because a page was
+  visited, and a gateway that was configured before this screen existed shows the steps already ticked. Dismissal is the
+  `onboardingDismissed` setting and the Overview header reopens it.
+
 ---
 
 ## 4. Completed work
@@ -313,6 +360,35 @@ packaged; the changes were:
 No mock provider, placeholder data or dead control was added: the installed application starts with no provider, no
 model and no route, and says so.
 
+### 4.6 Settings centre, light theme and first-run checklist (`cf32ebb`)
+
+The owner's brief was working functionality before interface work: make Settings a real configuration centre, expose only
+settings the architecture can enforce, and keep the existing screens. What landed:
+
+- **`server/src/settings.ts`** — the read/validate/write path for `publicBaseUrl`, `requestLogging`, `retentionDays`,
+  `sessionTtlHours`, `defaultKeyBudgetUsd` and `onboardingDismissed`, each read where it takes effect (§3.9).
+- **`server/src/retention.ts`** — an hourly sweep that prunes request history only, plus pruning on save when the window
+  shrinks. Recording off stops new rows; key spend, request count and last use are still accounted.
+- **`server/src/backups.ts`** and the `/api/system/backups` endpoints — on-demand SQLite online backups, listed, downloaded
+  and deleted from Settings. No restore control, by design.
+- **`server/src/admin/system.ts`** — `GET /api/system/info`, `GET|PATCH /api/system/settings`, `GET /api/system/diagnostics`
+  (paths, sizes, counts, circuits, recent failures, no secrets) and `GET /api/system/onboarding` (six steps from stored
+  state).
+- **`server/src/admin/providers.ts`** — the connection test now persists `last_test_at`, `last_test_ok` and
+  `last_test_error`, so "is this provider reachable?" survives a restart and the checklist can cite it.
+- **`server/src/admin/auth.ts`** — session lifetime from settings and `POST /api/auth/sessions/revoke-others`.
+- **Settings screen** (`web/src/pages/Settings.tsx` plus `web/src/components/settings/*`): appearance, gateway runtime,
+  security, privacy and retention, usage and limits, storage and backups, diagnostics, and version/update guidance. Every
+  control writes a setting the server reads; everything the architecture cannot do is stated as a fact.
+- **Themes** (`web/src/index.css`, `web/src/lib/theme.tsx`, `web/index.html`, `web/src/components/ThemeChoice.tsx`): Light,
+  Dark and System over one set of semantic tokens, applied instantly and remembered per browser (§3.10).
+- **Overview checklist** (`web/src/components/OnboardingCard.tsx`): first-run progress derived from stored state, with real
+  evidence per step and a dismissal that survives a restart.
+
+Deliberately **not** added: an update checker, a listening-address control, rate limiting, a restore button, per-provider
+settings that belong on the Providers screen, or any seeded administrator or demo data. `README.md` and `AGENTS.md` were
+updated with the settings, theme and onboarding conventions; the behavioural checks are in §5.6.
+
 ---
 
 ## 5. Testing and verification
@@ -329,11 +405,11 @@ npm run dev        # API :8787, UI :3000
 Run them from the repository root. In the Base44 sandbox the host has no language runtimes — run them inside the app's
 container (`docker compose ... exec -T <service> …`, or the running dev container).
 
-### 5.2 Current results (observed 2026-12-31, re-run on the Windows build commit)
+### 5.2 Current results (observed 2026-12-31, re-run on the settings-centre commit `cf32ebb`)
 
 | Check | Result |
 | --- | --- |
-| `npm test` | **4 files, 36 tests passed** (`clients` 8, `gateway` 20, `admin-account` 7, `admin-cli-create` 1). |
+| `npm test` | **5 files, 51 tests passed** (`clients` 8, `gateway` 20, `settings` 15, `admin-account` 7, `admin-cli-create` 1). The `settings` file boots the real app against a mock upstream and covers defaults, onboarding, validation, connection-test persistence, recording off, retention, session lifetime, revocation, backups, diagnostics, the default key budget and persistence across a restart. |
 | `npm run typecheck` | Clean for `server` and `web`. |
 | CI | None configured — the repository has no GitHub Actions workflows, so nothing runs automatically. The results above are from a manual run. |
 
@@ -379,6 +455,26 @@ Not verifiable here, and therefore still open (see §6): running the NSIS wizard
 antivirus behaviour, the uninstaller's registry/shortcut removal and its data question, and anything that depends on a
 real Windows kernel rather than Wine.
 
+### 5.6 Settings centre, themes and checklist — checks against a running instance (2026-12-31)
+
+Run on `cf32ebb` against a live gateway started from this checkout on port 3000 with a throwaway `NDG_DATA_DIR` and a mock
+OpenAI-compatible upstream, signed in through the app's own setup form. Each row was observed, not inferred.
+
+| Check | Result |
+| --- | --- |
+| Appearance | Choosing **Light** applied it immediately (`data-theme="light"`, the radio selected) and wrote `ndg.theme=light`. The inline script served by `index.html` resolves a stored `light` to the light theme, a stored `system` to the OS preference and no stored value to dark — run against the served script, because the preview browser starts every document load with empty storage and so cannot itself show a reloaded preference. |
+| Privacy — recording off | With **Record requests** off, `POST /v1/chat/completions` answered `200`; the key's spend rose to `$0.000126` with `requestCount` 1 while the stored request count stayed at 2. Switched back on, the next call was recorded (3 rows, spend `$0.000252`). |
+| Retention | Two `requests` rows dated 30 days earlier were present; saving **7 days** in Settings removed both — the toast read "Saved. 2 request records older than the window were removed" and the stored count fell from 4 to 2. |
+| Storage | **Create backup** produced `neverdark-2026-12-31T17-50-43-677Z.db`, listed in Settings. Downloading it returned `200 application/vnd.sqlite3`, the SQLite file header, `integrity_check` `ok`, and all nine tables with the live row counts. |
+| Onboarding — fresh | A second instance on a fresh `NDG_DATA_DIR` reported the administrator step done (it had just been created) and the other five incomplete over `GET /api/system/onboarding`. |
+| Onboarding — configured | The configured instance showed `6/6` with real evidence: "Signed in as operator", "1 provider · connection verified", "2 models discovered", "1 route defined", "1 client key issued", "3 successful requests". |
+| Diagnostics | The Diagnostics card showed `v0.1.0`, Node `v22.23.5`, uptime, a 462.7 KB database, session/record/backup counts, "All circuits closed" and "No failed requests recorded". |
+| Security | **Sign out others** reported "Signed out 11 other sessions", the count fell from 12 to 1, and a revoked session then answered `authenticated: false` and `401` on an admin route. |
+| Regression | `npm test` 51 passed and `npm run typecheck` clean (§5.2); Overview, Settings, Request log and the backup list rendered correctly in both themes. |
+
+Not covered: the settings centre has no browser test harness, so these checks were performed by hand and nothing re-runs
+them automatically (§6).
+
 ---
 
 ## 6. Outstanding work
@@ -404,6 +500,15 @@ Prioritised. Nothing here is started unless it says so.
 8. **`initialize-development-environment`** remains an unmerged alternative implementation. Do not delete it without the
    owner's approval; do not try to reconcile it into this branch.
 
+9. **No automated UI coverage.** The settings centre, the theme switch and the checklist were exercised by hand (§5.6); no
+   browser harness exists, so a regression in them is only caught by using the app. Adding one is unstarted work.
+10. **Session lifetime applies to sessions created afterwards.** An existing cookie keeps its expiry; that is intentional
+    and stated in the UI, not a defect.
+11. **Restore is manual by design.** There is no restore control: stop the gateway, copy a backup over `neverdark.db`, start
+    again (§3.11). Do not add a button that swaps a live database.
+12. **The Windows installer predates this phase.** It was built from `761927b` and does not contain the settings centre, the
+    light theme or the checklist until `packaging/windows/stage.sh` and `build-installer.sh` are re-run and §8 updated.
+
 Known defects: none recorded beyond the items above. There is no known failing test.
 
 ---
@@ -421,6 +526,12 @@ Known defects: none recorded beyond the items above. There is no known failing t
 | Message content is never stored | Privacy by construction; the audit trail is metadata only. |
 | Rejected: rewriting the gateway around a specific client (Jael) | Reverses the client-neutral constraint and couples the product to one integration whose configuration is not even verified. |
 | Rejected: treating a missing price as free | The defect fixed in `724f465`; do not reintroduce a `0` default anywhere in the cost path. |
+| A setting must have an effect, or it is shown as a fact | A control that changes nothing teaches the operator to distrust the screen. Listening address, rate limiting, an update check and restore are therefore explained, not offered. |
+| Recording off is not accounting off | `recordRequest()` still charges spend, request count and last use to the key, so a privacy choice cannot turn into unbudgeted paid usage. |
+| Retention prunes request history only | Providers, models, routes, keys, sessions and already-charged spend are configuration and accounting; a sweep that deleted them would destroy work, not history. |
+| Backups, but no restore button | SQLite's online backup API is safe to run against a live database; replacing a live database is not, so restoration stays a documented stop-copy-start procedure. |
+| One theme implementation over semantic tokens, dark by default | Two palettes of the same markup keep the screens honest; a second stylesheet per theme would drift. Existing installations keep the interface they were designed in. |
+| The checklist is derived from stored state | Progress from a visited page would be fabricated evidence. Each step cites what the gateway has actually stored, and an already-configured gateway shows its steps ticked. |
 
 Constraints that must not be reversed: the no-fabrication rule, metadata-only logging, encrypted credentials with masked
 hints only, client-neutral request path, unknown-price handling, and the single-administrator model.
@@ -445,6 +556,7 @@ hints only, client-neutral request path, unknown-price handling, and the single-
 | Verified here | §5.2 (tests, typecheck), §5.5 (installer contents and the packaged application running on the real Windows binaries under Wine) |
 | Not verified here | The Windows installer wizard, shortcuts, SmartScreen/antivirus behaviour, the uninstaller's removal and data question, and any live provider call — see §5.5 and §6 item 1 |
 | Delivery location | GitHub branch `repository-audit` and pull request #1; nothing was merged into `main` and no release or tag was created |
+| Later commits | The settings centre, light theme and first-run checklist (§4.6, `cf32ebb`) postdate this artifact. The installer must be rebuilt (§6 item 12) before it contains them; the size and SHA-256 above describe the artifact built from `761927b` only. |
 
 Do not claim a release or a Windows-verified installation until the acceptance run in §6 item 1 has been performed and
 recorded here. The artifact above exists and was exercised as described; that is not the same as a tested Windows
@@ -456,12 +568,13 @@ installation.
 
 **Exact starting point:** branch `repository-audit` at the build commit recorded in §8, pull request #1 open against `main`.
 
-1. `npm install && npm test && npm run typecheck` — confirm 36 tests pass and typecheck is clean before changing anything.
+1. `npm install && npm test && npm run typecheck` — confirm 51 tests pass and typecheck is clean before changing anything.
    If the counts differ, the branch has moved; trust the run, not this table.
 2. Confirm the branch tip and that PR #1 is still the consolidation path.
 3. **Immediate next task:** the owner's Windows acceptance run (§6 item 1). After that, the highest-value unstarted work is
-   item 4 in §6 (no CI); merging PR #1 (item 2) and the Jael verification (item 3) need the owner and the Jael
-   application respectively.
+   a CI workflow (item 4) and a browser harness for the settings centre (item 9); merging PR #1 (item 2) and the Jael
+   verification (item 3) need the owner and the Jael application respectively. Before touching the settings screen, read
+   §3.9 and `server/src/settings.ts` — a control without an effect is a defect here.
 4. Repackaging after a code change: `packaging/windows/stage.sh`, copy `/tmp/ndg-win-stage` out of the container, then
    `packaging/windows/build-installer.sh`. Record the new size and SHA-256 in §8 — the old numbers are stale the moment the
    artifact changes.
@@ -518,5 +631,13 @@ Rules:
 | Windows launcher (Go) | `packaging/windows/launcher/main.go` |
 | Installer script and icon generator | `packaging/windows/installer.nsi`, `packaging/windows/icon/main.go` |
 | Built installer and checksum | `releases/windows/` |
+| Operator settings (read, validate, write) | `server/src/settings.ts` |
+| Request-history retention sweep | `server/src/retention.ts` |
+| SQLite online backups | `server/src/backups.ts` |
+| System endpoints (info, settings, diagnostics, onboarding, backups) | `server/src/admin/system.ts` |
+| Theme tokens (dark default, light overrides) | `web/src/index.css` |
+| Appearance preference and resolution | `web/src/lib/theme.tsx`, `web/index.html` |
+| Settings screen and its cards | `web/src/pages/Settings.tsx`, `web/src/components/settings/` |
+| First-run checklist | `web/src/components/OnboardingCard.tsx` |
 | Repository conventions | `AGENTS.md` |
 | Product description and scope | `README.md` |
