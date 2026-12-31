@@ -1,63 +1,221 @@
-# Neverdark Gateway App
+# Neverdark Gateway
 
-**A universal, local-first AI gateway for providers, models, coding agents and MCP tools.**
+**One gateway for every AI provider, model and coding agent — local-first, with real routing, real failover and a real audit trail.**
 
-## Project overview
+Neverdark Gateway is a self-hosted AI control plane. It sits between your tools and your model providers, exposes the API
+shapes those tools already speak, and decides which provider actually serves each request.
 
-Neverdark Gateway App is an independently developed, local-first AI gateway designed to unify multiple AI providers, models, coding agents and tools through one central platform.
+It is a working application, not a mock-up. Everything described below is implemented in this repository and covered by
+tests; everything that is *not* implemented is listed plainly under [Scope and limits](#scope-and-limits).
 
-Its objective is to provide intelligent model routing, provider management, agent connectivity, authentication, observability, cost control, security and reliable execution.
+---
 
-## Product objectives
+## What it does
 
-- Unified connectivity to major cloud and local AI providers.
-- Centralised model discovery and management.
-- Intelligent model routing, selection and fallback.
-- First-class coding-agent integrations.
-- MCP server and client capabilities.
-- Secure credential and provider management.
-- Usage, cost and reliability monitoring.
-- Local-first operation.
-- Windows-first desktop application.
-- An extensible provider and agent ecosystem.
+### Two API dialects, one router
 
-## Coding-agent integrations
+| Endpoint | Shape | Typical clients |
+| --- | --- | --- |
+| `POST /v1/chat/completions` | OpenAI Chat Completions (stream + non-stream, tool calls) | OpenAI SDKs, Codex CLI, Cursor, Continue, Cline |
+| `POST /v1/messages` | Anthropic Messages (stream + non-stream, tool use) | Claude Code, Anthropic SDKs |
+| `POST /v1/messages/count_tokens` | Anthropic token estimate | Claude Code context management |
+| `GET /v1/models` | OpenAI model list | Any client that enumerates models |
 
-Priority integrations include:
+Both dialects are normalised onto one internal request model, routed, and translated back. An Anthropic-shaped request can be
+served by an OpenAI-compatible upstream and vice versa — the tests cover both directions.
 
-- Jael
-- Claude Desktop
-- Claude Code
-- OpenAI Codex
-- Grok Build
-- Antigravity
+### Providers
 
-The product is intended to support additional compatible coding agents and MCP hosts.
+Three real adapter families, each speaking the provider's native protocol:
 
-**Jael is a separate coding agent, not the gateway application.**
+- **OpenAI-compatible** — OpenAI, xAI, DeepSeek, Groq, Mistral, OpenRouter, Together-style endpoints, Ollama and LM Studio,
+  plus any custom base URL. Model discovery via `GET /models`.
+- **Anthropic** — `POST /v1/messages` with `x-api-key` and `anthropic-version`, including `tool_use` / `tool_result` blocks
+  and `input_json_delta` streaming.
+- **Google Gemini** — `generateContent` / `streamGenerateContent?alt=sse`, including `functionCall` parts.
 
-## Intended provider ecosystem
+Model catalogues are discovered from the provider itself and can be refreshed or edited by hand. Per-model input and output
+prices drive the spend estimate.
 
-The intended provider ecosystem includes Anthropic, OpenAI, xAI, Google, DeepSeek, Groq, OpenRouter, Mistral, local model runtimes and custom OpenAI-compatible endpoints.
+### Routing
 
-This list describes intended compatibility, not integrations already implemented or verified.
+A request names either a route alias (`fast`), a provider-qualified model (`anthropic/claude-sonnet-4`), or a bare model id
+that exists on a connected provider. Aliases carry an ordered target list and a strategy:
 
-## Development status
+| Strategy | Behaviour |
+| --- | --- |
+| `priority` | Try targets in order; fall back on failure |
+| `cheapest` | Rank by blended token price (30% input / 70% output) |
+| `fastest` | Rank by observed average latency over the last 7 days |
+| `balanced` | Weighted cost + latency rank, penalised by observed failure rate |
 
-This repository is the central development repository for the Neverdark Gateway App.
+Every attempt is retried on transport errors, `408`, `429` and `5xx`, but never on a genuine `4xx` from the upstream. Three
+consecutive failures on a target open a circuit breaker for 30 seconds; while open, that target is skipped and the failure is
+recorded as such in the request trace.
 
-The repository is being initialised as the project landing place. Product discovery, requirements, architecture, technology choices, implementation, testing and delivery planning are to be established by the independent AI developer.
+The decision is explainable after the fact: each request stores the strategy, the target that served it, and every attempt
+with its status, latency and error.
 
-No functionality or integration should be considered complete or verified without implementation evidence and appropriate testing.
+### Observability and cost control
 
-## Development ownership
+- Request log: endpoint, key, alias, resolved provider/model, prompt and completion tokens, estimated cost, latency, time to
+  first token, stream flag, client user agent and the full attempt list.
+- Dashboard: traffic with failures overlaid, success rate, p95 latency, average time to first token, spend today and in the
+  selected window, per-provider reliability, top models.
+- API keys: generated as `ndg_…`, stored only as a SHA-256 hash, individually revocable, with an optional USD budget that
+  rejects traffic with `402 budget_exceeded` once the estimate reaches it.
 
-The independent AI developer is responsible for product discovery, research, requirements, user experience, design, architecture, technology selection, implementation, testing, security, documentation and delivery.
+Token counts come from the provider. Costs are an estimate: prices are editable list-price references, not invoices.
 
-The product owner retains authority over externally consequential actions, including releases, distribution, production changes, expenditure and changes to the owner's environment.
+### MCP
+
+Remote MCP servers using the Streamable HTTP transport can be registered. Discovery performs a genuine `initialize` →
+`notifications/initialized` → `tools/list` handshake and stores the tool names, descriptions and input schemas the server
+reports. Failures surface the server's own error text.
+
+### Security model
+
+- Provider credentials and MCP headers are encrypted at rest with AES-256-GCM. The master key is created on first run at
+  `data/master.key` (mode `0600`) or supplied through `NDG_MASTER_KEY`. Credentials are never returned by the API — only a
+  masked hint (`••••1234`).
+- The administrator password is stored as a scrypt hash. Login is throttled after five failures.
+- Admin sessions live in an `HttpOnly`, `SameSite=Lax` cookie; every state-changing admin request additionally requires a
+  double-submit CSRF token.
+- Gateway keys are compared by hash, and the plaintext key is shown exactly once at creation.
+- CORS is restricted to local origins (plus the sandbox preview domain when running inside Base44's preview).
+- Message content is never persisted. The log stores metadata only.
+
+This is a single-user, local-first tool. It does not implement multi-tenancy, role separation or SSO.
+
+---
+
+## Running it
+
+Requires Node.js 20.11 or newer.
+
+```bash
+npm install
+
+# Development: API on :8787, Vite UI on :3000 proxying /api and /v1
+npm run dev
+```
+
+Then open <http://localhost:3000> and create the administrator account on first launch.
+
+```bash
+# Production-style single process: build the UI, then serve everything from one port
+npm run build
+PORT=3000 npm start        # serves web/dist and the API from the same origin
+```
+
+Other commands:
+
+```bash
+npm test          # vitest: unit + full end-to-end suite against a mock upstream
+npm run typecheck # tsc for server and web
+```
+
+### Configuration
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `PORT` | `8787` | API port |
+| `HOST` | `0.0.0.0` | Bind address |
+| `NDG_DATA_DIR` | `./data` | Directory for the SQLite database and master key |
+| `NDG_DB_PATH` | `<data>/neverdark.db` | Database file override |
+| `NDG_MASTER_KEY` | generated | Base64 32-byte key for credential encryption |
+| `NDG_UPSTREAM_TIMEOUT_MS` | `120000` | Per-attempt upstream timeout |
+| `NDG_ADMIN_ORIGIN` | `http://localhost:3000` | Extra allowed browser origin |
+| `NDG_API_TARGET` | `http://127.0.0.1:8787` | Where Vite proxies `/api` and `/v1` |
+
+Everything the gateway stores lives in `NDG_DATA_DIR`. Delete that directory to start from scratch; back it up to keep your
+provider configuration (the master key must travel with the database, or the stored credentials cannot be decrypted).
+
+---
+
+## Architecture
+
+```
+server/src
+  index.ts              Fastify bootstrap, CORS, static hosting, error handling
+  env.ts                Runtime configuration and master key loading
+  db.ts                 SQLite schema (providers, models, routes, keys, requests, MCP, sessions)
+  crypto.ts             AES-256-GCM secrets, scrypt passwords, gateway key generation
+  pricing.ts            Reference price table and cost estimation
+  routing.ts            Alias resolution, strategy ordering, circuit breaker, failover execution
+  types.ts              Canonical request/response/stream types
+  providers/
+    openai.ts           OpenAI-compatible adapter
+    anthropic.ts        Anthropic Messages adapter (+ canonical → Anthropic translation)
+    google.ts           Gemini adapter
+    http.ts             SSE parsing, upstream error shaping, timeouts
+    index.ts            Provider store, presets, model sync
+  gateway/
+    openai.ts           OpenAI ingress (stream + non-stream)
+    anthropic.ts        Anthropic ingress (stream + non-stream)
+    auth.ts             Gateway key authentication, budget enforcement, request logging
+    abort.ts            Client-disconnect cancellation
+  admin/                Admin API: auth, providers, observability, playground, MCP, system
+  mcp.ts                MCP Streamable HTTP client (initialize + tools/list)
+
+web/src
+  components/           Design system, shell, charts
+  pages/                Overview, Playground, Providers, Routes, Requests, Keys, MCP, Agents, Settings
+  lib/                  Typed API client, formatters, shared types
+```
+
+The layering is deliberate: ingress dialects never talk to providers directly, and providers never know about routing.
+Adding a provider means implementing one `Adapter` interface (`chat`, `stream`, `listModels`, `probe`); adding an ingress
+dialect means translating to and from the canonical types in `server/src/types.ts`.
+
+---
+
+## Scope and limits
+
+Stated plainly, because a gateway that overstates itself is worse than a small one.
+
+**Implemented and tested**
+
+- OpenAI Chat Completions ingress, streaming and non-streaming, including tool calls passed through to OpenAI-compatible
+  upstreams and translated to and from Anthropic tool blocks.
+- Anthropic Messages ingress, streaming and non-streaming, including `tool_use` / `tool_result`.
+- Anthropic, Google Gemini and OpenAI-compatible upstream adapters with model discovery.
+- Priority, cheapest, fastest and balanced routing with retry, failover and circuit breaking.
+- API key budgets, request audit trail, dashboard metrics, MCP tool discovery.
+
+**Not implemented**
+
+- OpenAI's Responses API, embeddings, image, audio and batch endpoints are not proxied.
+- MCP tool *invocation*. The gateway discovers capabilities; it does not execute tools on your behalf.
+- Multi-user accounts, roles or SSO.
+- Prompt/response content storage or replay. Only metadata is retained.
+- Streaming usage accounting for upstreams that never send a usage block (some OpenAI-compatible servers). Those requests
+  record zero tokens and therefore zero cost.
+
+**Verification status**
+
+The suite in `server/test/gateway.test.ts` exercises the real HTTP server against a mock upstream: key authentication, a
+non-streaming completion, a streamed completion, cross-dialect translation in both directions, failover with an attempt
+trace, `404` for an unknown model, budget enforcement and CSRF rejection. Run `npm test` to reproduce.
+
+Provider adapters are written against each provider's published protocol. They have been verified against a local mock that
+implements those protocols, not against every live vendor account — live credentials are the operator's to supply.
+
+---
+
+## Coding agents and MCP hosts
+
+The **Agents & SDKs** screen generates configuration from your gateway's base URL for Claude Code, the OpenAI Codex CLI, the
+OpenAI Python and Node SDKs, cURL, Cursor, Continue and Cline. Those are all clients that accept an overridden base URL and
+API key.
+
+Jael, Grok Build and Antigravity are named in the project brief. This repository contains no verified configuration for them,
+so none is claimed here.
+
+---
 
 ## Project principle
 
-Build a complete, dependable, secure and production-ready universal AI gateway — not merely an API proxy or demonstration.
-
 **One gateway. Multiple providers. Multiple models. Multiple coding agents. Unified control.**
+
+If a feature is presented as working, it works — and if it does not, this file says so.

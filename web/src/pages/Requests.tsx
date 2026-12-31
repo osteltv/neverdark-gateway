@@ -1,0 +1,237 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Activity, ArrowRight, RefreshCw, Search, Trash2 } from 'lucide-react';
+import { PageHeader } from '../components/Shell.tsx';
+import {
+  Badge,
+  Button,
+  Card,
+  Drawer,
+  EmptyState,
+  Input,
+  Spinner,
+  StatusDot,
+  Tabs,
+  useToast,
+  cn,
+} from '../components/ui.tsx';
+import { del, get } from '../lib/api.ts';
+import { formatDateTime, formatMs, formatNumber, formatUsd } from '../lib/format.ts';
+import type { GatewayRequest } from '../lib/types.ts';
+
+const FILTERS = [
+  { id: 'all', label: 'All' },
+  { id: 'success', label: 'Succeeded' },
+  { id: 'error', label: 'Failed' },
+];
+
+export default function Requests() {
+  const [requests, setRequests] = useState<GatewayRequest[]>([]);
+  const [status, setStatus] = useState('all');
+  const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState<GatewayRequest | null>(null);
+  const toast = useToast();
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams({ limit: '100' });
+      if (status !== 'all') params.set('status', status);
+      if (search.trim()) params.set('search', search.trim());
+      const data = await get<{ requests: GatewayRequest[] }>(`/api/requests?${params.toString()}`);
+      setRequests(data.requests);
+    } catch (error) {
+      toast.push(error instanceof Error ? error.message : 'Could not load requests', 'error');
+    } finally {
+      setLoading(false);
+    }
+  }, [status, search, toast]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => void load(), search ? 250 : 0);
+    return () => clearTimeout(timer);
+  }, [load, search]);
+
+  const clearAll = async () => {
+    if (!window.confirm('Delete every recorded request? Spend totals already charged to API keys are kept.')) return;
+    try {
+      await del('/api/requests');
+      toast.push('Request log cleared.', 'success');
+      await load();
+    } catch (error) {
+      toast.push(error instanceof Error ? error.message : 'Could not clear the log', 'error');
+    }
+  };
+
+  return (
+    <>
+      <PageHeader
+        eyebrow="Observability"
+        title="Request log"
+        description="Every proxied call, with the routing decision that produced it, token usage and estimated cost."
+        actions={
+          <>
+            <Button size="sm" variant="secondary" onClick={() => void load()} loading={loading}>
+              <RefreshCw className="h-3.5 w-3.5" />
+              Refresh
+            </Button>
+            <Button size="sm" variant="danger" onClick={() => void clearAll()} disabled={requests.length === 0}>
+              <Trash2 className="h-3.5 w-3.5" />
+              Clear log
+            </Button>
+          </>
+        }
+      />
+
+      <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <Tabs tabs={FILTERS} value={status} onChange={setStatus} />
+        <div className="relative sm:w-72">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-600" />
+          <Input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Filter by model, provider or endpoint"
+            className="pl-9"
+          />
+        </div>
+      </div>
+
+      <Card>
+        {loading && requests.length === 0 ? (
+          <div className="flex h-40 items-center justify-center">
+            <Spinner />
+          </div>
+        ) : requests.length === 0 ? (
+          <EmptyState
+            icon={<Activity className="h-5 w-5" />}
+            title="No matching requests"
+            description="Requests appear here as soon as a client calls /v1/chat/completions, /v1/messages or the playground."
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-[12.5px]">
+              <thead>
+                <tr className="border-b border-line/70 text-[10.5px] uppercase tracking-[0.12em] text-slate-600">
+                  <th className="px-4 py-2.5 font-medium">Time</th>
+                  <th className="px-3 py-2.5 font-medium">Model</th>
+                  <th className="px-3 py-2.5 font-medium">Provider</th>
+                  <th className="hidden px-3 py-2.5 font-medium lg:table-cell">Key</th>
+                  <th className="hidden px-3 py-2.5 text-right font-medium md:table-cell">Tokens</th>
+                  <th className="px-3 py-2.5 text-right font-medium">Latency</th>
+                  <th className="px-3 py-2.5 text-right font-medium">Cost</th>
+                  <th className="px-4 py-2.5 text-right font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line/50">
+                {requests.map((request) => (
+                  <tr
+                    key={request.id}
+                    onClick={() => setSelected(request)}
+                    className="cursor-pointer transition-colors hover:bg-white/[0.025]"
+                  >
+                    <td className="whitespace-nowrap px-4 py-2.5 text-slate-500">{formatDateTime(request.ts)}</td>
+                    <td className="max-w-[200px] truncate px-3 py-2.5 font-mono text-[12px] text-slate-300">
+                      {request.alias ? <span className="text-ember-400">{request.alias}</span> : request.model ?? '—'}
+                      {request.alias && request.model ? <span className="ml-1.5 text-slate-600">→ {request.model}</span> : null}
+                    </td>
+                    <td className="px-3 py-2.5 text-slate-400">{request.providerName ?? '—'}</td>
+                    <td className="hidden px-3 py-2.5 text-slate-500 lg:table-cell">{request.keyName ?? 'dashboard'}</td>
+                    <td className="hidden px-3 py-2.5 text-right font-mono text-slate-500 md:table-cell">
+                      {formatNumber(request.promptTokens)}/{formatNumber(request.completionTokens)}
+                    </td>
+                    <td className="px-3 py-2.5 text-right font-mono text-slate-400">{formatMs(request.latencyMs)}</td>
+                    <td className="px-3 py-2.5 text-right font-mono text-slate-400">{formatUsd(request.costUsd)}</td>
+                    <td className="px-4 py-2.5 text-right">
+                      <span
+                        className={cn(
+                          'inline-flex items-center gap-1.5 text-[11.5px]',
+                          request.status === 'success' ? 'text-mint-400' : 'text-rose-400',
+                        )}
+                      >
+                        <StatusDot tone={request.status === 'success' ? 'success' : 'danger'} />
+                        {request.status === 'success' ? 'ok' : request.httpStatus ?? 'error'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      <Drawer open={Boolean(selected)} onClose={() => setSelected(null)} title={selected ? selected.id : ''}>
+        {selected ? (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone={selected.status === 'success' ? 'success' : 'danger'}>{selected.status}</Badge>
+              <Badge tone="neutral">{selected.endpoint}</Badge>
+              {selected.stream ? <Badge tone="iris">streamed</Badge> : null}
+              {selected.alias ? <Badge tone="accent">alias {selected.alias}</Badge> : null}
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { label: 'Model', value: selected.model ?? '—' },
+                { label: 'Provider', value: selected.providerName ?? '—' },
+                { label: 'Strategy', value: selected.strategy ?? '—' },
+                { label: 'Client', value: selected.client ?? '—' },
+                { label: 'Prompt tokens', value: formatNumber(selected.promptTokens) },
+                { label: 'Completion tokens', value: formatNumber(selected.completionTokens) },
+                { label: 'Latency', value: formatMs(selected.latencyMs) },
+                { label: 'Time to first token', value: selected.ttftMs ? formatMs(selected.ttftMs) : '—' },
+                { label: 'Estimated cost', value: formatUsd(selected.costUsd) },
+                { label: 'API key', value: selected.keyName ?? 'dashboard' },
+              ].map((item) => (
+                <div key={item.label} className="rounded-lg border border-line bg-panel-2/60 px-3 py-2">
+                  <div className="text-[10.5px] uppercase tracking-[0.1em] text-slate-600">{item.label}</div>
+                  <div className="mt-0.5 truncate font-mono text-[12.5px] text-slate-200">{item.value}</div>
+                </div>
+              ))}
+            </div>
+
+            <div>
+              <div className="mb-2 text-[12.5px] font-medium text-slate-300">Routing attempts</div>
+              {selected.attempts.length === 0 ? (
+                <p className="text-[12px] text-slate-500">No attempts were recorded — the request failed before reaching a provider.</p>
+              ) : (
+                <ol className="space-y-2">
+                  {selected.attempts.map((attempt, index) => (
+                    <li key={index} className="flex items-start gap-3 rounded-lg border border-line bg-panel-2/60 px-3 py-2.5">
+                      <span className="mt-0.5 font-mono text-[11px] text-slate-600">{index + 1}</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 text-[12.5px]">
+                          <span className="text-slate-300">{attempt.provider}</span>
+                          <ArrowRight className="h-3 w-3 text-slate-600" />
+                          <span className="font-mono text-slate-400">{attempt.model}</span>
+                        </div>
+                        <div className="mt-0.5 text-[11.5px] text-slate-500">
+                          {attempt.skipped
+                            ? `skipped — ${attempt.skipped}`
+                            : attempt.ok
+                              ? `succeeded in ${formatMs(attempt.latencyMs)}`
+                              : `failed in ${formatMs(attempt.latencyMs)}${attempt.status ? ` (${attempt.status})` : ''}`}
+                        </div>
+                        {attempt.error ? <div className="mt-1 break-words font-mono text-[11px] text-rose-400">{attempt.error}</div> : null}
+                      </div>
+                      <StatusDot tone={attempt.ok ? 'success' : attempt.skipped ? 'warning' : 'danger'} />
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+
+            {selected.error ? (
+              <div>
+                <div className="mb-2 text-[12.5px] font-medium text-slate-300">Error</div>
+                <pre className="overflow-x-auto rounded-lg border border-rose-500/25 bg-rose-500/5 px-3 py-2.5 font-mono text-[11.5px] leading-relaxed text-rose-300">
+                  {selected.error}
+                </pre>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </Drawer>
+    </>
+  );
+}

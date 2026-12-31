@@ -1,0 +1,141 @@
+import type { FastifyRequest } from 'fastify';
+import { db, nowMs } from '../db.ts';
+import { sha256 } from '../crypto.ts';
+import { ApiError } from '../errors.ts';
+import type { AttemptRecord, Usage } from '../types.ts';
+import { estimateCostUsd } from '../pricing.ts';
+import { findModel } from '../providers/index.ts';
+
+export interface GatewayIdentity {
+  id: string;
+  name: string;
+  budgetUsd: number;
+  spendUsd: number;
+  requestCount: number;
+}
+
+interface ApiKeyRow {
+  id: string;
+  name: string;
+  key_hash: string;
+  key_prefix: string;
+  budget_usd: number;
+  spend_usd: number;
+  enabled: number;
+  created_at: number;
+  last_used_at: number | null;
+  request_count: number;
+}
+
+function bearer(request: FastifyRequest): string | null {
+  const header = request.headers.authorization;
+  if (typeof header === 'string' && header.toLowerCase().startsWith('bearer ')) {
+    return header.slice(7).trim();
+  }
+  const xApiKey = request.headers['x-api-key'];
+  if (typeof xApiKey === 'string' && xApiKey.trim()) return xApiKey.trim();
+  return null;
+}
+
+export function authenticateGateway(request: FastifyRequest): GatewayIdentity {
+  const token = bearer(request);
+  if (!token) {
+    throw new ApiError(401, 'invalid_api_key', 'Missing API key. Send it as `Authorization: Bearer <key>` or `x-api-key`.');
+  }
+  const row = db.prepare('SELECT * FROM api_keys WHERE key_hash = ?').get(sha256(token)) as ApiKeyRow | undefined;
+  if (!row || !row.enabled) {
+    throw new ApiError(401, 'invalid_api_key', 'Invalid or disabled API key.');
+  }
+  if (row.budget_usd > 0 && row.spend_usd >= row.budget_usd) {
+    const format = (value: number) => (value >= 0.01 ? `$${value.toFixed(2)}` : `$${value.toPrecision(2)}`);
+    throw new ApiError(
+      402,
+      'budget_exceeded',
+      `Budget of ${format(row.budget_usd)} reached for key "${row.name}". Raise the budget to continue.`,
+    );
+  }
+  return {
+    id: row.id,
+    name: row.name,
+    budgetUsd: row.budget_usd,
+    spendUsd: row.spend_usd,
+    requestCount: row.request_count,
+  };
+}
+
+export interface RequestLog {
+  key: GatewayIdentity | null;
+  alias: string | null;
+  strategy: string | null;
+  providerId?: string;
+  providerName?: string;
+  model?: string;
+  endpoint: string;
+  status: 'success' | 'error';
+  httpStatus: number;
+  error?: string;
+  usage?: Usage;
+  latencyMs: number;
+  ttftMs?: number | null;
+  stream: boolean;
+  attempts: AttemptRecord[];
+  client?: string | null;
+}
+
+function clientLabel(request: FastifyRequest): string | null {
+  const ua = request.headers['user-agent'];
+  if (typeof ua !== 'string') return null;
+  if (/claude/i.test(ua)) return 'Claude';
+  if (/codex|openai/i.test(ua)) return 'Codex / OpenAI client';
+  if (/python/i.test(ua)) return 'Python client';
+  if (/node|axios|fetch/i.test(ua)) return 'Node client';
+  return ua.slice(0, 60);
+}
+
+export function recordRequest(request: FastifyRequest, log: RequestLog): { costUsd: number; id: string } {
+  const promptTokens = log.usage?.prompt_tokens ?? 0;
+  const completionTokens = log.usage?.completion_tokens ?? 0;
+  let costUsd = 0;
+  if (log.providerId && log.model) {
+    const modelRow = findModel(log.providerId, log.model);
+    if (modelRow) costUsd = estimateCostUsd({ input: modelRow.input_price, output: modelRow.output_price }, promptTokens, completionTokens);
+  }
+
+  const requestId = `req_${Math.random().toString(36).slice(2, 12)}`;
+  db.prepare(
+    `INSERT INTO requests (id, ts, key_id, key_name, alias, strategy, provider_id, provider_name, model, endpoint, status, http_status,
+      error, prompt_tokens, completion_tokens, cost_usd, latency_ms, ttft_ms, stream, attempts, client)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(
+    requestId,
+    nowMs(),
+    log.key?.id ?? null,
+    log.key?.name ?? null,
+    log.alias,
+    log.strategy,
+    log.providerId ?? null,
+    log.providerName ?? null,
+    log.model ?? null,
+    log.endpoint,
+    log.status,
+    log.httpStatus,
+    log.error ?? null,
+    promptTokens,
+    completionTokens,
+    costUsd,
+    log.latencyMs,
+    log.ttftMs ?? null,
+    log.stream ? 1 : 0,
+    JSON.stringify(log.attempts),
+    log.client ?? clientLabel(request),
+  );
+
+  if (log.key) {
+    db.prepare('UPDATE api_keys SET spend_usd = spend_usd + ?, request_count = request_count + 1, last_used_at = ? WHERE id = ?').run(
+      costUsd,
+      nowMs(),
+      log.key.id,
+    );
+  }
+  return { costUsd, id: requestId };
+}

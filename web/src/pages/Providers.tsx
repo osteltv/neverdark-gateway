@@ -1,0 +1,541 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  CheckCircle2,
+  CircleSlash,
+  KeyRound,
+  Plus,
+  RefreshCw,
+  Server,
+  Settings2,
+  Trash2,
+  XCircle,
+  Zap,
+} from 'lucide-react';
+import { PageHeader } from '../components/Shell.tsx';
+import {
+  Badge,
+  Button,
+  Card,
+  Drawer,
+  EmptyState,
+  Field,
+  Input,
+  Modal,
+  Select,
+  Spinner,
+  StatusDot,
+  Switch,
+  Textarea,
+  useToast,
+  cn,
+} from '../components/ui.tsx';
+import { del, get, patch, post } from '../lib/api.ts';
+import { relativeTime } from '../lib/format.ts';
+import type { Circuit, Model, Preset, Provider } from '../lib/types.ts';
+
+interface FormState {
+  name: string;
+  kind: 'openai' | 'anthropic' | 'google';
+  baseUrl: string;
+  apiKey: string;
+  notes: string;
+  syncModels: boolean;
+}
+
+const EMPTY_FORM: FormState = { name: '', kind: 'openai', baseUrl: '', apiKey: '', notes: '', syncModels: true };
+
+export default function Providers() {
+  const [providers, setProviders] = useState<Provider[]>([]);
+  const [presets, setPresets] = useState<Preset[]>([]);
+  const [circuits, setCircuits] = useState<Circuit[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<Provider | null>(null);
+  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [saving, setSaving] = useState(false);
+  const [testing, setTesting] = useState<string | null>(null);
+  const [drawer, setDrawer] = useState<Provider | null>(null);
+  const toast = useToast();
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [providerRes, presetRes] = await Promise.all([
+        get<{ providers: Provider[]; circuits: Circuit[] }>('/api/providers'),
+        get<{ presets: Preset[] }>('/api/presets'),
+      ]);
+      setProviders(providerRes.providers);
+      setCircuits(providerRes.circuits);
+      setPresets(presetRes.presets);
+    } catch (error) {
+      toast.push(error instanceof Error ? error.message : 'Could not load providers', 'error');
+    } finally {
+      setLoading(false);
+    }
+  }, [toast]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const openCreate = () => {
+    setEditing(null);
+    setForm(EMPTY_FORM);
+    setModalOpen(true);
+  };
+
+  const openEdit = (provider: Provider) => {
+    setEditing(provider);
+    setForm({
+      name: provider.name,
+      kind: provider.kind,
+      baseUrl: provider.baseUrl,
+      apiKey: '',
+      notes: provider.notes ?? '',
+      syncModels: false,
+    });
+    setModalOpen(true);
+  };
+
+  const applyPreset = (preset: Preset) => {
+    setForm((current) => ({ ...current, name: preset.name, kind: preset.kind, baseUrl: preset.baseUrl }));
+  };
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      if (editing) {
+        await patch(`/api/providers/${editing.id}`, {
+          name: form.name,
+          kind: form.kind,
+          baseUrl: form.baseUrl,
+          notes: form.notes,
+          apiKey: form.apiKey || undefined,
+        });
+        toast.push('Provider updated.', 'success');
+      } else {
+        const result = await post<{ modelsSynced: number; syncError: string | null }>('/api/providers', form);
+        if (result.syncError) {
+          toast.push(`Provider saved, but model discovery failed: ${result.syncError}`, 'error');
+        } else {
+          toast.push(`Provider added with ${result.modelsSynced} models.`, 'success');
+        }
+      }
+      setModalOpen(false);
+      await load();
+    } catch (error) {
+      toast.push(error instanceof Error ? error.message : 'Could not save provider', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const test = async (provider: Provider) => {
+    setTesting(provider.id);
+    try {
+      const result = await post<{ ok: boolean; latencyMs: number; error?: string }>(`/api/providers/${provider.id}/test`);
+      if (result.ok) toast.push(`${provider.name} responded in ${result.latencyMs} ms.`, 'success');
+      else toast.push(`${provider.name}: ${result.error ?? 'connection failed'}`, 'error');
+    } catch (error) {
+      toast.push(error instanceof Error ? error.message : 'Test failed', 'error');
+    } finally {
+      setTesting(null);
+    }
+  };
+
+  const toggle = async (provider: Provider, enabled: boolean) => {
+    setProviders((current) => current.map((item) => (item.id === provider.id ? { ...item, enabled } : item)));
+    try {
+      await patch(`/api/providers/${provider.id}`, { enabled });
+    } catch (error) {
+      toast.push(error instanceof Error ? error.message : 'Could not update provider', 'error');
+      await load();
+    }
+  };
+
+  const remove = async (provider: Provider) => {
+    if (!window.confirm(`Delete ${provider.name}? Its models and route targets are removed too.`)) return;
+    try {
+      await del(`/api/providers/${provider.id}`);
+      toast.push('Provider deleted.', 'success');
+      await load();
+    } catch (error) {
+      toast.push(error instanceof Error ? error.message : 'Could not delete provider', 'error');
+    }
+  };
+
+  const openCircuitFor = (providerId: string) => circuits.find((circuit) => circuit.target.startsWith(`${providerId}:`));
+
+  return (
+    <>
+      <PageHeader
+        eyebrow="Connections"
+        title="Providers"
+        description="Upstream AI endpoints the gateway can call. Keys are encrypted at rest and never returned by the API."
+        actions={
+          <>
+            <Button size="sm" variant="secondary" onClick={() => void load()} loading={loading}>
+              <RefreshCw className="h-3.5 w-3.5" />
+              Refresh
+            </Button>
+            <Button size="sm" variant="primary" onClick={openCreate}>
+              <Plus className="h-3.5 w-3.5" />
+              Add provider
+            </Button>
+          </>
+        }
+      />
+
+      {loading && providers.length === 0 ? (
+        <div className="flex h-40 items-center justify-center">
+          <Spinner />
+        </div>
+      ) : providers.length === 0 ? (
+        <Card>
+          <EmptyState
+            icon={<Server className="h-5 w-5" />}
+            title="No providers yet"
+            description="Connect Anthropic, OpenAI, Google, or any OpenAI-compatible endpoint such as Groq, DeepSeek, OpenRouter or a local Ollama runtime."
+            action={
+              <Button variant="primary" onClick={openCreate}>
+                <Plus className="h-4 w-4" />
+                Add provider
+              </Button>
+            }
+          />
+        </Card>
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2">
+          {providers.map((provider) => {
+            const circuit = openCircuitFor(provider.id);
+            return (
+              <Card key={provider.id} className="flex flex-col">
+                <div className="flex items-start justify-between gap-3 px-5 pt-4">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-panel-2 text-[12px] font-semibold uppercase text-slate-300">
+                      {provider.name.slice(0, 2)}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h3 className="truncate text-[14px] font-medium text-white">{provider.name}</h3>
+                        <Badge tone={provider.enabled ? 'success' : 'neutral'}>
+                          <StatusDot tone={provider.enabled ? 'success' : 'neutral'} />
+                          {provider.enabled ? 'enabled' : 'disabled'}
+                        </Badge>
+                      </div>
+                      <div className="mt-0.5 truncate font-mono text-[11px] text-slate-600">{provider.baseUrl}</div>
+                    </div>
+                  </div>
+                  <Switch checked={provider.enabled} onChange={(value) => void toggle(provider, value)} label={`Enable ${provider.name}`} />
+                </div>
+
+                <div className="mt-3 grid grid-cols-3 gap-px border-y border-line/70 bg-line/40 text-center">
+                  <div className="bg-panel/80 px-2 py-2.5">
+                    <div className="font-mono text-[13px] text-slate-200">{provider.modelCount}</div>
+                    <div className="text-[10.5px] uppercase tracking-[0.1em] text-slate-600">models</div>
+                  </div>
+                  <div className="bg-panel/80 px-2 py-2.5">
+                    <div className="text-[12px] text-slate-200">{provider.kind}</div>
+                    <div className="text-[10.5px] uppercase tracking-[0.1em] text-slate-600">dialect</div>
+                  </div>
+                  <div className="bg-panel/80 px-2 py-2.5">
+                    <div className="flex items-center justify-center gap-1 font-mono text-[12px] text-slate-200">
+                      {provider.hasApiKey ? <KeyRound className="h-3 w-3 text-slate-500" /> : <CircleSlash className="h-3 w-3 text-amber-400" />}
+                      {provider.apiKeyHint ?? 'none'}
+                    </div>
+                    <div className="text-[10.5px] uppercase tracking-[0.1em] text-slate-600">key</div>
+                  </div>
+                </div>
+
+                {circuit ? (
+                  <div className="border-b border-line/70 bg-rose-500/5 px-5 py-2 text-[11.5px] text-rose-300">
+                    Circuit {circuit.state} for {circuit.target.split(':')[1]} · {circuit.failures} consecutive failures
+                    {circuit.lastError ? ` · ${circuit.lastError}` : ''}
+                  </div>
+                ) : null}
+
+                <div className="mt-auto flex items-center gap-1.5 px-3 py-2.5">
+                  <Button size="sm" variant="ghost" onClick={() => void test(provider)} loading={testing === provider.id}>
+                    <Zap className="h-3.5 w-3.5" />
+                    Test
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setDrawer(provider)}>
+                    <Settings2 className="h-3.5 w-3.5" />
+                    Models
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => openEdit(provider)}>
+                    Edit
+                  </Button>
+                  <Button size="sm" variant="ghost" className="ml-auto text-slate-500 hover:text-rose-400" onClick={() => void remove(provider)}>
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editing ? `Edit ${editing.name}` : 'Add a provider'}
+        description={
+          editing
+            ? 'Leave the API key blank to keep the stored credential.'
+            : 'Pick a preset to prefill the endpoint, then paste your API key. Model discovery runs immediately.'
+        }
+        width="max-w-xl"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={() => void save()} loading={saving} disabled={!form.name || !form.baseUrl}>
+              {editing ? 'Save changes' : 'Add provider'}
+            </Button>
+          </>
+        }
+      >
+        {!editing ? (
+          <div className="mb-5">
+            <div className="mb-2 text-[12.5px] font-medium text-slate-300">Presets</div>
+            <div className="flex flex-wrap gap-1.5">
+              {presets.map((preset) => (
+                <button
+                  key={preset.name}
+                  onClick={() => applyPreset(preset)}
+                  className={cn(
+                    'rounded-lg border px-2.5 py-1.5 text-[12px] transition-colors',
+                    form.name === preset.name
+                      ? 'border-ember-500/50 bg-ember-500/10 text-ember-300'
+                      : 'border-line bg-panel-2 text-slate-400 hover:border-slate-600 hover:text-slate-200',
+                  )}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        <div className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Name" hint="Used as the prefix in provider/model references.">
+              <Input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="anthropic" />
+            </Field>
+            <Field label="Dialect">
+              <Select value={form.kind} onChange={(event) => setForm({ ...form, kind: event.target.value as FormState['kind'] })}>
+                <option value="openai">OpenAI-compatible</option>
+                <option value="anthropic">Anthropic Messages</option>
+                <option value="google">Google Gemini</option>
+              </Select>
+            </Field>
+          </div>
+
+          <Field
+            label="Base URL"
+            hint={
+              form.kind === 'openai'
+                ? 'Include the version path, e.g. https://api.openai.com/v1'
+                : form.kind === 'anthropic'
+                  ? 'Host only, e.g. https://api.anthropic.com'
+                  : 'Host only, e.g. https://generativelanguage.googleapis.com'
+            }
+          >
+            <Input value={form.baseUrl} onChange={(event) => setForm({ ...form, baseUrl: event.target.value })} placeholder="https://api.openai.com/v1" />
+          </Field>
+
+          <Field label="API key" hint="Stored encrypted with AES-256-GCM. It is never returned to the browser.">
+            <Input
+              type="password"
+              value={form.apiKey}
+              onChange={(event) => setForm({ ...form, apiKey: event.target.value })}
+              placeholder={editing?.apiKeyHint ? `Stored: ${editing.apiKeyHint}` : 'sk-…'}
+              autoComplete="off"
+            />
+          </Field>
+
+          <Field label="Notes" hint="Optional. Shown only in this dashboard.">
+            <Textarea value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} className="min-h-[64px]" />
+          </Field>
+
+          {!editing ? (
+            <label className="flex items-center gap-3 rounded-xl border border-line bg-panel-2 px-3.5 py-3">
+              <Switch checked={form.syncModels} onChange={(value) => setForm({ ...form, syncModels: value })} />
+              <span className="text-[12.5px] text-slate-300">
+                Discover models now
+                <span className="mt-0.5 block text-[11.5px] text-slate-500">Calls the provider's model list endpoint after saving.</span>
+              </span>
+            </label>
+          ) : null}
+        </div>
+      </Modal>
+
+      {drawer ? <ModelsDrawer provider={drawer} onClose={() => setDrawer(null)} onChanged={load} /> : null}
+    </>
+  );
+}
+
+function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; onClose: () => void; onChanged: () => Promise<void> }) {
+  const [models, setModels] = useState<Model[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
+  const [newModel, setNewModel] = useState('');
+  const toast = useToast();
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await get<{ models: Model[] }>(`/api/providers/${provider.id}/models`);
+      setModels(data.models);
+    } finally {
+      setLoading(false);
+    }
+  }, [provider.id]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const sync = async () => {
+    setSyncing(true);
+    try {
+      const result = await post<{ count: number }>(`/api/providers/${provider.id}/sync`);
+      toast.push(`Discovered ${result.count} models.`, 'success');
+      await load();
+      await onChanged();
+    } catch (error) {
+      toast.push(error instanceof Error ? error.message : 'Model discovery failed', 'error');
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const addModel = async () => {
+    if (!newModel.trim()) return;
+    try {
+      await post(`/api/providers/${provider.id}/models`, { modelId: newModel.trim() });
+      setNewModel('');
+      await load();
+      await onChanged();
+    } catch (error) {
+      toast.push(error instanceof Error ? error.message : 'Could not add model', 'error');
+    }
+  };
+
+  const update = async (model: Model, patchBody: Partial<Pick<Model, 'inputPrice' | 'outputPrice' | 'enabled'>>) => {
+    setModels((current) => current.map((item) => (item.id === model.id ? { ...item, ...patchBody } : item)));
+    try {
+      await patch(`/api/models/${model.id}`, patchBody);
+      await onChanged();
+    } catch (error) {
+      toast.push(error instanceof Error ? error.message : 'Could not update model', 'error');
+      await load();
+    }
+  };
+
+  const remove = async (model: Model) => {
+    try {
+      await del(`/api/models/${model.id}`);
+      await load();
+      await onChanged();
+    } catch (error) {
+      toast.push(error instanceof Error ? error.message : 'Could not delete model', 'error');
+    }
+  };
+
+  const totals = useMemo(() => models.filter((model) => model.enabled).length, [models]);
+
+  return (
+    <Drawer open onClose={onClose} title={`${provider.name} · models`}>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <div className="text-[12.5px] text-slate-500">
+          {totals} enabled of {models.length}. Prices are per 1M tokens and drive the spend estimate.
+        </div>
+        <Button size="sm" variant="secondary" onClick={() => void sync()} loading={syncing}>
+          <RefreshCw className="h-3.5 w-3.5" />
+          Sync
+        </Button>
+      </div>
+
+      <div className="mb-4 flex gap-2">
+        <Input value={newModel} onChange={(event) => setNewModel(event.target.value)} placeholder="Add a model id manually" />
+        <Button variant="secondary" onClick={() => void addModel()} disabled={!newModel.trim()}>
+          <Plus className="h-4 w-4" />
+        </Button>
+      </div>
+
+      {loading ? (
+        <div className="flex h-24 items-center justify-center">
+          <Spinner />
+        </div>
+      ) : models.length === 0 ? (
+        <EmptyState
+          icon={<XCircle className="h-5 w-5" />}
+          title="No models discovered"
+          description="Run a sync, or add a model id manually if the provider does not expose a model list."
+        />
+      ) : (
+        <div className="space-y-2">
+          {models.map((model) => (
+            <div key={model.id} className="rounded-xl border border-line bg-panel-2/60 px-3.5 py-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="truncate font-mono text-[12.5px] text-slate-200">{model.modelId}</div>
+                  <div className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-600">
+                    {model.contextWindow ? <span>{model.contextWindow.toLocaleString()} ctx</span> : null}
+                    {model.enabled ? (
+                      <span className="inline-flex items-center gap-1 text-mint-400">
+                        <CheckCircle2 className="h-3 w-3" /> enabled
+                      </span>
+                    ) : (
+                      <span className="text-slate-500">disabled</span>
+                    )}
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <Switch checked={model.enabled} onChange={(value) => void update(model, { enabled: value })} />
+                  <button onClick={() => void remove(model)} className="text-slate-600 transition-colors hover:text-rose-400">
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+              <div className="mt-2.5 grid grid-cols-2 gap-2">
+                <label className="flex items-center gap-2 rounded-lg border border-line bg-[#080a0f] px-2.5 py-1.5">
+                  <span className="text-[10.5px] uppercase tracking-[0.1em] text-slate-600">in</span>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={model.inputPrice}
+                    onChange={(event) => void update(model, { inputPrice: Number(event.target.value) })}
+                    className="w-full bg-transparent font-mono text-[12px] text-slate-200 outline-none"
+                  />
+                </label>
+                <label className="flex items-center gap-2 rounded-lg border border-line bg-[#080a0f] px-2.5 py-1.5">
+                  <span className="text-[10.5px] uppercase tracking-[0.1em] text-slate-600">out</span>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={model.outputPrice}
+                    onChange={(event) => void update(model, { outputPrice: Number(event.target.value) })}
+                    className="w-full bg-transparent font-mono text-[12px] text-slate-200 outline-none"
+                  />
+                </label>
+              </div>
+              <div className="mt-1.5 text-right font-mono text-[10.5px] text-slate-600">
+                ${model.inputPrice} in / ${model.outputPrice} out per 1M tokens
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <p className="mt-5 text-[11.5px] leading-relaxed text-slate-600">
+        Last refreshed {relativeTime(provider.createdAt)} · keys are masked, model discovery is live.
+      </p>
+    </Drawer>
+  );
+}

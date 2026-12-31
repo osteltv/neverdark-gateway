@@ -1,0 +1,127 @@
+export type Role = 'system' | 'user' | 'assistant' | 'tool';
+
+export interface TextPart {
+  type: 'text';
+  text: string;
+}
+export interface ImagePart {
+  type: 'image_url';
+  image_url: { url: string };
+}
+export type ContentPart = TextPart | ImagePart;
+
+export interface ToolCall {
+  id: string;
+  type: 'function';
+  function: { name: string; arguments: string };
+}
+
+export interface ChatMessage {
+  role: Role;
+  content: string | ContentPart[] | null;
+  name?: string;
+  tool_calls?: ToolCall[];
+  tool_call_id?: string;
+}
+
+export interface ToolDef {
+  type: 'function';
+  function: { name: string; description?: string; parameters?: Record<string, unknown> };
+}
+
+/** Canonical request shape used internally. Both public API dialects map onto this. */
+export interface ChatRequest {
+  model: string;
+  messages: ChatMessage[];
+  temperature?: number;
+  top_p?: number;
+  max_tokens?: number;
+  stop?: string | string[];
+  stream?: boolean;
+  tools?: ToolDef[];
+  tool_choice?: unknown;
+  user?: string;
+}
+
+export interface Usage {
+  prompt_tokens: number;
+  completion_tokens: number;
+  total_tokens: number;
+}
+
+export type FinishReason = 'stop' | 'length' | 'tool_calls' | 'content_filter' | 'error';
+
+export interface ChatResult {
+  text: string;
+  toolCalls: ToolCall[];
+  finishReason: FinishReason;
+  usage: Usage;
+}
+
+export type StreamEvent =
+  | { type: 'text'; text: string }
+  | { type: 'tool_start'; index: number; id: string; name: string }
+  | { type: 'tool_args'; index: number; args: string }
+  | { type: 'usage'; usage: Usage }
+  | { type: 'finish'; reason: FinishReason };
+
+export type ProviderKind = 'openai' | 'anthropic' | 'google';
+
+export interface ProviderRow {
+  id: string;
+  name: string;
+  kind: ProviderKind;
+  base_url: string;
+  api_key_enc: string | null;
+  api_key_hint: string | null;
+  enabled: number;
+  headers_enc: string | null;
+  notes: string | null;
+  created_at: number;
+  updated_at: number;
+}
+
+export interface ModelRow {
+  id: string;
+  provider_id: string;
+  model_id: string;
+  display_name: string;
+  context_window: number | null;
+  input_price: number;
+  output_price: number;
+  enabled: number;
+  created_at: number;
+}
+
+export interface RouteTarget {
+  providerId: string;
+  model: string;
+}
+
+export interface RouteRow {
+  id: string;
+  alias: string;
+  strategy: 'priority' | 'cheapest' | 'fastest' | 'balanced';
+  targets: string;
+  enabled: number;
+  description: string | null;
+  created_at: number;
+  updated_at: number;
+}
+
+export interface AttemptRecord {
+  provider: string;
+  model: string;
+  ok: boolean;
+  status?: number;
+  latencyMs: number;
+  error?: string;
+  skipped?: string;
+}
+
+export interface Adapter {
+  chat(provider: ProviderRow, req: ChatRequest, signal: AbortSignal): Promise<ChatResult>;
+  stream(provider: ProviderRow, req: ChatRequest, signal: AbortSignal): AsyncGenerator<StreamEvent>;
+  listModels(provider: ProviderRow, signal: AbortSignal): Promise<{ id: string; displayName?: string; contextWindow?: number }[]>;
+  probe(provider: ProviderRow, signal: AbortSignal): Promise<void>;
+}
