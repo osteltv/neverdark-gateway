@@ -5,6 +5,7 @@ import { diagnose } from '../doctor.ts';
 import type { Gateway } from '../gateway.ts';
 import { PRESETS, providerFromPreset } from '../providers/presets.ts';
 import { discoverModels } from '../providers/upstream.ts';
+import { RouteError, plan } from '../routing/router.ts';
 import { redactSecrets } from '../security/redact.ts';
 import type { Scope, Token } from '../storage/db.ts';
 
@@ -97,6 +98,34 @@ const routes: [string, RegExp, Handler][] = [
   ['POST', /^providers\/([^/]+)\/key$/, ({ gw, params, body }) => setProviderKey(gw, params[0], body.apiKey)],
   ['POST', /^providers\/([^/]+)\/discover$/, ({ gw, params }) => discover(gw, params[0])],
   ['GET', /^models$/, ({ gw }) => gw.modelList()],
+  // Explains how a model name would be served right now, including why targets are skipped.
+  ['GET', /^resolve$/, ({ gw, query }) => {
+    const needs = {
+      tools: query.get('tools') === '1',
+      vision: query.get('vision') === '1',
+      estimatedTokens: Math.max(0, Number(query.get('tokens')) || 0),
+      localOnly: query.get('localOnly') === '1',
+    };
+    try {
+      const result = plan(gw.config.get(), gw.db, gw.health, query.get('model') ?? '', needs);
+      return {
+        ok: true,
+        route: result.virtual,
+        rejected: result.rejected,
+        candidates: result.candidates.map((c) => ({
+          ref: `${c.providerId}/${c.model}`,
+          providerId: c.providerId,
+          model: c.model,
+          local: !!c.provider.local,
+          latencyMs: gw.health.latency(c),
+          info: c.info,
+        })),
+      };
+    } catch (e: any) {
+      if (e instanceof RouteError) return { ok: false, status: e.status, error: e.message };
+      throw e;
+    }
+  }],
   ['GET', /^requests$/, ({ gw, query }) =>
     gw.db.requests(Math.min(Number(query.get('limit')) || 100, 500), Number(query.get('before')) || undefined)],
   ['GET', /^requests\/([^/]+)\/content$/, ({ gw, params }) => gw.db.content(params[0]) ?? null],

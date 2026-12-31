@@ -6,7 +6,7 @@
 Tools: `gateway_status`, `list_models`, `usage_summary`, `ask_model` (also needs `inference` scope), plus `server__tool` for each connected server.
 
 ## As a client
-In the config or on the "MCP & tools" screen:
+In the config or on the Tools screen of the console ([docs/console.md](console.md)):
 ```json
 "mcp": { "servers": {
   "files": { "transport": "stdio", "command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:\\work"], "requireApproval": true },

@@ -15,6 +15,14 @@ MVP 0.1.0 is built and passes its tests on Linux. It is **not** production-ready
 ### Completed
 Gateway core, admin API, CLI, stdio bridge, agent wiring, React UI, Electron shell, build verification, Windows installer build, docs (`docs/`). Verification results: [docs/testing.md](docs/testing.md). Feature status: [docs/requirements.md](docs/requirements.md).
 
+### Console reinvention (2026-12-31, later session)
+The UI was replaced, not restyled: the ten flat card pages are gone. What exists now is documented in [docs/console.md](docs/console.md).
+- **Structure:** nine workspaces in three groups (Operate: Control, Topology, Traffic, Routes · Connect: Fleet, Agents, Tools · Govern: Policy, System), real path routing with SPA fallback, a command palette (`Ctrl/⌘ K`) built from live state, a signal bar with the newest request, and an attention queue derived only from real gateway state.
+- **New capability:** `GET /api/resolve` (in `src/core/server/admin.ts`) runs the real `plan()` and returns ordered candidates plus every rejection reason; the Routes page exposes it as "Resolve a model name". It contacts no provider.
+- **Design system:** ink surfaces, hairline borders, one ember accent; Inter and JetBrains Mono vendored under `ui/public/fonts` (SIL OFL 1.1, licenses included) so the desktop app needs no network. Primitives in `ui/src/ui/kit.tsx`, icons inline SVG, no brand marks.
+- **Verified in the running app** (Linux sandbox, real Ollama provider): every workspace renders with real state; a route was created through the form and resolved by the resolver; a real chat completion was served through the gateway and appears in Traffic with its usage; the request inspector, node inspector, palette (open/filter/Escape) and mobile layout (no page overflow, table scrolls in its panel) were exercised. Console errors: none. `npm test` 29/29, core and UI typecheck clean.
+- **Known gaps:** no cloud provider has been called; Windows has not run this build; the palette actions are the only keyboard shortcuts so far; the console still has no charts beyond the 7-day sparkline.
+
 ### Broken or not working
 - Silent install of the setup exe timed out under Wine (cause unknown; the unpacked app works there). Needs a real Windows test.
 - Node prints an "SQLite is experimental" warning on CLI commands.
@@ -55,7 +63,9 @@ Known limit: the Anthropic response shape requires numeric usage, so missing cou
 - **Zero content retention** by default.
 
 ## Layout
-`src/core` gateway, `src/cli` CLI, `src/desktop` Electron, `ui` React app, `test` tests, `scripts` build, `docs` documentation.
+`src/core` gateway, `src/cli` CLI, `src/desktop` Electron, `ui` React console (`ui/src/shell` frame, `ui/src/pages` workspaces, `ui/src/ui` primitives, `ui/src/lib` formatting and the shared store), `test` tests, `scripts` build, `docs` documentation. The console's structure and design tokens are described in [docs/console.md](docs/console.md).
+
+The served UI is a static build (`dist/ui`); after editing `ui/` run `npm run build:ui` — the gateway serves the new files on the next request, no restart needed. The core (`dist/cli.js`) is a bundle: after editing `src/` run `npm run build:core` and restart the server.
 
 ## Run, build, test
 Needs Node ≥ 22.18. `npm ci`, `npm run typecheck`, `npm test`, `npm run test:e2e`, `npm run build`, `npm run dist:win`.
