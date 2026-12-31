@@ -156,6 +156,7 @@ npm run admin:reset -w server   # create or reset the administrator account
 | `NDG_UPSTREAM_TIMEOUT_MS` | `120000` | Per-attempt upstream timeout |
 | `NDG_ADMIN_ORIGIN` | `http://localhost:3000` | Extra allowed browser origin |
 | `NDG_API_TARGET` | `http://127.0.0.1:8787` | Where Vite proxies `/api` and `/v1` |
+| `NDG_WEB_DIST` | `web/dist` | Where the built UI is served from; set by the Windows launcher |
 
 Everything the gateway stores lives in `NDG_DATA_DIR`. Delete that directory to start from scratch; back it up to keep your
 provider configuration (the master key must travel with the database, or the stored credentials cannot be decrypted).
@@ -243,6 +244,33 @@ Run `npm test` to reproduce.
 
 Provider adapters are written against each provider's published protocol. They have been verified against a local mock that
 implements those protocols, not against every live vendor account — live credentials are the operator's to supply.
+
+---
+
+## Windows application
+
+The gateway ships as a per-user Windows installer: the bundled Node runtime, the bundled server and the built web UI, started
+by a small launcher that opens your browser. Nothing needs to be installed first, and there is no development server
+involved — the installed application serves its own API and UI from one process.
+
+- Installer: `releases/windows/Neverdark-Gateway-Setup-0.1.0.exe` (per-user, no administrator rights, Start menu and desktop
+  shortcuts, uninstaller).
+- Data: `%APPDATA%\Neverdark Gateway\data` — database, master key and settings, kept across restarts, upgrades and
+  uninstallation unless you delete them.
+- Network: the launcher binds `127.0.0.1` only, on port 8787 or the next free port up to 8797, and prints the address it used.
+- The installer's checksum, the source commit it was built from and the acceptance checks that still need a real Windows
+  machine are recorded in [`HANDOVER.md`](./HANDOVER.md).
+
+Building it from this checkout needs Docker, not Windows:
+
+```bash
+packaging/windows/stage.sh              # in the dev container: builds the UI, bundles the server, stages the payload
+packaging/windows/build-installer.sh    # on the host: builds the launcher and the NSIS installer into releases/windows
+```
+
+`packaging/windows/stage.sh` writes to `/tmp/ndg-win-stage`, which the installer script reads; copy that directory out of the
+development container before running the second step. The launcher source is `packaging/windows/launcher`, the icon generator
+`packaging/windows/icon`, and the installer script `packaging/windows/installer.nsi`.
 
 ---
 

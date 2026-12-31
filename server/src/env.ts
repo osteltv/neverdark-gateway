@@ -36,6 +36,7 @@ export const config = {
   host: process.env.HOST ?? '0.0.0.0',
   upstreamTimeoutMs: Number(process.env.NDG_UPSTREAM_TIMEOUT_MS ?? 120_000),
   adminOrigin: process.env.NDG_ADMIN_ORIGIN ?? 'http://localhost:3000',
-  webDist: resolve(import.meta.dirname, '../../web/dist'),
+  // Overridable so a packaged build can serve the UI from its own layout.
+  webDist: process.env.NDG_WEB_DIST ? resolve(process.env.NDG_WEB_DIST) : resolve(import.meta.dirname, '../../web/dist'),
   version: '0.1.0',
 };

@@ -207,8 +207,29 @@ gateway, record what actually works here, and only then change `status` and fill
 - Development: `npm run dev` (API `:8787`, Vite UI `:3000` proxying `/api` and `/v1` to `NDG_API_TARGET`).
 - Production-style single process: `npm run build` (builds `web/dist`), then `PORT=3000 npm start` — one origin serves the
   built UI and the API. The server itself is not compiled; it runs through `tsx`.
-- No container image, installer, portable package, code signing or release pipeline exists in this repository. There is no
-  GitHub Actions workflow, so nothing runs on push or pull request.
+- **Windows application build (added 2026-12-31).** `releases/windows/Neverdark-Gateway-Setup-0.1.0.exe` is a per-user
+  NSIS installer containing a bundled Node 22.24.0 runtime (`node.exe`), the server bundled into one ESM file, the built
+  `web/dist`, the Windows `better-sqlite3` binary and a small Go launcher. There is no development server and no `npm`
+  inside the installed application: one process serves the API and the UI.
+  - `packaging/windows/stage.sh` (runs in the dev container) builds the UI, bundles the server with esbuild
+    (`--format=esm --external:better-sqlite3`, plus a `createRequire` banner because Fastify's CommonJS internals use
+    dynamic `require`), downloads the Node runtime and the `better-sqlite3` win32-x64 prebuild for the matching ABI, and
+    stages `node.exe`, `app/server/index.mjs`, `app/web/dist`, `app/node_modules/{better-sqlite3,bindings,file-uri-to-path}`.
+  - `packaging/windows/build-installer.sh` (host, Docker only) builds `packaging/windows/launcher` (Go 1.20, console
+    subsystem), generates `packaging/windows/icon` (`icon.ico`), and runs `makensis` on `packaging/windows/installer.nsi`.
+    Go 1.20 is deliberate: newer Go runtimes require `bcryptprimitives.dll`, which older Windows installations and Wine
+    lack.
+  - The launcher resolves its install directory from its own path, sets `NDG_DATA_DIR=%APPDATA%\Neverdark Gateway\data`
+    and `NDG_WEB_DIST=<install>\app\web\dist`, binds `127.0.0.1` on 8787 (or the next free port up to 8797), waits for
+    `/api/health`, then opens the browser. Re-launching while a gateway is already answering reuses it instead of starting
+    a second one.
+  - The uninstaller removes program files, shortcuts and registry entries; it asks before deleting `%APPDATA%\Neverdark
+    Gateway` and keeps the data by default.
+  - `NDG_WEB_DIST` was added to `server/src/env.ts` for this layout; unset, the server keeps resolving `web/dist` relative
+    to its own source, so development behaviour is unchanged.
+- No container image, portable package, code signing or release pipeline exists in this repository. There is no GitHub
+  Actions workflow, so nothing runs on push or pull request. The installer is unsigned, so Windows SmartScreen will warn
+  on first run.
 - Deployment is manual and self-hosted: copy the checkout, `npm install`, `npm run build`, run `npm start` under the
   operator's own process manager. State lives entirely in `NDG_DATA_DIR`; back that directory up, master key included.
 
@@ -257,6 +278,22 @@ Repair:
 `README.md` states the cost policy, the client model and the verification-status rules; `AGENTS.md` records the
 conventions; this file records the continuity state.
 
+### 4.5 Windows acceptance build (2026-12-31)
+
+Built on `repository-audit` from the commit recorded in §8. The application itself did not need new features to be
+packaged; the changes were:
+
+- `web/src/components/Shell.tsx`: the sidebar is a full-height column (top to bottom of the window, footer pinned to the
+  bottom instead of hanging under the navigation) and its width is draggable between 200 and 420 px, persisted in
+  `localStorage` under `ndg.sidebarWidth`, reset by double-clicking the divider.
+- `server/src/env.ts`: `NDG_WEB_DIST` override so a packaged build can serve the UI from its own layout.
+- `packaging/windows/`: launcher (Go), icon generator (Go), NSIS script, install-directory `README.txt`, and the two build
+  scripts.
+- `releases/windows/`: the built installer and its `SHA256SUMS.txt`.
+
+No mock provider, placeholder data or dead control was added: the installed application starts with no provider, no
+model and no route, and says so.
+
 ---
 
 ## 5. Testing and verification
@@ -273,7 +310,7 @@ npm run dev        # API :8787, UI :3000
 Run them from the repository root. In the Base44 sandbox the host has no language runtimes — run them inside the app's
 container (`docker compose ... exec -T <service> …`, or the running dev container).
 
-### 5.2 Current results (observed 2026-12-31 on `724f465`)
+### 5.2 Current results (observed 2026-12-31, re-run on the Windows build commit)
 
 | Check | Result |
 | --- | --- |
@@ -303,23 +340,49 @@ container (`docker compose ... exec -T <service> …`, or the running dev contai
   block; MCP against a real remote server (the client implements the handshake, but no external server is part of the
   test suite).
 
+### 5.5 Windows packaged build — what was actually exercised
+
+The build host is Linux, so the packaged application was run on the real Windows binaries through Wine (Windows 10
+emulation), not on Windows. Every row below was executed against the payload extracted from the delivered installer.
+
+| Check | Result |
+| --- | --- |
+| Installer contents | `7z x` of the delivered `.exe` lists `node.exe`, `neverdark-gateway.exe`, `icon.ico`, `README.txt`, `Uninstall.exe`, `app/server/index.mjs`, `app/web/dist/{index.html,assets/*}`, `app/node_modules/better-sqlite3/build/Release/better_sqlite3.node`, `bindings`, `file-uri-to-path`. |
+| Windows runtime + native module | `node.exe` (win-x64) loaded the bundled server and created `neverdark.db`, `master.key` and the WAL files with the Windows `better_sqlite3.node` — the ABI-matched prebuild works. |
+| Launcher | `neverdark-gateway.exe` resolved its install directory, created `%APPDATA%\Neverdark Gateway\data`, chose 8787, started the bundled `node.exe`, polled `/api/health` and printed "Ready" with the browser step. |
+| API and UI from one process | `GET /api/health` → `{"ok":true,"version":"0.1.0"}`; `GET /` → `200 text/html`; `GET /api/auth/session` → `setupRequired: true` on a fresh data directory. |
+| Administrator setup | `POST /api/auth/setup` on the packaged build created the account; the session then reported `authenticated: true`. |
+| Persistence across restart | Stopping the launcher and starting it again kept the same data directory: `setupRequired: false`, the same credentials logged in, `/api/system/info` answered with the stored state. |
+| Data kept across a new installation | The delivered installer's payload, extracted to a fresh directory but pointed at the existing `%APPDATA%` data, started with the account already present and the old credentials working. |
+| Provider connectivity | **Not exercised.** No provider credential exists in this environment, so no upstream call was made from the packaged build. The mock-upstream coverage in §5.4 is unchanged and is not a live test. |
+
+Not verifiable here, and therefore still open (see §6): running the NSIS wizard itself, shortcut creation, SmartScreen and
+antivirus behaviour, the uninstaller's registry/shortcut removal and its data question, and anything that depends on a
+real Windows kernel rather than Wine.
+
 ---
 
 ## 6. Outstanding work
 
 Prioritised. Nothing here is started unless it says so.
 
-1. **Merge pull request #1** so `main` stops being README-only. It is open and mergeable; it needs the owner's merge, not
+1. **Windows acceptance run** — install `releases/windows/Neverdark-Gateway-Setup-0.1.0.exe` on a Windows 10/11 machine and
+   confirm the checks that Wine could not cover (§5.5): the wizard, the Start menu/desktop shortcuts, first-run setup in
+   the browser, a restart, an upgrade over the previous version, and the uninstaller's removal of files, shortcuts and
+   registry entries while keeping `%APPDATA%\Neverdark Gateway` unless asked. Code signing is not configured, so expect a
+   SmartScreen warning.
+2. **Merge pull request #1** so `main` stops being README-only. It is open and mergeable; it needs the owner's merge, not
    more code.
-2. **Verify the Jael integration for real** — needs the Jael application. Run it against a provisioned key, record the
+3. **Verify the Jael integration for real** — needs the Jael application. Run it against a provisioned key, record the
    exact configuration that works in `server/src/clients/registry.ts`, and only then move its status off `unverified`.
-3. **CI is absent.** No workflow runs tests or typecheck on push, so a regression is only caught manually. Adding a
+4. **CI is absent.** No workflow runs tests or typecheck on push, so a regression is only caught manually. Adding a
    workflow is unstarted work and would be the first real guard on this branch.
-4. **Streaming usage gaps** — upstreams that never send a usage block record zero tokens and therefore zero cost. A
+5. **Streaming usage gaps** — upstreams that never send a usage block record zero tokens and therefore zero cost. A
    property of those servers; document rather than guess.
-5. **Unpriced cloud models cannot be budgeted** — they are refused for budgeted keys instead of being undercounted;
+6. **Unpriced cloud models cannot be budgeted** — they are refused for budgeted keys instead of being undercounted;
    giving them a price is the operator's job.
-6. **`initialize-development-environment`** remains an unmerged alternative implementation. Do not delete it without the
+7. **No live provider call has been made from the packaged build** (§5.5) — it needs a real provider credential.
+8. **`initialize-development-environment`** remains an unmerged alternative implementation. Do not delete it without the
    owner's approval; do not try to reconcile it into this branch.
 
 Known defects: none recorded beyond the items above. There is no known failing test.
@@ -350,40 +413,51 @@ hints only, client-neutral request path, unknown-price handling, and the single-
 | Item | Value |
 | --- | --- |
 | Version | `0.1.0` (`package.json`, both workspaces) |
-| Milestone | Development baseline consolidated from `initial-project-setup` onto `repository-audit` |
-| Commit SHA | Application state `724f465` on `repository-audit`, plus the handover commits on top |
-| Build details | No packaged build. `npm run build` emits `web/dist` only; the server runs from source through `tsx`. No artifact is published anywhere. |
-| Installer / portable package | **None exists.** No `.exe`, MSI, AppImage, DMG, container image or archive is produced by this repository. (`initialize-development-environment` contains a Windows build attempt in its own history; it is not part of this baseline and was never verified here.) |
-| SHA-256 hashes | None — there are no artifacts to hash. |
-| Delivery location | The GitHub repository and its pull request #1. Nothing has been released to users. |
+| Milestone | Windows acceptance build of the consolidated gateway (backend + built UI + bundled runtime + installer) |
+| Branch | `repository-audit` |
+| Build commit SHA | `PENDING_SHA` — the commit that contains this file's application, packaging and installer changes |
+| Artifact | `releases/windows/Neverdark-Gateway-Setup-0.1.0.exe` |
+| Artifact size | 25,462,262 bytes (24.3 MiB) |
+| SHA-256 | `02fd16c20791547e26f93b95fba28ec2aab9113ef6d57ee1649fbaf0f9fd98ed` |
+| Contents | Bundled Node 22.24.0 (`node.exe`), launcher (`neverdark-gateway.exe`), server bundle (`app/server/index.mjs`), built UI (`app/web/dist`), Windows `better-sqlite3` binary and its two runtime packages, `icon.ico`, `README.txt`, `Uninstall.exe` |
+| Install location | `%LOCALAPPDATA%\Programs\Neverdark Gateway` (per-user, no administrator rights) |
+| Data location | `%APPDATA%\Neverdark Gateway\data` — kept across restarts, upgrades and uninstallation unless the user answers Yes |
+| Build inputs | Web UI built from this branch, server bundled with esbuild from `server/src/index.ts`, `better-sqlite3` 11.10.0 win32-x64 prebuild for Node ABI 127 |
+| Verified here | §5.2 (tests, typecheck), §5.5 (installer contents and the packaged application running on the real Windows binaries under Wine) |
+| Not verified here | The Windows installer wizard, shortcuts, SmartScreen/antivirus behaviour, the uninstaller's removal and data question, and any live provider call — see §5.5 and §6 item 1 |
+| Delivery location | GitHub branch `repository-audit` and pull request #1; nothing was merged into `main` and no release or tag was created |
 
-Do not claim a release, installer or published package for this project until one actually exists and is recorded here
-with its hash.
+Do not claim a release or a Windows-verified installation until the acceptance run in §6 item 1 has been performed and
+recorded here. The artifact above exists and was exercised as described; that is not the same as a tested Windows
+installation.
 
 ---
 
 ## 9. Next developer instructions
 
-**Exact starting point:** branch `repository-audit`, application commit `724f465` (plus the handover commit on top), pull
-request #1 open against `main`.
+**Exact starting point:** branch `repository-audit` at the build commit recorded in §8, pull request #1 open against `main`.
 
 1. `npm install && npm test && npm run typecheck` — confirm 36 tests pass and typecheck is clean before changing anything.
    If the counts differ, the branch has moved; trust the run, not this table.
 2. Confirm the branch tip and that PR #1 is still the consolidation path.
-3. **Immediate next task:** the highest-value unstarted work is item 3 in §6 (no CI). Item 1 (merging PR #1) needs the
-   owner. Item 2 needs the Jael application, which this repository does not contain.
-4. Before touching the cost path, read `server/src/gateway/auth.ts`, `server/src/pricing.ts`,
+3. **Immediate next task:** the owner's Windows acceptance run (§6 item 1). After that, the highest-value unstarted work is
+   item 4 in §6 (no CI); merging PR #1 (item 2) and the Jael verification (item 3) need the owner and the Jael
+   application respectively.
+4. Repackaging after a code change: `packaging/windows/stage.sh`, copy `/tmp/ndg-win-stage` out of the container, then
+   `packaging/windows/build-installer.sh`. Record the new size and SHA-256 in §8 — the old numbers are stale the moment the
+   artifact changes.
+5. Before touching the cost path, read `server/src/gateway/auth.ts`, `server/src/pricing.ts`,
    `server/src/providers/index.ts` and `AGENTS.md`; the unknown-price rule is a constraint, not a preference.
-5. Before touching clients, read `server/src/clients/registry.ts`, `server/src/admin/clients.ts` and
+6. Before touching clients, read `server/src/clients/registry.ts`, `server/src/admin/clients.ts` and
    `server/src/gateway/capabilities.ts`; keep the request path client-neutral.
-6. Add tests in `server/test/` — `gateway.test.ts` for anything on the request path, `clients.test.ts` for client
+7. Add tests in `server/test/` — `gateway.test.ts` for anything on the request path, `clients.test.ts` for client
    ownership, `admin-account.test.ts` / `admin-cli-create.test.ts` for the administrator.
-7. **Preserve:** the layering (ingress → canonical types → routing → adapters), the additive migration style, the
+8. **Preserve:** the layering (ingress → canonical types → routing → adapters), the additive migration style, the
    single-administrator model, metadata-only logging, and every rule in §7.
-8. **Verify before you claim:** run the suite and typecheck, and exercise any UI change in a running instance. There is no
+9. **Verify before you claim:** run the suite and typecheck, and exercise any UI change in a running instance. There is no
    browser test harness; UI changes are verified by using the app. Use a throwaway `NDG_DATA_DIR` when you need a signed-in
    session, so the real gateway stays unclaimed.
-9. **Update this file before you finish** (§10), then commit and push it with your work.
+10. **Update this file before you finish** (§10), then commit and push it with your work.
 
 ---
 
@@ -420,5 +494,10 @@ Rules:
 | Client keys and usage | `server/src/admin/clients.ts` |
 | Administrator account and CLI | `server/src/admin/auth.ts`, `server/src/scripts/admin.ts` |
 | UI design system | `web/src/components/ui.tsx` |
+| App shell, sidebar width persistence | `web/src/components/Shell.tsx` |
+| Windows packaging scripts | `packaging/windows/stage.sh`, `packaging/windows/build-installer.sh` |
+| Windows launcher (Go) | `packaging/windows/launcher/main.go` |
+| Installer script and icon generator | `packaging/windows/installer.nsi`, `packaging/windows/icon/main.go` |
+| Built installer and checksum | `releases/windows/` |
 | Repository conventions | `AGENTS.md` |
 | Product description and scope | `README.md` |

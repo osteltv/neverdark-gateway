@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   Activity,
@@ -46,10 +46,45 @@ function Mark() {
   );
 }
 
+const SIDEBAR_MIN = 200;
+const SIDEBAR_MAX = 420;
+const SIDEBAR_DEFAULT = 236;
+const SIDEBAR_KEY = 'ndg.sidebarWidth';
+
+function initialSidebarWidth(): number {
+  const stored = Number(localStorage.getItem(SIDEBAR_KEY));
+  return Number.isFinite(stored) && stored >= SIDEBAR_MIN && stored <= SIDEBAR_MAX ? stored : SIDEBAR_DEFAULT;
+}
+
 export function Shell({ children, username, onSignOut }: { children: React.ReactNode; username: string; onSignOut: () => void }) {
   const [info, setInfo] = useState<SystemInfo | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarWidth, setSidebarWidth] = useState(initialSidebarWidth);
+  const resizing = useRef(false);
   const location = useLocation();
+
+  useEffect(() => {
+    localStorage.setItem(SIDEBAR_KEY, String(sidebarWidth));
+  }, [sidebarWidth]);
+
+  function startResize(event: React.PointerEvent<HTMLDivElement>) {
+    resizing.current = true;
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // capture is unavailable for pointers the browser no longer tracks
+    }
+  }
+
+  function resize(event: React.PointerEvent<HTMLDivElement>) {
+    if (!resizing.current) return;
+    setSidebarWidth(Math.min(SIDEBAR_MAX, Math.max(SIDEBAR_MIN, event.clientX)));
+  }
+
+  function endResize(event: React.PointerEvent<HTMLDivElement>) {
+    resizing.current = false;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -119,8 +154,25 @@ export function Shell({ children, username, onSignOut }: { children: React.React
   );
 
   return (
-    <div className="flex h-full min-h-screen bg-void">
-      <aside className="hidden w-[236px] shrink-0 border-r border-line bg-panel/60 lg:block">{sidebar}</aside>
+    <div className="flex min-h-screen bg-void">
+      <aside
+        style={{ width: sidebarWidth }}
+        className="relative hidden shrink-0 border-r border-line bg-panel/60 lg:sticky lg:top-0 lg:block lg:h-screen lg:self-start"
+      >
+        {sidebar}
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize sidebar"
+          title="Drag to resize — double-click to reset"
+          onPointerDown={startResize}
+          onPointerMove={resize}
+          onPointerUp={endResize}
+          onPointerCancel={endResize}
+          onDoubleClick={() => setSidebarWidth(SIDEBAR_DEFAULT)}
+          className="absolute inset-y-0 -right-[3px] z-10 hidden w-[6px] cursor-col-resize transition-colors hover:bg-ember-500/40 active:bg-ember-500/60 lg:block"
+        />
+      </aside>
 
       {mobileOpen ? (
         <div className="fixed inset-0 z-40 flex lg:hidden">

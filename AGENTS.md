@@ -50,6 +50,31 @@ The API is run with `tsx` (no watch by default in `npm start`; `npm run dev` use
 preview proxy reaches the dev server through a host name that changes between environments. With the flag unset, Vite's
 default host checking applies unchanged.
 
+## Windows packaging
+
+The Windows application is built from this checkout by two scripts; keep them working rather than assembling a package by
+hand.
+
+- `packaging/windows/stage.sh` (runs in the dev container) builds `web/dist`, bundles the server with esbuild and stages
+  `node.exe`, `app/server/index.mjs`, `app/web/dist` and the runtime packages into `/tmp/ndg-win-stage`.
+- `packaging/windows/build-installer.sh` (host, Docker only) builds `packaging/windows/launcher` and
+  `packaging/windows/icon`, then runs `makensis` on `packaging/windows/installer.nsi` and writes
+  `releases/windows/Neverdark-Gateway-Setup-<version>.exe` plus `SHA256SUMS.txt`.
+
+Rules that keep the installed application honest:
+
+- The server is **bundled**, not shipped as TypeScript: ESM output with a `createRequire` banner (Fastify's CommonJS
+  internals use dynamic `require`) and `better-sqlite3` left external. A Linux `.node` file must never be shipped — the
+  win32-x64 prebuild for the bundled Node ABI is downloaded during staging.
+- The launcher owns the data location and the port: data in `%APPDATA%\Neverdark Gateway\data`, `NDG_WEB_DIST` pointing at
+  the installed UI, `127.0.0.1` binding only. Nothing is written next to the installed program.
+- The uninstaller deletes program files, shortcuts and registry entries, and asks before removing user data — it keeps
+  them by default. Never make data deletion implicit.
+- Build the launcher with Go 1.20. Newer Go runtimes load `bcryptprimitives.dll`, which older Windows installations and
+  Wine do not provide.
+- Rebuild the installer after changing server or web code, and update the artifact size, SHA-256 and build commit in
+  `HANDOVER.md` §8; a recorded hash that no longer matches the file is worse than none.
+
 ## Clients
 
 `server/src/clients/registry.ts` is the single source of truth for the clients the gateway names. Adding one means adding an

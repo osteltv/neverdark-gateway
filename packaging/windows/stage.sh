@@ -1,0 +1,55 @@
+#!/bin/sh
+# Stages the Windows payload for the installer.
+#
+# Runs inside the repository's development container (it needs the installed
+# node_modules and the web build toolchain):
+#
+#   STAGE=/tmp/ndg-win-stage packaging/windows/stage.sh
+#
+# Then run packaging/windows/build-installer.sh on a machine with Docker to turn
+# the stage into the installer.
+set -eu
+
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+cd "$ROOT"
+STAGE=${STAGE:-/tmp/ndg-win-stage}
+NODE_VERSION=22.24.0
+NODE_ABI=127
+BSQ_VERSION=11.10.0
+BUILD_DIR=$(mktemp -d)
+trap 'rm -rf "$BUILD_DIR"' EXIT
+
+echo "==> Building the web UI"
+npm run build -w web
+
+echo "==> Bundling the server"
+npx esbuild server/src/index.ts \
+  --bundle --platform=node --target=node22 --format=esm \
+  --external:better-sqlite3 \
+  --banner:js="import { createRequire as __createRequire } from \"node:module\"; const require = __createRequire(import.meta.url);" \
+  --outfile="$BUILD_DIR/server/index.mjs" --log-level=warning
+
+echo "==> Staging the Windows payload in $STAGE"
+rm -rf "$STAGE"
+mkdir -p "$STAGE/app/server" "$STAGE/app/node_modules"
+
+curl -sSL -o "$STAGE/node.exe" "https://nodejs.org/dist/v${NODE_VERSION}/win-x64/node.exe"
+curl -sSL -o "$BUILD_DIR/bsq.tar.gz" \
+  "https://github.com/WiseLibs/better-sqlite3/releases/download/v${BSQ_VERSION}/better-sqlite3-v${BSQ_VERSION}-node-v${NODE_ABI}-win32-x64.tar.gz"
+
+cp "$BUILD_DIR/server/index.mjs" "$STAGE/app/server/index.mjs"
+mkdir -p "$STAGE/app/web"
+cp -r web/dist "$STAGE/app/web/dist"
+
+# Only the runtime packages are shipped: the server bundle inlines everything
+# else. better-sqlite3 keeps its compiled Windows binary and drops its sources.
+for package in better-sqlite3 bindings file-uri-to-path; do
+  cp -r "node_modules/$package" "$STAGE/app/node_modules/$package"
+done
+rm -rf "$STAGE/app/node_modules/better-sqlite3/src" "$STAGE/app/node_modules/better-sqlite3/deps"
+mkdir -p "$STAGE/app/node_modules/better-sqlite3/build/Release"
+tar xzf "$BUILD_DIR/bsq.tar.gz" -C "$STAGE/app/node_modules/better-sqlite3"
+
+cp "$ROOT/packaging/windows/README.txt" "$STAGE/README.txt"
+
+echo "==> Staged: $(du -sh "$STAGE" | cut -f1) in $STAGE"
