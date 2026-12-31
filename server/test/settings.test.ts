@@ -127,6 +127,43 @@ describe('operator settings', () => {
     expect(onboarding.json.total).toBe(6);
   });
 
+  it('opens the guided setup on a fresh installation and resumes where it was left', async () => {
+    const fresh = await call(base, '/api/system/onboarding', { jar });
+    expect(fresh.json.wizard).toMatchObject({
+      step: 'welcome',
+      skipped: [],
+      completedAt: null,
+      dismissedAt: null,
+      configured: false,
+      autoLaunch: true,
+      resumable: true,
+    });
+
+    const saved = await call(base, '/api/system/settings', {
+      method: 'PATCH',
+      jar,
+      body: { onboardingWizard: { step: 'provider', skipped: ['models'], completedAt: null, dismissedAt: null } },
+    });
+    expect(saved.status).toBe(200);
+    expect(saved.json.settings.onboardingWizard).toEqual({ step: 'provider', skipped: ['models'], completedAt: null, dismissedAt: null });
+
+    const resumed = await call(base, '/api/system/onboarding', { jar });
+    expect(resumed.json.wizard).toMatchObject({ step: 'provider', skipped: ['models'], autoLaunch: true, resumable: true });
+
+    const badStep = await call(base, '/api/system/settings', {
+      method: 'PATCH',
+      jar,
+      body: { onboardingWizard: { step: 'nowhere', skipped: [], completedAt: null, dismissedAt: null } },
+    });
+    expect(badStep.status).toBe(400);
+    const badSkip = await call(base, '/api/system/settings', {
+      method: 'PATCH',
+      jar,
+      body: { onboardingWizard: { step: 'provider', skipped: ['welcome'], completedAt: null, dismissedAt: null } },
+    });
+    expect(badSkip.status).toBe(400);
+  });
+
   it('rejects an invalid value without half-applying the update', async () => {
     const bad = await call(base, '/api/system/settings', { method: 'PATCH', jar, body: { sessionTtlHours: 0, retentionDays: 5 } });
     expect(bad.status).toBe(400);
@@ -184,6 +221,33 @@ describe('operator settings', () => {
     const onboarding = await call(base, '/api/system/onboarding', { jar });
     expect(onboarding.json.completed).toBe(6);
     expect((onboarding.json.steps as { done: boolean }[]).every((step) => step.done)).toBe(true);
+  });
+
+  it('never forces a configured installation through the guided setup', async () => {
+    const onboarding = await call(base, '/api/system/onboarding', { jar });
+    expect(onboarding.json.wizard).toMatchObject({ configured: true, autoLaunch: false });
+  });
+
+  it('records leaving and finishing the guided setup', async () => {
+    const left = await call(base, '/api/system/settings', {
+      method: 'PATCH',
+      jar,
+      body: { onboardingWizard: { step: 'route', skipped: [], completedAt: null, dismissedAt: 1700000000000 } },
+    });
+    expect(left.status).toBe(200);
+    const afterLeave = await call(base, '/api/system/onboarding', { jar });
+    expect(afterLeave.json.wizard).toMatchObject({ autoLaunch: false, resumable: true, dismissedAt: 1700000000000 });
+
+    const finished = await call(base, '/api/system/settings', {
+      method: 'PATCH',
+      jar,
+      body: { onboardingWizard: { step: 'complete', skipped: [], completedAt: 1700000000001, dismissedAt: 1700000000000 } },
+    });
+    expect(finished.status).toBe(200);
+    // Finishing clears the "come back later" mark, so the wizard cannot reopen itself.
+    expect(finished.json.settings.onboardingWizard).toMatchObject({ completedAt: 1700000000001, dismissedAt: null });
+    const afterFinish = await call(base, '/api/system/onboarding', { jar });
+    expect(afterFinish.json.wizard).toMatchObject({ autoLaunch: false, resumable: false });
   });
 
   it('stops writing request rows when recording is off, without losing key accounting', async () => {

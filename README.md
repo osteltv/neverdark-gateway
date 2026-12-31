@@ -297,14 +297,21 @@ The gateway ships as a per-user Windows desktop application: an installer puts t
 the built web UI on the machine, and a desktop shell starts the gateway in the background and shows its interface in its own
 window. There is no console window and no browser tab; the application is the window.
 
-- Installer: `releases/windows/Neverdark-Gateway-Setup-0.2.0.exe` (per-user, no administrator rights, Start menu shortcut,
-  optional desktop shortcut, uninstaller) — **139,658,271 bytes** (139.7 MB / 133.2 MiB), SHA-256
-  `d2bc1631c2c7c9d83610c4832f1d14b52dacb605ab70ed39cc9fa4347d07fe51`, recorded in
+- Installer: `releases/windows/Neverdark-Gateway-Setup-0.2.1.exe` (per-user, no administrator rights, Start menu shortcut,
+  optional desktop shortcut, uninstaller) — **139,703,591 bytes** (139.7 MB / 133.2 MiB), SHA-256
+  `4061a61741fbbef0ccc8e621e3cb41f5b121a94ab17d7b5d7d78138389c679b4`, recorded in
   [`releases/windows/SHA256SUMS.txt`](./releases/windows/SHA256SUMS.txt). The `.exe` is build output above GitHub's 100 MB
   per-file limit, so it is not in the repository: build it with the two scripts below, or take the copy the maintainer
   delivers and check it with `sha256sum -c SHA256SUMS.txt` before installing.
 - Window: the application opens immediately and loads the gateway's interface once the gateway answers. Closing the window
   stops the gateway; it is never left running in the background.
+- Menu: a native menu bar — **File** (Close window, open data/log folder, Exit), **Edit** (undo, redo, cut, copy, paste,
+  select all), **View** (reload, reset/in/out zoom, fullscreen) and **Help** (About, open project page). Developer tools are
+  available only in a development build, never in the installed application. Exit and Close window both stop the gateway.
+- First run: after the first administrator sign-in the guided setup opens by itself when the gateway has no configuration
+  yet (welcome, provider and connection test, model discovery, route, client key, first request, done). Progress is stored
+  in the gateway, so leaving and reopening resumes where you stopped; an installation that is already configured is never
+  forced through it.
 - Data: `%APPDATA%\Neverdark Gateway\data` — database, master key and settings, kept across restarts, upgrades and
   uninstallation unless you delete them. Logs are in `%APPDATA%\Neverdark Gateway\logs`.
 - Network: the gateway binds `127.0.0.1` only, on the first free port from 8787 to 8797. If every one of those ports is taken,
@@ -314,7 +321,7 @@ window. There is no console window and no browser tab; the application is the wi
   machine are recorded in [`HANDOVER.md`](./HANDOVER.md). **No Windows acceptance run has been performed:** the desktop
   lifecycle was exercised with a Linux package of the same shell under Xvfb, which covers the window, gateway supervision,
   shutdown and data persistence, but not the installer wizard, shortcuts, SmartScreen, the uninstaller or Chromium on a
-  Windows kernel. Treat 0.2.0 as a candidate build for the owner's own install test, not as a verified Windows release.
+  Windows kernel. Treat 0.2.1 as a candidate build for the owner's own install test, not as a verified Windows release.
 
 Building it from this checkout needs Docker and Node, not Windows:
 

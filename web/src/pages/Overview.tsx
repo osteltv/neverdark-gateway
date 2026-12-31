@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CircleDollarSign, Clock3, Gauge, ListChecks, RefreshCw, Server, Waypoints } from 'lucide-react';
+import { CircleDollarSign, Clock3, Gauge, ListChecks, RefreshCw, Server, Sparkles, Waypoints } from 'lucide-react';
 import { PageHeader } from '../components/Shell.tsx';
 import { Badge, Button, Card, CardHeader, EmptyState, ProgressBar, Spinner, StatusDot, Tabs, cn } from '../components/ui.tsx';
 import { AreaChart, BarList, StatTile } from '../components/charts.tsx';
@@ -64,6 +64,14 @@ export default function Overview() {
         description="Traffic, reliability and spend across every provider and route this gateway serves."
         actions={
           <>
+            {onboarding?.wizard.resumable ? (
+              <Link to="/setup">
+                <Button size="sm" variant="secondary">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  {onboarding.wizard.completedAt === null && onboarding.wizard.dismissedAt !== null ? 'Resume guided setup' : 'Guided setup'}
+                </Button>
+              </Link>
+            ) : null}
             {onboarding?.dismissed ? (
               <Button size="sm" variant="ghost" onClick={() => void setOnboardingDismissed(false)}>
                 <ListChecks className="h-3.5 w-3.5" />

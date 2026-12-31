@@ -14,6 +14,7 @@ const { Gateway } = require('./gateway.js');
 
 const APP_NAME = 'Neverdark Gateway';
 const APP_ID = 'com.neverdark.gateway';
+const PROJECT_URL = 'https://github.com/osteltv/neverdark-gateway';
 const MAX_RESTARTS = 3;
 const STABLE_UPTIME_MS = 60_000;
 
@@ -52,7 +53,7 @@ function createWindow() {
     show: false,
     backgroundColor: '#0c0c0e',
     title: APP_NAME,
-    autoHideMenuBar: true,
+    autoHideMenuBar: false,
     ...(fs.existsSync(iconPath) ? { icon: iconPath } : {}),
     webPreferences: {
       contextIsolation: true,
@@ -102,34 +103,67 @@ function openExternally(url) {
   if (/^https?:\/\//i.test(url)) shell.openExternal(url);
 }
 
+/**
+ * The native menu bar. Every entry does something real; there is no "New window"
+ * because the application is deliberately one window over one gateway (the
+ * single-instance lock brings the running window forward instead). Reload only
+ * reloads the interface — the gateway is owned by the shell, never by the page —
+ * and the developer tools are absent from a packaged build.
+ */
 function buildMenu() {
   Menu.setApplicationMenu(
     Menu.buildFromTemplate([
       {
         label: 'File',
         submenu: [
+          // Closes the application's own window rather than whichever window the
+          // desktop happens to consider focused, so it works the same on every
+          // window manager; the window closing is what stops the gateway.
+          {
+            label: 'Close window',
+            accelerator: 'CmdOrCtrl+W',
+            click: () => {
+              if (window) window.close();
+            },
+          },
+          { type: 'separator' },
           { label: 'Open data folder', click: () => shell.openPath(dataDir) },
           { label: 'Open log folder', click: () => shell.openPath(path.dirname(logFile)) },
           { type: 'separator' },
-          { role: 'quit', label: 'Exit' },
+          { label: 'Exit', role: 'quit' },
+        ],
+      },
+      {
+        label: 'Edit',
+        submenu: [
+          { label: 'Undo', role: 'undo' },
+          { label: 'Redo', role: 'redo' },
+          { type: 'separator' },
+          { label: 'Cut', role: 'cut' },
+          { label: 'Copy', role: 'copy' },
+          { label: 'Paste', role: 'paste' },
+          { label: 'Select all', role: 'selectAll' },
         ],
       },
       {
         label: 'View',
         submenu: [
-          { role: 'reload' },
-          ...(app.isPackaged ? [] : [{ role: 'toggleDevTools' }]),
+          { label: 'Reload', role: 'reload' },
+          ...(app.isPackaged ? [] : [{ label: 'Toggle developer tools', role: 'toggleDevTools' }]),
           { type: 'separator' },
-          { role: 'resetZoom' },
-          { role: 'zoomIn' },
-          { role: 'zoomOut' },
+          { label: 'Reset zoom', role: 'resetZoom' },
+          { label: 'Zoom in', role: 'zoomIn' },
+          { label: 'Zoom out', role: 'zoomOut' },
           { type: 'separator' },
-          { role: 'togglefullscreen' },
+          { label: 'Toggle fullscreen', role: 'togglefullscreen' },
         ],
       },
       {
         label: 'Help',
-        submenu: [{ label: `About ${APP_NAME}`, click: showAbout }],
+        submenu: [
+          { label: `About ${APP_NAME}`, click: showAbout },
+          { label: 'Open project page', click: () => shell.openExternal(PROJECT_URL) },
+        ],
       },
     ]),
   );

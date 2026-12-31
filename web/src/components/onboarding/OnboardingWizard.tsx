@@ -161,7 +161,16 @@ export function OnboardingWizard() {
   }, [navigate, persist, progress]);
 
   const stepProps: StepProps | null = useMemo(
-    () => (data ? { data, refresh, goNext } : null),
+    () =>
+      data
+        ? {
+            data,
+            refresh: async () => {
+              await refresh();
+            },
+            goNext,
+          }
+        : null,
     [data, refresh, goNext],
   );
 

@@ -38,5 +38,5 @@ export const config = {
   adminOrigin: process.env.NDG_ADMIN_ORIGIN ?? 'http://localhost:3000',
   // Overridable so a packaged build can serve the UI from its own layout.
   webDist: process.env.NDG_WEB_DIST ? resolve(process.env.NDG_WEB_DIST) : resolve(import.meta.dirname, '../../web/dist'),
-  version: '0.2.0',
+  version: '0.2.1',
 };

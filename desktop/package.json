@@ -1,7 +1,7 @@
 {
   "name": "neverdark-gateway-desktop",
   "productName": "Neverdark Gateway",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Neverdark Gateway desktop application \u2014 the local-first AI gateway in its own Windows window.",
   "author": "Neverdark Gateway",

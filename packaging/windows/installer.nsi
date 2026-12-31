@@ -15,7 +15,7 @@ Unicode true
 !include "FileFunc.nsh"
 
 !define APP_NAME "Neverdark Gateway"
-!define APP_VERSION "0.2.0"
+!define APP_VERSION "0.2.1"
 !define APP_EXE "Neverdark Gateway.exe"
 !define APP_REGKEY "Software\Neverdark Gateway"
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Neverdark Gateway"
@@ -28,7 +28,7 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 BrandingText "${APP_NAME} ${APP_VERSION}"
 
-VIProductVersion "0.2.0.0"
+VIProductVersion "0.2.1.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "FileDescription" "${APP_NAME} desktop application"
 VIAddVersionKey "FileVersion" "${APP_VERSION}"

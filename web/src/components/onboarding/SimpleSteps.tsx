@@ -3,6 +3,18 @@ import { CheckCircle2, CircleAlert, KeyRound, Lock, Server, ShieldCheck, Waypoin
 import { Badge, cn } from '../ui.tsx';
 import { relativeTime } from '../../lib/format.ts';
 import { evidenceFor, type WizardData } from './shared.tsx';
+import type { WizardStepId } from '../../lib/types.ts';
+
+const SKIPPED_LABEL: Record<WizardStepId, string> = {
+  welcome: 'the welcome screen',
+  administrator: 'the administrator step',
+  provider: 'provider setup',
+  models: 'model discovery',
+  route: 'routing',
+  client: 'client setup',
+  request: 'the first request',
+  complete: 'the completion screen',
+};
 
 export function StepWelcome({ data }: { data: WizardData }) {
   const features = [
@@ -207,9 +219,7 @@ export function StepComplete({ data }: { data: WizardData }) {
           <div className="text-[12px] font-medium text-amber-400">Left for later</div>
           <p className="mt-1 text-[11.5px] leading-relaxed text-slate-400">
             You skipped{' '}
-            {data.onboarding.wizard.skipped
-              .map((id) => ({ provider: 'provider setup', models: 'model discovery', route: 'routing', client: 'client setup', request: 'the first request' })[id] ?? id)
-              .join(', ')}
+            {data.onboarding.wizard.skipped.map((id) => SKIPPED_LABEL[id]).join(', ')}
             . Skipped steps are not counted as done — the dashboard checklist keeps showing them until the configuration exists.
           </p>
         </div>

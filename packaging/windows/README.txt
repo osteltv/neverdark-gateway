@@ -1,4 +1,4 @@
-Neverdark Gateway 0.2.0 — installed desktop application
+Neverdark Gateway 0.2.1 — installed desktop application
 =======================================================
 
 Start Neverdark Gateway from the Start menu ("Neverdark Gateway") or from the

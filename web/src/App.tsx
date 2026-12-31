@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Shell } from './components/Shell.tsx';
+import { OnboardingWizard } from './components/onboarding/OnboardingWizard.tsx';
+import type { OnboardingState } from './lib/types.ts';
 import { Button, Spinner } from './components/ui.tsx';
 import { get } from './lib/api.ts';
 import AuthPage from './pages/Auth.tsx';
@@ -24,6 +26,9 @@ export default function App() {
   const [session, setSession] = useState<SessionState | null>(null);
   const [checking, setChecking] = useState(true);
   const [unreachable, setUnreachable] = useState<string | null>(null);
+  const [launchChecked, setLaunchChecked] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const refresh = useCallback(async () => {
     setChecking(true);
@@ -44,6 +49,20 @@ export default function App() {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  // The guided setup opens by itself once, after the first administrator
+  // sign-in, while the gateway's own records say setup is incomplete. The
+  // decision is the server's: an installation that already serves traffic is
+  // never pulled into it, and leaving setup stops it reopening.
+  useEffect(() => {
+    if (!session?.authenticated || launchChecked) return;
+    setLaunchChecked(true);
+    get<OnboardingState>('/api/system/onboarding')
+      .then((state) => {
+        if (state.wizard.autoLaunch && window.location.pathname !== '/setup') navigate('/setup', { replace: true });
+      })
+      .catch(() => {});
+  }, [session?.authenticated, launchChecked, navigate]);
 
   const signOut = useCallback(async () => {
     await fetch('/api/auth/logout', { method: 'POST', headers: { 'x-csrf-token': '' }, credentials: 'include' });
@@ -85,6 +104,10 @@ export default function App() {
 
   if (!session?.authenticated) {
     return <AuthPage setupRequired={Boolean(session?.setupRequired)} onDone={refresh} />;
+  }
+
+  if (location.pathname === '/setup') {
+    return <OnboardingWizard />;
   }
 
   return (
