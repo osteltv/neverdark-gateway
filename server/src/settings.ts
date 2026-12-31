@@ -23,7 +23,43 @@ export interface SettingsValues {
   defaultKeyBudgetUsd: number;
   /** Whether the first-run checklist has been dismissed. */
   onboardingDismissed: boolean;
+  /**
+   * Where the guided setup wizard was left. It records only the operator's own
+   * decisions — which screen they were on, what they deferred, whether they
+   * finished — never whether a step is complete: completion is always derived
+   * from the configuration the gateway actually stores.
+   */
+  onboardingWizard: OnboardingWizardProgress;
 }
+
+export const WIZARD_STEP_IDS = [
+  'welcome',
+  'administrator',
+  'provider',
+  'models',
+  'route',
+  'client',
+  'request',
+  'complete',
+] as const;
+
+export type OnboardingWizardStepId = (typeof WIZARD_STEP_IDS)[number];
+
+/** Steps an operator may defer. A skipped step is never reported as complete. */
+export const SKIPPABLE_WIZARD_STEPS: OnboardingWizardStepId[] = ['provider', 'models', 'route', 'client', 'request'];
+
+export interface OnboardingWizardProgress {
+  /** The screen the wizard resumes on. */
+  step: OnboardingWizardStepId;
+  /** Steps the operator chose to leave for later. */
+  skipped: OnboardingWizardStepId[];
+  /** When the operator finished the wizard; null until then. */
+  completedAt: number | null;
+  /** When the operator closed the wizard to come back later; null if never. */
+  dismissedAt: number | null;
+}
+
+const WIZARD_DEFAULT: OnboardingWizardProgress = { step: 'welcome', skipped: [], completedAt: null, dismissedAt: null };
 
 export const SESSION_TTL_DEFAULT_HOURS = 12;
 export const SESSION_TTL_MIN_HOURS = 1;
@@ -66,6 +102,27 @@ export function readOnboardingDismissed(): boolean {
   return getSetting('onboardingDismissed') === '1';
 }
 
+function isWizardStep(value: unknown): value is OnboardingWizardStepId {
+  return typeof value === 'string' && (WIZARD_STEP_IDS as readonly string[]).includes(value);
+}
+
+export function readOnboardingWizard(): OnboardingWizardProgress {
+  const raw = getSetting('onboardingWizard');
+  if (!raw) return { ...WIZARD_DEFAULT, skipped: [] };
+  try {
+    const parsed = JSON.parse(raw) as Partial<OnboardingWizardProgress>;
+    return {
+      step: isWizardStep(parsed.step) ? parsed.step : 'welcome',
+      skipped: Array.isArray(parsed.skipped) ? parsed.skipped.filter((id) => SKIPPABLE_WIZARD_STEPS.includes(id)) : [],
+      completedAt: typeof parsed.completedAt === 'number' && Number.isFinite(parsed.completedAt) ? parsed.completedAt : null,
+      dismissedAt: typeof parsed.dismissedAt === 'number' && Number.isFinite(parsed.dismissedAt) ? parsed.dismissedAt : null,
+    };
+  } catch {
+    // A hand-edited or truncated value must not stop the gateway from starting.
+    return { ...WIZARD_DEFAULT, skipped: [] };
+  }
+}
+
 export function readSettings(): SettingsValues {
   return {
     baseUrl: gatewayBaseUrl(),
@@ -74,6 +131,7 @@ export function readSettings(): SettingsValues {
     sessionTtlHours: readSessionTtlHours(),
     defaultKeyBudgetUsd: readDefaultKeyBudgetUsd(),
     onboardingDismissed: readOnboardingDismissed(),
+    onboardingWizard: readOnboardingWizard(),
   };
 }
 
@@ -126,6 +184,43 @@ export function validateSettingsPatch(body: unknown): { values: Partial<Settings
     values.onboardingDismissed = input.onboardingDismissed;
   }
 
+  if (input.onboardingWizard !== undefined) {
+    const raw = input.onboardingWizard as Record<string, unknown> | null;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      return { values, error: 'Setup progress must be an object.' };
+    }
+    if (!isWizardStep(raw.step)) {
+      return { values, error: `Setup step must be one of ${WIZARD_STEP_IDS.join(', ')}.` };
+    }
+    const skippedInput = raw.skipped ?? [];
+    if (!Array.isArray(skippedInput)) return { values, error: 'Skipped setup steps must be a list.' };
+    const skipped: OnboardingWizardStepId[] = [];
+    for (const entry of skippedInput) {
+      if (!SKIPPABLE_WIZARD_STEPS.includes(entry as OnboardingWizardStepId)) {
+        return { values, error: `Only ${SKIPPABLE_WIZARD_STEPS.join(', ')} can be skipped.` };
+      }
+      if (!skipped.includes(entry as OnboardingWizardStepId)) skipped.push(entry as OnboardingWizardStepId);
+    }
+    const completedAt = raw.completedAt ?? null;
+    const dismissedAt = raw.dismissedAt ?? null;
+    for (const [label, value] of [
+      ['Completion', completedAt],
+      ['Dismissal', dismissedAt],
+    ] as const) {
+      if (value !== null && (typeof value !== 'number' || !Number.isFinite(value))) {
+        return { values, error: `${label} time must be a number or null.` };
+      }
+    }
+    values.onboardingWizard = {
+      step: raw.step,
+      skipped,
+      completedAt: completedAt as number | null,
+      // Finishing the wizard clears the "come back later" mark, so it cannot
+      // reopen itself after completion.
+      dismissedAt: completedAt === null ? (dismissedAt as number | null) : null,
+    };
+  }
+
   return { values, error: null };
 }
 
@@ -136,4 +231,5 @@ export function writeSettings(values: Partial<SettingsValues>): void {
   if (values.sessionTtlHours !== undefined) setSetting('sessionTtlHours', String(values.sessionTtlHours));
   if (values.defaultKeyBudgetUsd !== undefined) setSetting('defaultKeyBudgetUsd', String(values.defaultKeyBudgetUsd));
   if (values.onboardingDismissed !== undefined) setSetting('onboardingDismissed', values.onboardingDismissed ? '1' : '0');
+  if (values.onboardingWizard !== undefined) setSetting('onboardingWizard', JSON.stringify(values.onboardingWizard));
 }

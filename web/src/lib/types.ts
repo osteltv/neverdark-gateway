@@ -197,6 +197,12 @@ export interface SettingsValues {
   sessionTtlHours: number;
   defaultKeyBudgetUsd: number;
   onboardingDismissed: boolean;
+  onboardingWizard: {
+    step: WizardStepId;
+    skipped: WizardStepId[];
+    completedAt: number | null;
+    dismissedAt: number | null;
+  };
 }
 
 export interface SettingsLimits {
@@ -259,12 +265,40 @@ export interface OnboardingStep {
   note: string | null;
 }
 
+export type WizardStepId =
+  | 'welcome'
+  | 'administrator'
+  | 'provider'
+  | 'models'
+  | 'route'
+  | 'client'
+  | 'request'
+  | 'complete';
+
+/**
+ * The operator's own progress through the guided setup. Completion is never
+ * stored here — it is derived from the configuration the gateway holds.
+ */
+export interface OnboardingWizard {
+  step: WizardStepId;
+  skipped: WizardStepId[];
+  completedAt: number | null;
+  dismissedAt: number | null;
+  /** The installation already serves traffic or is fully wired. */
+  configured: boolean;
+  /** Open the wizard by itself on the next dashboard load. */
+  autoLaunch: boolean;
+  /** Unfinished setup the operator can go back to. */
+  resumable: boolean;
+}
+
 export interface OnboardingState {
   steps: OnboardingStep[];
   completed: number;
   total: number;
   dismissed: boolean;
   username: string | null;
+  wizard: OnboardingWizard;
 }
 
 export interface SystemInfo {

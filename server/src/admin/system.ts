@@ -241,12 +241,31 @@ export async function registerSystemRoutes(app: FastifyInstance): Promise<void> 
     const admin = getAdmin(request);
     const steps = onboardingSteps();
     const completed = steps.filter((step) => step.done).length;
+    const wizard = readSettings().onboardingWizard;
+    const done = (id: string) => steps.some((step) => step.id === id && step.done);
+    // An installation that already serves traffic (or already has a provider, a
+    // route and a client key) is configured: the wizard never opens by itself
+    // there, so an upgrade cannot force a working gateway through setup again.
+    const configured = done('request') || (done('provider') && done('route') && done('client'));
+    const finished = wizard.completedAt !== null;
+    const left = wizard.dismissedAt !== null;
     return reply.send({
       steps,
       completed,
       total: steps.length,
       dismissed: readSettings().onboardingDismissed,
       username: admin?.username ?? null,
+      wizard: {
+        step: wizard.step,
+        skipped: wizard.skipped,
+        completedAt: wizard.completedAt,
+        dismissedAt: wizard.dismissedAt,
+        configured,
+        /** Open the wizard by itself: a fresh install nobody has finished or left. */
+        autoLaunch: !finished && !left && !configured,
+        /** Offer a way back in: unfinished setup the operator started or has not seen. */
+        resumable: !finished && (left || !configured),
+      },
     });
   });
 

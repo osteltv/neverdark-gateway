@@ -30,7 +30,7 @@ const NAV = [
   { to: '/settings', label: 'Settings', icon: SettingsIcon },
 ];
 
-function Mark() {
+export function Mark() {
   return (
     <div className="flex items-center gap-2.5">
       <div className="relative flex h-8 w-8 items-center justify-center rounded-[10px] bg-gradient-to-br from-ember-400 to-ember-600 shadow-[0_8px_20px_-10px_rgba(255,138,61,0.9)]">
