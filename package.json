@@ -1,0 +1,87 @@
+{
+  "name": "neverdark-gateway",
+  "productName": "Neverdark Gateway",
+  "version": "0.1.0",
+  "description": "Local-first AI gateway for providers, models, coding agents and MCP tools.",
+  "author": "Neverdark",
+  "private": true,
+  "type": "module",
+  "main": "dist/desktop.cjs",
+  "bin": {
+    "gateway": "dist/cli.js",
+    "neverdark": "dist/cli.js"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "gateway": "node src/cli/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
+    "build:ui": "vite build ui",
+    "build:core": "node scripts/build.mjs",
+    "build": "npm run build:ui && npm run build:core",
+    "desktop": "npm run build && electron .",
+    "dist:win": "npm run build && electron-builder --win --x64 --publish never"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "build": {
+    "appId": "dev.neverdark.gateway",
+    "productName": "Neverdark Gateway",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "package.json",
+      "dist/desktop.cjs"
+    ],
+    "extraResources": [
+      {
+        "from": "dist/cli.js",
+        "to": "cli/cli.js"
+      },
+      {
+        "from": "dist/package.json",
+        "to": "cli/package.json"
+      },
+      {
+        "from": "dist/ui",
+        "to": "cli/ui"
+      }
+    ],
+    "extraFiles": [
+      {
+        "from": "packaging/gateway.cmd",
+        "to": "gateway.cmd"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "NeverdarkGateway-Setup-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
