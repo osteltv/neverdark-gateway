@@ -9,6 +9,8 @@ import { findModel } from '../providers/index.ts';
 export interface GatewayIdentity {
   id: string;
   name: string;
+  /** Agent label for keys provisioned for a specific coding agent, if any. */
+  agent: string | null;
   budgetUsd: number;
   spendUsd: number;
   requestCount: number;
@@ -25,6 +27,7 @@ interface ApiKeyRow {
   created_at: number;
   last_used_at: number | null;
   request_count: number;
+  agent: string | null;
 }
 
 function bearer(request: FastifyRequest): string | null {
@@ -57,6 +60,7 @@ export function authenticateGateway(request: FastifyRequest): GatewayIdentity {
   return {
     id: row.id,
     name: row.name,
+    agent: row.agent ?? null,
     budgetUsd: row.budget_usd,
     spendUsd: row.spend_usd,
     requestCount: row.request_count,

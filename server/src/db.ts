@@ -115,6 +115,21 @@ CREATE TABLE IF NOT EXISTS settings (
 );
 `);
 
+/**
+ * Additive migrations for databases created by an earlier version. Each one is
+ * guarded by a column check so startup stays idempotent.
+ */
+function addColumnIfMissing(table: string, column: string, definition: string): void {
+  const columns = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+  if (columns.some((entry) => entry.name === column)) return;
+  db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+}
+
+// An agent-labelled key attributes its traffic to a coding agent (for example
+// Jael) so usage and budgets can be reported per agent instead of per client
+// user-agent string.
+addColumnIfMissing('api_keys', 'agent', 'TEXT');
+
 export function nowMs(): number {
   return Date.now();
 }

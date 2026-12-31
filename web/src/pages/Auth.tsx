@@ -1,15 +1,37 @@
 import { useState } from 'react';
-import { ArrowRight, Lock, ShieldCheck, Waypoints, Zap } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Lock, ShieldCheck, UserRoundPlus, Waypoints, Zap } from 'lucide-react';
 import { Button, Field, Input, useToast } from '../components/ui.tsx';
 import { post } from '../lib/api.ts';
+
+const REMEMBER_KEY = 'ndg_remember';
+
+function initialRemember(): boolean {
+  try {
+    const stored = window.localStorage.getItem(REMEMBER_KEY);
+    return stored === null ? true : stored === '1';
+  } catch {
+    return true;
+  }
+}
 
 export default function AuthPage({ setupRequired, onDone }: { setupRequired: boolean; onDone: () => void }) {
   const [username, setUsername] = useState(setupRequired ? '' : 'admin');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(initialRemember);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const toast = useToast();
+
+  const toggleRemember = (value: boolean) => {
+    setRemember(value);
+    try {
+      window.localStorage.setItem(REMEMBER_KEY, value ? '1' : '0');
+    } catch {
+      /* private mode: the choice simply does not persist */
+    }
+  };
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -20,7 +42,7 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
     }
     setBusy(true);
     try {
-      await post(setupRequired ? '/api/auth/setup' : '/api/auth/login', { username, password });
+      await post(setupRequired ? '/api/auth/setup' : '/api/auth/login', { username, password, remember });
       toast.push(setupRequired ? 'Administrator created. Welcome to Neverdark.' : 'Signed in.', 'success');
       onDone();
     } catch (err) {
@@ -108,18 +130,30 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
               />
             </Field>
             <Field label="Password" hint={setupRequired ? 'At least 10 characters.' : undefined}>
-              <Input
-                type="password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                autoComplete={setupRequired ? 'new-password' : 'current-password'}
-                placeholder="••••••••••"
-              />
+              <div className="relative">
+                <Input
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  autoComplete={setupRequired ? 'new-password' : 'current-password'}
+                  placeholder="••••••••••"
+                  className="pr-11"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((value) => !value)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  title={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-500 transition-colors hover:text-slate-200"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </Field>
             {setupRequired ? (
               <Field label="Confirm password">
                 <Input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   value={confirm}
                   onChange={(event) => setConfirm(event.target.value)}
                   autoComplete="new-password"
@@ -127,6 +161,17 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
                 />
               </Field>
             ) : null}
+
+            <label className="flex cursor-pointer select-none items-center gap-2.5 text-[12.5px] text-slate-400">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(event) => toggleRemember(event.target.checked)}
+                className="h-4 w-4 cursor-pointer rounded border border-line bg-[#080a0f] accent-ember-500"
+              />
+              Stay signed in on this device
+              <span className="text-[11px] text-slate-600">{remember ? '30 days' : 'until the browser closes'}</span>
+            </label>
 
             {error ? (
               <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[12.5px] text-rose-300">{error}</div>
@@ -138,8 +183,26 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
             </Button>
           </form>
 
+          <div className="mt-6 flex items-start gap-2 rounded-xl border border-line bg-panel/60 px-3.5 py-3">
+            <UserRoundPlus className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />
+            <p className="text-[11.5px] leading-relaxed text-slate-500">
+              {setupRequired ? (
+                <>
+                  <strong className="font-medium text-slate-300">No sign-up needed.</strong> This form is the registration: the
+                  account you create now is the only one this gateway will ever have, and it is never seeded or emailed anywhere.
+                </>
+              ) : (
+                <>
+                  <strong className="font-medium text-slate-300">There is no sign-up.</strong> A gateway has exactly one
+                  administrator, created on its first visit. To create or replace it, run{' '}
+                  <code className="font-mono text-[11px] text-ember-300">npm run admin:reset -w server</code> on the host.
+                </>
+              )}
+            </p>
+          </div>
+
           {setupRequired ? null : (
-            <details className="mt-6 rounded-xl border border-line bg-panel/60 px-3.5 py-3">
+            <details className="mt-3 rounded-xl border border-line bg-panel/60 px-3.5 py-3">
               <summary className="cursor-pointer text-[12px] font-medium text-slate-300">
                 Lost the administrator password?
               </summary>

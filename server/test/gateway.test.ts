@@ -327,4 +327,80 @@ describe('gateway end to end', () => {
     });
     expect(res.status).toBe(403);
   });
+
+  it('requires a gateway key for the agent manifest', async () => {
+    const res = await call(base, '/v1/agents/manifest');
+    expect(res.status).toBe(401);
+    expect(res.json.error.code).toBe('invalid_api_key');
+  });
+
+  it('describes the live catalogue, dialects and budget in the agent manifest', async () => {
+    const res = await call(base, '/v1/agents/manifest', { bearer: apiKey });
+    expect(res.status).toBe(200);
+    expect(res.json.object).toBe('agent.manifest');
+    expect(res.json.identity.keyName).toBe('test');
+    expect(res.json.identity.agent).toBeNull();
+    expect(res.json.dialects.openai.chatCompletions.endsWith('/v1/chat/completions')).toBe(true);
+    expect(res.json.dialects.anthropic.messages.endsWith('/v1/messages')).toBe(true);
+    const modelIds = res.json.models.map((model: { id: string }) => model.id);
+    expect(modelIds).toContain('mock/alpha');
+    expect(res.json.models.find((model: { id: string }) => model.id === 'mock/alpha').source).toBe('provider');
+    expect(res.json.limits.length).toBeGreaterThan(0);
+    expect(res.json.tools.mcpToolInvocation).toBe(false);
+  });
+
+  it('provisions a Jael key, attributes traffic to the agent and revokes it', async () => {
+    const provisioned = await call(base, '/api/agents/jael/provision', { method: 'POST', jar, body: { budgetUsd: 5 } });
+    expect(provisioned.status).toBe(201);
+    const agentKey = provisioned.json.key as string;
+    expect(agentKey.startsWith('ndg_')).toBe(true);
+
+    const manifest = await call(base, '/v1/agents/manifest', { bearer: agentKey });
+    expect(manifest.json.identity.agent).toBe('jael');
+    expect(manifest.json.identity.budgetUsd).toBe(5);
+    expect(manifest.json.identity.remainingUsd).toBe(5);
+
+    const completion = await call(base, '/v1/chat/completions', {
+      method: 'POST',
+      bearer: agentKey,
+      body: { model: 'mock/alpha', messages: [{ role: 'user', content: 'hi' }] },
+    });
+    expect(completion.status).toBe(200);
+
+    const list = await call(base, '/api/agents', { jar });
+    const jael = list.json.agents.find((agent: { id: string }) => agent.id === 'jael');
+    expect(jael.key.prefix.startsWith('ndg_')).toBe(true);
+    expect(jael.usage.requests).toBeGreaterThanOrEqual(1);
+    expect(jael.usage.promptTokens).toBeGreaterThan(0);
+
+    // Rotating replaces the stored hash, so the old key stops working.
+    const rotated = await call(base, '/api/agents/jael/provision', { method: 'POST', jar, body: { rotate: true } });
+    expect(rotated.json.rotated).toBe(true);
+    expect(rotated.json.key).not.toBe(agentKey);
+    const stale = await call(base, '/v1/agents/manifest', { bearer: agentKey });
+    expect(stale.status).toBe(401);
+    const fresh = await call(base, '/v1/agents/manifest', { bearer: rotated.json.key });
+    expect(fresh.status).toBe(200);
+
+    const revoked = await call(base, '/api/agents/jael', { method: 'DELETE', jar, body: {} });
+    expect(revoked.status).toBe(200);
+    const afterRevoke = await call(base, '/v1/agents/manifest', { bearer: rotated.json.key });
+    expect(afterRevoke.status).toBe(401);
+  });
+
+  it('keeps the session cookie persistent only when asked to stay signed in', async () => {
+    const staying = await call(base, '/api/auth/login', {
+      method: 'POST',
+      body: { username: 'admin', password: 'integration-passphrase', remember: true },
+    });
+    expect(staying.status).toBe(200);
+    expect(staying.setCookie[0]).toContain('Max-Age=');
+
+    const transient = await call(base, '/api/auth/login', {
+      method: 'POST',
+      body: { username: 'admin', password: 'integration-passphrase', remember: false },
+    });
+    expect(transient.status).toBe(200);
+    expect(transient.setCookie[0]).not.toContain('Max-Age=');
+  });
 });

@@ -4,7 +4,10 @@ import { constantTimeEquals, hashPassword, randomToken, sha256, verifyPassword }
 
 export const SESSION_COOKIE = 'ndg_session';
 export const CSRF_COOKIE = 'ndg_csrf';
-const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+/** Default session: a browser-session cookie that the server also expires. */
+const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+/** "Stay signed in": a persistent cookie for an admin console on your own host. */
+const REMEMBER_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 interface AdminRow {
   id: string;
@@ -121,18 +124,22 @@ function registerFailure(key: string): void {
   loginAttempts.set(key, entry);
 }
 
-function issueSession(reply: FastifyReply): string {
+function issueSession(reply: FastifyReply, remember = false): string {
   const token = randomToken(32);
   const csrf = randomToken(24);
+  const ttl = remember ? REMEMBER_TTL_MS : SESSION_TTL_MS;
   db.prepare('INSERT INTO sessions (token_hash, created_at, expires_at) VALUES (?, ?, ?)').run(
     sha256(token),
     nowMs(),
-    nowMs() + SESSION_TTL_MS,
+    nowMs() + ttl,
   );
   const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  // Without "stay signed in" the cookie carries no Max-Age, so closing the
+  // browser ends the session; the server-side expiry still bounds it either way.
+  const maxAge = remember ? `; Max-Age=${ttl / 1000}` : '';
   reply.header('set-cookie', [
-    `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_TTL_MS / 1000}${secure}`,
-    `${CSRF_COOKIE}=${csrf}; Path=/; SameSite=Lax; Max-Age=${SESSION_TTL_MS / 1000}${secure}`,
+    `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax${maxAge}${secure}`,
+    `${CSRF_COOKIE}=${csrf}; Path=/; SameSite=Lax${maxAge}${secure}`,
   ]);
   return csrf;
 }
@@ -148,13 +155,13 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
     if (adminExists()) {
       return reply.code(409).send({ error: { message: 'An administrator account already exists.' } });
     }
-    const body = (request.body ?? {}) as { username?: string; password?: string };
+    const body = (request.body ?? {}) as { username?: string; password?: string; remember?: boolean };
     const username = (body.username ?? '').trim();
     const password = body.password ?? '';
     const invalid = validateCredentials(username, password);
     if (invalid) return reply.code(400).send({ error: { message: invalid } });
     setAdministrator(username, password);
-    const csrf = issueSession(reply);
+    const csrf = issueSession(reply, body.remember === true);
     return reply.send({ ok: true, username, csrfToken: csrf });
   });
 
@@ -164,14 +171,14 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
     if (wait > 0) {
       return reply.code(429).send({ error: { message: `Too many attempts. Try again in ${wait}s.` } });
     }
-    const body = (request.body ?? {}) as { username?: string; password?: string };
+    const body = (request.body ?? {}) as { username?: string; password?: string; remember?: boolean };
     const admin = db.prepare('SELECT * FROM admins LIMIT 1').get() as AdminRow | undefined;
     if (!admin || admin.username !== (body.username ?? '').trim() || !verifyPassword(body.password ?? '', admin.password_hash)) {
       registerFailure(key);
       return reply.code(401).send({ error: { message: 'Incorrect username or password.' } });
     }
     loginAttempts.delete(key);
-    const csrf = issueSession(reply);
+    const csrf = issueSession(reply, body.remember === true);
     return reply.send({ ok: true, username: admin.username, csrfToken: csrf });
   });
 
