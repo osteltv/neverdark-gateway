@@ -3,7 +3,7 @@ import cors from '@fastify/cors';
 import fastifyStatic from '@fastify/static';
 import { existsSync } from 'node:fs';
 import { config } from './env.ts';
-import './db.ts';
+import { db } from './db.ts';
 import { registerAuthRoutes } from './admin/auth.ts';
 import { registerProviderRoutes } from './admin/providers.ts';
 import { registerObservabilityRoutes } from './admin/observability.ts';
@@ -90,6 +90,42 @@ if (isMain || process.env.NDG_START === '1') {
     const pruned = pruneRequests();
     if (pruned > 0) app.log.info(`retention removed ${pruned} request records older than the configured window`);
     startRetentionSweep((message, removed) => app.log.info(removed > 0 ? `${message}: ${removed}` : message));
+
+    // The desktop application keeps this process alive for as long as its window is
+    // open and asks it to stop through stdin. If that application ever disappears,
+    // stdin closes and the gateway stops with it instead of lingering in the
+    // background. Opt-in, so a normal `npm start` is unaffected.
+    if (process.env.NDG_SHUTDOWN_ON_STDIN === '1') {
+      let stopping = false;
+      const shutdown = (reason: string) => {
+        if (stopping) return;
+        stopping = true;
+        app.log.info(`shutting down (${reason})`);
+        // A stuck close must not keep the application waiting.
+        const failsafe = setTimeout(() => process.exit(0), 4_000);
+        failsafe.unref();
+        void app.close().then(
+          () => {
+            // Closing the database checkpoints the WAL, so the next start finds a
+            // consistent file instead of replaying it.
+            try {
+              db.close();
+            } catch {
+              /* already closed */
+            }
+            process.exit(0);
+          },
+          () => process.exit(0),
+        );
+      };
+      process.stdin.setEncoding('utf8');
+      process.stdin.on('data', (chunk: string) => {
+        if (chunk.includes('shutdown')) shutdown('stop requested by the desktop application');
+      });
+      process.stdin.on('end', () => shutdown('the desktop application closed'));
+      process.stdin.on('error', () => undefined);
+      process.stdin.resume();
+    }
   } catch (error) {
     app.log.error(error);
     process.exit(1);

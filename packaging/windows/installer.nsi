@@ -1,16 +1,22 @@
-; Neverdark Gateway — Windows installer (per-user, no administrator rights).
+; Neverdark Gateway — Windows desktop application installer (per-user, no administrator rights).
 ;
-; Built with makensis, driven by packaging/windows/build.sh.
+; Built with makensis, driven by packaging/windows/build-installer.sh.
 ; Required defines: ICON (path to icon.ico), OUTFILE (installer path),
-;                   STAGE (directory holding node.exe, the launcher and app/).
+;                   STAGE (directory holding the assembled application, i.e. the
+;                   electron-builder "dir" output: the application executable,
+;                   resources/app.asar and resources/payload).
+;
+; User data lives in %APPDATA%\Neverdark Gateway, outside the install directory,
+; so upgrading and uninstalling never touch it. The uninstaller asks before
+; deleting it and keeps it by default.
 
 Unicode true
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
 
 !define APP_NAME "Neverdark Gateway"
-!define APP_VERSION "0.1.0"
-!define APP_EXE "neverdark-gateway.exe"
+!define APP_VERSION "0.2.0"
+!define APP_EXE "Neverdark Gateway.exe"
 !define APP_REGKEY "Software\Neverdark Gateway"
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Neverdark Gateway"
 
@@ -22,9 +28,9 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 BrandingText "${APP_NAME} ${APP_VERSION}"
 
-VIProductVersion "0.1.0.0"
+VIProductVersion "0.2.0.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
-VIAddVersionKey "FileDescription" "${APP_NAME} installer"
+VIAddVersionKey "FileDescription" "${APP_NAME} desktop application"
 VIAddVersionKey "FileVersion" "${APP_VERSION}"
 VIAddVersionKey "ProductVersion" "${APP_VERSION}"
 VIAddVersionKey "LegalCopyright" "Neverdark Gateway"
@@ -39,6 +45,7 @@ VIAddVersionKey "LegalCopyright" "Neverdark Gateway"
 !define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
 
 !insertmacro MUI_PAGE_WELCOME
+!insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -52,25 +59,30 @@ Section "Neverdark Gateway" SEC_APP
   SectionIn RO
   SetOutPath "$INSTDIR"
 
-  ; Stop a gateway started from this installation before replacing its files.
-  nsExec::Exec 'taskkill /F /IM ${APP_EXE}'
+  ; A running copy holds its own executable; stop it before replacing files.
+  nsExec::Exec 'taskkill /F /IM "${APP_EXE}"'
   Sleep 500
 
-  File "${STAGE}\node.exe"
-  File "${STAGE}\${APP_EXE}"
-  File "${STAGE}\icon.ico"
-  File "${STAGE}\README.txt"
+  ; Files left by the 0.1.0 console launcher, which installed into this same
+  ; directory and started the gateway in a terminal. User data is not here.
+  Delete "$INSTDIR\node.exe"
+  Delete "$INSTDIR\neverdark-gateway.exe"
+  Delete "$INSTDIR\icon.ico"
+  RMDir /r "$INSTDIR\app"
 
-  SetOutPath "$INSTDIR\app"
-  File /r "${STAGE}\app\*.*"
+  File /r "${STAGE}\*.*"
 
   WriteUninstaller "$INSTDIR\Uninstall.exe"
+
+  CreateDirectory "$SMPROGRAMS\Neverdark Gateway"
+  CreateShortcut "$SMPROGRAMS\Neverdark Gateway\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\${APP_EXE}" 0
+  CreateShortcut "$SMPROGRAMS\Neverdark Gateway\Uninstall ${APP_NAME}.lnk" "$INSTDIR\Uninstall.exe" "" "$INSTDIR\${APP_EXE}" 0
 
   WriteRegStr HKCU "${APP_REGKEY}" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "${APP_REGKEY}" "Version" "${APP_VERSION}"
   WriteRegStr HKCU "${UNINST_KEY}" "DisplayName" "${APP_NAME}"
   WriteRegStr HKCU "${UNINST_KEY}" "DisplayVersion" "${APP_VERSION}"
-  WriteRegStr HKCU "${UNINST_KEY}" "DisplayIcon" "$INSTDIR\icon.ico"
+  WriteRegStr HKCU "${UNINST_KEY}" "DisplayIcon" "$INSTDIR\${APP_EXE}"
   WriteRegStr HKCU "${UNINST_KEY}" "Publisher" "Neverdark Gateway"
   WriteRegStr HKCU "${UNINST_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINST_KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
@@ -83,15 +95,17 @@ Section "Neverdark Gateway" SEC_APP
   WriteRegDWORD HKCU "${UNINST_KEY}" "EstimatedSize" "$0"
 SectionEnd
 
-Section "Start menu and desktop shortcuts" SEC_SHORTCUTS
-  CreateDirectory "$SMPROGRAMS\Neverdark Gateway"
-  CreateShortcut "$SMPROGRAMS\Neverdark Gateway\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\icon.ico" 0
-  CreateShortcut "$SMPROGRAMS\Neverdark Gateway\Uninstall ${APP_NAME}.lnk" "$INSTDIR\Uninstall.exe" "" "$INSTDIR\icon.ico" 0
-  CreateShortcut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\icon.ico" 0
+Section "Desktop shortcut" SEC_DESKTOP
+  CreateShortcut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\${APP_EXE}" 0
 SectionEnd
 
+!insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
+  !insertmacro MUI_DESCRIPTION_TEXT ${SEC_APP} "The application, its gateway and the Start menu shortcut. Required."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SEC_DESKTOP} "A shortcut on the desktop."
+!insertmacro MUI_FUNCTION_DESCRIPTION_END
+
 Section "Uninstall"
-  nsExec::Exec 'taskkill /F /IM ${APP_EXE}'
+  nsExec::Exec 'taskkill /F /IM "${APP_EXE}"'
   Sleep 500
 
   Delete "$DESKTOP\${APP_NAME}.lnk"
@@ -99,22 +113,17 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\Neverdark Gateway\Uninstall ${APP_NAME}.lnk"
   RMDir "$SMPROGRAMS\Neverdark Gateway"
 
-  RMDir /r "$INSTDIR\app"
-  Delete "$INSTDIR\node.exe"
-  Delete "$INSTDIR\${APP_EXE}"
-  Delete "$INSTDIR\icon.ico"
-  Delete "$INSTDIR\README.txt"
-  Delete "$INSTDIR\Uninstall.exe"
-  RMDir "$INSTDIR"
+  RMDir /r "$INSTDIR"
 
   DeleteRegKey HKCU "${UNINST_KEY}"
   DeleteRegKey HKCU "${APP_REGKEY}"
 
-  ; User data (database, master key, settings) is never deleted without a
-  ; deliberate answer, and never as part of a normal uninstall.
+  ; User data (database, master key, administrator account, providers, routes,
+  ; keys, settings and request history) is never deleted without a deliberate
+  ; answer, and the default answer keeps it.
   MessageBox MB_YESNO|MB_ICONQUESTION \
-    "Your Neverdark Gateway data is stored in:%n$APPDATA\Neverdark Gateway%n%nDelete it as well? Choose No to keep your providers, keys and history for a future installation." \
-    /SD IDNO IDNO KeepData
+    "Your Neverdark Gateway data is stored in:%n$APPDATA\Neverdark Gateway%n%nIt contains your database, encryption key, administrator account, providers, keys and history. Delete it as well?%n%nChoose No to keep it for a future installation." \
+    /SD IDNO IDNO KeepUserData
   RMDir /r "$APPDATA\Neverdark Gateway"
-  KeepData:
+  KeepUserData:
 SectionEnd

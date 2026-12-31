@@ -1,43 +1,66 @@
 #!/bin/sh
-# Builds the Neverdark Gateway Windows installer from a staged payload.
+# Builds the Neverdark Gateway Windows desktop application installer.
 #
-# Prerequisite: packaging/windows/stage.sh has produced the stage directory.
-# Needs Docker only (the Go toolchain and makensis run in containers), so the
-# installer can be produced from Linux or macOS. Accept-testing the result still
-# needs a Windows machine.
+# Prerequisite: packaging/windows/stage.sh has produced the gateway payload.
+# Needs Node and npm; makensis comes from the host if it is installed, otherwise
+# from a Debian container. No Windows machine and no Wine are required — the NSIS
+# target of electron-builder is not used, because generating its uninstaller on
+# Linux needs Wine.
 #
 #   packaging/windows/build-installer.sh [output-directory]
 #
-# Output: <output-directory>/Neverdark-Gateway-Setup-0.1.0.exe and SHA256SUMS.txt
+# Output: <output-directory>/Neverdark-Gateway-Setup-<version>.exe and SHA256SUMS.txt
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-STAGE=${STAGE:-/tmp/ndg-win-stage}
+STAGE=${STAGE:-$ROOT/desktop/payload}
 OUT=${1:-$ROOT/releases/windows}
+VERSION=$(node -p "require('$ROOT/desktop/package.json').version")
+INSTALLER="Neverdark-Gateway-Setup-${VERSION}.exe"
+APP_STAGE=$OUT/win-unpacked
+ICON=$ROOT/desktop/build-resources/icon.ico
 
 if [ ! -f "$STAGE/node.exe" ] || [ ! -f "$STAGE/app/server/index.mjs" ]; then
   echo "No staged payload in $STAGE — run packaging/windows/stage.sh first." >&2
   exit 1
 fi
 
-echo "==> Building the icon and the launcher"
-docker run --rm -v "$ROOT:/src" -v "$STAGE:/stage" -w /src golang:1.20 sh -c '
-  set -e
-  go run packaging/windows/icon/main.go /stage/icon.ico
-  cd packaging/windows/launcher
-  GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o /stage/neverdark-gateway.exe .
-'
+if [ ! -f "$ICON" ]; then
+  echo "The application icon is missing. Regenerate it with:" >&2
+  echo "  go run packaging/windows/icon/main.go desktop/build-resources/icon.ico" >&2
+  exit 1
+fi
+
+if [ ! -d "$ROOT/desktop/node_modules" ]; then
+  echo "==> Installing the desktop build toolchain"
+  (cd "$ROOT/desktop" && npm ci --no-audit --no-fund)
+fi
+
+echo "==> Assembling the Windows application"
+mkdir -p "$OUT"
+rm -rf "$APP_STAGE"
+rm -f "$OUT"/Neverdark-Gateway-Setup-*.exe "$OUT"/*.7z "$OUT"/builder-debug.yml
+(cd "$ROOT/desktop" && npx electron-builder --win dir --x64 --publish never)
+
+if [ ! -f "$APP_STAGE/Neverdark Gateway.exe" ]; then
+  echo "electron-builder did not produce $APP_STAGE/Neverdark Gateway.exe" >&2
+  exit 1
+fi
 
 echo "==> Building the installer"
-mkdir -p "$OUT"
-docker run --rm -v "$ROOT:/src:ro" -v "$STAGE:/stage:ro" -v "$OUT:/out" -w /src debian:bookworm-slim sh -c '
-  set -e
-  apt-get update -qq >/dev/null
-  apt-get install -y -qq nsis >/dev/null
-  makensis -DICON=/stage/icon.ico -DOUTFILE=/out/Neverdark-Gateway-Setup-0.1.0.exe -DSTAGE=/stage /src/packaging/windows/installer.nsi
-'
+rm -f "$OUT/$INSTALLER"
+if command -v makensis >/dev/null 2>&1; then
+  makensis -DICON="$ICON" -DOUTFILE="$OUT/$INSTALLER" -DSTAGE="$APP_STAGE" "$ROOT/packaging/windows/installer.nsi"
+else
+  docker run --rm -v "$ROOT:/src:ro" -v "$OUT:/out" -v "$ICON:/icon.ico:ro" -w /src debian:bookworm-slim sh -c "
+    set -e
+    apt-get update -qq >/dev/null
+    apt-get install -y -qq nsis >/dev/null
+    makensis -DICON=/icon.ico -DOUTFILE=/out/$INSTALLER -DSTAGE=/out/win-unpacked /src/packaging/windows/installer.nsi
+  "
+fi
 
 cd "$OUT"
-sha256sum Neverdark-Gateway-Setup-0.1.0.exe > SHA256SUMS.txt
+sha256sum "$INSTALLER" > SHA256SUMS.txt
 cat SHA256SUMS.txt
-ls -l Neverdark-Gateway-Setup-0.1.0.exe
+ls -l "$INSTALLER"

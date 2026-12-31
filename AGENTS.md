@@ -50,30 +50,40 @@ The API is run with `tsx` (no watch by default in `npm start`; `npm run dev` use
 preview proxy reaches the dev server through a host name that changes between environments. With the flag unset, Vite's
 default host checking applies unchanged.
 
-## Windows packaging
+## Windows desktop application
 
-The Windows application is built from this checkout by two scripts; keep them working rather than assembling a package by
-hand.
+The Windows application is a real desktop application, not a console program that opens a browser. `desktop/` is the
+Electron shell (its own npm project, deliberately not a workspace, so the gateway install stays lean); it owns the window
+and supervises the gateway, which is the same bundled server the browser UI talks to.
 
-- `packaging/windows/stage.sh` (runs in the dev container) builds `web/dist`, bundles the server with esbuild and stages
-  `node.exe`, `app/server/index.mjs`, `app/web/dist` and the runtime packages into `/tmp/ndg-win-stage`.
-- `packaging/windows/build-installer.sh` (host, Docker only) builds `packaging/windows/launcher` and
-  `packaging/windows/icon`, then runs `makensis` on `packaging/windows/installer.nsi` and writes
-  `releases/windows/Neverdark-Gateway-Setup-<version>.exe` plus `SHA256SUMS.txt`.
+- `desktop/src/main.js` — application lifecycle: single instance, window, splash, menus, error dialogs, shutdown.
+- `desktop/src/gateway.js` — the gateway supervisor: port choice, orphan reaping, spawn without a console window,
+  readiness polling, graceful stop, crash reporting. No Electron imports, so `desktop/test/` drives it with plain Node.
+- `packaging/windows/stage.sh` (dev container) builds `web/dist`, bundles the server with esbuild and stages `node.exe`,
+  `app/server/index.mjs`, `app/web/dist` and the runtime packages into `desktop/payload`.
+- `packaging/windows/build-installer.sh` assembles the application with electron-builder (`--win dir`) and runs `makensis`
+  on `packaging/windows/installer.nsi`, writing `releases/windows/Neverdark-Gateway-Setup-<version>.exe` plus
+  `SHA256SUMS.txt`.
 
 Rules that keep the installed application honest:
 
-- The server is **bundled**, not shipped as TypeScript: ESM output with a `createRequire` banner (Fastify's CommonJS
-  internals use dynamic `require`) and `better-sqlite3` left external. A Linux `.node` file must never be shipped — the
-  win32-x64 prebuild for the bundled Node ABI is downloaded during staging.
-- The launcher owns the data location and the port: data in `%APPDATA%\Neverdark Gateway\data`, `NDG_WEB_DIST` pointing at
-  the installed UI, `127.0.0.1` binding only. Nothing is written next to the installed program.
+- The gateway server is **bundled**, not shipped as TypeScript: ESM output with a `createRequire` banner (Fastify's
+  CommonJS internals use dynamic `require`) and `better-sqlite3` left external. A Linux `.node` file must never be shipped —
+  the win32-x64 prebuild for the bundled Node ABI is downloaded during staging.
+- The shell owns the data location and the port: data in `%APPDATA%\Neverdark Gateway\data` (the same path the 0.1.0
+  launcher used, so existing installations keep their data), `NDG_WEB_DIST` pointing at the installed UI, `127.0.0.1`
+  binding only, ports 8787–8797. Nothing is written next to the installed program.
+- The shell passes `NDG_SHUTDOWN_ON_STDIN=1` and stops the gateway through its stdin pipe: a `shutdown` line or the pipe
+  closing ends it cleanly. That closing pipe is also what stops the gateway if the shell itself dies, so a crashed window
+  cannot leave a server running. Do not remove that contract; do not add an HTTP shutdown endpoint instead.
+- Do not use electron-builder's `nsis` target on Linux: generating its uninstaller needs Wine. The installer is written in
+  `packaging/windows/installer.nsi` and compiled by `makensis`.
 - The uninstaller deletes program files, shortcuts and registry entries, and asks before removing user data — it keeps
   them by default. Never make data deletion implicit.
-- Build the launcher with Go 1.20. Newer Go runtimes load `bcryptprimitives.dll`, which older Windows installations and
-  Wine do not provide.
-- Rebuild the installer after changing server or web code, and update the artifact size, SHA-256 and build commit in
-  `HANDOVER.md` §8; a recorded hash that no longer matches the file is worse than none.
+- `desktop/build-resources/icon.ico` is generated, not hand-drawn: `go run packaging/windows/icon/main.go
+  desktop/build-resources/icon.ico` (multi-resolution, 16–256 px). Regenerate it when the mark changes.
+- Rebuild the installer after changing server, web, desktop or packaging code, and update the artifact size, SHA-256 and
+  build commit in `HANDOVER.md` §8; a recorded hash that no longer matches the file is worse than none.
 
 ## Clients
 

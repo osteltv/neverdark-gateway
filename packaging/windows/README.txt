@@ -1,12 +1,10 @@
-Neverdark Gateway 0.1.0 — installed application
-================================================
+Neverdark Gateway 0.2.0 — installed desktop application
+=======================================================
 
-Start the gateway from the Start menu ("Neverdark Gateway") or the desktop
-shortcut. A console window opens, the gateway starts, and your browser opens at
-the gateway address (http://127.0.0.1:8787 unless that port is taken).
-
-Keep the console window open while you use the gateway. Closing it stops the
-gateway; starting it again reuses your existing data.
+Start Neverdark Gateway from the Start menu ("Neverdark Gateway") or from the
+desktop shortcut. The application opens in its own window; the gateway behind it
+starts automatically and stops when you close the window. There is no console
+window to keep open and nothing opens in your browser.
 
 First run
 ---------
@@ -15,18 +13,25 @@ to create it, and that account owns the installation from then on.
 
 Your data
 ---------
-Database, encryption master key and settings live in:
+Database, encryption master key, settings and request history live in:
 
     %APPDATA%\Neverdark Gateway\data
 
-They survive upgrades, restarts and uninstallation. The uninstaller asks before
+They survive restarts, upgrades and uninstallation. The uninstaller asks before
 deleting them and keeps them by default.
 
 Ports
 -----
 The gateway binds to 127.0.0.1 only, so it is reachable from this computer and
-not from your network. If 8787 is busy the launcher uses the next free port
-between 8787 and 8797 and prints the address it chose.
+not from your network. It uses the first free port between 8787 and 8797. If all
+of them are taken, the application says so instead of starting half way.
+
+Logs
+-----
+If the gateway ever fails to start, the application says why and offers to open
+its log folder:
+
+    %APPDATA%\Neverdark Gateway\logs
 
 Provider credentials
 --------------------

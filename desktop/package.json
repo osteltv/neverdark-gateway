@@ -1,0 +1,73 @@
+{
+  "name": "neverdark-gateway-desktop",
+  "productName": "Neverdark Gateway",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Neverdark Gateway desktop application \u2014 the local-first AI gateway in its own Windows window.",
+  "author": "Neverdark Gateway",
+  "license": "UNLICENSED",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/gateway.test.js",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.neverdark.gateway",
+    "copyright": "Copyright \u00a9 Neverdark Gateway",
+    "asar": true,
+    "directories": {
+      "output": "../releases/windows",
+      "buildResources": "build-resources"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "payload",
+        "to": "payload"
+      }
+    ],
+    "extraFiles": [
+      {
+        "from": "payload/README.txt",
+        "to": "README.txt"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build-resources/icon.ico",
+      "artifactName": "Neverdark-Gateway-Setup-${version}.exe",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Neverdark Gateway",
+      "uninstallDisplayName": "Neverdark Gateway ${version}",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "include": "build-resources/installer.nsh",
+      "installerIcon": "build-resources/icon.ico",
+      "uninstallerIcon": "build-resources/icon.ico",
+      "installerHeaderIcon": "build-resources/icon.ico"
+    }
+  }
+}

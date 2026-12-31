@@ -1,6 +1,10 @@
 // Generates the Neverdark Gateway application icon (icon.ico) from the same
 // mark the UI uses: an ember "N" on the dark panel colour.
 //
+// The mark is drawn at every size Windows asks for (16, 24, 32, 48, 64, 128 and
+// 256 pixels), so the taskbar, the Start menu and the title bar all get a crisp
+// image instead of a downscaled one.
+//
 // Usage: go run ./packaging/windows/icon <output path>
 package main
 
@@ -13,7 +17,9 @@ import (
 	"os"
 )
 
-const size = 256
+// Sizes in the ICO, smallest first. 256 is what Windows uses for the large
+// icon views and is required by electron-builder.
+var sizes = []int{16, 24, 32, 48, 64, 128, 256}
 
 func main() {
 	out := "icon.ico"
@@ -21,6 +27,47 @@ func main() {
 		out = os.Args[1]
 	}
 
+	images := make([][]byte, 0, len(sizes))
+	for _, size := range sizes {
+		encoded, err := encodePNG(render(size))
+		if err != nil {
+			fail(err)
+		}
+		images = append(images, encoded)
+	}
+
+	header := make([]byte, 6)
+	binary.LittleEndian.PutUint16(header[2:], 1)                  // type: icon
+	binary.LittleEndian.PutUint16(header[4:], uint16(len(images))) // image count
+
+	offset := len(header) + 16*len(images)
+	entries := make([]byte, 0, 16*len(images))
+	payload := make([]byte, 0, 64*1024)
+	for index, encoded := range images {
+		size := sizes[index]
+		entry := make([]byte, 16)
+		if size < 256 {
+			entry[0] = byte(size) // 0 means 256 pixels wide
+			entry[1] = byte(size) // 0 means 256 pixels tall
+		}
+		binary.LittleEndian.PutUint16(entry[4:], 1)                    // colour planes
+		binary.LittleEndian.PutUint16(entry[6:], 32)                   // bits per pixel
+		binary.LittleEndian.PutUint32(entry[8:], uint32(len(encoded)))  // bytes in this image
+		binary.LittleEndian.PutUint32(entry[12:], uint32(offset))       // where it starts
+		entries = append(entries, entry...)
+		payload = append(payload, encoded...)
+		offset += len(encoded)
+	}
+
+	result := append(append(append([]byte{}, header...), entries...), payload...)
+	if err := os.WriteFile(out, result, 0o644); err != nil {
+		fail(err)
+	}
+}
+
+// render draws the mark at `size` pixels. Every coordinate is a fraction of the
+// canvas, so the same shape works at 16 px and at 256 px.
+func render(size int) image.Image {
 	img := image.NewRGBA(image.Rect(0, 0, size, size))
 
 	panel := color.RGBA{0x0c, 0x0c, 0x0e, 0xff}
@@ -28,21 +75,21 @@ func main() {
 	emberTop := color.RGBA{0xff, 0xb0, 0x67, 0xff}
 	emberBottom := color.RGBA{0xff, 0x7a, 0x29, 0xff}
 
-	const radius = 52.0
+	scale := func(fraction float64) float64 { return fraction * float64(size) }
+	radius := scale(52.0 / 256.0)
 	inRounded := func(x, y int) bool {
 		fx, fy := float64(x)+0.5, float64(y)+0.5
-		cx := clamp(fx, radius, size-radius)
-		cy := clamp(fy, radius, size-radius)
+		cx := clamp(fx, radius, float64(size)-radius)
+		cy := clamp(fy, radius, float64(size)-radius)
 		dx, dy := fx-cx, fy-cy
 		return dx*dx+dy*dy <= radius*radius
 	}
 
 	for y := 0; y < size; y++ {
 		for x := 0; x < size; x++ {
-			if !inRounded(x, y) {
-				continue
+			if inRounded(x, y) {
+				img.Set(x, y, panel)
 			}
-			img.Set(x, y, panel)
 		}
 	}
 
@@ -60,56 +107,46 @@ func main() {
 	}
 
 	// The "N": two vertical strokes and the diagonal that joins them.
-	stroke := 22
-	left, right := 76, 158
-	top, bottom := 66, 190
-	for y := top; y < bottom; y++ {
-		t := float64(y-top) / float64(bottom-top)
+	stroke := scale(22.0 / 256.0)
+	left := scale(76.0 / 256.0)
+	right := scale(158.0 / 256.0)
+	top := scale(66.0 / 256.0)
+	bottom := scale(190.0 / 256.0)
+
+	height := int(bottom - top)
+	for y := 0; y < height; y++ {
+		py := int(top) + y
+		t := float64(y) / float64(height)
 		c := blend(emberTop, emberBottom, t)
-		for i := 0; i < stroke; i++ {
-			img.Set(left+i, y, c)
-			img.Set(right+i, y, c)
+		for i := 0; i < int(stroke); i++ {
+			img.Set(int(left)+i, py, c)
+			img.Set(int(right)+i, py, c)
 		}
 	}
 	// Diagonal from the top of the left stroke to the bottom of the right stroke.
-	steps := bottom - top
+	steps := height
 	for s := 0; s <= steps; s++ {
 		t := float64(s) / float64(steps)
-		y := top + s
-		x := left + stroke + int(t*float64(right-left-stroke))
+		py := int(top) + s
+		x := int(left+stroke) + int(t*(right-left-stroke))
 		c := blend(emberTop, emberBottom, t)
-		for i := 0; i < stroke; i++ {
-			px := x + i - stroke/2
+		for i := 0; i < int(stroke); i++ {
+			px := x + i - int(stroke)/2
 			if px >= 0 && px < size {
-				img.Set(px, y, c)
+				img.Set(px, py, c)
 			}
 		}
 	}
 
-	var pngBuf bytes.Buffer
-	if err := png.Encode(&pngBuf, img); err != nil {
-		fail(err)
+	return img
+}
+
+func encodePNG(img image.Image) ([]byte, error) {
+	var buffer bytes.Buffer
+	if err := png.Encode(&buffer, img); err != nil {
+		return nil, err
 	}
-
-	// ICO container with one 256x256 PNG-compressed image.
-	header := make([]byte, 6)
-	binary.LittleEndian.PutUint16(header[2:], 1) // type: icon
-	binary.LittleEndian.PutUint16(header[4:], 1) // image count
-
-	entry := make([]byte, 16)
-	entry[0] = 0 // 0 means 256 pixels wide
-	entry[1] = 0 // 0 means 256 pixels tall
-	entry[2] = 0
-	entry[3] = 0
-	binary.LittleEndian.PutUint16(entry[4:], 1)  // colour planes
-	binary.LittleEndian.PutUint16(entry[6:], 32) // bits per pixel
-	binary.LittleEndian.PutUint32(entry[8:], uint32(pngBuf.Len()))
-	binary.LittleEndian.PutUint32(entry[12:], uint32(len(header)+len(entry)))
-
-	out2 := append(append(append([]byte{}, header...), entry...), pngBuf.Bytes()...)
-	if err := os.WriteFile(out, out2, 0o644); err != nil {
-		fail(err)
-	}
+	return buffer.Bytes(), nil
 }
 
 func fail(err error) {

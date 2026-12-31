@@ -1,9 +1,9 @@
 {
   "name": "neverdark-gateway",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Neverdark Gateway — a local-first universal AI gateway for providers, models, coding agents and MCP tools.",
+  "description": "Neverdark Gateway \u2014 a local-first universal AI gateway for providers, models, coding agents and MCP tools.",
   "workspaces": [
     "server",
     "web"
@@ -15,8 +15,9 @@
     "build": "npm run build -w web",
     "start": "node --import tsx server/src/index.ts",
     "admin:reset": "npm run admin:reset -w server --",
-    "test": "npm run test -w server",
-    "typecheck": "npm run typecheck -w server && npm run typecheck -w web"
+    "test": "npm run test -w server && npm run test:desktop",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
+    "test:desktop": "node --test desktop/test/gateway.test.js"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

@@ -15,3 +15,6 @@ data/
 .DS_Store
 coverage/
 .vite/
+
+# Windows desktop build inputs (staged payload and build toolchain)
+desktop/payload/

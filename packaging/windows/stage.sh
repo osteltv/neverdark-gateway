@@ -1,18 +1,19 @@
 #!/bin/sh
-# Stages the Windows payload for the installer.
+# Stages the gateway payload that the desktop application carries.
 #
 # Runs inside the repository's development container (it needs the installed
 # node_modules and the web build toolchain):
 #
-#   STAGE=/tmp/ndg-win-stage packaging/windows/stage.sh
+#   packaging/windows/stage.sh
 #
-# Then run packaging/windows/build-installer.sh on a machine with Docker to turn
-# the stage into the installer.
+# The payload is the gateway itself: the bundled server, the built UI, the Windows
+# Node runtime and the Windows better-sqlite3 binary. The desktop shell
+# (desktop/) is added on top of it by packaging/windows/build-installer.sh.
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
-STAGE=${STAGE:-/tmp/ndg-win-stage}
+STAGE=${STAGE:-$ROOT/desktop/payload}
 NODE_VERSION=22.24.0
 NODE_ABI=127
 BSQ_VERSION=11.10.0
