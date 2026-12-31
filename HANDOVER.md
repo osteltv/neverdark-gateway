@@ -63,7 +63,7 @@ this gateway, so no environment variables, endpoints, credential format or model
 | `main` | `7afc891` *Add initial Neverdark Gateway App README* — **README only, no application code** |
 | Consolidation status | Pull requests **#1** (`repository-audit` → `main`) and **#2** (`1-admin-login-failure-…` → `main`) are **open and unmerged**, as the owner instructed. This branch sits on #2's tip, so its diff against `main` includes both PRs' content. Nothing was merged, force-pushed, tagged or released. |
 | Unpushed changes | None: the working tree is clean and this phase's commits are pushed to `origin/1-windows-app-packaging-a6a1d89e86`. |
-| Delivery | One artifact was built in this phase: `releases/windows/Neverdark-Gateway-Setup-0.2.0.exe`, the **desktop application** installer — **139,658,271 bytes**, SHA-256 `d2bc1631…07fe51` (§8). It is **not committed**: an Electron installer is larger than GitHub's 100 MB per-file limit, so the binary exists only as a build product. The rejected 0.1.0 console-launcher installer was deleted from the branch so it cannot be downloaded by mistake; it remains in git history. No release or tag was published. |
+| Delivery | One artifact was built in this phase: `releases/windows/Neverdark-Gateway-Setup-0.2.0.exe`, the **desktop application** installer — **139,658,271 bytes**, SHA-256 `d2bc1631…07fe51` (§8). It is **not committed**: an Electron installer is larger than GitHub's 100 MB per-file limit, so the binary exists only as a build product. A copy is served from the development sandbox on host port 8080 and was verified by downloading it again (byte-identical, same SHA-256); the URL is in the delivery message because it embeds the sandbox's rotating host. The rejected 0.1.0 console-launcher installer was deleted from the branch so it cannot be downloaded by mistake; it remains in git history. No release or tag was published. |
 
 This document is committed on top of the application commit above, so the SHA of the document commit differs from it;
 `git log -1 -- HANDOVER.md` shows the newest handover commit, and the application state it describes is `761927b` plus any
@@ -356,15 +356,16 @@ conventions; this file records the continuity state.
 
 ### 4.5 Windows acceptance build (2026-12-31)
 
-Built on `repository-audit` from the commit recorded in §8. The application itself did not need new features to be
-packaged; the changes were:
+Built on `repository-audit` from the commit of the 0.1.0 artifact — which §8 no longer records, because that artifact was
+replaced by the Electron build. The application itself did not need new features to be packaged; the changes were:
 
 - `web/src/components/Shell.tsx`: the sidebar is a full-height column (top to bottom of the window, footer pinned to the
   bottom instead of hanging under the navigation) and its width is draggable between 200 and 420 px, persisted in
   `localStorage` under `ndg.sidebarWidth`, reset by double-clicking the divider.
 - `server/src/env.ts`: `NDG_WEB_DIST` override so a packaged build can serve the UI from its own layout.
-- `packaging/windows/`: launcher (Go), icon generator (Go), NSIS script, install-directory `README.txt`, and the two build
-  scripts.
+- `packaging/windows/`: a launcher written in Go, an icon generator (Go), the NSIS script, the install-directory
+  `README.txt` and the two build scripts. **The Go launcher was deleted in `8d4c734`** — only the icon generator
+  (`packaging/windows/icon`) is still Go; there is no launcher program in the branch any more.
 - `releases/windows/`: the built installer and its `SHA256SUMS.txt`.
 
 No mock provider, placeholder data or dead control was added: the installed application starts with no provider, no
@@ -621,10 +622,9 @@ inferred.
 | Theme | Selecting a theme applied it immediately in the browser, and a stored `light`, `system` or `dark` preference was applied on real document loads. Explicit note: the automation browser clears storage between top-level loads, so a top-level reload could not be used for this check. |
 
 **Not verified in this run:** the Windows/Wine checks in §5.5 were **not** re-run; no live vendor API was called; a
-top-level browser reload was not usable for the theme check (above); and there is no CI. At the time of that run the Windows
-installer matched **25,462,262 bytes** and SHA-256
-`02fd16c20791547e26f93b95fba28ec2aab9113ef6d57ee1649fbaf0f9fd98ed`; it was rebuilt later the same day from `678d8b3` —
-see §8 for the current artifact and its checks.
+top-level browser reload was not usable for the theme check (above); and there is no CI. That run predates the Electron
+rewrite: the installer size and checksum it was made against belong to the superseded console-launcher artifact and are
+deliberately not repeated here. **§8 is the only place the current artifact's size and SHA-256 are recorded.**
 
 ### 5.8 Administrator login — verified root cause and safe recovery (2026-12-31, second investigation)
 
@@ -716,8 +716,9 @@ is the empty one the application initialises itself on first start.
 
 Prioritised. Nothing here is started unless it says so.
 
-1. **Windows acceptance run** — install `Neverdark-Gateway-Setup-0.2.0.exe` (§8; build it with the two scripts if the binary
-   is not at hand) on a Windows 10/11 machine and confirm what Linux could not cover (§5.5): the wizard and per-user
+1. **Windows acceptance run** — install `Neverdark-Gateway-Setup-0.2.0.exe` (§8: download the copy served from the
+   development sandbox, or build it with the two scripts) on a Windows 10/11 machine and confirm what Linux could not
+   cover (§5.5): the wizard and per-user
    install, the Start menu shortcut and the optional desktop one, first-run setup **inside the application window**, the
    window opening without a console window and without a browser, closing the window ending `node.exe` in Task Manager, a
    second launch focusing the existing window, a restart keeping the data, an upgrade over an installed 0.1.0 build (its
@@ -789,7 +790,7 @@ Known defects: none recorded beyond the items above. There is no known failing t
 | The stdin shutdown contract is opt-in (`NDG_SHUTDOWN_ON_STDIN=1`) | `npm start` and `npm run dev` behave exactly as before. The closing pipe is also what stops the gateway if the shell dies, which is what makes an orphan impossible without an HTTP shutdown endpoint. |
 | Per-user install, data outside the install directory, uninstall keeps data by default | The operator's database, master key, providers, keys and history must survive upgrades and uninstallation. A per-user install needs no administrator rights and matches where the 0.1.0 build installed. |
 | The installer is built with `makensis`, not electron-builder's NSIS target | electron-builder's NSIS target needs Wine on Linux to generate its uninstaller; `makensis` produces the per-user installer natively, and its script is readable in `packaging/windows/installer.nsi`. |
-| Build output is not versioned | The unpacked application (~450 MB) and the installer (~133 MB) are products of the scripts, not sources. The repository keeps the scripts, the installer script and the recorded size and SHA-256; committing the output bloated one commit by ~200 MB before it was removed (§6 item 13). |
+| Build output is not versioned | The unpacked application (~450 MB) and the installer (139.7 MB / 133.2 MiB) are products of the scripts, not sources. The repository keeps the scripts, the installer script and the recorded size and SHA-256; committing the output bloated one commit by ~200 MB before it was removed (§6 item 13). |
 
 Constraints that must not be reversed: the no-fabrication rule, metadata-only logging, encrypted credentials with masked
 hints only, client-neutral request path, unknown-price handling, and the single-administrator model.
@@ -808,8 +809,8 @@ hints only, client-neutral request path, unknown-price handling, and the single-
 | Artifact size | **139,658,271 bytes** (133.2 MiB) |
 | SHA-256 | `d2bc1631c2c7c9d83610c4832f1d14b52dacb605ab70ed39cc9fa4347d07fe51` |
 | Checksum file | `releases/windows/SHA256SUMS.txt` (tracked, one line, matches the file above — verified with `sha256sum -c`) |
-| Direct download | **None.** The installer is above GitHub's 100 MB per-file limit, so it cannot be committed and no raw URL serves it. Reproduce it with `packaging/windows/stage.sh` then `packaging/windows/build-installer.sh` (the output directory defaults to `releases/windows`), or upload a built copy to a GitHub Release, whose assets allow up to 2 GiB each. |
-| Contents | **115 files**, 466,597,381 bytes unpacked: `Neverdark Gateway.exe` (251,025,920 bytes, the Electron shell), `resources/app.asar` (25,086 bytes — `/src/main.js`, `/src/gateway.js`, `/src/splash.html`, `/package.json`), `resources/payload/node.exe` (87,428,936 bytes, Node 22.24.0 win-x64), `resources/payload/app/server/index.mjs` (2,155,472 bytes, esbuild bundle), `resources/payload/app/web/dist/{index.html,assets/index-C3c5pfXe.css,assets/index-CDMkrMHz.js}`, `resources/payload/app/node_modules/better-sqlite3/build/Release/better_sqlite3.node` (1,721,344 bytes) with `bindings` and `file-uri-to-path`, `README.txt`, `Uninstall.exe` and Electron's own runtime files. No `neverdark-gateway.exe`, no top-level `node.exe` and no console launcher. |
+| Direct download | **Served from the development sandbox on host port 8080** (plain static file server, `Neverdark-Gateway-Setup-0.2.0.exe` plus `SHA256SUMS.txt`) and verified by downloading the whole file again: the download was byte-identical (`cmp`) with SHA-256 `d2bc1631…07fe51`. The exact URL is handed to the owner in the delivery message and is **not** recorded here, because it embeds the sandbox's rotating public host and dies with the sandbox. There is no permanent public URL: the installer is above GitHub's 100 MB per-file limit, so it cannot be committed, and no release or tag was published. For a durable copy, reproduce it with `packaging/windows/stage.sh` then `packaging/windows/build-installer.sh` (output defaults to `releases/windows`), or upload the built `.exe` to the owner's delivery folder — a Drive upload needs the owner's Drive access, which this session does not have. |
+| Contents | **115 files**, 466,597,381 bytes unpacked: `Neverdark Gateway.exe` (251,025,920 bytes, the Electron shell), `resources/app.asar` (25,086 bytes — `/src/main.js`, `/src/gateway.js`, `/src/splash.html`, `/package.json`), `resources/payload/node.exe` (87,428,936 bytes, Node 22.24.0 win-x64), `resources/payload/app/server/index.mjs` (2,155,472 bytes, esbuild bundle), `resources/payload/app/web/dist/{index.html,assets/index-C3c5pfXe.css,assets/index-CDMkrMHz.js}`, `resources/payload/app/node_modules/better-sqlite3/build/Release/better_sqlite3.node` (1,721,344 bytes) with `bindings` and `file-uri-to-path`, `README.txt` and Electron's own runtime files. No `neverdark-gateway.exe`, no top-level `node.exe` and no console launcher. The uninstaller is **not** a file inside the archive: `packaging/windows/installer.nsi` calls `WriteUninstaller` during installation, which writes `$INSTDIR\Uninstall.exe` and registers it under `HKCU\…\Uninstall\Neverdark Gateway`. |
 | Install location | `%LOCALAPPDATA%\Programs\Neverdark Gateway` (per-user, no administrator rights). The installer removes the 0.1.0 launcher's leftover `node.exe`, `neverdark-gateway.exe`, `icon.ico`, `README.txt` and `app\` from that directory first. |
 | Data location | `%APPDATA%\Neverdark Gateway\data` — database, master key and settings, kept across restarts, upgrades and uninstallation unless the user answers Yes. Gateway output is appended to `%APPDATA%\Neverdark Gateway\logs\gateway.log` (rotated at 2 MB). |
 | Build inputs | Web UI built from this branch (`vite v6.4.6`, 1615 modules); server bundled with esbuild from `server/src/index.ts`; Node 22.24.0 win-x64 `node.exe`; `better-sqlite3` 11.10.0 win32-x64 prebuild for Node ABI 127; Electron 45.8.3 and electron-builder 26.18.0 (`--win dir`); `makensis` compiling `packaging/windows/installer.nsi` with `desktop/build-resources/icon.ico` |
@@ -817,21 +818,45 @@ hints only, client-neutral request path, unknown-price handling, and the single-
 | Not verified here | Installing and running on Windows: the NSIS wizard, per-user install, shortcuts, SmartScreen/antivirus behaviour, the uninstaller's removal and data question, an upgrade over an installed 0.1.0 build, Chromium's rendering/GPU behaviour on a real Windows kernel, and the Windows `node.exe` + `better_sqlite3.node` pair under the shell — see §5.5 and §6 item 1. No live provider call was made from the packaged build. |
 | Delivery location | GitHub branch `1-windows-app-packaging-a6a1d89e86` and its pull request; nothing was merged into `main` and no release or tag was created. The binary itself is not in the repository (§6 item 12). |
 
-**How the artifact was checked (2026-12-31, this phase).** `sha256sum -c releases/windows/SHA256SUMS.txt` matched;
-`7z l` lists it as an NSIS-3 Unicode installer with **115 files** (466,597,381 bytes unpacked) and no console launcher;
-`npx asar list` of `resources/app.asar` shows the shell's four files; and the three UI files extracted from the installer
-are **byte-identical** (`cmp`) to a fresh `npm run build -w web` from the branch tip, so the window serves this repository's
-code rather than a stale bundle.
+**How the artifact was checked (2026-12-31, final delivery pass).** The build had finished (`makensis` no longer running,
+file mtime settled at 21:18) and the file is **139,658,271 bytes**:
 
-**Why the binary is not committed.** Electron's runtime is ~250 MB and the payload ~88 MB, so the installer is 133 MB —
-above GitHub's 100 MB per-file limit. `git` cannot accept it, and the platform leaves it out of the commit. The branch
+- `sha256sum -c releases/windows/SHA256SUMS.txt` printed `Neverdark-Gateway-Setup-0.2.0.exe: OK`; the file's own SHA-256 is
+  `d2bc1631c2c7c9d83610c4832f1d14b52dacb605ab70ed39cc9fa4347d07fe51`, identical in the checksum file, here and in
+  `README.md`.
+- `7z l` reports `Type = Nsis`, `Method = LZMA:23`, `SubType = NSIS-3 Unicode`, **115 files**, 466,597,381 bytes unpacked
+  (139,528,731 bytes compressed inside a 139,658,271-byte installer — the difference is the NSIS stub and headers). The
+  listing contains `Neverdark Gateway.exe` (251,025,920 bytes), `resources/app.asar` (25,086 bytes),
+  `resources/payload/node.exe` (87,428,936 bytes), `resources/payload/app/server/index.mjs` (2,155,472 bytes),
+  `resources/payload/app/web/dist/**`, `better_sqlite3.node` (1,721,344 bytes) and `README.txt`; there is **no**
+  `neverdark-gateway.exe`, no top-level `node.exe` and no console launcher.
+- The Windows binaries are real win-x64 PE images, not placeholders: `payload/node.exe`, `better_sqlite3.node` and
+  `Neverdark Gateway.exe` each carry the `MZ`/`PE\0\0` signature with machine `0x8664`, and `node.exe` contains the
+  `node.js/v22.24.0` version string. The server bundle contains the `NDG_SHUTDOWN_ON_STDIN` and `NDG_WEB_DIST` code paths,
+  so the stdin shutdown contract the shell relies on is in the shipped bundle.
+- The application icon is really in the executable: all seven images of `desktop/build-resources/icon.ico`
+  (16, 24, 32, 48, 64, 128 and 256 px) appear byte-for-byte inside `Neverdark Gateway.exe`. `installer.nsi` uses the same
+  icon for `MUI_ICON`/`MUI_UNICON`, so the wizard and the uninstaller carry it too.
+- The uninstaller is generated at install time by `WriteUninstaller` (see the Contents row), not shipped as a file.
+- The three UI files extracted from the installer are **byte-identical** (`cmp`) to a fresh `npm run build -w web` run on
+  the branch tip in this pass (1615 modules, `index.html`, `assets/index-C3c5pfXe.css`, `assets/index-CDMkrMHz.js`), so the
+  window serves this repository's code rather than a stale bundle.
+- `npx asar list` of `resources/app.asar` shows the shell's four files (`/package.json`, `/src/main.js`, `/src/gateway.js`,
+  `/src/splash.html`).
+- The served download was re-fetched in full over HTTPS and was **byte-identical** to the build (`cmp`), same SHA-256.
+- `npm test` — **5 files / 51 server tests** plus the **desktop suite 6/6** — `npm run typecheck` and `npm run build` all
+  exited 0 in this pass.
+
+**Why the binary is not committed.** Electron's runtime is ~250 MB and the payload ~88 MB, so the installer is
+**139,658,271 bytes (139.7 MB, or 133.2 MiB)** — above GitHub's 100 MB per-file limit. `git` cannot accept it, and the platform leaves it out of the commit. The branch
 therefore carries the scripts, the installer script, the icon, the checksum record and the build commit, and the artifact is
 reproduced with the two commands above. NSIS output is not byte-reproducible, so a rebuild elsewhere produces a different
 SHA-256; record the new numbers here when that happens.
 
-**Re-verification of an earlier artifact is not carried over.** The 0.1.0 numbers recorded in the previous version of this
-section (25,470,852 bytes, SHA-256 `be90b40f…`) described the rejected console launcher and its file has been deleted from
-the branch. They are not evidence for this artifact and must not be quoted as such.
+**Re-verification of an earlier artifact is not carried over.** The 0.1.0 size and checksum that an earlier version of this
+section recorded described the rejected console launcher. That file has been deleted from the branch and its numbers are
+**deliberately not repeated anywhere in this repository**: they are not evidence for this artifact and must not be quoted
+as such. Only the figures in §8 apply to `Neverdark-Gateway-Setup-0.2.0.exe`.
 
 Do not claim a release or a Windows-verified installation until the acceptance run in §6 item 1 has been performed and
 recorded here. The artifact above exists and was exercised as described; that is not the same as a tested Windows

@@ -85,9 +85,15 @@ Rules that keep the installed application honest:
 - Rebuild the installer after changing server, web, desktop or packaging code, and update the artifact size, SHA-256 and
   build commit in `HANDOVER.md` §8; a recorded hash that no longer matches the file is worse than none.
 - The installer and the unpacked application are **build output, not sources**: `releases/windows/win-unpacked/` and
-  `releases/windows/*.exe` are gitignored because the Electron installer is ~133 MB, above GitHub's 100 MB per-file limit,
-  and cannot be committed. Only `releases/windows/SHA256SUMS.txt` is tracked. Never commit the binary or its unpacked
-  files; deliver it by building it, or by uploading it to a GitHub Release (assets allow up to 2 GiB).
+  `releases/windows/*.exe` are gitignored because the Electron installer is ~140 MB (the 0.2.0 build is 139,658,271 bytes,
+  i.e. 139.7 MB or 133.2 MiB), above GitHub's 100 MB per-file limit, and cannot be committed. Only
+  `releases/windows/SHA256SUMS.txt` is tracked. Never commit the binary or its unpacked files; deliver it by building it,
+  or by uploading it to a GitHub Release (assets allow up to 2 GiB).
+- **Linux evidence is not Windows acceptance.** This host has no Windows machine: the shell is exercised as a Linux package
+  of the same Electron configuration under Xvfb, which proves the window, supervision, shutdown and persistence logic but
+  says nothing about the NSIS wizard, shortcuts, SmartScreen, the uninstaller or Chromium on a Windows kernel. Report those
+  as not verified until someone has run the installed application on Windows 10/11 and recorded it in `HANDOVER.md` §8.
+  Never describe the installer as "tested" or "accepted" on the strength of a Xvfb run.
 
 ## Clients
 

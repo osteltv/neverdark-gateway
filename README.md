@@ -298,7 +298,11 @@ the built web UI on the machine, and a desktop shell starts the gateway in the b
 window. There is no console window and no browser tab; the application is the window.
 
 - Installer: `releases/windows/Neverdark-Gateway-Setup-0.2.0.exe` (per-user, no administrator rights, Start menu shortcut,
-  optional desktop shortcut, uninstaller).
+  optional desktop shortcut, uninstaller) — **139,658,271 bytes** (139.7 MB / 133.2 MiB), SHA-256
+  `d2bc1631c2c7c9d83610c4832f1d14b52dacb605ab70ed39cc9fa4347d07fe51`, recorded in
+  [`releases/windows/SHA256SUMS.txt`](./releases/windows/SHA256SUMS.txt). The `.exe` is build output above GitHub's 100 MB
+  per-file limit, so it is not in the repository: build it with the two scripts below, or take the copy the maintainer
+  delivers and check it with `sha256sum -c SHA256SUMS.txt` before installing.
 - Window: the application opens immediately and loads the gateway's interface once the gateway answers. Closing the window
   stops the gateway; it is never left running in the background.
 - Data: `%APPDATA%\Neverdark Gateway\data` — database, master key and settings, kept across restarts, upgrades and
@@ -307,7 +311,10 @@ window. There is no console window and no browser tab; the application is the wi
   the application says so instead of starting half way.
 - A second launch focuses the window that is already open rather than starting a second gateway.
 - The installer's checksum, the source commit it was built from and the acceptance checks that still need a real Windows
-  machine are recorded in [`HANDOVER.md`](./HANDOVER.md).
+  machine are recorded in [`HANDOVER.md`](./HANDOVER.md). **No Windows acceptance run has been performed:** the desktop
+  lifecycle was exercised with a Linux package of the same shell under Xvfb, which covers the window, gateway supervision,
+  shutdown and data persistence, but not the installer wizard, shortcuts, SmartScreen, the uninstaller or Chromium on a
+  Windows kernel. Treat 0.2.0 as a candidate build for the owner's own install test, not as a verified Windows release.
 
 Building it from this checkout needs Docker and Node, not Windows:
 
