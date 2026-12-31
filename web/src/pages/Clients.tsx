@@ -52,7 +52,7 @@ function UsageRow({ client }: { client: GatewayClient }) {
     <div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map((stat) => (
-          <div key={stat.label} className="rounded-lg border border-line bg-[#080a0f] px-3 py-2">
+          <div key={stat.label} className="rounded-lg border border-line bg-sunken px-3 py-2">
             <div className="text-[10.5px] uppercase tracking-[0.14em] text-slate-600">{stat.label}</div>
             <div className="mt-0.5 font-mono text-[13px] text-slate-200">{stat.value}</div>
           </div>
@@ -108,7 +108,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line/70 px-5 py-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-[14px] font-medium text-white">{client.name}</h3>
+            <h3 className="text-[14px] font-medium text-ink">{client.name}</h3>
             {client.flagship ? (
               <Badge tone="accent">
                 <Star className="h-3 w-3" />
@@ -120,7 +120,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
           <p className="mt-1.5 max-w-2xl text-[12.5px] leading-relaxed text-slate-500">{client.summary}</p>
         </div>
         {client.key ? (
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-[#080a0f] px-2 py-1 font-mono text-[11px] text-slate-400">
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-sunken px-2 py-1 font-mono text-[11px] text-slate-400">
             <KeyRound className="h-3 w-3 text-slate-600" />
             {client.key.prefix}…
           </span>
@@ -190,7 +190,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
 
         {client.body ? (
           <div className="overflow-hidden rounded-xl border border-line">
-            <div className="flex items-center justify-between border-b border-line/70 bg-[#080a0f] px-3 py-2">
+            <div className="flex items-center justify-between border-b border-line/70 bg-sunken px-3 py-2">
               <span className="font-mono text-[11px] text-slate-500">{client.filename}</span>
               <CopyButton value={client.body} />
             </div>
@@ -293,7 +293,7 @@ export default function Clients() {
         <>
           {flagship.length ? (
             <section className="mb-6">
-              <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ember-500/80">Flagship</h2>
+              <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ember-400">Flagship</h2>
               <div className="space-y-3">
                 {flagship.map((client) => (
                   <ClientCard
@@ -348,7 +348,7 @@ export default function Clients() {
         title={`Key for ${revealed?.name ?? ''}`}
         description="Copy it now. Only a hash is stored, so this value cannot be shown again — rotate the key if you lose it."
       >
-        <div className="flex items-center gap-2 rounded-xl border border-line bg-[#080a0f] px-3 py-2.5">
+        <div className="flex items-center gap-2 rounded-xl border border-line bg-sunken px-3 py-2.5">
           <code className="min-w-0 flex-1 break-all font-mono text-[12px] text-slate-200">{revealed?.key}</code>
           <CopyButton value={revealed?.key ?? ''} />
         </div>

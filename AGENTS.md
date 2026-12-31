@@ -103,6 +103,46 @@ Recovery lives outside HTTP: `npm run admin:reset -w server` (`server/src/script
 replaces its credentials and deletes every session. `setAdministrator()` in `server/src/admin/auth.ts` is the single write
 path used by setup, the CLI and password rotation, so policy changes belong there.
 
+## Settings
+
+`server/src/settings.ts` is the single place operator settings are read, validated and written. They live in the `settings`
+table, so they survive a restart, and each value is read at the moment it matters — never cached at boot.
+
+- **A setting must have an effect.** If the architecture cannot honour it (listening address, rate limiting, an update
+  check), show it as a fact with an explanation instead of a control that does nothing.
+- Validate in `validateSettingsPatch()` and reject the whole update on the first bad field, so a setting never half-applies.
+- Defaults must reproduce the behaviour that existed before the setting: recording on, retention 0 (keep everything),
+  12-hour sessions, no default budget.
+- **Request recording off is not accounting off.** `recordRequest()` still adds spend, request count and last use to the key
+  when no row is written; a privacy choice must never turn into unbudgeted paid usage.
+- **Retention prunes the request log only.** Providers, models, routes, keys, sessions and already-charged spend are
+  configuration and accounting, not history, and are never deleted by a sweep.
+- Never put a secret in a settings value, a diagnostics response or a log line. Diagnostics may report paths, sizes, counts
+  and error messages; provider keys are masked hints everywhere.
+
+## Themes
+
+One implementation, two themes. `web/src/index.css` holds the tokens: `@theme` defines the dark palette (the default) and
+`[data-theme="light"]` overrides it. Components use the same classes in both themes; nothing is duplicated per theme.
+
+- Use the semantic tokens, never a literal hex value: `text-ink` for the strongest text, `bg-void`/`bg-panel`/`bg-panel-2`/
+  `bg-panel-3` for surfaces, `bg-sunken` for inputs, `border-line` for borders, `bg-ink/5` for subtle overlays, `scrim` for
+  modal backdrops.
+- `text-slate-100…600` is remapped in the light theme so the scale keeps its role (100 = strongest ink, 600 = most muted).
+  Keep using it for text hierarchy rather than inventing new greys.
+- Text-bearing accent colours (ember/mint/rose/amber/iris) are darkened by the light theme; the `500` steps stay as fills
+  (primary buttons, meters, chart strokes). Check a new colour in both themes.
+- Appearance is stored per browser under `ndg.theme` and applied before first paint by the inline script in `web/index.html`.
+  If you change the key or the resolution rule, change it in `web/src/lib/theme.tsx` **and** that script.
+- Dark stays the default for a browser that has never chosen.
+
+## Onboarding
+
+The Overview checklist is derived from stored state in `GET /api/system/onboarding`: a provider row (with a recorded
+connection test), discovered models, a route, a key bound to a client, and a recorded successful request. Never mark a step
+done from a visited page, a client-side guess or a fabricated connection, and never create configuration on the user's
+behalf to make the checklist look complete.
+
 ## Testing
 
 ```bash
@@ -121,4 +161,4 @@ There is no browser test harness in this repository. UI changes are verified by 
 - The design system lives in `web/src/components/ui.tsx`; use those primitives rather than ad-hoc Tailwind for buttons, cards,
   inputs, badges and modals.
 - Numbers, ids and endpoints use the mono font token; prose uses the sans token.
-- Dark surfaces only. The product has one theme by design.
+- Two themes, one implementation — see **Themes** above. Dark is the default; a new screen must be checked in both.

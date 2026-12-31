@@ -198,7 +198,7 @@ export default function RoutesPage() {
               <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h3 className="font-mono text-[14px] font-medium text-white">{route.alias}</h3>
+                    <h3 className="font-mono text-[14px] font-medium text-ink">{route.alias}</h3>
                     <Badge tone="iris">{route.strategy}</Badge>
                     <Badge tone={route.enabled ? 'success' : 'neutral'}>
                       <StatusDot tone={route.enabled ? 'success' : 'neutral'} />
@@ -226,7 +226,7 @@ export default function RoutesPage() {
                       className={cn(
                         'rounded-lg border px-2.5 py-1.5 text-[11.5px]',
                         target.circuit && target.circuit.state !== 'closed'
-                          ? 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+                          ? 'border-rose-500/30 bg-rose-500/10 text-rose-400'
                           : 'border-line bg-panel-2 text-slate-300',
                       )}
                     >
@@ -335,12 +335,12 @@ export default function RoutesPage() {
                       ))}
                     </Select>
                     <div className="flex shrink-0 items-center gap-0.5">
-                      <button onClick={() => moveTarget(index, -1)} className="rounded p-1 text-slate-600 hover:bg-white/5 hover:text-slate-300" disabled={index === 0}>
+                      <button onClick={() => moveTarget(index, -1)} className="rounded p-1 text-slate-600 hover:bg-ink/5 hover:text-slate-300" disabled={index === 0}>
                         <ArrowUp className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={() => moveTarget(index, 1)}
-                        className="rounded p-1 text-slate-600 hover:bg-white/5 hover:text-slate-300"
+                        className="rounded p-1 text-slate-600 hover:bg-ink/5 hover:text-slate-300"
                         disabled={index === targets.length - 1}
                       >
                         <ArrowDown className="h-3.5 w-3.5" />

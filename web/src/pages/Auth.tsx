@@ -64,14 +64,14 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
               </svg>
             </div>
             <div>
-              <div className="text-[15px] font-semibold tracking-tight text-white">Neverdark Gateway</div>
+              <div className="text-[15px] font-semibold tracking-tight text-ink">Neverdark Gateway</div>
               <div className="text-[11px] uppercase tracking-[0.2em] text-slate-500">Local-first AI control plane</div>
             </div>
           </div>
         </div>
 
         <div className="relative max-w-md">
-          <h1 className="text-[34px] font-semibold leading-[1.15] tracking-tight text-white">
+          <h1 className="text-[34px] font-semibold leading-[1.15] tracking-tight text-ink">
             One gateway for every provider, model and agent.
           </h1>
           <p className="mt-4 text-[14px] leading-relaxed text-slate-400">
@@ -106,11 +106,11 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
       <div className="flex items-center justify-center px-5 py-12">
         <div className="w-full max-w-[380px]">
           <div className="mb-8 lg:hidden">
-            <div className="text-[15px] font-semibold text-white">Neverdark Gateway</div>
+            <div className="text-[15px] font-semibold text-ink">Neverdark Gateway</div>
             <div className="text-[11px] uppercase tracking-[0.2em] text-slate-500">Local-first AI control plane</div>
           </div>
 
-          <h2 className="text-[19px] font-semibold tracking-tight text-white">
+          <h2 className="text-[19px] font-semibold tracking-tight text-ink">
             {setupRequired ? 'Create your administrator account' : 'Sign in'}
           </h2>
           <p className="mt-1.5 text-[13px] leading-relaxed text-slate-500">
@@ -167,14 +167,14 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
                 type="checkbox"
                 checked={remember}
                 onChange={(event) => toggleRemember(event.target.checked)}
-                className="h-4 w-4 cursor-pointer rounded border border-line bg-[#080a0f] accent-ember-500"
+                className="h-4 w-4 cursor-pointer rounded border border-line bg-sunken accent-ember-500"
               />
               Stay signed in on this device
               <span className="text-[11px] text-slate-600">{remember ? '30 days' : 'until the browser closes'}</span>
             </label>
 
             {error ? (
-              <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[12.5px] text-rose-300">{error}</div>
+              <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[12.5px] text-rose-400">{error}</div>
             ) : null}
 
             <Button type="submit" variant="primary" className="w-full" loading={busy}>

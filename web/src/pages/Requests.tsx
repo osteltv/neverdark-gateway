@@ -127,7 +127,7 @@ export default function Requests() {
                   <tr
                     key={request.id}
                     onClick={() => setSelected(request)}
-                    className="cursor-pointer transition-colors hover:bg-white/[0.025]"
+                    className="cursor-pointer transition-colors hover:bg-ink/[0.025]"
                   >
                     <td className="whitespace-nowrap px-4 py-2.5 text-slate-500">{formatDateTime(request.ts)}</td>
                     <td className="max-w-[200px] truncate px-3 py-2.5 font-mono text-[12px] text-slate-300">
@@ -226,7 +226,7 @@ export default function Requests() {
             {selected.error ? (
               <div>
                 <div className="mb-2 text-[12.5px] font-medium text-slate-300">Error</div>
-                <pre className="overflow-x-auto rounded-lg border border-rose-500/25 bg-rose-500/5 px-3 py-2.5 font-mono text-[11.5px] leading-relaxed text-rose-300">
+                <pre className="overflow-x-auto rounded-lg border border-rose-500/25 bg-rose-500/5 px-3 py-2.5 font-mono text-[11.5px] leading-relaxed text-rose-400">
                   {selected.error}
                 </pre>
               </div>

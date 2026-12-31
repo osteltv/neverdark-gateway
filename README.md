@@ -163,6 +163,34 @@ provider configuration (the master key must travel with the database, or the sto
 
 ---
 
+## Interface, appearance and settings
+
+The dashboard has one implementation and two themes. **Dark** is the default; **Light** is a designed paper-and-ink palette,
+not an inversion, and **System** follows the operating system and keeps following it while the page is open. The choice is
+stored in the browser (`ndg.theme`) and applied before the first paint, so there is no flash and no restart.
+
+Settings is the configuration centre, and every control in it has a real effect:
+
+| Setting | What it actually does |
+| --- | --- |
+| Public base URL | The URL printed in client configuration and copy buttons. It does not change where the server listens. |
+| Session lifetime | Lifetime of a session issued from now on (1–720 hours); existing sessions keep their expiry. |
+| Sign out others | Deletes every session except the current one. |
+| Record requests | Off means no request metadata row is written. Spend, request counts and budgets are still accounted, so nothing becomes unbudgeted. |
+| Retention | Days of request history to keep; pruned at startup and hourly. Only the request log is pruned — providers, models, routes, keys and charged spend are never deleted. |
+| Default budget for a new key | Applied when a key is created without an explicit budget. |
+| Backups | A consistent copy of the SQLite database written to `<data dir>/backups`, listed and downloadable. Restoring is a documented manual step, not a button. |
+
+Listening address and port are shown, not editable: they come from `HOST`/`PORT` and changing them needs a restart. The
+build has no update checker and no release channel, and Settings says so instead of offering a control that does nothing.
+
+The Overview page carries a **Getting started** checklist: administrator account, provider, models, route, client key,
+first successful request. Each step is derived from stored state — a provider row, discovered models, a route, a key bound
+to a client, a recorded successful request — so it never marks something complete that the gateway cannot prove. It can be
+dismissed and reopened, and it never blocks the rest of the interface.
+
+---
+
 ## Architecture
 
 ```
@@ -188,13 +216,17 @@ server/src
   gateway/capabilities.ts  Client-neutral capability descriptor
   clients/registry.ts   Known clients, their verification status and their configuration
   admin/                Admin API: auth, providers, observability, playground, MCP, clients, system
+  settings.ts           Operator settings: validation, defaults, read-at-use-time accessors
+  retention.ts          Request-history pruning and its hourly sweep
+  backups.ts            Online SQLite backups, listing and download paths
   scripts/admin.ts      Operator CLI: create or reset the administrator account
   mcp.ts                MCP Streamable HTTP client (initialize + tools/list)
 
 web/src
-  components/           Design system, shell, charts
+  index.css             Theme tokens: dark by default, `[data-theme="light"]` overrides
+  components/           Design system, shell, charts, setup checklist, settings cards
   pages/                Overview, Playground, Providers, Routes, Requests, Keys, MCP, Clients, Settings
-  lib/                  Typed API client, formatters, shared types
+  lib/                  Typed API client, formatters, shared types, appearance store (`theme.tsx`)
 ```
 
 The layering is deliberate: ingress dialects never talk to providers directly, and providers never know about routing.
@@ -220,6 +252,11 @@ Stated plainly, because a gateway that overstates itself is worse than a small o
 - First-class clients: a key bound to a client, with its own budget, provisioned, rotated and revoked from the Clients
   screen, and per-client usage aggregated from the request log.
 - The client-neutral capability descriptor at `GET /v1/gateway/capabilities`.
+- Persistent operator settings with real effects: session lifetime, request recording, request-history retention, default
+  key budget and public base URL.
+- On-demand database backups (create, list, download, delete) through SQLite's online backup API.
+- A Light / Dark / System appearance with the choice remembered per browser, applied before first paint.
+- A first-run checklist derived only from stored configuration and a recorded successful request.
 
 **Not implemented**
 
@@ -233,6 +270,13 @@ Stated plainly, because a gateway that overstates itself is worse than a small o
   configuration; the other two are not listed.
 - Cost for models the operator has not priced is *unknown*, not measured. The gateway records those requests as `unpriced`
   and refuses them for budgeted keys, but it cannot tell you what they would have cost.
+- No request rate limiting or concurrency cap. Budgets are spend limits, not rate limits, and Settings offers no control
+  for something the gateway cannot enforce.
+- No scheduled backups and no in-app restore. A backup is created when you ask for one; restoring means stopping the
+  gateway and replacing the database file.
+- No update checker or release channel. Settings shows the running version and describes how to update instead.
+- No per-user preferences. The appearance choice belongs to the browser it was made in; every other setting is
+  instance-wide, because there is exactly one administrator.
 
 **Verification status**
 

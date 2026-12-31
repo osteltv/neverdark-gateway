@@ -25,10 +25,10 @@ type ButtonSize = 'sm' | 'md';
 const buttonVariants: Record<ButtonVariant, string> = {
   primary:
     'bg-ember-500 text-[#1a0d03] hover:bg-ember-400 shadow-[0_8px_24px_-12px_rgba(255,138,61,0.9)] font-semibold',
-  secondary: 'bg-panel-3 text-slate-100 border border-line hover:border-slate-600 hover:bg-[#171c26]',
-  ghost: 'text-slate-300 hover:text-white hover:bg-white/5',
-  danger: 'bg-rose-500/10 text-rose-300 border border-rose-500/30 hover:bg-rose-500/20',
-  subtle: 'bg-white/5 text-slate-200 hover:bg-white/10',
+  secondary: 'bg-panel-3 text-slate-100 border border-line hover:border-slate-600 hover:bg-panel-3',
+  ghost: 'text-slate-300 hover:text-ink hover:bg-ink/5',
+  danger: 'bg-rose-500/10 text-rose-400 border border-rose-500/30 hover:bg-rose-500/20',
+  subtle: 'bg-ink/5 text-slate-200 hover:bg-ink/10',
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
@@ -123,7 +123,7 @@ export function Field({
 }
 
 const inputBase =
-  'w-full rounded-xl border border-line bg-[#080a0f] px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 transition-colors focus:border-ember-500/60 focus:outline-none focus:ring-2 focus:ring-ember-500/15 disabled:opacity-50';
+  'w-full rounded-xl border border-line bg-sunken px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 transition-colors focus:border-ember-500/60 focus:outline-none focus:ring-2 focus:ring-ember-500/15 disabled:opacity-50';
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cn(inputBase, 'h-10', className)} />;
@@ -135,7 +135,7 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
 
 export function Select({ className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select {...props} className={cn(inputBase, 'h-10 appearance-none bg-[#080a0f] pr-8', className)}>
+    <select {...props} className={cn(inputBase, 'h-10 appearance-none bg-sunken pr-8', className)}>
       {children}
     </select>
   );
@@ -162,7 +162,7 @@ export function Switch({
       onClick={() => onChange(!checked)}
       className={cn(
         'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors',
-        checked ? 'border-ember-500/60 bg-ember-500/80' : 'border-line bg-[#141821]',
+        checked ? 'border-ember-500/60 bg-ember-500/80' : 'border-line bg-panel-3',
         disabled && 'opacity-50',
       )}
     >
@@ -181,7 +181,7 @@ export function Switch({
 type Tone = 'neutral' | 'success' | 'danger' | 'warning' | 'accent' | 'iris';
 
 const toneClasses: Record<Tone, string> = {
-  neutral: 'border-line bg-white/5 text-slate-300',
+  neutral: 'border-line bg-ink/5 text-slate-300',
   success: 'border-mint-500/30 bg-mint-500/10 text-mint-400',
   danger: 'border-rose-500/30 bg-rose-500/10 text-rose-400',
   warning: 'border-amber-400/30 bg-amber-400/10 text-amber-400',
@@ -245,14 +245,14 @@ export function Modal({
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4 pt-[8vh] backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto scrim p-4 pt-[8vh] backdrop-blur-sm">
       <div className={cn('w-full animate-rise rounded-2xl border border-line bg-panel shadow-2xl', width)}>
         <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
           <div>
-            <h2 className="text-[15px] font-semibold text-white">{title}</h2>
+            <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
             {description ? <p className="mt-1 text-[13px] leading-relaxed text-slate-500">{description}</p> : null}
           </div>
-          <button onClick={onClose} className="rounded-lg p-1 text-slate-500 transition-colors hover:bg-white/5 hover:text-white">
+          <button onClick={onClose} className="rounded-lg p-1 text-slate-500 transition-colors hover:bg-ink/5 hover:text-ink">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -285,14 +285,14 @@ export function Drawer({
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex justify-end scrim backdrop-blur-sm" onClick={onClose}>
       <div
         className="h-full w-full max-w-xl animate-rise overflow-y-auto border-l border-line bg-panel"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-panel/95 px-5 py-4 backdrop-blur">
-          <div className="text-[15px] font-semibold text-white">{title}</div>
-          <button onClick={onClose} className="rounded-lg p-1 text-slate-500 hover:bg-white/5 hover:text-white">
+          <div className="text-[15px] font-semibold text-ink">{title}</div>
+          <button onClick={onClose} className="rounded-lg p-1 text-slate-500 hover:bg-ink/5 hover:text-ink">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -336,7 +336,7 @@ export function Spinner({ className }: { className?: string }) {
 export function ProgressBar({ value, tone = 'accent' }: { value: number; tone?: 'accent' | 'danger' | 'success' }) {
   const colors = { accent: 'bg-ember-500', danger: 'bg-rose-500', success: 'bg-mint-400' };
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/8">
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-ink/8">
       <div className={cn('h-full rounded-full transition-all', colors[tone])} style={{ width: `${Math.min(100, Math.max(0, value * 100))}%` }} />
     </div>
   );
@@ -371,14 +371,14 @@ export function Tabs<T extends string>({
   onChange: (id: T) => void;
 }) {
   return (
-    <div className="inline-flex rounded-xl border border-line bg-[#080a0f] p-1">
+    <div className="inline-flex rounded-xl border border-line bg-sunken p-1">
       {tabs.map((tab) => (
         <button
           key={tab.id}
           onClick={() => onChange(tab.id)}
           className={cn(
             'rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors',
-            value === tab.id ? 'bg-panel-3 text-white shadow-sm' : 'text-slate-500 hover:text-slate-200',
+            value === tab.id ? 'bg-panel-3 text-ink shadow-sm' : 'text-slate-500 hover:text-slate-200',
           )}
         >
           {tab.label}
@@ -390,7 +390,7 @@ export function Tabs<T extends string>({
 
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="rounded border border-line bg-white/5 px-1.5 py-0.5 font-mono text-[10.5px] text-slate-400">{children}</kbd>
+    <kbd className="rounded border border-line bg-ink/5 px-1.5 py-0.5 font-mono text-[10.5px] text-slate-400">{children}</kbd>
   );
 }
 
@@ -426,9 +426,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             className={cn(
               'pointer-events-auto animate-rise rounded-xl border px-4 py-3 text-[13px] shadow-2xl backdrop-blur',
               toast.tone === 'error'
-                ? 'border-rose-500/40 bg-[#1b0f13]/95 text-rose-200'
+                ? 'border-rose-500/40 bg-panel text-rose-400'
                 : toast.tone === 'success'
-                  ? 'border-mint-500/40 bg-[#08160f]/95 text-mint-200'
+                  ? 'border-mint-500/40 bg-panel text-mint-400'
                   : 'border-line bg-panel-2/95 text-slate-200',
             )}
           >

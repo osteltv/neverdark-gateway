@@ -1,0 +1,346 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import http from 'node:http';
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type { AddressInfo } from 'node:net';
+
+// A throwaway data directory per test file, set before any module reads config.
+const dataDir = mkdtempSync(join(tmpdir(), 'ndg-settings-'));
+process.env.NDG_DATA_DIR = dataDir;
+process.env.LOG_LEVEL = 'silent';
+
+function startUpstream(): Promise<{ server: http.Server; port: number }> {
+  const server = http.createServer(async (req, res) => {
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    const url = new URL(req.url ?? '/', 'http://localhost');
+    if (url.pathname === '/v1/models') {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      return res.end(JSON.stringify({ data: [{ id: 'alpha' }] }));
+    }
+    if (url.pathname === '/v1/chat/completions') {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      return res.end(
+        JSON.stringify({
+          choices: [{ index: 0, message: { role: 'assistant', content: 'ok' }, finish_reason: 'stop' }],
+          usage: { prompt_tokens: 10, completion_tokens: 4, total_tokens: 14 },
+        }),
+      );
+    }
+    res.writeHead(404, { 'content-type': 'application/json' });
+    res.end('{}');
+  });
+  return new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => resolve({ server, port: (server.address() as AddressInfo).port }));
+  });
+}
+
+interface Jar {
+  cookie: string;
+  csrf: string;
+}
+
+async function call(base: string, path: string, options: { method?: string; body?: unknown; jar?: Jar; bearer?: string } = {}) {
+  const headers: Record<string, string> = {};
+  // Fastify rejects an empty body when the content type claims JSON, so only set
+  // it when a body is actually sent.
+  if (options.body !== undefined) headers['content-type'] = 'application/json';
+  if (options.jar) {
+    headers.cookie = options.jar.cookie;
+    if ((options.method ?? 'GET') !== 'GET') headers['x-csrf-token'] = options.jar.csrf;
+  }
+  if (options.bearer) headers.authorization = `Bearer ${options.bearer}`;
+  const res = await fetch(`${base}${path}`, {
+    method: options.method ?? 'GET',
+    headers,
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+  });
+  const setCookie = res.headers.getSetCookie?.() ?? [];
+  const text = await res.text();
+  let json: any = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    json = text;
+  }
+  return { status: res.status, json, text, setCookie };
+}
+
+function jarFrom(response: { setCookie: string[]; json: any }): Jar {
+  return { cookie: response.setCookie.map((entry) => entry.split(';')[0]).join('; '), csrf: response.json.csrfToken };
+}
+
+describe('operator settings', () => {
+  let app: Awaited<ReturnType<typeof import('../src/index.ts').buildServer>>;
+  let base = '';
+  let upstream: http.Server;
+  let jar: Jar;
+  let secondJar: Jar;
+  let apiKey = '';
+  let providerId = '';
+  let db: typeof import('../src/db.ts').db;
+
+  beforeAll(async () => {
+    const started = await startUpstream();
+    upstream = started.server;
+    const { buildServer } = await import('../src/index.ts');
+    db = (await import('../src/db.ts')).db;
+    app = await buildServer();
+    await app.listen({ port: 0, host: '127.0.0.1' });
+    base = `http://127.0.0.1:${(app.server.address() as AddressInfo).port}`;
+
+    const setup = await call(base, '/api/auth/setup', {
+      method: 'POST',
+      body: { username: 'admin', password: 'integration-passphrase' },
+    });
+    expect(setup.status).toBe(200);
+    jar = jarFrom(setup);
+    secondJar = jar;
+  });
+
+  afterAll(async () => {
+    await app.close();
+    await new Promise<void>((resolve) => upstream.close(() => resolve()));
+  });
+
+  it('reports the previous behaviour as the defaults', async () => {
+    const settings = await call(base, '/api/system/settings', { jar });
+    expect(settings.status).toBe(200);
+    expect(settings.json.settings).toMatchObject({
+      requestLogging: true,
+      retentionDays: 0,
+      sessionTtlHours: 12,
+      defaultKeyBudgetUsd: 0,
+      onboardingDismissed: false,
+    });
+  });
+
+  it('shows every unfinished onboarding step on a fresh installation', async () => {
+    const onboarding = await call(base, '/api/system/onboarding', { jar });
+    expect(onboarding.status).toBe(200);
+    const steps = onboarding.json.steps as { id: string; done: boolean }[];
+    expect(steps.map((step) => step.id)).toEqual(['administrator', 'provider', 'models', 'route', 'client', 'request']);
+    expect(steps.find((step) => step.id === 'administrator')?.done).toBe(true);
+    expect(steps.filter((step) => step.done)).toHaveLength(1);
+    expect(onboarding.json.completed).toBe(1);
+    expect(onboarding.json.total).toBe(6);
+  });
+
+  it('rejects an invalid value without half-applying the update', async () => {
+    const bad = await call(base, '/api/system/settings', { method: 'PATCH', jar, body: { sessionTtlHours: 0, retentionDays: 5 } });
+    expect(bad.status).toBe(400);
+    const settings = await call(base, '/api/system/settings', { jar });
+    expect(settings.json.settings.retentionDays).toBe(0);
+  });
+
+  it('records provider connection tests as persisted evidence', async () => {
+    const provider = await call(base, '/api/providers', {
+      method: 'POST',
+      jar,
+      body: { name: 'mock', kind: 'openai', baseUrl: `http://127.0.0.1:${(upstream.address() as AddressInfo).port}/v1`, apiKey: 'sk-test' },
+    });
+    expect(provider.status).toBe(201);
+    providerId = provider.json.provider.id;
+    expect(provider.json.provider.lastTestOk).toBeNull();
+
+    const tested = await call(base, `/api/providers/${providerId}/test`, { method: 'POST', jar });
+    expect(tested.json.ok).toBe(true);
+
+    const providers = await call(base, '/api/providers', { jar });
+    const stored = providers.json.providers.find((entry: { id: string }) => entry.id === providerId);
+    expect(stored.lastTestOk).toBe(true);
+    expect(stored.lastTestAt).toBeGreaterThan(0);
+
+    const onboarding = await call(base, '/api/system/onboarding', { jar });
+    const providerStep = onboarding.json.steps.find((step: { id: string }) => step.id === 'provider');
+    expect(providerStep.done).toBe(true);
+    expect(providerStep.at).toBeGreaterThan(0);
+    const modelsStep = onboarding.json.steps.find((step: { id: string }) => step.id === 'models');
+    expect(modelsStep.done).toBe(true);
+  });
+
+  it('completes the checklist from real configuration and a real request', async () => {
+    const key = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'test' } });
+    apiKey = key.json.key;
+
+    const route = await call(base, '/api/routes', {
+      method: 'POST',
+      jar,
+      body: { alias: 'fast', strategy: 'priority', targets: [{ providerId, model: 'alpha' }] },
+    });
+    expect(route.status).toBe(201);
+
+    const client = await call(base, '/api/clients/claude-code/provision', { method: 'POST', jar });
+    expect([200, 201]).toContain(client.status);
+
+    const chat = await call(base, '/v1/chat/completions', {
+      method: 'POST',
+      bearer: apiKey,
+      body: { model: 'fast', messages: [{ role: 'user', content: 'hi' }] },
+    });
+    expect(chat.status).toBe(200);
+
+    const onboarding = await call(base, '/api/system/onboarding', { jar });
+    expect(onboarding.json.completed).toBe(6);
+    expect((onboarding.json.steps as { done: boolean }[]).every((step) => step.done)).toBe(true);
+  });
+
+  it('stops writing request rows when recording is off, without losing key accounting', async () => {
+    const before = await call(base, '/api/keys', { jar });
+    const keyBefore = before.json.keys.find((entry: { name: string }) => entry.name === 'test');
+    const rowsBefore = await call(base, '/api/requests', { jar });
+
+    const off = await call(base, '/api/system/settings', { method: 'PATCH', jar, body: { requestLogging: false } });
+    expect(off.json.settings.requestLogging).toBe(false);
+
+    const chat = await call(base, '/v1/chat/completions', {
+      method: 'POST',
+      bearer: apiKey,
+      body: { model: 'fast', messages: [{ role: 'user', content: 'hi' }] },
+    });
+    expect(chat.status).toBe(200);
+
+    const rowsAfter = await call(base, '/api/requests', { jar });
+    expect(rowsAfter.json.requests).toHaveLength(rowsBefore.json.requests.length);
+
+    const after = await call(base, '/api/keys', { jar });
+    const keyAfter = after.json.keys.find((entry: { name: string }) => entry.name === 'test');
+    expect(keyAfter.requestCount).toBe(keyBefore.requestCount + 1);
+
+    const on = await call(base, '/api/system/settings', { method: 'PATCH', jar, body: { requestLogging: true } });
+    expect(on.json.settings.requestLogging).toBe(true);
+    await call(base, '/v1/chat/completions', {
+      method: 'POST',
+      bearer: apiKey,
+      body: { model: 'fast', messages: [{ role: 'user', content: 'hi again' }] },
+    });
+    const recorded = await call(base, '/api/requests', { jar });
+    expect(recorded.json.requests).toHaveLength(rowsAfter.json.requests.length + 1);
+  });
+
+  it('prunes request history older than the retention window', async () => {
+    const insert = db.prepare(
+      `INSERT INTO requests (id, ts, endpoint, status, http_status, prompt_tokens, completion_tokens, cost_usd, unpriced, latency_ms, stream)
+       VALUES (?, ?, '/v1/chat/completions', 'success', 200, 0, 0, 0, 1, 1, 0)`,
+    );
+    const old = Date.now() - 10 * 24 * 60 * 60 * 1000;
+    insert.run('req_old_1', old);
+    insert.run('req_old_2', old);
+    const before = await call(base, '/api/requests', { jar });
+    expect(before.json.requests.length).toBeGreaterThanOrEqual(2);
+
+    const saved = await call(base, '/api/system/settings', { method: 'PATCH', jar, body: { retentionDays: 1 } });
+    expect(saved.status).toBe(200);
+    expect(saved.json.pruned).toBe(2);
+
+    const after = await call(base, '/api/requests', { jar });
+    expect(after.json.requests.some((row: { id: string }) => row.id.startsWith('req_old_'))).toBe(false);
+    expect(db.prepare("SELECT COUNT(*) AS count FROM requests WHERE id LIKE 'req_old_%'").get()).toEqual({ count: 0 });
+
+    // Restore "keep everything" so later assertions are unaffected.
+    await call(base, '/api/system/settings', { method: 'PATCH', jar, body: { retentionDays: 0 } });
+  });
+
+  it('applies a new session lifetime to sessions created afterwards', async () => {
+    const saved = await call(base, '/api/system/settings', { method: 'PATCH', jar, body: { sessionTtlHours: 2 } });
+    expect(saved.json.settings.sessionTtlHours).toBe(2);
+
+    const login = await call(base, '/api/auth/login', {
+      method: 'POST',
+      body: { username: 'admin', password: 'integration-passphrase' },
+    });
+    expect(login.status).toBe(200);
+    const session = db.prepare('SELECT created_at, expires_at FROM sessions ORDER BY created_at DESC LIMIT 1').get() as {
+      created_at: number;
+      expires_at: number;
+    };
+    expect(Math.round((session.expires_at - session.created_at) / 3_600_000)).toBe(2);
+    secondJar = jarFrom(login);
+  });
+
+  it('signs out every other session on request', async () => {
+    const sessionsBefore = db.prepare('SELECT COUNT(*) AS count FROM sessions').get() as { count: number };
+    expect(sessionsBefore.count).toBeGreaterThanOrEqual(2);
+
+    const revoked = await call(base, '/api/auth/sessions/revoke-others', { method: 'POST', jar });
+    expect(revoked.status).toBe(200);
+    expect(revoked.json.revoked).toBeGreaterThanOrEqual(1);
+
+    const other = await call(base, '/api/auth/session', { jar: secondJar });
+    expect(other.json.authenticated).toBe(false);
+    const mine = await call(base, '/api/auth/session', { jar });
+    expect(mine.json.authenticated).toBe(true);
+  });
+
+  it('creates, lists, downloads and deletes a database backup', async () => {
+    const created = await call(base, '/api/system/backups', { method: 'POST', jar });
+    expect(created.status).toBe(201);
+    const name = created.json.backup.name as string;
+    expect(existsSync(join(dataDir, 'backups', name))).toBe(true);
+    expect(created.json.backups.some((entry: { name: string }) => entry.name === name)).toBe(true);
+
+    const download = await fetch(`${base}/api/system/backups/${name}`, { headers: { cookie: jar.cookie } });
+    expect(download.status).toBe(200);
+    const header = Buffer.from(await download.arrayBuffer()).subarray(0, 16).toString('utf8');
+    expect(header).toBe('SQLite format 3\u0000');
+
+    const removed = await call(base, `/api/system/backups/${name}`, { method: 'DELETE', jar });
+    expect(removed.status).toBe(200);
+    expect(existsSync(join(dataDir, 'backups', name))).toBe(false);
+  });
+
+  it('refuses to serve a backup name that is not one of its own', async () => {
+    const traversal = await fetch(`${base}/api/system/backups/..%2F..%2Fneverdark.db`, { headers: { cookie: jar.cookie } });
+    expect(traversal.status).toBe(404);
+  });
+
+  it('reports diagnostics without exposing credentials', async () => {
+    const diagnostics = await call(base, '/api/system/diagnostics', { jar });
+    expect(diagnostics.status).toBe(200);
+    expect(diagnostics.json.version).toBeTruthy();
+    expect(diagnostics.json.database.bytes).toBeGreaterThan(0);
+    expect(diagnostics.text).not.toContain('sk-test');
+    expect(diagnostics.text).not.toContain('integration-passphrase');
+  });
+
+  it('applies the default budget to a new key and leaves explicit budgets alone', async () => {
+    await call(base, '/api/system/settings', { method: 'PATCH', jar, body: { defaultKeyBudgetUsd: 2.5 } });
+    const withDefault = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'defaulted' } });
+    expect(withDefault.json.budgetUsd).toBe(2.5);
+    const explicit = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'explicit', budgetUsd: 9 } });
+    expect(explicit.json.budgetUsd).toBe(9);
+    await call(base, '/api/system/settings', { method: 'PATCH', jar, body: { defaultKeyBudgetUsd: 0 } });
+  });
+
+  it('persists the settings across a restart', async () => {
+    await call(base, '/api/system/settings', { method: 'PATCH', jar, body: { onboardingDismissed: true, retentionDays: 30 } });
+    await app.close();
+
+    const { buildServer } = await import('../src/index.ts');
+    const restarted = await buildServer();
+    await restarted.listen({ port: 0, host: '127.0.0.1' });
+    base = `http://127.0.0.1:${(restarted.server.address() as AddressInfo).port}`;
+
+    const login = await call(base, '/api/auth/login', {
+      method: 'POST',
+      body: { username: 'admin', password: 'integration-passphrase' },
+    });
+    expect(login.status).toBe(200);
+    const session = jarFrom(login);
+
+    const settings = await call(base, '/api/system/settings', { jar: session });
+    expect(settings.json.settings.retentionDays).toBe(30);
+    expect(settings.json.settings.onboardingDismissed).toBe(true);
+    expect(settings.json.settings.sessionTtlHours).toBe(2);
+    app = restarted;
+    jar = session;
+  });
+
+  it('keeps the stored master key so provider credentials survive a restart', async () => {
+    const providers = await call(base, '/api/providers', { jar });
+    expect(providers.json.providers).toHaveLength(1);
+    expect(providers.json.providers[0].hasApiKey).toBe(true);
+    expect(readFileSync(join(dataDir, 'master.key'), 'utf8').length).toBeGreaterThan(0);
+  });
+});

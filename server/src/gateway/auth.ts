@@ -5,6 +5,7 @@ import { ApiError } from '../errors.ts';
 import type { AttemptRecord, RouteTarget, Usage } from '../types.ts';
 import { estimateCostUsd } from '../pricing.ts';
 import { findModel } from '../providers/index.ts';
+import { readRequestLogging } from '../settings.ts';
 
 export interface GatewayIdentity {
   id: string;
@@ -135,6 +136,21 @@ export function recordRequest(request: FastifyRequest, log: RequestLog): { costU
   }
 
   const requestId = `req_${Math.random().toString(36).slice(2, 12)}`;
+
+  // With request recording switched off, the metadata row is not written, but
+  // spend, request count and last use are still accounted on the key: a privacy
+  // choice must never turn into unbudgeted paid usage.
+  if (!readRequestLogging()) {
+    if (log.key) {
+      db.prepare('UPDATE api_keys SET spend_usd = spend_usd + ?, request_count = request_count + 1, last_used_at = ? WHERE id = ?').run(
+        costUsd,
+        nowMs(),
+        log.key.id,
+      );
+    }
+    return { costUsd, id: requestId };
+  }
+
   db.prepare(
     `INSERT INTO requests (id, ts, key_id, key_name, alias, strategy, provider_id, provider_name, model, endpoint, status, http_status,
       error, prompt_tokens, completion_tokens, cost_usd, unpriced, latency_ms, ttft_ms, stream, attempts, client)

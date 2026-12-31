@@ -58,12 +58,12 @@ this gateway, so no environment variables, endpoints, credential format or model
 | --- | --- |
 | Repository | <https://github.com/osteltv/neverdark-gateway/> |
 | Authoritative development branch | **`repository-audit`** (this branch) |
-| Latest verified application commit | **`761927b`** — `feat(windows): package the gateway as a Windows installer with a full-height resizable sidebar` (application, packaging and the built installer). The gateway functionality it builds on landed in `724f465`. |
-| Handover commit | **`984f490`** — `docs: rewrite HANDOVER.md as the permanent continuity record`, pushed to `origin/repository-audit` and verified there (`git rev-list --count origin/repository-audit...HEAD` = 0). Later documentation-only commits sit above it; `git log -1 -- HANDOVER.md` is authoritative for the newest one. |
+| Latest verified application commit | **`761927b`** — `feat(windows): package the gateway as a Windows installer with a full-height resizable sidebar` (application, packaging and the built installer), plus the settings/theme/onboarding phase recorded in §4.6 on top of `84ac8ba`. The commit that carries §4.6 is the one containing this text: `git log -1 -- HANDOVER.md` is authoritative for it, because the document is committed together with the work it describes. |
+| Handover commit | **`984f490`** — `docs: rewrite HANDOVER.md as the permanent continuity record`, pushed to `origin/repository-audit` and verified there (`git rev-list --count origin/repository-audit...HEAD` = 0). Later commits, including this phase, sit above it; `git log -1 -- HANDOVER.md` is authoritative for the newest one. |
 | `main` | `7afc891` *Add initial Neverdark Gateway App README* — **README only, no application code** |
 | Consolidation status | Pull request **#1** (`repository-audit` → `main`) is **open and mergeable**, with no reviews, no review threads and **no CI** (the repository has no GitHub Actions workflows). It has **not been merged**, so `main` still contains no application. |
-| Unpushed changes | None at the time of writing; the working tree was clean. Any later work is committed to `repository-audit` and pushed to the same pull request. |
-| Delivery | One artifact exists: the Windows acceptance installer in `releases/windows/`, built from `761927b` (§8). No release or tag was published. |
+| Unpushed changes | None at the time of writing; every commit of this phase was pushed to `origin/repository-audit`. |
+| Delivery | One artifact exists: the Windows acceptance installer in `releases/windows/`, built from `761927b` (§8). It predates §4.6, so it does **not** contain the settings centre, the light theme or the setup checklist until it is rebuilt. No release or tag was published. |
 
 This document is committed on top of the application commit above, so the SHA of the document commit differs from it;
 `git log -1 -- HANDOVER.md` shows the newest handover commit, and the application state it describes is `761927b` plus any
@@ -134,9 +134,21 @@ dialect means translating to and from the canonical types in `server/src/types.t
 | `GET /api/health` | Liveness + version (unauthenticated) |
 
 Admin API (all cookie-session + CSRF protected except where noted): `/api/auth/*` (session, setup, login, logout,
-password), `/api/presets`, `/api/providers*` (CRUD, test, sync, models), `/api/models/:id`, `/api/routes*`,
-`/api/playground/chat`, `/api/keys*` (CRUD, reset-spend), `/api/requests*`, `/api/stats/overview`, `/api/mcp*`,
-`/api/clients` and `/api/clients/:id/provision|DELETE`, `/api/system/*`.
+password, `POST /api/auth/sessions/revoke-others`), `/api/presets`, `/api/providers*` (CRUD, test, sync, models),
+`/api/models/:id`, `/api/routes*`, `/api/playground/chat`, `/api/keys*` (CRUD, reset-spend), `/api/requests*`,
+`/api/stats/overview`, `/api/mcp*`, `/api/clients` and `/api/clients/:id/provision|DELETE`, `/api/system/*`.
+
+System endpoints added in §4.6 (all admin + CSRF where they mutate):
+
+| Endpoint | Shape |
+| --- | --- |
+| `GET /api/system/info` | Version, uptime, base URL, counts (incl. active sessions), endpoints, circuits, runtime (host, port, data dir, db path, sizes, node), settings, backup totals |
+| `GET /api/system/settings` | Stored settings plus the validation limits the UI shows |
+| `PATCH /api/system/settings` | Partial update (`baseUrl`, `requestLogging`, `retentionDays`, `sessionTtlHours`, `defaultKeyBudgetUsd`, `onboardingDismissed`); rejects the whole update on the first invalid field and returns how many rows a shorter retention pruned |
+| `GET /api/system/diagnostics` | Node/platform, uptime, database and data-directory paths and sizes, counts, circuits, the ten most recent failed requests, settings |
+| `GET /api/system/onboarding` | Six steps derived from stored state (`done`, `count`, `at`, `note`), completion totals, dismissal flag, username |
+| `GET /api/system/backups` · `POST /api/system/backups` | List backups; create one through SQLite's online backup API |
+| `GET /api/system/backups/:name` · `DELETE /api/system/backups/:name` | Download as `application/vnd.sqlite3`; delete. Names are matched against `^neverdark-[0-9A-Za-z-]+\.db$`, so a traversal attempt answers 404 |
 
 ### 3.3 Database schema and migrations
 
@@ -149,6 +161,13 @@ database keeps its data:
 - `api_keys.client` (`TEXT`) — the registry id of the client that owns the key.
 - `models.priced` (`INTEGER NOT NULL DEFAULT 1`) — `0` means no price is configured; usage cannot be costed.
 - `requests.unpriced` (`INTEGER NOT NULL DEFAULT 0`) — `1` means the request's cost is unknown, not zero.
+- `providers.last_test_at` (`INTEGER`), `providers.last_test_ok` (`INTEGER`), `providers.last_test_error` (`TEXT`) — the
+  result of the last explicit connection test, so "is this provider reachable?" is answered by evidence that survives a
+  restart. `NULL` means never tested.
+
+Operator settings live in the existing `settings` key/value table (`publicBaseUrl`, `requestLogging`, `retentionDays`,
+`sessionTtlHours`, `defaultKeyBudgetUsd`, `onboardingDismissed`). Missing keys mean "behave as before", so an existing
+database needs no migration.
 
 There is no migration framework and no down-migrations; add a new `addColumnIfMissing()` call for each new column and give
 it a default that is correct for existing rows.

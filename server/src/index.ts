@@ -14,6 +14,7 @@ import { registerClientRoutes } from './admin/clients.ts';
 import { registerCapabilitiesRoute } from './gateway/capabilities.ts';
 import { registerOpenAiRoutes } from './gateway/openai.ts';
 import { registerAnthropicRoutes } from './gateway/anthropic.ts';
+import { pruneRequests, startRetentionSweep } from './retention.ts';
 
 function originAllowed(origin: string): boolean {
   try {
@@ -84,6 +85,11 @@ if (isMain || process.env.NDG_START === '1') {
   try {
     await app.listen({ port: config.port, host: config.host });
     app.log.info(`Neverdark Gateway listening on http://${config.host}:${config.port}`);
+    // Retention applies at startup and then hourly, so a configured window takes
+    // effect on an instance that was already running.
+    const pruned = pruneRequests();
+    if (pruned > 0) app.log.info(`retention removed ${pruned} request records older than the configured window`);
+    startRetentionSweep((message, removed) => app.log.info(removed > 0 ? `${message}: ${removed}` : message));
   } catch (error) {
     app.log.error(error);
     process.exit(1);

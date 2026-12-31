@@ -1,11 +1,32 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="description" content="Neverdark Gateway — one gateway for every AI provider, model and coding agent." />
     <title>Neverdark Gateway</title>
+    <script>
+      // Apply the stored appearance before first paint so a light-theme user never
+      // sees a dark flash. Keep the key and the rule in sync with src/lib/theme.tsx.
+      (function () {
+        var preference = 'dark';
+        try {
+          var stored = window.localStorage.getItem('ndg.theme');
+          if (stored === 'light' || stored === 'dark' || stored === 'system') preference = stored;
+        } catch (error) {
+          /* storage unavailable: the default theme applies */
+        }
+        var resolved =
+          preference === 'system'
+            ? window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+              ? 'light'
+              : 'dark'
+            : preference;
+        document.documentElement.dataset.theme = resolved;
+        document.documentElement.style.colorScheme = resolved;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

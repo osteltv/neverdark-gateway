@@ -136,6 +136,8 @@ export default function Providers() {
       const result = await post<{ ok: boolean; latencyMs: number; error?: string }>(`/api/providers/${provider.id}/test`);
       if (result.ok) toast.push(`${provider.name} responded in ${result.latencyMs} ms.`, 'success');
       else toast.push(`${provider.name}: ${result.error ?? 'connection failed'}`, 'error');
+      // The result is stored server-side, so the card and the setup checklist show it.
+      await load();
     } catch (error) {
       toast.push(error instanceof Error ? error.message : 'Test failed', 'error');
     } finally {
@@ -217,13 +219,18 @@ export default function Providers() {
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <h3 className="truncate text-[14px] font-medium text-white">{provider.name}</h3>
+                        <h3 className="truncate text-[14px] font-medium text-ink">{provider.name}</h3>
                         <Badge tone={provider.enabled ? 'success' : 'neutral'}>
                           <StatusDot tone={provider.enabled ? 'success' : 'neutral'} />
                           {provider.enabled ? 'enabled' : 'disabled'}
                         </Badge>
                       </div>
                       <div className="mt-0.5 truncate font-mono text-[11px] text-slate-600">{provider.baseUrl}</div>
+                      {provider.lastTestOk === null ? null : (
+                        <div className={cn('mt-0.5 text-[11px]', provider.lastTestOk ? 'text-mint-400' : 'text-rose-400')}>
+                          {provider.lastTestOk ? 'connection verified' : 'last test failed'} {relativeTime(provider.lastTestAt)}
+                        </div>
+                      )}
                     </div>
                   </div>
                   <Switch checked={provider.enabled} onChange={(value) => void toggle(provider, value)} label={`Enable ${provider.name}`} />
@@ -248,7 +255,7 @@ export default function Providers() {
                 </div>
 
                 {circuit ? (
-                  <div className="border-b border-line/70 bg-rose-500/5 px-5 py-2 text-[11.5px] text-rose-300">
+                  <div className="border-b border-line/70 bg-rose-500/5 px-5 py-2 text-[11.5px] text-rose-400">
                     Circuit {circuit.state} for {circuit.target.split(':')[1]} · {circuit.failures} consecutive failures
                     {circuit.lastError ? ` · ${circuit.lastError}` : ''}
                   </div>
@@ -502,7 +509,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
                 </div>
               </div>
               <div className="mt-2.5 grid grid-cols-2 gap-2">
-                <label className="flex items-center gap-2 rounded-lg border border-line bg-[#080a0f] px-2.5 py-1.5">
+                <label className="flex items-center gap-2 rounded-lg border border-line bg-sunken px-2.5 py-1.5">
                   <span className="text-[10.5px] uppercase tracking-[0.1em] text-slate-600">in</span>
                   <input
                     type="number"
@@ -513,7 +520,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
                     className="w-full bg-transparent font-mono text-[12px] text-slate-200 outline-none"
                   />
                 </label>
-                <label className="flex items-center gap-2 rounded-lg border border-line bg-[#080a0f] px-2.5 py-1.5">
+                <label className="flex items-center gap-2 rounded-lg border border-line bg-sunken px-2.5 py-1.5">
                   <span className="text-[10.5px] uppercase tracking-[0.1em] text-slate-600">out</span>
                   <input
                     type="number"

@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { db, id, nowMs } from '../db.ts';
 import { requireAdmin } from './auth.ts';
 import { newGatewayKey } from '../crypto.ts';
+import { readDefaultKeyBudgetUsd } from '../settings.ts';
 
 interface RequestRow {
   id: string;
@@ -102,7 +103,8 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
     const name = String(body.name ?? '').trim();
     const client = typeof body.client === 'string' && body.client.trim() ? body.client.trim().slice(0, 60) : null;
     if (name.length < 2) return reply.code(400).send({ error: { message: 'Give the key a name of at least 2 characters.' } });
-    const budget = typeof body.budgetUsd === 'number' && body.budgetUsd > 0 ? body.budgetUsd : 0;
+    // An explicit budget wins; otherwise the operator's default applies (0 = none).
+    const budget = typeof body.budgetUsd === 'number' && body.budgetUsd > 0 ? body.budgetUsd : readDefaultKeyBudgetUsd();
     const generated = newGatewayKey();
     db.prepare(
       'INSERT INTO api_keys (id, name, key_hash, key_prefix, budget_usd, spend_usd, enabled, created_at, request_count, client) VALUES (?, ?, ?, ?, ?, 0, 1, ?, 0, ?)',

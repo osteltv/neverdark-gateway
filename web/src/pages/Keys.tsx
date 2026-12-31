@@ -132,7 +132,7 @@ export default function Keys() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <h3 className="text-[14px] font-medium text-white">{key.name}</h3>
+                      <h3 className="text-[14px] font-medium text-ink">{key.name}</h3>
                       <Badge tone={key.enabled ? 'success' : 'neutral'}>{key.enabled ? 'active' : 'disabled'}</Badge>
                       {key.budgetUsd > 0 && usage >= 1 ? <Badge tone="danger">budget reached</Badge> : null}
                     </div>
@@ -165,7 +165,7 @@ export default function Keys() {
                     </div>
                     <ProgressBar value={key.budgetUsd > 0 ? usage : 0} tone={usage >= 1 ? 'danger' : usage > 0.8 ? 'accent' : 'success'} />
                   </div>
-                  <label className="flex items-center gap-2 rounded-lg border border-line bg-[#080a0f] px-3 py-1.5">
+                  <label className="flex items-center gap-2 rounded-lg border border-line bg-sunken px-3 py-1.5">
                     <span className="text-[10.5px] uppercase tracking-[0.1em] text-slate-600">budget $</span>
                     <input
                       type="number"
@@ -218,7 +218,7 @@ export default function Keys() {
               <code className="min-w-0 flex-1 break-all font-mono text-[12.5px] text-ember-300">{created}</code>
               <CopyButton value={created} />
             </div>
-            <div className="flex items-start gap-2 rounded-lg border border-amber-400/25 bg-amber-400/5 px-3 py-2.5 text-[11.5px] leading-relaxed text-amber-300">
+            <div className="flex items-start gap-2 rounded-lg border border-amber-400/25 bg-amber-400/5 px-3 py-2.5 text-[11.5px] leading-relaxed text-amber-400">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               This is the only time the key is displayed. Store it in your client's configuration now.
             </div>

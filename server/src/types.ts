@@ -79,6 +79,10 @@ export interface ProviderRow {
   notes: string | null;
   created_at: number;
   updated_at: number;
+  /** Result of the last explicit connection test; null when never tested. */
+  last_test_at: number | null;
+  last_test_ok: number | null;
+  last_test_error: string | null;
 }
 
 export interface ModelRow {

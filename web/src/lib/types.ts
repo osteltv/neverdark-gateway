@@ -10,6 +10,10 @@ export interface Provider {
   createdAt: number;
   modelCount: number;
   enabledModelCount: number;
+  /** Result of the last explicit connection test; null when never tested. */
+  lastTestOk: boolean | null;
+  lastTestAt: number | null;
+  lastTestError: string | null;
 }
 
 export interface Model {
@@ -184,13 +188,95 @@ export interface GatewayClient {
   usage: ClientUsage | null;
 }
 
+export interface SettingsValues {
+  baseUrl: string;
+  /** When false, request metadata is not stored; key spend is still accounted. */
+  requestLogging: boolean;
+  /** Days of request history kept; 0 keeps everything. */
+  retentionDays: number;
+  sessionTtlHours: number;
+  defaultKeyBudgetUsd: number;
+  onboardingDismissed: boolean;
+}
+
+export interface SettingsLimits {
+  retentionMaxDays: number;
+  sessionTtlMinHours: number;
+  sessionTtlMaxHours: number;
+  defaultKeyBudgetMaxUsd: number;
+}
+
+export interface RuntimeInfo {
+  node: string;
+  platform: string;
+  arch: string;
+  host: string;
+  port: number;
+  dataDir: string;
+  dbPath: string;
+  dbBytes: number;
+  walBytes: number;
+  startedAt: number;
+}
+
+export interface BackupEntry {
+  name: string;
+  bytes: number;
+  createdAt: number;
+}
+
+export interface Diagnostics {
+  version: string;
+  node: string;
+  platform: string;
+  uptimeMs: number;
+  startedAt: number;
+  database: { path: string; bytes: number; walBytes: number };
+  dataDir: string;
+  backups: { count: number; bytes: number };
+  counts: { providers: number; models: number; routes: number; keys: number; requests: number; sessions: number };
+  circuits: Circuit[];
+  recentErrors: {
+    ts: number;
+    endpoint: string;
+    providerName: string | null;
+    model: string | null;
+    httpStatus: number | null;
+    error: string | null;
+  }[];
+  settings: SettingsValues;
+}
+
+export type OnboardingStepId = 'administrator' | 'provider' | 'models' | 'route' | 'client' | 'request';
+
+export interface OnboardingStep {
+  id: OnboardingStepId;
+  done: boolean;
+  count: number;
+  /** When the evidence behind a completed step happened, if it has a time. */
+  at: number | null;
+  /** What is still missing, in the operator's words. Null when nothing is. */
+  note: string | null;
+}
+
+export interface OnboardingState {
+  steps: OnboardingStep[];
+  completed: number;
+  total: number;
+  dismissed: boolean;
+  username: string | null;
+}
+
 export interface SystemInfo {
   version: string;
   uptimeMs: number;
   baseUrl: string;
-  counts: { providers: number; models: number; routes: number; keys: number; requests: number };
+  counts: { providers: number; models: number; routes: number; keys: number; requests: number; sessions: number };
   endpoints: { openai: string; models: string; anthropic: string };
   circuits: Circuit[];
+  runtime: RuntimeInfo;
+  settings: SettingsValues;
+  backups: { count: number; bytes: number };
 }
 
 export interface Preset {

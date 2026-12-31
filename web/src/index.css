@@ -1,11 +1,23 @@
 @import "tailwindcss";
 
+/*
+ * Two themes, one implementation. Components use the same utility classes in
+ * both; the variables below decide what those classes mean.
+ *
+ * Dark is the default and the palette the product was designed in. The light
+ * theme is designed, not inverted: paper-white surfaces, ink text, and brand
+ * accents darkened wherever they carry text so contrast stays legible.
+ */
 @theme {
   --color-void: #06070a;
   --color-panel: #0a0c12;
   --color-panel-2: #0e1119;
   --color-panel-3: #12161f;
   --color-line: #1b2029;
+  /* Recessed surfaces: text inputs, selects, tab strips. */
+  --color-sunken: #080a0f;
+  /* Strongest text. Flipped by the light theme, so it is named for its role. */
+  --color-ink: #ffffff;
 
   --color-ember-200: #ffe0c2;
   --color-ember-300: #ffc08a;
@@ -22,6 +34,8 @@
 
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --scrim: rgba(0, 0, 0, 0.7);
 }
 
 @layer base {
@@ -31,9 +45,13 @@
     height: 100%;
   }
 
+  html {
+    color-scheme: dark;
+  }
+
   body {
     background-color: var(--color-void);
-    color: #e8ebf2;
+    color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -72,6 +90,62 @@
   }
 }
 
+/*
+ * Light theme.
+ *
+ * The slate scale is remapped rather than replaced: in the dark theme a higher
+ * number means quieter text, and in the light theme it still does — the values
+ * simply run from ink to a legible grey instead of from white to dim grey.
+ */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --color-void: #f4f5f7;
+  --color-panel: #ffffff;
+  --color-panel-2: #fafbfd;
+  --color-panel-3: #eceff4;
+  --color-line: #dde2ea;
+  --color-sunken: #fbfcfe;
+  --color-ink: #10151f;
+
+  --color-slate-100: #10151f;
+  --color-slate-200: #1b2331;
+  --color-slate-300: #333d4d;
+  --color-slate-400: #4a5563;
+  --color-slate-500: #5b6675;
+  --color-slate-600: #6c7787;
+  --color-slate-700: #8b95a4;
+
+  /* Text-bearing accents are darkened for contrast on paper-white surfaces;
+     the 500 steps stay as fills (primary buttons, meters, chart strokes). */
+  --color-ember-200: #7a3707;
+  --color-ember-300: #8f4009;
+  --color-ember-400: #b8530d;
+  --color-ember-600: #d1611a;
+
+  --color-mint-400: #0b7a55;
+  --color-mint-500: #0a6a4a;
+  --color-rose-400: #c0274c;
+  --color-rose-500: #a81f40;
+  --color-amber-400: #8a5c07;
+  --color-iris-400: #5a45d0;
+  --color-iris-500: #4a36b4;
+
+  --scrim: rgba(15, 23, 42, 0.38);
+}
+
+[data-theme="light"] ::selection {
+  background: rgba(255, 138, 61, 0.24);
+}
+
+[data-theme="light"] * {
+  scrollbar-color: #cbd2dc transparent;
+}
+
+[data-theme="light"] *::-webkit-scrollbar-thumb {
+  background: #ccd3dd;
+}
+
 @utility grid-noise {
   background-image:
     radial-gradient(circle at 12% -10%, rgba(255, 138, 61, 0.13), transparent 42%),
@@ -82,6 +156,22 @@
   box-shadow:
     0 1px 0 0 rgba(255, 255, 255, 0.04) inset,
     0 18px 40px -24px rgba(0, 0, 0, 0.9);
+}
+
+@utility scrim {
+  background-color: var(--scrim);
+}
+
+[data-theme="light"] .grid-noise {
+  background-image:
+    radial-gradient(circle at 12% -10%, rgba(255, 138, 61, 0.07), transparent 42%),
+    radial-gradient(circle at 88% 0%, rgba(139, 123, 255, 0.06), transparent 46%);
+}
+
+[data-theme="light"] .panel-glow {
+  box-shadow:
+    0 1px 2px 0 rgba(16, 21, 31, 0.04),
+    0 16px 34px -28px rgba(16, 21, 31, 0.45);
 }
 
 @utility focus-ring {

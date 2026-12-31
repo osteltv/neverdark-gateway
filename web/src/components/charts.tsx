@@ -51,7 +51,7 @@ export function AreaChart({
     <div className="relative" style={{ height }}>
       <div className="pointer-events-none absolute inset-0 flex flex-col justify-between">
         {[0, 1, 2, 3].map((line) => (
-          <div key={line} className="h-px w-full bg-white/[0.045]" />
+          <div key={line} className="h-px w-full bg-ink/[0.045]" />
         ))}
       </div>
 
@@ -69,15 +69,15 @@ export function AreaChart({
       >
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#ff8a3d" stopOpacity="0.34" />
-            <stop offset="100%" stopColor="#ff8a3d" stopOpacity="0" />
+            <stop offset="0%" style={{ stopColor: 'var(--color-ember-500)' }} stopOpacity="0.34" />
+            <stop offset="100%" style={{ stopColor: 'var(--color-ember-500)' }} stopOpacity="0" />
           </linearGradient>
         </defs>
         <path d={buildPath(values, max, 100, 100, true)} fill={`url(#${gradientId})`} />
         <path
           d={buildPath(values, max, 100, 100, false)}
           fill="none"
-          stroke="#ff8a3d"
+          className="stroke-ember-500"
           strokeWidth={1.6}
           vectorEffect="non-scaling-stroke"
           strokeLinejoin="round"
@@ -87,7 +87,7 @@ export function AreaChart({
           <path
             d={buildPath(secondary, max, 100, 100, false)}
             fill="none"
-            stroke="#fb7185"
+            className="stroke-rose-400"
             strokeWidth={1.3}
             strokeDasharray="3 3"
             vectorEffect="non-scaling-stroke"
@@ -100,7 +100,7 @@ export function AreaChart({
             x2={(hover / Math.max(1, points.length - 1)) * 100}
             y1="0"
             y2="100"
-            stroke="rgba(255,255,255,0.22)"
+            style={{ stroke: 'var(--color-line)' }}
             strokeWidth={1}
             vectorEffect="non-scaling-stroke"
           />
@@ -109,7 +109,7 @@ export function AreaChart({
 
       {active ? (
         <div
-          className="pointer-events-none absolute top-1 z-10 min-w-[130px] -translate-x-1/2 rounded-lg border border-line bg-[#0b0e15]/95 px-2.5 py-2 text-[11.5px] shadow-xl"
+          className="pointer-events-none absolute top-1 z-10 min-w-[130px] -translate-x-1/2 rounded-lg border border-line bg-panel-2/95 px-2.5 py-2 text-[11.5px] shadow-xl"
           style={{ left: `${(hover! / Math.max(1, points.length - 1)) * 100}%` }}
         >
           <div className="mb-1 font-medium text-slate-300">{active.label}</div>
@@ -174,7 +174,7 @@ export function BarList({
             </span>
             <span className="shrink-0 font-mono text-slate-400">{valueFormatter(item.value)}</span>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-white/5">
+          <div className="h-1.5 overflow-hidden rounded-full bg-ink/5">
             <div
               className="h-full rounded-full transition-all duration-500"
               style={{ width: `${Math.max(2, (item.value / max) * 100)}%`, background: item.tone ?? '#ff8a3d' }}
@@ -202,7 +202,7 @@ export function StatTile({
   className?: string;
 }) {
   const valueTone = {
-    default: 'text-white',
+    default: 'text-ink',
     accent: 'text-ember-400',
     danger: 'text-rose-400',
     success: 'text-mint-400',

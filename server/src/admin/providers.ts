@@ -32,6 +32,10 @@ function publicProvider(provider: ProviderRow) {
     createdAt: provider.created_at,
     modelCount: models.length,
     enabledModelCount: models.filter((model) => model.enabled).length,
+    // Evidence from the last explicit connection test, kept across restarts.
+    lastTestOk: provider.last_test_ok === null ? null : Boolean(provider.last_test_ok),
+    lastTestAt: provider.last_test_at,
+    lastTestError: provider.last_test_error,
   };
 }
 
@@ -143,14 +147,25 @@ export async function registerProviderRoutes(app: FastifyInstance): Promise<void
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20_000);
     const started = Date.now();
+    const record = (ok: boolean, message: string | null) => {
+      db.prepare('UPDATE providers SET last_test_at = ?, last_test_ok = ?, last_test_error = ? WHERE id = ?').run(
+        nowMs(),
+        ok ? 1 : 0,
+        message,
+        providerId,
+      );
+    };
     try {
       await ADAPTERS[provider.kind].probe(provider, controller.signal);
+      record(true, null);
       return reply.send({ ok: true, latencyMs: Date.now() - started });
     } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      record(false, message.slice(0, 500));
       return reply.send({
         ok: false,
         latencyMs: Date.now() - started,
-        error: error instanceof Error ? error.message : String(error),
+        error: message,
       });
     } finally {
       clearTimeout(timer);

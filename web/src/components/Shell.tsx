@@ -39,7 +39,7 @@ function Mark() {
         </svg>
       </div>
       <div className="leading-tight">
-        <div className="text-[13.5px] font-semibold tracking-tight text-white">Neverdark</div>
+        <div className="text-[13.5px] font-semibold tracking-tight text-ink">Neverdark</div>
         <div className="text-[10.5px] uppercase tracking-[0.18em] text-slate-500">Gateway</div>
       </div>
     </div>
@@ -106,7 +106,7 @@ export function Shell({ children, username, onSignOut }: { children: React.React
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center justify-between px-5">
         <Mark />
-        <button className="text-slate-500 hover:text-white lg:hidden" onClick={() => setMobileOpen(false)}>
+        <button className="text-slate-500 hover:text-ink lg:hidden" onClick={() => setMobileOpen(false)}>
           <X className="h-4 w-4" />
         </button>
       </div>
@@ -120,7 +120,7 @@ export function Shell({ children, username, onSignOut }: { children: React.React
             className={({ isActive }) =>
               cn(
                 'group flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition-colors',
-                isActive ? 'bg-white/[0.06] text-white' : 'text-slate-400 hover:bg-white/[0.03] hover:text-slate-100',
+                isActive ? 'bg-ink/[0.06] text-ink' : 'text-slate-400 hover:bg-ink/[0.03] hover:text-slate-100',
               )
             }
           >
@@ -177,13 +177,13 @@ export function Shell({ children, username, onSignOut }: { children: React.React
       {mobileOpen ? (
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div className="w-[248px] border-r border-line bg-panel">{sidebar}</div>
-          <div className="flex-1 bg-black/60" onClick={() => setMobileOpen(false)} />
+          <div className="flex-1 scrim" onClick={() => setMobileOpen(false)} />
         </div>
       ) : null}
 
       <main className="min-w-0 flex-1">
         <div className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-void/85 px-4 backdrop-blur lg:hidden">
-          <button className="text-slate-400 hover:text-white" onClick={() => setMobileOpen(true)}>
+          <button className="text-slate-400 hover:text-ink" onClick={() => setMobileOpen(true)}>
             <Menu className="h-5 w-5" />
           </button>
           <Mark />
@@ -210,8 +210,8 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        {eyebrow ? <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-ember-500/80">{eyebrow}</div> : null}
-        <h1 className="text-[22px] font-semibold tracking-tight text-white">{title}</h1>
+        {eyebrow ? <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-ember-400">{eyebrow}</div> : null}
+        <h1 className="text-[22px] font-semibold tracking-tight text-ink">{title}</h1>
         {description ? <p className="mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-slate-500">{description}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}

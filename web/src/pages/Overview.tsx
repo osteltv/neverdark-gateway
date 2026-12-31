@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, CircleDollarSign, Clock3, Gauge, RefreshCw, Server, Sparkles, Waypoints } from 'lucide-react';
+import { CircleDollarSign, Clock3, Gauge, ListChecks, RefreshCw, Server, Waypoints } from 'lucide-react';
 import { PageHeader } from '../components/Shell.tsx';
 import { Badge, Button, Card, CardHeader, EmptyState, ProgressBar, Spinner, StatusDot, Tabs, cn } from '../components/ui.tsx';
 import { AreaChart, BarList, StatTile } from '../components/charts.tsx';
-import { get } from '../lib/api.ts';
+import { OnboardingCard } from '../components/OnboardingCard.tsx';
+import { get, patch } from '../lib/api.ts';
 import { formatClock, formatMs, formatNumber, formatPercent, formatUsd, relativeTime } from '../lib/format.ts';
-import type { GatewayRequest, Overview as OverviewData, Provider, SystemInfo } from '../lib/types.ts';
+import type { GatewayRequest, OnboardingState, Overview as OverviewData, Provider, SystemInfo } from '../lib/types.ts';
 
 const RANGES = [
   { id: '1h', label: '1h' },
@@ -20,21 +21,27 @@ export default function Overview() {
   const [data, setData] = useState<OverviewData | null>(null);
   const [info, setInfo] = useState<SystemInfo | null>(null);
   const [providers, setProviders] = useState<Provider[]>([]);
+  const [onboarding, setOnboarding] = useState<OnboardingState | null>(null);
+  const [onboardingLoading, setOnboardingLoading] = useState(true);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     setLoading(true);
+    setOnboardingLoading(true);
     try {
-      const [stats, system, providerList] = await Promise.all([
+      const [stats, system, providerList, onboardingState] = await Promise.all([
         get<OverviewData>(`/api/stats/overview?range=${range}`),
         get<SystemInfo>('/api/system/info'),
         get<{ providers: Provider[] }>('/api/providers'),
+        get<OnboardingState>('/api/system/onboarding'),
       ]);
       setData(stats);
       setInfo(system);
       setProviders(providerList.providers);
+      setOnboarding(onboardingState);
     } finally {
       setLoading(false);
+      setOnboardingLoading(false);
     }
   }, [range]);
 
@@ -42,7 +49,11 @@ export default function Overview() {
     void load();
   }, [load]);
 
-  const hasProviders = providers.length > 0;
+  const setOnboardingDismissed = async (dismissed: boolean) => {
+    await patch('/api/system/settings', { onboardingDismissed: dismissed });
+    setOnboarding((current) => (current ? { ...current, dismissed } : current));
+  };
+
   const openCircuits = info?.circuits.filter((circuit) => circuit.state !== 'closed') ?? [];
 
   return (
@@ -53,6 +64,12 @@ export default function Overview() {
         description="Traffic, reliability and spend across every provider and route this gateway serves."
         actions={
           <>
+            {onboarding?.dismissed ? (
+              <Button size="sm" variant="ghost" onClick={() => void setOnboardingDismissed(false)}>
+                <ListChecks className="h-3.5 w-3.5" />
+                Setup checklist
+              </Button>
+            ) : null}
             <Tabs tabs={RANGES} value={range} onChange={setRange} />
             <Button size="sm" variant="secondary" onClick={() => void load()} loading={loading}>
               <RefreshCw className="h-3.5 w-3.5" />
@@ -62,30 +79,7 @@ export default function Overview() {
         }
       />
 
-      {!hasProviders && !loading ? (
-        <Card className="mb-6 overflow-hidden">
-          <div className="grid-noise flex flex-col items-start gap-4 px-6 py-8 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-4">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-ember-500/30 bg-ember-500/10 text-ember-400">
-                <Sparkles className="h-5 w-5" />
-              </div>
-              <div>
-                <h2 className="text-[15px] font-semibold text-white">Connect your first provider</h2>
-                <p className="mt-1 max-w-xl text-[13px] leading-relaxed text-slate-500">
-                  Add an API key for Anthropic, OpenAI, Google, or any OpenAI-compatible endpoint. The gateway discovers the
-                  provider's models, then you can route to them through a stable alias.
-                </p>
-              </div>
-            </div>
-            <Link to="/providers">
-              <Button variant="primary">
-                Add a provider
-                <ArrowUpRight className="h-4 w-4" />
-              </Button>
-            </Link>
-          </div>
-        </Card>
-      ) : null}
+      <OnboardingCard state={onboarding} loading={onboardingLoading} onDismiss={() => setOnboardingDismissed(true)} />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile
@@ -227,7 +221,7 @@ export default function Overview() {
               </thead>
               <tbody className="divide-y divide-line/50">
                 {data.recent.map((request: GatewayRequest) => (
-                  <tr key={request.id} className="transition-colors hover:bg-white/[0.02]">
+                  <tr key={request.id} className="transition-colors hover:bg-ink/[0.02]">
                     <td className="whitespace-nowrap px-5 py-2.5 text-slate-500">{relativeTime(request.ts)}</td>
                     <td className="max-w-[220px] truncate px-3 py-2.5 font-mono text-[12px] text-slate-300">{request.model ?? '—'}</td>
                     <td className="px-3 py-2.5 text-slate-400">{request.providerName ?? '—'}</td>

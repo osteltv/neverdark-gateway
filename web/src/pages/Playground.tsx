@@ -280,7 +280,7 @@ export default function Playground() {
                       className={cn(
                         'max-w-[85%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-relaxed',
                         message.role === 'user'
-                          ? 'bg-ember-500/15 text-ember-100 ring-1 ring-inset ring-ember-500/20'
+                          ? 'bg-ember-500/15 text-ember-200 ring-1 ring-inset ring-ember-500/20'
                           : 'bg-panel-2 text-slate-200 ring-1 ring-inset ring-line',
                       )}
                     >
@@ -307,9 +307,9 @@ export default function Playground() {
                         </span>
                         <span>{formatUsd(message.meta.costUsd)}</span>
                         {message.meta.attempts.length > 1 ? (
-                          <span className="text-amber-500">{message.meta.attempts.length} attempts</span>
+                          <span className="text-amber-400">{message.meta.attempts.length} attempts</span>
                         ) : null}
-                        {message.meta.finishReason !== 'stop' ? <span className="text-amber-500">{message.meta.finishReason}</span> : null}
+                        {message.meta.finishReason !== 'stop' ? <span className="text-amber-400">{message.meta.finishReason}</span> : null}
                       </div>
                     ) : null}
                   </div>

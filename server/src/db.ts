@@ -145,6 +145,13 @@ addColumnIfMissing('models', 'priced', 'INTEGER NOT NULL DEFAULT 1');
 // rather than a fabricated $0.
 addColumnIfMissing('requests', 'unpriced', 'INTEGER NOT NULL DEFAULT 0');
 
+// Result of the last explicit connection test, so "is this provider reachable?"
+// is answered by evidence that survives a restart instead of by a guess. NULL
+// means the provider has never been tested.
+addColumnIfMissing('providers', 'last_test_at', 'INTEGER');
+addColumnIfMissing('providers', 'last_test_ok', 'INTEGER');
+addColumnIfMissing('providers', 'last_test_error', 'TEXT');
+
 export function nowMs(): number {
   return Date.now();
 }

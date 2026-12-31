@@ -133,7 +133,7 @@ export default function Mcp() {
               <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h3 className="text-[14px] font-medium text-white">{server.name}</h3>
+                    <h3 className="text-[14px] font-medium text-ink">{server.name}</h3>
                     <Badge tone={server.status === 'connected' ? 'success' : server.status === 'error' ? 'danger' : 'neutral'}>
                       <StatusDot tone={server.status === 'connected' ? 'success' : server.status === 'error' ? 'danger' : 'neutral'} />
                       {server.status}
@@ -155,7 +155,7 @@ export default function Mcp() {
               </div>
 
               {server.lastError ? (
-                <div className="flex items-start gap-2 border-t border-line/70 bg-rose-500/5 px-5 py-2.5 text-[11.5px] text-rose-300">
+                <div className="flex items-start gap-2 border-t border-line/70 bg-rose-500/5 px-5 py-2.5 text-[11.5px] text-rose-400">
                   <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   <span className="break-words">{server.lastError}</span>
                 </div>

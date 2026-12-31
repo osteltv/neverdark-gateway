@@ -1,0 +1,77 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Gauge } from 'lucide-react';
+import { Button, Card, CardHeader, Field, Input } from '../ui.tsx';
+import type { SettingsLimits, SettingsValues } from '../../lib/types.ts';
+
+/**
+ * Usage and limits.
+ *
+ * The only global limit the gateway can enforce is the budget a new key starts
+ * with; per-key budgets, spend and quota refusals live on the API keys screen.
+ * Nothing here pretends to throttle requests, because the gateway has no rate
+ * limiter to configure.
+ */
+export function LimitsCard({
+  settings,
+  limits,
+  onSave,
+}: {
+  settings: SettingsValues;
+  limits: SettingsLimits | null;
+  onSave: (patch: Partial<SettingsValues>) => Promise<boolean>;
+}) {
+  const [budget, setBudget] = useState(String(settings.defaultKeyBudgetUsd));
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setBudget(String(settings.defaultKeyBudgetUsd));
+  }, [settings.defaultKeyBudgetUsd]);
+
+  const dirty = Number(budget) !== settings.defaultKeyBudgetUsd;
+
+  const save = async () => {
+    setSaving(true);
+    const ok = await onSave({ defaultKeyBudgetUsd: Number(budget) });
+    setSaving(false);
+    if (!ok) setBudget(String(settings.defaultKeyBudgetUsd));
+  };
+
+  return (
+    <Card>
+      <CardHeader
+        title="Usage and limits"
+        subtitle="Budgets are enforced per key. This is what a new key starts with."
+        action={<Gauge className="h-4 w-4 text-slate-600" />}
+      />
+      <div className="space-y-3 px-5 py-4">
+        <Field
+          label="Default budget for a new key"
+          hint={`USD. 0 means no budget, which is the previous behaviour.${limits ? ` Maximum ${limits.defaultKeyBudgetMaxUsd}.` : ''} A key with a budget refuses models whose price is unknown, so spend is never unmeasured.`}
+        >
+          <div className="flex gap-2">
+            <Input
+              type="number"
+              min={0}
+              step="0.01"
+              value={budget}
+              onChange={(event) => setBudget(event.target.value)}
+              className="max-w-[140px]"
+            />
+            <span className="self-center text-[12.5px] text-slate-500">USD</span>
+            <Button variant="secondary" onClick={() => void save()} loading={saving} disabled={!dirty}>
+              Save
+            </Button>
+          </div>
+        </Field>
+        <p className="text-[12px] leading-relaxed text-slate-500">
+          Raise, reset or remove a budget on{' '}
+          <Link to="/keys" className="text-slate-400 underline decoration-line underline-offset-2 hover:text-ember-400">
+            API keys
+          </Link>
+          . Spend per key is an estimate from editable list prices, not an invoice.
+        </p>
+      </div>
+    </Card>
+  );
+}

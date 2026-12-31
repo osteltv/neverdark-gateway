@@ -1,11 +1,18 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { db, id, nowMs } from '../db.ts';
 import { constantTimeEquals, hashPassword, randomToken, sha256, verifyPassword } from '../crypto.ts';
+import { readSessionTtlHours } from '../settings.ts';
 
 export const SESSION_COOKIE = 'ndg_session';
 export const CSRF_COOKIE = 'ndg_csrf';
-/** Default session: a browser-session cookie that the server also expires. */
-const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+/**
+ * Default session: a browser-session cookie that the server also expires. The
+ * lifetime is the operator's `sessionTtlHours` setting (12 hours unless changed),
+ * read when the session is issued — existing sessions keep the expiry they got.
+ */
+function sessionTtlMs(): number {
+  return readSessionTtlHours() * 60 * 60 * 1000;
+}
 /** "Stay signed in": a persistent cookie for an admin console on your own host. */
 const REMEMBER_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -127,7 +134,7 @@ function registerFailure(key: string): void {
 function issueSession(reply: FastifyReply, remember = false): string {
   const token = randomToken(32);
   const csrf = randomToken(24);
-  const ttl = remember ? REMEMBER_TTL_MS : SESSION_TTL_MS;
+  const ttl = remember ? REMEMBER_TTL_MS : sessionTtlMs();
   db.prepare('INSERT INTO sessions (token_hash, created_at, expires_at) VALUES (?, ?, ?)').run(
     sha256(token),
     nowMs(),
@@ -190,6 +197,17 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
       `${CSRF_COOKIE}=; Path=/; SameSite=Lax; Max-Age=0`,
     ]);
     return reply.send({ ok: true });
+  });
+
+  /** Sign out every session except the one making the request. */
+  app.post('/api/auth/sessions/revoke-others', async (request, reply) => {
+    if (!requireAdmin(request, reply)) return;
+    const token = parseCookies(request)[SESSION_COOKIE];
+    const current = token ? sha256(token) : null;
+    const result = current
+      ? db.prepare('DELETE FROM sessions WHERE token_hash != ?').run(current)
+      : db.prepare('DELETE FROM sessions').run();
+    return reply.send({ ok: true, revoked: result.changes });
   });
 
   app.post('/api/auth/password', async (request, reply) => {
