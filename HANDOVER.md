@@ -1585,3 +1585,6 @@ Changing protocol, host or port requires replacement of existing credentials and
 
 ### 13.36 Local output references
 Responses resolves up to 32 distinct retained output IDs for the same credential and model target. Validates text formats and top_logprobs before forwarding. Native capability availability follows model permissions and key budget. Two selected tests and server typecheck passed.
+
+### 13.37 MCP schemas
+Supports local definitions and bounded anyOf, oneOf, allOf and nullable types. Remote and recursive references fail closed. MCP and settings tests passed 35/35, server typecheck passed.

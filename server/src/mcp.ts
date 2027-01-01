@@ -184,10 +184,55 @@ export async function discoverMcpServer(url: string, headers: Record<string, str
   return { serverInfo, protocolVersion, tools };
 }
 
-// Compile a bounded subset without executing server-provided code, references or regular expressions.
-export function validator(schema: any, depth = 0): z.ZodTypeAny {
-  if (!schema || typeof schema !== 'object' || depth > 10) throw new Error('Invalid schema');
-  const allowed = ['type', 'description', 'title', 'default', '$schema'];
+// Compile a bounded subset without executing code, fetching references or interpreting server regexes.
+export function validator(schema:unknown):z.ZodTypeAny {
+  return compileSchema(schema,0,{root:schema,nodes:0});
+}
+
+interface SchemaBudget { root:any; nodes:number }
+function compileSchema(schema:any,depth:number,budget:SchemaBudget):z.ZodTypeAny {
+  if (!schema || typeof schema!=='object' || Array.isArray(schema) || depth>10 || ++budget.nodes>512)
+    throw new Error('Invalid or oversized schema');
+  const allowed = ['description','title','default','$schema'];
+  if (!depth) {
+    for (const key of ['$defs','definitions']) {
+      if (key in schema && (!schema[key] || typeof schema[key]!=='object' || Array.isArray(schema[key])))
+        throw new Error('Invalid definitions');
+      allowed.push(key);
+    }
+  }
+  const only=(key:string)=>{
+    if (Object.keys(schema).some(k=>k!==key && !allowed.includes(k))) throw new Error('Unsupported constraint');
+  };
+  const child=(entry:any)=>compileSchema(entry,depth+1,budget);
+  if ('$ref' in schema) {
+    only('$ref');
+    const ref=typeof schema.$ref==='string' && /^#\/(\$defs|definitions)\/([a-zA-Z0-9_.-]+)$/.exec(schema.$ref);
+    if (!ref || !Object.hasOwn(budget.root[ref[1]] ?? {},ref[2])) throw new Error('Unsupported schema reference');
+    return child(budget.root[ref[1]][ref[2]]);
+  }
+  for (const key of ['anyOf','oneOf','allOf']) {
+    if (!(key in schema)) continue;
+    only(key);
+    const branches=schema[key];
+    if (!Array.isArray(branches) || !branches.length || branches.length>16) throw new Error('Invalid alternatives');
+    const validators=branches.map(child);
+    return z.unknown().refine(value=>{
+      const matches=(v:z.ZodTypeAny)=>v.safeParse(value).success;
+      if (key==='anyOf') return validators.some(matches);
+      if (key==='allOf') return validators.every(matches);
+      return validators.filter(matches).length===1;
+    });
+  }
+  if (Array.isArray(schema.type)) {
+    const types=schema.type;
+    if (types.length!==2 || !types.includes('null') || new Set(types).size!==2 ||
+        !types.every((t:unknown)=>typeof t==='string') || 'enum' in schema || 'const' in schema)
+      throw new Error('Unsupported union');
+    const { $defs, definitions, ...base }=schema;
+    return child({...base,type:types.find((t:string)=>t!=='null')}).nullable();
+  }
+  allowed.push('type');
   let result: z.ZodTypeAny;
   switch (schema.type) {
     case 'string': result = z.string(); break;
@@ -197,7 +242,7 @@ export function validator(schema: any, depth = 0): z.ZodTypeAny {
     case 'boolean': result = z.boolean(); break;
     case 'array':
       allowed.push('items');
-      result = z.array(validator(schema.items, depth + 1));
+      result = z.array(child(schema.items));
       break;
     case 'object': {
       allowed.push('properties', 'required', 'additionalProperties');
@@ -209,7 +254,7 @@ export function validator(schema: any, depth = 0): z.ZodTypeAny {
       const shape: Record<string, z.ZodTypeAny> = Object.create(null);
       for (const [key, entry] of Object.entries(properties)) {
         if (key in Object.prototype || key === 'prototype') throw new Error('Invalid field');
-        const item = validator(entry, depth + 1);
+        const item = child(entry);
         shape[key] = required.includes(key) ? item : item.optional();
       }
       result = z.object(shape).strict();

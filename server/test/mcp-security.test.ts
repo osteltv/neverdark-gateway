@@ -136,3 +136,21 @@ it('does not send authentication headers over cleartext MCP connections',async()
     await expect(postMcp('http://8.8.8.8/mcp',{[name]:'fixture'},'{}',AbortSignal.timeout(1000))).rejects.toThrow('Credentials require HTTPS');
   expect(send).not.toHaveBeenCalled();
 });
+
+it('validates local definitions, nullable fields and bounded alternatives without network access',()=>{
+  const schema=validator({type:'object',$defs:{limit:{type:'integer',minimum:1}},required:['page','mode'],
+    properties:{page:{$ref:'#/$defs/limit'},mode:{anyOf:[{type:'null'},{type:'string',enum:['list']}]},
+      note:{type:['null','string'],minLength:1}}});
+  expect(schema.parse({page:2,mode:null,note:null})).toEqual({page:2,mode:null,note:null});
+  for(const invalid of [{page:0,mode:null},{page:1},{page:1,mode:false},{page:1,mode:'list',note:''}])
+    expect(schema.safeParse(invalid).success).toBe(false);
+  const exclusive=validator({oneOf:[{type:'integer'},{type:'number'}]});
+  expect(exclusive.safeParse(1).success).toBe(false);
+  expect(exclusive.parse(1.5)).toBe(1.5);
+  const range=validator({allOf:[{type:'number',minimum:1},{type:'number',maximum:2}]});
+  expect(range.safeParse(3).success).toBe(false);
+  expect(range.parse(2)).toBe(2);
+  for(const invalid of [{$ref:'https://example.org/schema'},{$defs:{a:{$ref:'#/$defs/a'}},$ref:'#/$defs/a'},
+    {anyOf:[{type:'string'}],minLength:4},{oneOf:[]},{anyOf:Array(17).fill({type:'null'})}])
+    expect(()=>validator(invalid)).toThrow();
+});
