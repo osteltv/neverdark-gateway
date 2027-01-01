@@ -138,7 +138,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-[14px] font-medium text-ink">{client.name}</h3>
             <StatusBadge status={client.status} />
-            {client.detected != null && <Badge tone="neutral">{client.detected ? 'Launcher detected on gateway host' : 'Not found on host PATH'}</Badge>}
+            {client.detected != null && <Badge tone="neutral">{client.detected ? 'Launcher detected on gateway host' : 'Launcher not detected'}</Badge>}
             {client.key && <Badge tone="neutral">{client.key.enabled ? 'Key configured' : 'Key disabled'}</Badge>}
           </div>
           <p className="mt-1.5 max-w-2xl text-[12.5px] leading-relaxed text-slate-500">{client.summary}</p>
@@ -510,7 +510,7 @@ export default function Clients() {
             </Field>
           ) : null}
 
-          <Field label="Spend budget (USD)" hint="Leave empty for the configured default or enter unlimited for no limit (0 blocks requests). Requests are rejected with 402 once the estimate reaches the budget.">
+          <Field label="Spend budget (USD)" hint="Leave empty for the configured default or enter unlimited for no limit (0 blocks requests). Limited keys reserve the full model context across fallback targets.">
             <Input type="text" value={budget} onChange={(event) => setBudget(event.target.value)} placeholder="25" />
           </Field>
 

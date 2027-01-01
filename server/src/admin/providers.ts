@@ -39,7 +39,7 @@ function publicProvider(provider: ProviderRow) {
   };
 }
 
-const ENDPOINTS = ['responses', 'embeddings', 'images/generations', 'audio/speech'];
+const ENDPOINTS = ['responses', 'embeddings', 'images/generations', 'audio/speech', 'audio/transcriptions', 'audio/translations', 'images/edits', 'images/variations'];
 
 function publicModel(model: ModelRow) {
   return {

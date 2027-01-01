@@ -98,6 +98,7 @@ export interface ApiKey {
   id: string;
   name: string;
   prefix: string;
+  unsettled?: boolean;
   budgetUsd: number | 'unlimited';
   spendUsd: number;
   enabled: boolean;

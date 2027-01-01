@@ -91,6 +91,7 @@ export default function Keys() {
   };
 
   const resetSpend = async (key: ApiKey) => {
+    if (!window.confirm('Reset recorded spend and release any reservation? Confirm that requests have finished and check provider charges first.')) return;
     try {
       await post(`/api/keys/${key.id}/reset-spend`);
       toast.push(`Spend counter reset for ${key.name}.`, 'success');
@@ -168,6 +169,7 @@ export default function Keys() {
                     <div className="flex items-center gap-2">
                       <h3 className="text-[14px] font-medium text-ink">{key.name}</h3>
                       <Badge tone={key.enabled ? 'success' : 'neutral'}>{key.enabled ? 'active' : 'disabled'}</Badge>
+                      {key.unsettled && <Badge tone="danger">In progress or missing usage. Check charges before resetting.</Badge>}
                       {key.budgetUsd !== 'unlimited' && usage >= 1 ? <Badge tone="danger">budget reached</Badge> : null}
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-slate-500">
@@ -274,7 +276,7 @@ export default function Keys() {
               A key created here is unattached. To give a key to a known client — with its own budget and usage — provision it from
               Clients instead.
             </div>
-            <Field label="Spend budget (USD)" hint="Leave empty to use the default, or enter unlimited for no limit (0 blocks requests). Requests are rejected with 402 once the estimate reaches the budget.">
+            <Field label="Spend budget (USD)" hint="Leave empty to use the default, or enter unlimited for no limit (0 blocks requests). Limited keys require known prices and enough remaining credit for the full model context across fallback targets.">
               <Input type="text" value={budget} onChange={(event) => setBudget(event.target.value)} placeholder="25" />
             </Field>
             <div className="flex items-start gap-2 rounded-lg border border-line bg-panel-2/60 px-3 py-2.5 text-[11.5px] leading-relaxed text-slate-500">

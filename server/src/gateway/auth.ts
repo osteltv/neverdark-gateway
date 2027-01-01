@@ -15,6 +15,7 @@ export interface GatewayIdentity {
   budgetUsd: number;
   spendUsd: number;
   requestCount: number;
+  hold?: string;
 }
 
 interface ApiKeyRow {
@@ -97,6 +98,26 @@ export function requirePriceableTargets(identity: GatewayIdentity, resolution: {
       `Model "${model}" has no configured price, so spend on it cannot be measured against the budget on key "${identity.name}". Set its prices in Providers or remove the budget.`,
     );
   }
+  // Bound one completion per target by its published combined context window.
+  // Reserve all fallback attempts before sending anything. Missing usage never
+  // frees credit automatically, including after process interruption.
+  let ceiling = 0;
+  for (const target of priced) {
+    const model = findModel(target.providerId, target.model)!;
+    const price = Math.max(model.input_price,model.output_price);
+    const tokens = model.context_window;
+    if (!Number.isFinite(price) || price < 0 || (price && (!tokens || !Number.isSafeInteger(tokens) || tokens < 1)))
+      throw new ApiError(402,'unknown_cost_bound','A budgeted key requires a known model context window and prices.');
+    if (price && tokens) ceiling += tokens / 1_000_000 * price;
+  }
+  const hold = crypto.randomUUID();
+  const reserved = db.prepare(
+    'INSERT OR IGNORE INTO budget_holds (key_id,request_id,amount) SELECT id,?,? FROM api_keys ' +
+    'WHERE id=? AND enabled=1 AND budget_usd>spend_usd AND spend_usd+?<=budget_usd'
+  ).run(hold,ceiling,identity.id,ceiling);
+  if (!reserved.changes) throw new ApiError(402,'budget_exceeded',
+    'Insufficient budget for the full context or a prior request is unsettled. Check provider usage before resetting spend.');
+  identity.hold = hold;
   resolution.targets = priced;
 }
 
@@ -130,6 +151,17 @@ function clientLabel(request: FastifyRequest): string | null {
 }
 
 export function recordRequest(request: FastifyRequest, log: RequestLog): { costUsd: number; id: string } {
+  return db.transaction(() => {
+    const result = writeRequest(request,log);
+    if (log.key?.hold && log.usage && log.attempts.length === 1 &&
+        [log.usage.prompt_tokens,log.usage.completion_tokens].every(n => Number.isSafeInteger(n) && n >= 0) &&
+        log.providerId && log.model && findModel(log.providerId,log.model)?.priced)
+      db.prepare('DELETE FROM budget_holds WHERE key_id=? AND request_id=?').run(log.key.id,log.key.hold);
+    return result;
+  }).immediate();
+}
+
+function writeRequest(request: FastifyRequest, log: RequestLog) {
   const promptTokens = log.usage?.prompt_tokens ?? 0;
   const completionTokens = log.usage?.completion_tokens ?? 0;
   let costUsd = 0;

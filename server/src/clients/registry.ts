@@ -112,7 +112,7 @@ export function listClientDefinitions(baseUrl: string, options: RegistryOptions 
         ? `model = "${model}"\nmodel_provider = "neverdark"\n\n[model_providers.neverdark]\nname = "Neverdark Gateway"\nbase_url = "${openaiBase}"\nenv_key = "NEVERDARK_API_KEY"\nwire_api = "chat"`
         : null,
       notes: model
-        ? 'Export NEVERDARK_API_KEY with your gateway key. `model` is set to a name this gateway resolves today; any other route alias or "provider/model" works too. wire_api = "chat" is required because the gateway does not proxy OpenAI\'s Responses API.'
+        ? 'Export NEVERDARK_API_KEY with your gateway key. `model` is set to a name this gateway resolves today; any other route alias or "provider/model" works too. wire_api = "chat" selects Chat Completions. Native Responses requires explicit model permission.'
         : NO_MODEL_NOTE,
     },
     {

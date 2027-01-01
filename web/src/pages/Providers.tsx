@@ -583,7 +583,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
               {provider.kind === 'openai' && <details className="mt-2 text-xs text-slate-500">
                 <summary className="cursor-pointer">Additional API permissions</summary>
                 <p>Enable only endpoints supported by this model. Unbudgeted keys can incur charges. No probe is sent.</p>
-                {['responses', 'embeddings', 'images/generations', 'audio/speech'].map(endpoint => {
+                {['responses', 'embeddings', 'images/generations', 'audio/speech', 'audio/transcriptions', 'audio/translations', 'images/edits', 'images/variations'].map(endpoint => {
                   const enabled = model.endpoints ?? [];
                   return <label key={endpoint} className="block py-1">
                     <input type="checkbox" checked={enabled.includes(endpoint)} onChange={e => void update(model, {

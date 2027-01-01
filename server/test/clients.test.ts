@@ -73,6 +73,7 @@ it('detects known launchers only and never treats a preset as an installed progr
   expect(detectedLauncher('codex-cli', dataDir)).toBe(false);
   writeFileSync(join(dataDir, process.platform === 'win32' ? 'codex.cmd' : 'codex'), '', { mode: 0o700 });
   expect(detectedLauncher('codex-cli', dataDir)).toBe(true);
+  expect(detectedLauncher('codex-cli', '"'+dataDir+'"')).toBe(true);
   expect(detectedLauncher('jael', dataDir)).toBeNull();
 });
 

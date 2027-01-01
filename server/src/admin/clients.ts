@@ -174,7 +174,7 @@ export async function registerClientRoutes(app: FastifyInstance): Promise<void> 
     }
     const budget = parseBudget(body.budgetUsd) ?? existing?.budget_usd ?? readDefaultKeyBudgetUsd();
     if (existing) {
-      db.prepare('UPDATE api_keys SET budget_usd = ?, enabled = 1 WHERE id = ?').run(budget, existing.id);
+      db.prepare('UPDATE api_keys SET budget_usd = ? WHERE id = ?').run(budget, existing.id);
       if (body.rotate !== true) {
         return reply.send({ id: existing.id, name: existing.name, budgetUsd: publicBudget(budget), rotated: false });
       }

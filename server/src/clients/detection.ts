@@ -6,7 +6,16 @@ export function detectedLauncher(id: string, paths = process.env.PATH ?? ''): bo
   const command = id === 'codex-cli' ? 'codex' : id === 'cursor' ? 'cursor' : null;
   if (!command) return null;
   const extensions = process.platform === 'win32' ? ['.exe', '.cmd', '.bat'] : [''];
-  return paths.split(delimiter).some(directory => {
+  const dirs = paths.split(delimiter);
+  if (process.platform === 'win32' && arguments.length < 2) {
+    if (id === 'cursor') {
+      if (process.env.LOCALAPPDATA) dirs.push(join(process.env.LOCALAPPDATA,'Programs','cursor'));
+      if (process.env.ProgramFiles) dirs.push(join(process.env.ProgramFiles,'Cursor'));
+    }
+    if (id === 'codex-cli' && process.env.APPDATA) dirs.push(join(process.env.APPDATA,'npm'));
+  }
+  return dirs.some(entry => {
+    const directory = entry.trim().replace(/^"(.+)"$/, '$1');
     if (!isAbsolute(directory) || /^[\\/]{2}/.test(directory)) return false;
     return extensions.some(extension => {
       const candidate = join(directory, command + extension);

@@ -103,7 +103,7 @@ function rangeToMs(range: string): number {
 export async function registerObservabilityRoutes(app: FastifyInstance): Promise<void> {
   app.get('/api/keys', async (request, reply) => {
     if (!requireAdmin(request, reply)) return;
-    const rows = db.prepare('SELECT * FROM api_keys ORDER BY created_at DESC').all() as any[];
+    const rows = db.prepare('SELECT api_keys.*, budget_holds.amount AS held FROM api_keys LEFT JOIN budget_holds ON key_id=api_keys.id ORDER BY created_at DESC').all() as any[];
     return reply.send({
       keys: rows.map((row) => ({
         id: row.id,
@@ -111,6 +111,7 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
         prefix: row.key_prefix,
         budgetUsd: publicBudget(row.budget_usd),
         spendUsd: row.spend_usd,
+        unsettled: row.held != null,
         enabled: Boolean(row.enabled),
         client: row.client ?? null,
         createdAt: row.created_at,
@@ -185,7 +186,10 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
   app.post('/api/keys/:id/reset-spend', async (request, reply) => {
     if (!requireAdmin(request, reply)) return;
     const { id: keyId } = request.params as { id: string };
-    db.prepare('UPDATE api_keys SET spend_usd = 0 WHERE id = ?').run(keyId);
+    db.transaction(() => {
+      db.prepare('UPDATE api_keys SET spend_usd = 0 WHERE id = ?').run(keyId);
+      db.prepare('DELETE FROM budget_holds WHERE key_id=?').run(keyId);
+    }).immediate();
     return reply.send({ ok: true });
   });
 

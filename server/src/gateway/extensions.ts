@@ -1,3 +1,4 @@
+import { once } from 'node:events';
 import type { FastifyInstance } from 'fastify';
 import { config } from '../env.ts';
 import { ApiError, openaiErrorPayload } from '../errors.ts';
@@ -5,7 +6,7 @@ import { resolveRoute } from '../routing.ts';
 import { getProvider, findModel } from '../providers/index.ts';
 import { headers } from '../providers/openai.ts';
 import { joinUrl } from '../providers/http.ts';
-import { authenticateGateway, recordRequest } from './auth.ts';
+import { authenticateGateway, recordRequest, requirePriceableTargets } from './auth.ts';
 import { clientAbort } from './abort.ts';
 import type { Usage } from '../types.ts';
 
@@ -33,7 +34,9 @@ async function bounded(response: Response): Promise<Buffer> {
 // Native OpenAI-compatible POSTs only. Never translate a chat request into
 // another modality or retry an operation with ambiguous billing.
 export async function registerExtensions(app: FastifyInstance) {
-  for (const endpoint of ['responses', 'embeddings', 'images/generations', 'audio/speech']) {
+  app.addContentTypeParser('multipart/form-data', {parseAs:'buffer', bodyLimit: 26 * 1024 * 1024},
+    (_req, body, done) => done(null, body));
+  for (const endpoint of ['responses', 'embeddings', 'images/generations', 'audio/speech', 'audio/transcriptions', 'audio/translations', 'images/edits', 'images/variations']) {
     app.post('/v1/' + endpoint, async (request, reply) => {
       const started = Date.now();
       const client = clientAbort(reply);
@@ -41,7 +44,23 @@ export async function registerExtensions(app: FastifyInstance) {
       const signal = AbortSignal.any([client.signal, timeout]);
       try {
         const key = authenticateGateway(request);
-        const body = request.body as Record<string, unknown>;
+        const media = ['audio/transcriptions','audio/translations','images/edits','images/variations'].includes(endpoint);
+        let form: FormData | undefined;
+        let body = request.body as Record<string, unknown>;
+        if (media) {
+          if (!Buffer.isBuffer(request.body)) throw unsupported('Use multipart/form-data with a model and file.');
+          try {
+            form = await new Response(new Uint8Array(request.body), {
+              headers:{'content-type':request.headers['content-type'] ?? ''},
+            }).formData();
+          } catch { throw unsupported('Invalid multipart body.'); }
+          const audio = endpoint.startsWith('audio/');
+          const files = audio ? form.getAll('file') : [...form.getAll('image'),...form.getAll('image[]')];
+          if (!files.length || files.some(file => typeof file === 'string' || !file.size) ||
+              (audio && files.length !== 1) || form.getAll('model').length !== 1 || form.has('stream'))
+            throw unsupported('Supply one model and the required media files without streaming.');
+          body = Object.fromEntries(form);
+        } else if (Buffer.isBuffer(request.body)) throw unsupported('Use application/json.');
         if (typeof body?.model !== 'string' || !body.model.trim())
           throw new ApiError(400, 'invalid_request_error', 'A model or route is required.');
         const resolution = resolveRoute(body.model.trim());
@@ -54,26 +73,84 @@ export async function registerExtensions(app: FastifyInstance) {
           throw unsupported('This model has no permission for ' + endpoint + '. Check Providers.');
         if (key.budgetUsd !== -1 && (endpoint !== 'embeddings' || !model.priced))
           throw new ApiError(402, 'unpriced_model', 'This operation cannot be billed safely against a key budget.');
-        if (body.stream || body.background || body.store || body.previous_response_id || body.conversation ||
-            body.tools || body.include || body.prompt && endpoint === 'responses')
-          throw unsupported('Only stateless, foreground calls without tools or streaming are supported.');
-        if (endpoint === 'responses' && typeof body.input !== 'string')
-          throw unsupported('Use plain text input for stateless Responses.');
+        const streaming = endpoint === 'responses' && body.stream === true;
+        if ((body.stream !== undefined && body.stream !== false && !streaming) ||
+            (body.background !== undefined && body.background !== false) ||
+            (body.store !== undefined && body.store !== false) || body.previous_response_id != null ||
+            body.conversation != null || body.include || (body.prompt && endpoint === 'responses') ||
+            (body.tools !== undefined && (endpoint !== 'responses' || !Array.isArray(body.tools) ||
+              body.tools.some(tool => tool?.type !== 'function'))))
+          throw unsupported('Use stateless foreground requests. Only local function definitions are supported.');
+        if (endpoint === 'responses' && typeof body.input !== 'string' &&
+            !(Array.isArray(body.input) && body.input.length && body.input.every(item =>
+              item && typeof item === 'object' && ['message','function_call','function_call_output'].includes(item.type ?? 'message'))))
+          throw unsupported('Supply text or a list of input messages and function calls.');
         if (endpoint === 'audio/speech' && typeof body.voice !== 'string')
           throw unsupported('Choose a named voice.');
         const payload = { ...body, model: model.model_id, ...(endpoint === 'responses' ? { store: false } : {}) };
         const upstreamHeaders = headers(provider);
         if (endpoint === 'audio/speech') upstreamHeaders.accept = 'audio/*, application/octet-stream';
+        if (form) {
+          form.set('model', model.model_id);
+          for (const name of Object.keys(upstreamHeaders)) {
+            if (['content-type','content-length'].includes(name.toLowerCase())) delete upstreamHeaders[name];
+          }
+        }
+        if (streaming) upstreamHeaders.accept = 'text/event-stream';
+        if (key.budgetUsd !== -1) {
+          if (typeof body.input !== 'string') throw unsupported('Use one text input per budgeted embedding request.');
+          requirePriceableTargets(key,resolution);
+        }
         let usage: Usage | undefined;
         let status = 502;
         try {
           const response = await fetch(joinUrl(provider.base_url, endpoint), {
-            method: 'POST', headers: upstreamHeaders, redirect: 'error', signal, body: JSON.stringify(payload),
+            method: 'POST', headers: upstreamHeaders, redirect: 'error', signal, body: form ?? JSON.stringify(payload),
           });
           if (!response.ok) {
             await response.body?.cancel();
             status = response.status >= 400 ? response.status : 502;
             throw new ApiError(status, 'upstream_error', 'Provider rejected ' + endpoint + ' (HTTP ' + status + ').');
+          }
+          if (streaming) {
+            if (response.headers.get('content-type')?.split(';')[0] !== 'text/event-stream' || !response.body)
+              throw new Error('Expected event stream');
+            const secrets = Object.entries(upstreamHeaders).filter(([k,v]) => v && !['accept','content-type'].includes(k.toLowerCase()))
+              .map(([,v]) => v.replace(/^Bearer /i,''));
+            let pending = '';
+            reply.hijack();
+            reply.raw.writeHead(200, {'content-type':'text/event-stream', 'cache-control':'no-store'});
+            try {
+              for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
+                pending += chunk;
+                if (pending.length > 4 * 1024 * 1024) throw new Error('Event too large');
+                const frames = pending.split(/\r?\n\r?\n/);
+                pending = frames.pop()!;
+                for (const frame of frames) {
+                  const json = frame.split(/\r?\n/).filter(line => line.startsWith('data:')).map(line => line.slice(5)).join('\n');
+                  if (!json) continue;
+                  const event = JSON.parse(json);
+                  if (!/^response\.[a-z0-9_.]+$/.test(event.type) || event.type === 'response.failed' ||
+                      secrets.some(secret => JSON.stringify(event).includes(secret))) throw new Error('Invalid stream');
+                  const terminal = ['response.completed','response.incomplete'].includes(event.type);
+                  if (terminal) {
+                    if (event.response?.object !== 'response') throw new Error('Invalid response');
+                    const {input_tokens:a,output_tokens:b} = event.response.usage ?? {};
+                    if ([a,b].every(n => Number.isSafeInteger(n) && n >= 0))
+                      usage = {prompt_tokens:a,completion_tokens:b,total_tokens:a+b};
+                    status = 200;
+                  }
+                  if (!reply.raw.write('event: '+event.type+'\ndata: '+JSON.stringify(event)+'\n\n'))
+                    await once(reply.raw,'drain',{signal});
+                  if (terminal) return;
+                }
+              }
+              throw new Error('Incomplete stream');
+            } catch {
+              status = 502;
+              if (!reply.raw.destroyed) reply.raw.write('event: error\ndata: {"type":"error","code":"upstream_error","message":"Response stream interrupted."}\n\n');
+            } finally { reply.raw.end(); }
+            return;
           }
           const data = await bounded(response);
           if (!data.length) throw new Error('Empty result');
@@ -87,12 +164,17 @@ export async function registerExtensions(app: FastifyInstance) {
             status = 200;
             return reply.type(type).send(data);
           }
+          const transcript = media && endpoint.startsWith('audio/');
+          if (transcript && ['text','srt','vtt'].includes(String(body.response_format))) {
+            status = 200;
+            return reply.type('text/plain; charset=utf-8').send(data);
+          }
           const result = JSON.parse(data.toString('utf8'));
-          if (endpoint === 'responses' ? result?.object !== 'response' : !Array.isArray(result?.data))
+          if (endpoint === 'responses' ? result?.object !== 'response' : transcript ? typeof result?.text !== 'string' : !Array.isArray(result?.data))
             throw new Error('Invalid upstream response');
           const prompt = endpoint === 'embeddings' ? result.usage?.prompt_tokens : result.usage?.input_tokens;
           const completion = endpoint === 'embeddings' ? 0 : result.usage?.output_tokens;
-          if (endpoint !== 'images/generations' && [prompt, completion].every(n => Number.isSafeInteger(n) && n >= 0))
+          if (!media && endpoint !== 'images/generations' && [prompt, completion].every(n => Number.isSafeInteger(n) && n >= 0))
             usage = { prompt_tokens: prompt, completion_tokens: completion, total_tokens: prompt + completion };
           status = 200;
           return reply.send(result);
@@ -102,7 +184,7 @@ export async function registerExtensions(app: FastifyInstance) {
             key, alias: resolution.alias, strategy: resolution.strategy, endpoint: '/v1/' + endpoint,
             providerId: provider.id, providerName: provider.name, model: model.model_id,
             status: status === 200 ? 'success' : 'error', httpStatus: timeout.aborted ? 504 : status,
-            usage, latencyMs, stream: false, attempts: [{ provider: provider.name, model: model.model_id, ok: status === 200, latencyMs }],
+            usage, latencyMs, stream: streaming, attempts: [{ provider: provider.name, model: model.model_id, ok: status === 200, latencyMs }],
           });
         }
       } catch (error) {
@@ -113,16 +195,6 @@ export async function registerExtensions(app: FastifyInstance) {
       } finally {
         client.cleanup();
       }
-    });
-  }
-  for (const path of ['audio/transcriptions', 'audio/translations', 'images/edits', 'images/variations']) {
-    app.post('/v1/' + path, async (request, reply) => {
-      try { authenticateGateway(request); }
-      catch (error) {
-        const failure = openaiErrorPayload(error as Error, 401);
-        return reply.code(failure.status).send(failure.body);
-      }
-      return reply.code(501).send({ error: { code: 'unsupported_capability', message: path + ' is not supported.' } });
     });
   }
 }

@@ -1495,3 +1495,6 @@ production installer or signed update acceptance run on Windows 10 or 11.
 
 ### 13.7 Key budgets, MCP and activation
 Legacy unlimited zeros migrate once to internal -1. Send unlimited explicitly as a string or 0 to deny inference. MCP checks every connection and returns resources as inert data. Setup requires an isolated packaged startup check before removing the previous program. Native lifecycle 9/9 and focused MCP/settings 26/26 passed. Hosted fixture and real Windows installer acceptance are separate.
+
+### 13.8 Native endpoints and key reservations
+Opt-in single-target stateless Responses supports streaming and local function definitions. Multipart image edits, variations, audio transcription and translation require model permission. Media and Responses require unlimited keys. Limited keys reserve a full published context per priced fallback, one request at a time. Missing usage, interrupted requests or ambiguous multiple attempts retain a hold. Verify actual provider charges and completion before using Reset spend. Windows checks known Cursor and npm launcher folders as well as PATH. Local server 164/164, acceptance 19/19, both typechecks and build passed.

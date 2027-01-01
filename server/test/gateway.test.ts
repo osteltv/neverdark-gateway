@@ -16,6 +16,11 @@ function startUpstream(): Promise<{ server: http.Server; port: number }> {
   const server = http.createServer(async (req, res) => {
     let body = '';
     for await (const chunk of req) body += chunk;
+    if (req.headers['content-type']?.startsWith('multipart/form-data')) {
+      if (!body.includes('beta') || body.includes('mock/beta') || !body.includes('fixture-bytes') ||
+          req.headers.authorization !== 'Bearer sk-test') { res.writeHead(400); return res.end(); }
+      return res.end(JSON.stringify(req.url?.includes('audio') ? {text:'heard'} : {data:[{b64_json:'AQ=='}]}));
+    }
     const parsed = body ? JSON.parse(body) : {};
     const url = new URL(req.url ?? '/', 'http://localhost');
 
@@ -40,6 +45,11 @@ function startUpstream(): Promise<{ server: http.Server; port: number }> {
         res.writeHead(200, { 'content-type': 'audio/mpeg' });
         return res.end('test-audio');
       }
+      if (url.pathname === '/v1/responses' && parsed.stream) {
+        res.writeHead(200, {'content-type':'text/event-stream'});
+        res.write('data: {"type":"response.output_text.delta","delta":"ok"}\r\n\r\n');
+        return res.end('data: {"type":"response.completed","response":{"object":"response","usage":{"input_tokens":1,"output_tokens":2}}}\n\n');
+      }
       if (url.pathname === '/v1/responses')
         return res.end(JSON.stringify({ object: 'response', store: parsed.store, output: [] }));
       if (url.pathname === '/v1/images/generations') return res.end(JSON.stringify({ data: [{ b64_json: 'dGVzdA==' }] }));
@@ -48,7 +58,7 @@ function startUpstream(): Promise<{ server: http.Server; port: number }> {
 
     if (url.pathname === '/v1/models') {
       res.writeHead(200, { 'content-type': 'application/json' });
-      return res.end(JSON.stringify({ data: [{ id: 'alpha' }, { id: 'beta' }] }));
+      return res.end(JSON.stringify({ data: [{ id: 'alpha', context_window: 14 }, { id: 'beta', context_window: 128 }] }));
     }
 
     if (url.pathname === '/v1/chat/completions') {
@@ -333,13 +343,16 @@ describe('gateway end to end', () => {
   });
 
   it('enforces a spend budget on the API key', async () => {
-    const created = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'capped', budgetUsd: 0.00001 } });
+    const small = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'too-small', budgetUsd: 0.00001 } });
+    expect((await call(base,'/v1/chat/completions',{method:'POST',bearer:small.json.key,
+      body:{model:'mock/alpha',messages:[{role:'user',content:'hi'}]}})).status).toBe(402);
+    const created = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'capped', budgetUsd: 0.000014 } });
     const cappedKey = created.json.key;
     const keyList = await call(base, '/api/keys', { jar });
     const cappedId = keyList.json.keys.find((key: { name: string }) => key.name === 'capped').id;
     await call(base, `/api/keys/${cappedId}/reset-spend`, { method: 'POST', jar });
     // Charge the key first so the budget is genuinely exhausted: 14 tokens at the
-    // alpha price cost more than the budget.
+    // alpha price exactly exhaust the budget.
     const charged = await call(base, '/v1/chat/completions', {
       method: 'POST',
       bearer: cappedKey,
@@ -353,6 +366,13 @@ describe('gateway end to end', () => {
     });
     expect(res.status).toBe(402);
     expect(res.json.error.code).toBe('budget_exceeded');
+  });
+
+  it('serializes reservations across concurrent requests to a limited key', async () => {
+    const issued = await call(base, '/api/keys', {method:'POST',jar,body:{name:'concurrent',budgetUsd:0.000014}});
+    const run = () => call(base,'/v1/chat/completions',{method:'POST',bearer:issued.json.key,
+      body:{model:'mock/alpha',messages:[{role:'user',content:'hi'}]}});
+    expect((await Promise.all([run(),run()])).map(r => r.status).sort()).toEqual([200,402]);
   });
 
   it('refuses an unpriced model for a key that carries a spend budget', async () => {
@@ -396,13 +416,26 @@ describe('gateway end to end', () => {
       { method: 'POST', bearer, body: { model: 'mock/beta', ...fields } });
     expect((await send('embeddings', { input: 'test' })).status).toBe(400);
     expect((await send('responses', { input: 'test' }, '')).status).toBe(401);
-    const endpoints = ['responses', 'embeddings', 'images/generations', 'audio/speech'];
+    const endpoints = ['responses', 'embeddings', 'images/generations', 'audio/speech', 'audio/transcriptions', 'audio/translations', 'images/edits', 'images/variations'];
     expect((await patch({ endpoints })).json.model.priced).toBe(false);
     try {
       const limited = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'limited native', budgetUsd: 2 } });
       expect((await send('embeddings', { input: 'test' }, limited.json.key)).status).toBe(402);
       expect((await send('responses', { input: 'test', store: true })).status).toBe(400);
       expect((await send('responses', { input: 'test' })).json.store).toBe(false);
+      const streamed = await send('responses',{stream:true,input:[{role:'user',content:'test'}]});
+      expect(streamed.text).toContain('response.output_text.delta');
+      expect(streamed.text).toContain('response.completed');
+      for (const endpoint of endpoints.slice(4)) {
+        const form = new FormData();
+        form.set('model','mock/beta');
+        form.set(endpoint.startsWith('audio') ? 'file' : 'image',new Blob(['fixture-bytes']),'fixture.bin');
+        const upload = (token:string) => fetch(base+'/v1/'+endpoint,{method:'POST',headers:{authorization:'Bearer '+token},body:form});
+        expect((await upload(limited.json.key)).status).toBe(402);
+        expect((await upload(apiKey)).status).toBe(200);
+        form.append('model','other');
+        expect((await upload(apiKey)).status).toBe(400);
+      }
       expect((await send('embeddings', { input: 'test' })).json.data[0].embedding).toEqual([1, 2]);
       expect((await send('images/generations', { prompt: 'test' })).json.data[0].b64_json).toBe('dGVzdA==');
       expect((await send('audio/speech', { input: 'test', voice: 'test' })).text).toBe('test-audio');
