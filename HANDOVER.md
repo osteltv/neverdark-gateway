@@ -1591,3 +1591,6 @@ Supports local definitions and bounded anyOf, oneOf, allOf and nullable types. R
 
 ### 13.38 Local agent protocol
 GET /v1/gateway/agent and POST /v1/gateway/agent/chat/completions share gateway authentication, routing and usage controls. New Jael provisioning starts at zero when no budget is specified. See docs/jael-gateway.md. Jael-side work is blocked. Client tests 14/14, both typechecks and web build passed.
+
+### 13.39 Agent cancellation
+The loopback contract consumes complete multiline events and fails on truncated streams. A real HTTP disconnect terminated the isolated upstream. Three selected gateway and agent tests passed including the native Responses path.

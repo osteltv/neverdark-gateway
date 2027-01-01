@@ -1,3 +1,4 @@
+import { agentEvents } from './eventStream.ts';
 import { decryptSecret } from '../crypto.ts';
 import type { Adapter, ChatRequest, ChatResult, FinishReason, ProviderRow, StreamEvent, ToolCall } from '../types.ts';
 import { reportedUsage, upstreamFailure, joinUrl, sseData, UpstreamError } from './http.ts';
@@ -148,8 +149,9 @@ export const openaiAdapter: Adapter = {
     let finish: string | null = null;
     let sawTool = false;
     let usage: { prompt_tokens: number; completion_tokens: number; total_tokens: number } | null = null;
-    for await (const data of sseData(res.body)) {
-      if (data==='[DONE]') break;
+    const events=req.strictAgent ? agentEvents(res.body) : sseData(res.body);
+    for await (const data of events) {
+      if (data==='[DONE]') { if (req.strictAgent) break; continue; }
       if (!data) continue;
       let chunk: any;
       try {
@@ -158,7 +160,8 @@ export const openaiAdapter: Adapter = {
         if (req.strictAgent) throw new UpstreamError('Malformed provider stream',502,false);
         continue;
       }
-      if (req.strictAgent && (chunk?.error || chunk?.choices?.[0]?.delta?.tool_calls?.length))
+      if (req.strictAgent && (chunk?.error || !Array.isArray(chunk?.choices) || chunk.choices.length>1 ||
+          chunk.choices[0]?.delta?.tool_calls?.length || (finish && chunk.choices.length)))
         throw new UpstreamError('Agent stream failed',502,false);
       if (chunk?.usage) {
         usage = reportedUsage(chunk.usage.prompt_tokens, chunk.usage.completion_tokens, chunk.usage.total_tokens) ?? usage;

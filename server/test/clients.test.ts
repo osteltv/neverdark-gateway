@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import http from 'node:http';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -11,6 +11,7 @@ process.env.NDG_DATA_DIR = dataDir;
 process.env.LOG_LEVEL = 'silent';
 
 let agentHits=0;
+let cancelled=false;
 function startUpstream(): Promise<{ server: http.Server; port: number }> {
   const server = http.createServer(async (req, res) => {
     let body = '';
@@ -31,8 +32,13 @@ function startUpstream(): Promise<{ server: http.Server; port: number }> {
       if(parsed.stream) {
         res.writeHead(200,{'content-type':'text/event-stream'});
         res.write('data: '+JSON.stringify({choices:[{delta:{content:'reply '+parsed.model}}]})+'\n\n');
+        if(parsed.messages[0].content==='cancel') {
+          res.once('close',()=>{ cancelled=true; });
+          return;
+        }
+        if(parsed.messages[0].content==='truncate') return res.end('data: {"choices":[{"finish_reason":"stop"}]}');
         if(parsed.messages[0].content==='interrupt') return res.end('data: {"error":{"message":"private detail"}}\n\n');
-        res.write('data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\n');
+        res.write('data: {"choices":\r\ndata: [{"delta":{},"finish_reason":"stop"}]}\r\n\r\n');
         if(parsed.messages[0].content!=='unreported')
           res.write('data: {"choices":[],"usage":{"prompt_tokens":2,"completion_tokens":1,"total_tokens":3}}\n\n');
         return res.end('data: [DONE]\n\n');
@@ -316,10 +322,21 @@ describe('first-class clients', () => {
       {client_id:'jael',usage_reported:0},
       {client_id:'jael',status:'error'},
     ]);
+    const truncated=await stream('truncate');
+    expect(truncated.text).toContain('"error"');
+    expect(truncated.text).not.toContain('[DONE]');
+    const abort=new AbortController();
+    const live=await fetch(base+path+'/chat/completions',{method:'POST',signal:abort.signal,
+      headers:{authorization:'Bearer '+token,'content-type':'application/json'},
+      body:JSON.stringify({...target,stream:true,messages:[{role:'user',content:'cancel'}]})});
+    expect(live.headers.get('content-type')).toContain('text/event-stream');
+    await live.body!.getReader().read();
+    abort.abort();
+    await vi.waitFor(()=>expect(cancelled).toBe(true),{timeout:3000});
+    expect(agentHits).toBe(before+6);
     const rotated=await provision('unlimited',true);
     expect((await send()).status).toBe(401);
     expect((await call(base,path,{bearer:rotated.json.key})).status).toBe(200);
-    expect(agentHits).toBe(before+4);
     const limit=(requestsPerMinute:number)=>call(base,'/api/system/settings',{method:'PATCH',jar,body:{requestsPerMinute}});
     try {
       expect((await limit(1)).status).toBe(200);

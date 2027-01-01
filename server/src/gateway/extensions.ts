@@ -1,3 +1,4 @@
+import { responseFrames } from '../providers/eventStream.ts';
 import { sha256 } from '../crypto.ts';
 import { localInputs, localResponse, prepareResponse } from './responses.ts';
 import { once } from 'node:events';
@@ -39,37 +40,6 @@ function owner(request:FastifyRequest,id:string) {
   const auth=request.headers.authorization;
   const credential=auth?.toLowerCase().startsWith('bearer ') ? auth.slice(7) : String(request.headers['x-api-key']);
   return sha256(JSON.stringify([id,credential.trim()]));
-}
-
-// Retain only the current SSE frame. CRLF may span two reads. Incomplete
-// frames at EOF must not commit a response or a continuation.
-function responseFrames() {
-  let cr=false, declared='', size=0;
-  let partial:string[]=[];
-  let data:string[]=[];
-  return function* decode(chunk:string) {
-    let start=0;
-    for (let i=0;i<chunk.length;i++) {
-      const char=chunk[i];
-      const skip=cr && char==='\n';
-      cr=char==='\r';
-      if (skip) { start=i+1; continue; }
-      if (++size>4*1024*1024) throw new Error('Event too large');
-      if (!cr && char!=='\n') continue;
-      partial.push(chunk.slice(start,i));
-      start=i+1;
-      const line=partial.join('');
-      partial=[];
-      if (!line) {
-        if (data.length) yield {json:data.join('\n'),declared};
-        data=[];
-        declared='';
-        size=0;
-      } else if (line.startsWith('data:') || line==='data') data.push(line.slice(5).replace(/^ /,''));
-      else if (line.startsWith('event:')) declared=line.slice(6).trim();
-    }
-    if (start<chunk.length) partial.push(chunk.slice(start));
-  };
 }
 
 export async function registerExtensions(app: FastifyInstance) {
