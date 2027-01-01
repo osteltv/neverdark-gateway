@@ -11,6 +11,7 @@ import { registerMcpRoutes } from './admin/mcp.ts';
 import { registerSystemRoutes } from './admin/system.ts';
 import { registerPlaygroundRoutes } from './admin/playground.ts';
 import { registerClientRoutes } from './admin/clients.ts';
+import { reconcileClientRegistrations } from './clients/store.ts';
 import { registerCapabilitiesRoute } from './gateway/capabilities.ts';
 import { registerOpenAiRoutes } from './gateway/openai.ts';
 import { registerAnthropicRoutes } from './gateway/anthropic.ts';
@@ -48,6 +49,10 @@ export async function buildServer() {
   });
 
   app.get('/api/health', async () => ({ ok: true, version: config.version }));
+
+  // A key issued to a client before client registrations existed still names its
+  // client. Make those visible as registrations, without re-keying anything.
+  reconcileClientRegistrations();
 
   await registerAuthRoutes(app);
   await registerProviderRoutes(app);

@@ -2,46 +2,8 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, Check, Circle, Rocket, X } from 'lucide-react';
 import { Button, Card, ProgressBar, cn } from './ui.tsx';
 import { relativeTime } from '../lib/format.ts';
-import type { OnboardingState, OnboardingStepId } from '../lib/types.ts';
-
-const STEP_COPY: Record<OnboardingStepId, { title: string; description: string; to: string; action: string }> = {
-  administrator: {
-    title: 'Create the administrator account',
-    description: 'The only account this gateway has. It is never seeded, so first run claims it.',
-    to: '/settings',
-    action: 'Security',
-  },
-  provider: {
-    title: 'Connect a provider',
-    description: 'Add a provider key, or point the gateway at a local OpenAI-compatible server, and test the connection.',
-    to: '/providers',
-    action: 'Open providers',
-  },
-  models: {
-    title: 'Discover its models',
-    description: 'The gateway asks the provider what it serves. Prices stay unknown until you set them.',
-    to: '/providers',
-    action: 'Refresh models',
-  },
-  route: {
-    title: 'Create a route',
-    description: 'An alias like “fast” lets a client name one route while the gateway chooses the provider.',
-    to: '/routes',
-    action: 'Create a route',
-  },
-  client: {
-    title: 'Configure an AI client',
-    description: 'Issue a key to the client you use, so it can point here instead of holding provider keys.',
-    to: '/clients',
-    action: 'Open clients',
-  },
-  request: {
-    title: 'Send the first request',
-    description: 'One completion from the playground proves the whole path: key, route, provider, answer.',
-    to: '/playground',
-    action: 'Open playground',
-  },
-};
+import { CHECKLIST_COPY } from '../lib/checklist.ts';
+import type { OnboardingState } from '../lib/types.ts';
 
 /**
  * First-run checklist.
@@ -83,7 +45,7 @@ export function OnboardingCard({
             <p className="mt-0.5 text-[12.5px] leading-relaxed text-slate-500">
               {remaining === 0
                 ? 'Every step is complete. This checklist stays out of the way from here.'
-                : `${state.completed} of ${state.total} steps done — each one is checked against what this gateway has actually stored.`}
+                : `${state.completed} of ${state.total} steps done — each one is checked against what this gateway has actually stored. None of them is required to use the dashboard.`}
             </p>
           </div>
         </div>
@@ -108,7 +70,7 @@ export function OnboardingCard({
 
       <ol className="divide-y divide-line/50">
         {state.steps.map((step) => {
-          const copy = STEP_COPY[step.id];
+          const copy = CHECKLIST_COPY[step.id];
           const detail = step.done
             ? step.id === 'administrator'
               ? state.username

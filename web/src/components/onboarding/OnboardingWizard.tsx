@@ -119,6 +119,10 @@ export function OnboardingWizard() {
 
   const current = progress?.step ?? 'welcome';
   const index = stepIndex(current);
+  const done = data ? stepDone(data, current) : false;
+  const optional = WIZARD_STEPS[index]?.optional ?? false;
+  const isFirst = index === 0;
+  const isLast = index === WIZARD_STEPS.length - 1;
 
   const goTo = useCallback(
     async (id: WizardStepId) => {
@@ -128,10 +132,18 @@ export function OnboardingWizard() {
     [persist, progress],
   );
 
+  /**
+   * Moving on from a configuration screen without configuring it is the same
+   * thing as deferring it: it is recorded as left for later, never as done, and
+   * nothing is created on the operator's behalf.
+   */
   const goNext = useCallback(() => {
+    if (!progress) return;
     const next = WIZARD_STEPS[index + 1];
-    if (next) void goTo(next.id);
-  }, [goTo, index]);
+    if (!next) return;
+    const defer = optional && !done && !progress.skipped.includes(current);
+    void persist(defer ? { ...progress, step: next.id, skipped: [...progress.skipped, current] } : { ...progress, step: next.id });
+  }, [current, done, index, optional, persist, progress]);
 
   const goBack = useCallback(() => {
     const previous = WIZARD_STEPS[index - 1];
@@ -174,11 +186,6 @@ export function OnboardingWizard() {
     [data, refresh, goNext],
   );
 
-  const done = data ? stepDone(data, current) : false;
-  const optional = WIZARD_STEPS[index]?.optional ?? false;
-  const isFirst = index === 0;
-  const isLast = index === WIZARD_STEPS.length - 1;
-
   const body = (() => {
     if (!stepProps) return null;
     switch (current) {
@@ -213,8 +220,14 @@ export function OnboardingWizard() {
           <span className="hidden font-mono text-[11.5px] text-slate-500 sm:inline">
             Step {index + 1} of {WIZARD_STEPS.length}
           </span>
-          <Button size="sm" variant="ghost" onClick={() => void leave()} loading={saving}>
-            Leave setup
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => void leave()}
+            loading={saving}
+            title="Close the guided setup and open the dashboard. You can resume it from the Overview."
+          >
+            {isLast ? 'Exit setup' : "I'll do this later"}
           </Button>
         </div>
       </header>
@@ -290,7 +303,7 @@ export function OnboardingWizard() {
                         <Check className="h-3 w-3" /> done
                       </Badge>
                     ) : null}
-                    {data && isSkipped(data, current) && !done ? <Badge tone="warning">skipped</Badge> : null}
+                    {data && isSkipped(data, current) && !done ? <Badge tone="neutral">left for later</Badge> : null}
                   </div>
                   <h1 className="text-[19px] font-semibold tracking-tight text-ink">{meta?.title}</h1>
                   <p className="mt-1 text-[13px] leading-relaxed text-slate-500">{meta?.summary}</p>
@@ -314,6 +327,12 @@ export function OnboardingWizard() {
                 ) : (
                   body
                 )}
+                {data && optional && !done ? (
+                  <p className="mt-4 rounded-lg border border-line bg-panel-2/50 px-3 py-2 text-[11.5px] leading-relaxed text-slate-500">
+                    This step is optional. Nothing is created until you do it, and leaving it for later is not an error — the dashboard checklist
+                    keeps tracking it until you configure it.
+                  </p>
+                ) : null}
               </div>
 
               <div className="flex items-center justify-between gap-3 border-t border-line/70 bg-panel-2/40 px-5 py-3.5 sm:px-6">
@@ -329,14 +348,14 @@ export function OnboardingWizard() {
                   ) : null}
                   {isLast ? (
                     <Button variant="primary" onClick={() => void finish()} loading={saving} disabled={!data}>
-                      Open the dashboard
+                      Finish onboarding
                     </Button>
                   ) : isFirst ? (
                     <Button variant="primary" onClick={goNext} disabled={!data} loading={saving}>
                       Begin setup
                     </Button>
                   ) : (
-                    <Button variant="primary" onClick={goNext} disabled={!data || !done} loading={saving}>
+                    <Button variant="primary" onClick={goNext} disabled={!data} loading={saving}>
                       Continue
                     </Button>
                   )}

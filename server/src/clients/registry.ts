@@ -15,10 +15,13 @@
  *   - `tested`     exercised end to end by this repository's automated tests
  *   - `documented` configuration taken from the client's own documentation; not run here
  *   - `unverified` declared, but no verified configuration exists yet
+ *   - `contract`   a client the operator registered themselves. The gateway's own
+ *                  endpoints are documented and tested; nothing is claimed about
+ *                  that particular application.
  */
-export type ClientStatus = 'tested' | 'documented' | 'unverified';
+export type ClientStatus = 'tested' | 'documented' | 'unverified' | 'contract';
 
-export type ClientCategory = 'coding-agent' | 'sdk' | 'editor';
+export type ClientCategory = 'coding-agent' | 'sdk' | 'editor' | 'custom';
 
 export interface ClientDefinition {
   id: string;
@@ -173,6 +176,36 @@ export function listClientDefinitions(baseUrl: string): ClientDefinition[] {
       notes: null,
     },
   ];
+}
+
+/**
+ * The connection instructions for a client the operator registered.
+ *
+ * They describe this gateway's own contract — the endpoints it actually serves,
+ * driven by its own tests — rather than a configuration taken from any named
+ * application, so nothing is claimed about the client itself.
+ */
+export function customClientDefinition(
+  baseUrl: string,
+  client: { id: string; name: string; createdAt: number },
+): ClientDefinition {
+  const root = baseUrl.replace(/\/+$/, '');
+  const openaiBase = openaiSurface(root);
+
+  return {
+    id: client.id,
+    name: client.name,
+    category: 'custom',
+    flagship: false,
+    status: 'contract',
+    summary: `An application you registered. It reaches the gateway with its own key, so its traffic, budget and spend are attributed to it.`,
+    connect: `POST ${openaiBase}/chat/completions (OpenAI-compatible) or POST ${root}/v1/messages (Anthropic) with this client's key.`,
+    filename: 'shell',
+    language: 'bash',
+    body: `curl ${openaiBase}/chat/completions \\\n  -H "Authorization: Bearer ndg_your_gateway_key" \\\n  -H "Content-Type: application/json" \\\n  -d '{\n    "model": "fast",\n    "messages": [{"role": "user", "content": "Hello"}],\n    "stream": false\n  }'`,
+    notes:
+      'Replace ndg_your_gateway_key with the key issued to this client, and "fast" with a route alias from Routes or a "provider/model" name from /v1/models. The gateway proxies chat completions and messages only: /v1/responses, embeddings, batch and files are not served. No client-specific configuration is claimed here — these are the gateway\'s own endpoints.',
+  };
 }
 
 export function findClientDefinition(id: string): ClientDefinition | undefined {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Activity, ArrowRight, RefreshCw, Search, Trash2 } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Activity, ArrowRight, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { PageHeader } from '../components/Shell.tsx';
 import {
   Badge,
@@ -30,22 +31,32 @@ export default function Requests() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<GatewayRequest | null>(null);
+  // A client's card links here with ?client=<id>, so its own traffic is one click away.
+  const [params, setParams] = useSearchParams();
+  const clientFilter = params.get('client') ?? '';
   const toast = useToast();
+
+  const clearClient = () => {
+    const next = new URLSearchParams(params);
+    next.delete('client');
+    setParams(next, { replace: true });
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const params = new URLSearchParams({ limit: '100' });
-      if (status !== 'all') params.set('status', status);
-      if (search.trim()) params.set('search', search.trim());
-      const data = await get<{ requests: GatewayRequest[] }>(`/api/requests?${params.toString()}`);
+      const query = new URLSearchParams({ limit: '100' });
+      if (status !== 'all') query.set('status', status);
+      if (search.trim()) query.set('search', search.trim());
+      if (clientFilter) query.set('client', clientFilter);
+      const data = await get<{ requests: GatewayRequest[] }>(`/api/requests?${query.toString()}`);
       setRequests(data.requests);
     } catch (error) {
       toast.push(error instanceof Error ? error.message : 'Could not load requests', 'error');
     } finally {
       setLoading(false);
     }
-  }, [status, search, toast]);
+  }, [status, search, clientFilter, toast]);
 
   useEffect(() => {
     const timer = setTimeout(() => void load(), search ? 250 : 0);
@@ -84,13 +95,25 @@ export default function Requests() {
       />
 
       <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <Tabs tabs={FILTERS} value={status} onChange={setStatus} />
+        <div className="flex flex-wrap items-center gap-2">
+          <Tabs tabs={FILTERS} value={status} onChange={setStatus} />
+          {clientFilter ? (
+            <button
+              onClick={clearClient}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-ember-500/40 bg-ember-500/10 px-2.5 py-1 text-[11.5px] text-ember-400 transition-colors hover:bg-ember-500/15"
+              title="Show requests from every client"
+            >
+              client: {requests[0]?.clientName ?? clientFilter}
+              <X className="h-3 w-3" />
+            </button>
+          ) : null}
+        </div>
         <div className="relative sm:w-72">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-600" />
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Filter by model, provider or endpoint"
+            placeholder="Filter by model, provider, endpoint or client"
             className="pl-9"
           />
         </div>
@@ -115,7 +138,8 @@ export default function Requests() {
                   <th className="px-4 py-2.5 font-medium">Time</th>
                   <th className="px-3 py-2.5 font-medium">Model</th>
                   <th className="px-3 py-2.5 font-medium">Provider</th>
-                  <th className="hidden px-3 py-2.5 font-medium lg:table-cell">Key</th>
+                  <th className="hidden px-3 py-2.5 font-medium lg:table-cell">Client</th>
+                  <th className="hidden px-3 py-2.5 font-medium xl:table-cell">Key</th>
                   <th className="hidden px-3 py-2.5 text-right font-medium md:table-cell">Tokens</th>
                   <th className="px-3 py-2.5 text-right font-medium">Latency</th>
                   <th className="px-3 py-2.5 text-right font-medium">Cost</th>
@@ -135,7 +159,16 @@ export default function Requests() {
                       {request.alias && request.model ? <span className="ml-1.5 text-slate-600">→ {request.model}</span> : null}
                     </td>
                     <td className="px-3 py-2.5 text-slate-400">{request.providerName ?? '—'}</td>
-                    <td className="hidden px-3 py-2.5 text-slate-500 lg:table-cell">{request.keyName ?? 'dashboard'}</td>
+                    <td className="hidden px-3 py-2.5 lg:table-cell">
+                      {request.clientName ? (
+                        <Link to={`/requests?client=${encodeURIComponent(request.clientId ?? '')}`} className="text-slate-300 hover:text-ember-400">
+                          {request.clientName}
+                        </Link>
+                      ) : (
+                        <span className="text-slate-600">{request.clientLabel ?? '—'}</span>
+                      )}
+                    </td>
+                    <td className="hidden px-3 py-2.5 text-slate-500 xl:table-cell">{request.keyName ?? 'dashboard'}</td>
                     <td className="hidden px-3 py-2.5 text-right font-mono text-slate-500 md:table-cell">
                       {formatNumber(request.promptTokens)}/{formatNumber(request.completionTokens)}
                     </td>
@@ -177,6 +210,7 @@ export default function Requests() {
                 { label: 'Model', value: selected.model ?? '—' },
                 { label: 'Provider', value: selected.providerName ?? '—' },
                 { label: 'Strategy', value: selected.strategy ?? '—' },
+                { label: 'Client', value: selected.clientName ?? 'no client bound' },
                 { label: 'Observed client', value: selected.clientLabel ?? '—' },
                 { label: 'Prompt tokens', value: formatNumber(selected.promptTokens) },
                 { label: 'Completion tokens', value: formatNumber(selected.completionTokens) },

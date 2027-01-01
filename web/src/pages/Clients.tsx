@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BadgeCheck, FileQuestion, Info, KeyRound, RefreshCw, ShieldAlert, Star, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { BadgeCheck, FileQuestion, Info, KeyRound, Plus, RefreshCw, ShieldAlert, Star, Trash2 } from 'lucide-react';
 import { PageHeader } from '../components/Shell.tsx';
-import { Badge, Button, Card, CopyButton, EmptyState, Input, Modal, Spinner, Tabs, useToast } from '../components/ui.tsx';
+import { Badge, Button, Card, CopyButton, EmptyState, Field, Input, Modal, Select, Spinner, Tabs, useToast } from '../components/ui.tsx';
 import { del, get, patch, post } from '../lib/api.ts';
 import { formatNumber, formatUsd, relativeTime } from '../lib/format.ts';
 import type { ClientStatus, GatewayClient } from '../lib/types.ts';
@@ -12,16 +13,21 @@ const CATEGORIES = [
   { id: 'editor', label: 'Editors' },
 ] as const;
 
+/** The first entry of the registration picker: anything the presets do not name. */
+const CUSTOM_OPTION = '__custom__';
+
 const STATUS_TONE: Record<ClientStatus, 'success' | 'neutral' | 'warning'> = {
   tested: 'success',
   documented: 'neutral',
   unverified: 'warning',
+  contract: 'neutral',
 };
 
 const STATUS_LABEL: Record<ClientStatus, string> = {
   tested: 'tested end to end',
   documented: 'documented configuration',
   unverified: 'not yet verified',
+  contract: 'gateway contract',
 };
 
 function StatusBadge({ status }: { status: ClientStatus }) {
@@ -58,15 +64,21 @@ function UsageRow({ client }: { client: GatewayClient }) {
           </div>
         ))}
       </div>
-      <p className="mt-2 text-[11.5px] text-slate-600">Last request {relativeTime(client.usage.lastRequestAt)}.</p>
+      <p className="mt-2 text-[11.5px] text-slate-600">
+        Last request {relativeTime(client.usage.lastRequestAt)}.{' '}
+        <Link to={`/requests?client=${encodeURIComponent(client.id)}`} className="text-slate-400 underline decoration-line hover:text-ember-400">
+          View this client's requests
+        </Link>
+      </p>
     </div>
   );
 }
 
 function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onChanged: () => Promise<void>; onKey: (name: string, key: string) => void }) {
   const [budget, setBudget] = useState(client.key?.budgetUsd ? String(client.key.budgetUsd) : '');
-  const [busy, setBusy] = useState<'provision' | 'rotate' | 'revoke' | null>(null);
+  const [busy, setBusy] = useState<'provision' | 'rotate' | 'revoke' | 'remove' | null>(null);
   const toast = useToast();
+  const isCustom = client.category === 'custom';
 
   useEffect(() => {
     setBudget(client.key?.budgetUsd ? String(client.key.budgetUsd) : '');
@@ -76,7 +88,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
     setBusy(rotate ? 'rotate' : 'provision');
     try {
       const parsed = Number(budget);
-      const result = await post<{ key?: string }>(`/api/clients/${client.id}/provision`, {
+      const result = await post<{ key?: string }>(`/api/clients/${encodeURIComponent(client.id)}/provision`, {
         budgetUsd: Number.isFinite(parsed) && parsed > 0 ? parsed : 0,
         rotate,
       });
@@ -91,13 +103,28 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
   };
 
   const revoke = async () => {
+    if (!window.confirm(`Revoke the key held by ${client.name}? Requests with it are rejected immediately.`)) return;
     setBusy('revoke');
     try {
-      await del(`/api/clients/${client.id}`);
+      await del(`/api/clients/${encodeURIComponent(client.id)}`);
       toast.push(`${client.name} key revoked.`, 'success');
       await onChanged();
     } catch (error) {
       toast.push(error instanceof Error ? error.message : 'Could not revoke the key', 'error');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const remove = async () => {
+    if (!window.confirm(`Remove ${client.name}? Its key is revoked and the registration is deleted. Its recorded requests are kept.`)) return;
+    setBusy('remove');
+    try {
+      await del(`/api/clients/${encodeURIComponent(client.id)}/registration`);
+      toast.push(`${client.name} removed.`, 'success');
+      await onChanged();
+    } catch (error) {
+      toast.push(error instanceof Error ? error.message : 'Could not remove the client', 'error');
     } finally {
       setBusy(null);
     }
@@ -124,7 +151,9 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
             <KeyRound className="h-3 w-3 text-slate-600" />
             {client.key.prefix}…
           </span>
-        ) : null}
+        ) : (
+          <Badge tone="neutral">no key</Badge>
+        )}
       </div>
 
       <div className="space-y-4 px-5 py-4">
@@ -167,7 +196,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
         ) : (
           <div className="flex flex-wrap items-end justify-between gap-3">
             <p className="max-w-md text-[12px] leading-relaxed text-slate-500">
-              Provision a key to connect this client. The key belongs to the client, so its traffic and budget are attributed to it
+              Issue a key to connect this client. The key belongs to the client, so its traffic and budget are attributed to it
               automatically.
             </p>
             <div className="flex items-center gap-2">
@@ -180,13 +209,13 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
               />
               <Button size="sm" variant="primary" onClick={() => void provision(false)} loading={busy === 'provision'}>
                 <KeyRound className="h-3.5 w-3.5" />
-                Provision key
+                Issue key
               </Button>
             </div>
           </div>
         )}
 
-        {client.key ? <UsageRow client={client} /> : null}
+        {client.usage && client.usage.requests > 0 ? <UsageRow client={client} /> : null}
 
         {client.body ? (
           <div className="overflow-hidden rounded-xl border border-line">
@@ -206,6 +235,18 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
             <span>{client.notes}</span>
           </div>
         ) : null}
+
+        {isCustom ? (
+          <div className="flex items-center justify-between gap-3 border-t border-line/70 pt-3">
+            <span className="text-[11.5px] text-slate-600">
+              Removing a registration revokes its key and keeps the requests it already recorded.
+            </span>
+            <Button size="sm" variant="ghost" className="text-slate-500 hover:text-rose-400" onClick={() => void remove()} loading={busy === 'remove'}>
+              <Trash2 className="h-3.5 w-3.5" />
+              Remove
+            </Button>
+          </div>
+        ) : null}
       </div>
     </Card>
   );
@@ -219,6 +260,11 @@ export default function Clients() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [revealed, setRevealed] = useState<{ name: string; key: string } | null>(null);
+  const [registerOpen, setRegisterOpen] = useState(false);
+  const [pick, setPick] = useState(CUSTOM_OPTION);
+  const [name, setName] = useState('');
+  const [budget, setBudget] = useState('');
+  const [registering, setRegistering] = useState(false);
   const toast = useToast();
 
   const load = useCallback(async () => {
@@ -252,8 +298,48 @@ export default function Clients() {
     }
   };
 
+  const closeRegister = () => {
+    setRegisterOpen(false);
+    setPick(CUSTOM_OPTION);
+    setName('');
+    setBudget('');
+  };
+
+  /**
+   * Register whatever the operator is connecting and issue its key in one go.
+   * A custom name creates a registration; a preset is provisioned directly.
+   */
+  const register = async () => {
+    setRegistering(true);
+    try {
+      const parsed = Number(budget);
+      const budgetUsd = Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+      let clientId = pick;
+      let clientName = clients.find((client) => client.id === pick)?.name ?? pick;
+      if (pick === CUSTOM_OPTION) {
+        const created = await post<{ client: { id: string; name: string } }>('/api/clients', { name });
+        clientId = created.client.id;
+        clientName = created.client.name;
+      }
+      const issued = await post<{ key?: string }>(`/api/clients/${encodeURIComponent(clientId)}/provision`, { budgetUsd });
+      if (issued.key) {
+        setRevealed({ name: clientName, key: issued.key });
+        closeRegister();
+      } else {
+        toast.push(`${clientName} already holds a key. Rotate it from its card if you need a new one.`, 'info');
+        closeRegister();
+      }
+      await load();
+    } catch (error) {
+      toast.push(error instanceof Error ? error.message : 'Could not register the client', 'error');
+    } finally {
+      setRegistering(false);
+    }
+  };
+
   const flagship = useMemo(() => clients.filter((client) => client.flagship), [clients]);
-  // Flagship clients are shown in their own section, so they are not repeated in the category list.
+  const custom = useMemo(() => clients.filter((client) => client.category === 'custom'), [clients]);
+  // Flagship and custom clients are shown in their own sections, so they are not repeated in the category list.
   const visible = clients.filter((client) => client.category === category && !client.flagship);
 
   return (
@@ -261,12 +347,18 @@ export default function Clients() {
       <PageHeader
         eyebrow="Integrations"
         title="Clients"
-        description="Every client reaches the gateway the same way: a base URL and a gateway key. A client can also own its key, so its traffic, budget and spend are attributed to it instead of guessed from a user agent."
+        description="Any application, agent, script or SDK that can send an authenticated request is a client. The presets below are optional templates; register your own and it is managed the same way."
         actions={
-          <Button size="sm" variant="secondary" onClick={() => void load()} loading={loading}>
-            <RefreshCw className="h-3.5 w-3.5" />
-            Refresh
-          </Button>
+          <>
+            <Button size="sm" variant="primary" onClick={() => setRegisterOpen(true)}>
+              <Plus className="h-3.5 w-3.5" />
+              Register client
+            </Button>
+            <Button size="sm" variant="secondary" onClick={() => void load()} loading={loading}>
+              <RefreshCw className="h-3.5 w-3.5" />
+              Refresh
+            </Button>
+          </>
         }
       />
 
@@ -291,17 +383,23 @@ export default function Clients() {
         </div>
       ) : (
         <>
+          {custom.length ? (
+            <section className="mb-6">
+              <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ember-400">Custom apps</h2>
+              <div className="space-y-3">
+                {custom.map((client) => (
+                  <ClientCard key={client.id} client={client} onChanged={load} onKey={(clientName, key) => setRevealed({ name: clientName, key })} />
+                ))}
+              </div>
+            </section>
+          ) : null}
+
           {flagship.length ? (
             <section className="mb-6">
               <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ember-400">Flagship</h2>
               <div className="space-y-3">
                 {flagship.map((client) => (
-                  <ClientCard
-                    key={client.id}
-                    client={client}
-                    onChanged={load}
-                    onKey={(name, key) => setRevealed({ name, key })}
-                  />
+                  <ClientCard key={client.id} client={client} onChanged={load} onKey={(clientName, key) => setRevealed({ name: clientName, key })} />
                 ))}
               </div>
             </section>
@@ -321,7 +419,7 @@ export default function Clients() {
               </Card>
             ) : (
               visible.map((client) => (
-                <ClientCard key={client.id} client={client} onChanged={load} onKey={(name, key) => setRevealed({ name, key })} />
+                <ClientCard key={client.id} client={client} onChanged={load} onKey={(clientName, key) => setRevealed({ name: clientName, key })} />
               ))
             )}
           </div>
@@ -336,11 +434,65 @@ export default function Clients() {
           <div className="text-[12px] leading-relaxed text-slate-500">
             <strong className="font-medium text-slate-300">Status means what it says.</strong> <em>Tested</em> is exercised by this
             repository's automated tests. <em>Documented</em> is configuration taken from the client's own documentation and has not
-            been run here. <em>Not yet verified</em> means no configuration is claimed at all. Any client holding a key can read what
-            this gateway supports from <code className="font-mono text-slate-400">GET /v1/gateway/capabilities</code>.
+            been run here. <em>Not yet verified</em> means no configuration is claimed at all. A client you registered is shown as a{' '}
+            <em>gateway contract</em>: the endpoints and example are this gateway's own, tested by its own suite, and nothing is claimed
+            about that application. Any client holding a key can read what this gateway supports from{' '}
+            <code className="font-mono text-slate-400">GET /v1/gateway/capabilities</code>.
           </div>
         </div>
       </Card>
+
+      <Modal
+        open={registerOpen}
+        onClose={closeRegister}
+        title="Register a client"
+        description="Any application that can send an authenticated request can connect. Registering it gives it its own key, budget and usage."
+        footer={
+          <>
+            <Button variant="ghost" onClick={closeRegister}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              onClick={() => void register()}
+              loading={registering}
+              disabled={pick === CUSTOM_OPTION && name.trim().length < 2}
+            >
+              <KeyRound className="h-3.5 w-3.5" />
+              Register and issue key
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <Field label="Client" hint="Custom app / Other is for anything the presets do not name.">
+            <Select value={pick} onChange={(event) => setPick(event.target.value)} autoFocus>
+              <option value={CUSTOM_OPTION}>Custom app / Other</option>
+              {clients.map((client) => (
+                <option key={client.id} value={client.id}>
+                  {client.name}
+                  {client.key ? ' — has a key' : ''}
+                </option>
+              ))}
+            </Select>
+          </Field>
+
+          {pick === CUSTOM_OPTION ? (
+            <Field label="Name" hint="Letters, digits, spaces and . _ & + ( ) ' - — for example: My Website.">
+              <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="My Website" autoComplete="off" />
+            </Field>
+          ) : null}
+
+          <Field label="Spend budget (USD)" hint="Leave empty for unlimited. Requests are rejected with 402 once the estimate reaches the budget.">
+            <Input type="number" min="0" step="1" value={budget} onChange={(event) => setBudget(event.target.value)} placeholder="25" />
+          </Field>
+
+          <div className="rounded-lg border border-line bg-panel-2/60 px-3 py-2.5 text-[11.5px] leading-relaxed text-slate-500">
+            The key is generated with 24 random bytes and stored only as a hash. Traffic made with it is attributed to this client
+            because the key is bound to it — never because a request says so.
+          </div>
+        </div>
+      </Modal>
 
       <Modal
         open={revealed !== null}

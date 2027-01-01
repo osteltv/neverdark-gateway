@@ -152,14 +152,17 @@ export function recordRequest(request: FastifyRequest, log: RequestLog): { costU
   }
 
   db.prepare(
-    `INSERT INTO requests (id, ts, key_id, key_name, alias, strategy, provider_id, provider_name, model, endpoint, status, http_status,
+    `INSERT INTO requests (id, ts, key_id, key_name, client_id, alias, strategy, provider_id, provider_name, model, endpoint, status, http_status,
       error, prompt_tokens, completion_tokens, cost_usd, unpriced, latency_ms, ttft_ms, stream, attempts, client)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).run(
     requestId,
     nowMs(),
     log.key?.id ?? null,
     log.key?.name ?? null,
+    // Attribution comes from the authenticated key and nothing else. `client`
+    // below stays the user-agent guess it always was.
+    log.key?.client ?? null,
     log.alias,
     log.strategy,
     log.providerId ?? null,

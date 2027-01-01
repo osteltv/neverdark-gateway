@@ -3,12 +3,29 @@ import { db, id, nowMs } from '../db.ts';
 import { requireAdmin } from './auth.ts';
 import { newGatewayKey } from '../crypto.ts';
 import { readDefaultKeyBudgetUsd } from '../settings.ts';
+import { clientNameIndex, createCustomClient, findCustomClient, findCustomClientByName, isKnownClient, validateClientName } from '../clients/store.ts';
+
+/**
+ * Resolve a client name supplied when creating a key to a registration id,
+ * registering the client when it is new. The key is then bound to a client the
+ * gateway knows, so its traffic has one place to be attributed to.
+ */
+function bindKeyToClient(raw: string): { clientId: string; error: null } | { clientId: null; error: string } {
+  const value = raw.trim().slice(0, 60);
+  if (isKnownClient(value)) return { clientId: value, error: null };
+  const { name, clientId, error } = validateClientName(value);
+  if (error) return { clientId: null, error };
+  const existing = findCustomClient(clientId) ?? findCustomClientByName(name);
+  if (existing) return { clientId: existing.id, error: null };
+  return { clientId: createCustomClient(clientId, name).id, error: null };
+}
 
 interface RequestRow {
   id: string;
   ts: number;
   key_id: string | null;
   key_name: string | null;
+  client_id: string | null;
   alias: string | null;
   strategy: string | null;
   provider_id: string | null;
@@ -29,7 +46,7 @@ interface RequestRow {
   client: string | null;
 }
 
-function publicRequest(row: RequestRow) {
+function publicRequest(row: RequestRow, clientNames: Map<string, string> = clientNameIndex()) {
   let attempts: unknown = [];
   try {
     attempts = row.attempts ? JSON.parse(row.attempts) : [];
@@ -40,6 +57,9 @@ function publicRequest(row: RequestRow) {
     id: row.id,
     ts: row.ts,
     keyName: row.key_name,
+    // The client the authenticated key is bound to — the trustworthy attribution.
+    clientId: row.client_id,
+    clientName: row.client_id ? (clientNames.get(row.client_id) ?? row.client_id) : null,
     alias: row.alias,
     strategy: row.strategy,
     providerName: row.provider_name,
@@ -101,8 +121,16 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
     if (!requireAdmin(request, reply)) return;
     const body = (request.body ?? {}) as { name?: string; budgetUsd?: number; client?: string };
     const name = String(body.name ?? '').trim();
-    const client = typeof body.client === 'string' && body.client.trim() ? body.client.trim().slice(0, 60) : null;
     if (name.length < 2) return reply.code(400).send({ error: { message: 'Give the key a name of at least 2 characters.' } });
+    // A key can be bound to a client, but the binding always resolves to a
+    // registration: a client the gateway does not know yet is registered here, so
+    // there is no unmanaged way to label traffic.
+    let client: string | null = null;
+    if (typeof body.client === 'string' && body.client.trim()) {
+      const bound = bindKeyToClient(body.client);
+      if (bound.error) return reply.code(400).send({ error: { message: bound.error } });
+      client = bound.clientId;
+    }
     // An explicit budget wins; otherwise the operator's default applies (0 = none).
     const budget = typeof body.budgetUsd === 'number' && body.budgetUsd > 0 ? body.budgetUsd : readDefaultKeyBudgetUsd();
     const generated = newGatewayKey();
@@ -143,7 +171,7 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
 
   app.get('/api/requests', async (request, reply) => {
     if (!requireAdmin(request, reply)) return;
-    const query = request.query as { limit?: string; status?: string; search?: string };
+    const query = request.query as { limit?: string; status?: string; search?: string; client?: string };
     const limit = Math.min(Math.max(Number(query.limit ?? 50), 1), 200);
     const clauses: string[] = [];
     const params: unknown[] = [];
@@ -151,16 +179,23 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
       clauses.push('status = ?');
       params.push(query.status);
     }
+    if (query.client) {
+      // Rows recorded before the client was stored on the request are attributed
+      // through the key they were made with.
+      clauses.push('(client_id = ? OR (client_id IS NULL AND key_id IN (SELECT id FROM api_keys WHERE client = ?)))');
+      params.push(query.client, query.client);
+    }
     if (query.search) {
-      clauses.push('(model LIKE ? OR alias LIKE ? OR provider_name LIKE ? OR endpoint LIKE ?)');
+      clauses.push('(model LIKE ? OR alias LIKE ? OR provider_name LIKE ? OR endpoint LIKE ? OR client_id LIKE ?)');
       const like = `%${query.search}%`;
-      params.push(like, like, like, like);
+      params.push(like, like, like, like, like);
     }
     const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
     const rows = db
       .prepare(`SELECT * FROM requests ${where} ORDER BY ts DESC LIMIT ?`)
       .all(...params, limit) as RequestRow[];
-    return reply.send({ requests: rows.map(publicRequest) });
+    const clientNames = clientNameIndex();
+    return reply.send({ requests: rows.map((row) => publicRequest(row, clientNames)) });
   });
 
   app.get('/api/requests/:id', async (request, reply) => {
@@ -181,6 +216,7 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
     if (!requireAdmin(request, reply)) return;
     const range = String((request.query as any)?.range ?? '24h');
     const since = nowMs() - rangeToMs(range);
+    const clientNames = clientNameIndex();
     const rows = db.prepare('SELECT * FROM requests WHERE ts >= ? ORDER BY ts ASC').all(since) as RequestRow[];
 
     const successes = rows.filter((row) => row.status === 'success');
@@ -266,7 +302,7 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
         }))
         .sort((a, b) => b.requests - a.requests),
       models: [...byModel.values()].sort((a, b) => b.requests - a.requests).slice(0, 8),
-      recent: rows.slice(-8).reverse().map(publicRequest),
+      recent: rows.slice(-8).reverse().map((row) => publicRequest(row, clientNames)),
     });
   });
 }

@@ -78,6 +78,9 @@ CREATE TABLE IF NOT EXISTS requests (
   ts INTEGER NOT NULL,
   key_id TEXT,
   key_name TEXT,
+  -- The client the authenticated key is bound to. Attribution comes from the key,
+  -- never from anything the caller can set.
+  client_id TEXT,
   alias TEXT,
   strategy TEXT,
   provider_id TEXT,
@@ -100,6 +103,15 @@ CREATE TABLE IF NOT EXISTS requests (
 );
 CREATE INDEX IF NOT EXISTS idx_requests_ts ON requests(ts DESC);
 CREATE INDEX IF NOT EXISTS idx_requests_model ON requests(model);
+
+-- Clients the operator registered themselves. The built-in presets live in code
+-- (clients/registry.ts) and are optional templates; this table is what makes an
+-- arbitrary application a first-class client with its own key, budget and usage.
+CREATE TABLE IF NOT EXISTS clients (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  created_at INTEGER NOT NULL
+);
 
 CREATE TABLE IF NOT EXISTS mcp_servers (
   id TEXT PRIMARY KEY,
@@ -151,6 +163,12 @@ addColumnIfMissing('requests', 'unpriced', 'INTEGER NOT NULL DEFAULT 0');
 addColumnIfMissing('providers', 'last_test_at', 'INTEGER');
 addColumnIfMissing('providers', 'last_test_ok', 'INTEGER');
 addColumnIfMissing('providers', 'last_test_error', 'TEXT');
+
+// The client each request is attributed to, copied from the authenticated key so
+// a client's usage survives rotating or revoking that key. Rows written before
+// this column existed keep NULL and are attributed through their key instead.
+addColumnIfMissing('requests', 'client_id', 'TEXT');
+db.exec('CREATE INDEX IF NOT EXISTS idx_requests_client ON requests(client_id)');
 
 export function nowMs(): number {
   return Date.now();

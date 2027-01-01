@@ -212,7 +212,9 @@ describe('first-class clients', () => {
     const listed = await call(base, '/api/clients', { jar });
     const jael = listed.json.clients.find((client: { id: string }) => client.id === 'jael');
     expect(jael.key).toBeNull();
-    expect(jael.usage).toBeNull();
+    // Usage belongs to the client, not to the key row: revoking a key stops new
+    // traffic, it does not erase the traffic the client already produced.
+    expect(jael.usage.requests).toBe(1);
 
     const keys = await call(base, '/api/keys', { jar });
     expect(keys.json.keys.map((key: { name: string }) => key.name)).toContain('unrelated');

@@ -85,6 +85,10 @@ export interface GatewayRequest {
   stream: boolean;
   /** A name guessed from the request's user agent. Not the client a key is bound to. */
   clientLabel: string | null;
+  /** The client the authenticated key is bound to; null for an unattached key. */
+  clientId: string | null;
+  /** That client's registered name, when it still has a registration. */
+  clientName: string | null;
   attempts: Attempt[];
 }
 
@@ -149,7 +153,12 @@ export interface Overview {
   recent: GatewayRequest[];
 }
 
-export type ClientStatus = 'tested' | 'documented' | 'unverified';
+/**
+ * `contract` is a client the operator registered themselves: the gateway's own
+ * endpoints are documented and tested, but nothing is claimed about that
+ * particular application.
+ */
+export type ClientStatus = 'tested' | 'documented' | 'unverified' | 'contract';
 
 export interface ClientKey {
   id: string;
@@ -175,7 +184,7 @@ export interface ClientUsage {
 export interface GatewayClient {
   id: string;
   name: string;
-  category: 'coding-agent' | 'sdk' | 'editor';
+  category: 'coding-agent' | 'sdk' | 'editor' | 'custom';
   flagship: boolean;
   status: ClientStatus;
   summary: string;

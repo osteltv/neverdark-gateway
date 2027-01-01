@@ -2,8 +2,9 @@ import { Link } from 'react-router-dom';
 import { CheckCircle2, CircleAlert, KeyRound, Lock, Server, ShieldCheck, Waypoints, Zap } from 'lucide-react';
 import { Badge, cn } from '../ui.tsx';
 import { relativeTime } from '../../lib/format.ts';
-import { evidenceFor, type WizardData } from './shared.tsx';
-import type { WizardStepId } from '../../lib/types.ts';
+import { CHECKLIST_COPY } from '../../lib/checklist.ts';
+import { evidenceFor, WIZARD_STEPS, type WizardData } from './shared.tsx';
+import type { OnboardingStepId, WizardStepId } from '../../lib/types.ts';
 
 const SKIPPED_LABEL: Record<WizardStepId, string> = {
   welcome: 'the welcome screen',
@@ -17,6 +18,10 @@ const SKIPPED_LABEL: Record<WizardStepId, string> = {
 };
 
 export function StepWelcome({ data }: { data: WizardData }) {
+  // The list below is derived from the screens the wizard actually has, so the
+  // copy can never describe a different number of steps than the operator walks
+  // through — and it names them the way the dashboard checklist does.
+  const configSteps = WIZARD_STEPS.filter((step) => step.optional);
   const features = [
     {
       icon: Waypoints,
@@ -53,27 +58,21 @@ export function StepWelcome({ data }: { data: WizardData }) {
       </div>
 
       <div className="mt-5 rounded-xl border border-line bg-panel-2/50 px-4 py-3.5">
-        <div className="text-[12px] font-medium text-slate-300">This setup takes five short steps</div>
+        <div className="text-[12px] font-medium text-slate-300">
+          {configSteps.length} optional configuration steps, on {WIZARD_STEPS.length} screens
+        </div>
         <ol className="mt-2 space-y-1 text-[12px] leading-relaxed text-slate-500">
-          <li>
-            <span className="text-slate-300">1.</span> Connect a provider, or a local OpenAI-compatible server such as Ollama.
-          </li>
-          <li>
-            <span className="text-slate-300">2.</span> Discover the models it actually serves and see what their pricing looks like.
-          </li>
-          <li>
-            <span className="text-slate-300">3.</span> Create a route: one alias your clients can name.
-          </li>
-          <li>
-            <span className="text-slate-300">4.</span> Issue a gateway key to the client you use.
-          </li>
-          <li>
-            <span className="text-slate-300">5.</span> Send a real request through the gateway and see the answer.
-          </li>
+          {configSteps.map((step, position) => (
+            <li key={step.id}>
+              <span className="text-slate-300">{position + 1}.</span> {CHECKLIST_COPY[step.id as OnboardingStepId].title} —{' '}
+              {CHECKLIST_COPY[step.id as OnboardingStepId].description}
+            </li>
+          ))}
         </ol>
         <p className="mt-2.5 text-[11.5px] leading-relaxed text-slate-600">
-          Any step can be left for later. Nothing is marked done here unless this gateway holds the configuration behind it
-          {data.onboarding.username ? `, and the account you signed in with — ${data.onboarding.username} — is the administrator this setup runs as` : ''}.
+          Every one of them can be skipped and configured later from the dashboard. Nothing is marked done here unless this gateway holds the
+          configuration behind it, and the dashboard checklist tracks these same {configSteps.length} items plus the administrator account
+          {data.onboarding.username ? ` — ${data.onboarding.username}, the account this setup runs as` : ''}.
         </p>
       </div>
     </div>
@@ -215,12 +214,11 @@ export function StepComplete({ data }: { data: WizardData }) {
       </div>
 
       {data.onboarding.wizard.skipped.length > 0 ? (
-        <div className="mt-4 rounded-xl border border-amber-400/25 bg-amber-400/[0.07] px-4 py-3">
-          <div className="text-[12px] font-medium text-amber-400">Left for later</div>
-          <p className="mt-1 text-[11.5px] leading-relaxed text-slate-400">
-            You skipped{' '}
-            {data.onboarding.wizard.skipped.map((id) => SKIPPED_LABEL[id]).join(', ')}
-            . Skipped steps are not counted as done — the dashboard checklist keeps showing them until the configuration exists.
+        <div className="mt-4 rounded-xl border border-line bg-panel-2/50 px-4 py-3">
+          <div className="text-[12px] font-medium text-slate-300">Left for later</div>
+          <p className="mt-1 text-[11.5px] leading-relaxed text-slate-500">
+            You deferred {data.onboarding.wizard.skipped.map((id) => SKIPPED_LABEL[id]).join(', ')}. Nothing was configured for you, and the
+            dashboard checklist keeps tracking these until you set them up.
           </p>
         </div>
       ) : null}
@@ -233,16 +231,7 @@ export function StepComplete({ data }: { data: WizardData }) {
               <li key={step.id} className="flex items-start gap-1.5">
                 <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-slate-600" />
                 <span>
-                  <span className="text-slate-300">
-                    {{
-                      administrator: 'Administrator account',
-                      provider: 'A provider',
-                      models: 'Model discovery',
-                      route: 'A route',
-                      client: 'A client key',
-                      request: 'The first request',
-                    }[step.id] ?? step.id}
-                  </span>
+                  <span className="text-slate-300">{CHECKLIST_COPY[step.id as OnboardingStepId].title}</span>
                   {step.note ? ` — ${step.note}` : ''}
                 </span>
               </li>
@@ -252,7 +241,7 @@ export function StepComplete({ data }: { data: WizardData }) {
       ) : null}
 
       <p className="mt-4 text-[11.5px] leading-relaxed text-slate-600">
-        The dashboard keeps the six-step checklist as ongoing setup progress, and each screen — <Link to="/providers" className="text-slate-400 underline decoration-line hover:text-ember-400">Providers</Link>,{' '}
+        The dashboard keeps this checklist as ongoing setup progress, and each screen — <Link to="/providers" className="text-slate-400 underline decoration-line hover:text-ember-400">Providers</Link>,{' '}
         <Link to="/routes" className="text-slate-400 underline decoration-line hover:text-ember-400">Routes</Link>,{' '}
         <Link to="/clients" className="text-slate-400 underline decoration-line hover:text-ember-400">Clients</Link>,{' '}
         <Link to="/playground" className="text-slate-400 underline decoration-line hover:text-ember-400">Playground</Link> — remains available.

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { KeyRound, ShieldAlert } from 'lucide-react';
-import { Badge, Button, CopyButton, Field, Select, useToast } from '../ui.tsx';
+import { Badge, Button, CopyButton, Field, Input, Select, useToast } from '../ui.tsx';
 import { post } from '../../lib/api.ts';
 import type { StepProps } from './shared.tsx';
 
@@ -9,7 +9,11 @@ const STATUS_LABEL = {
   tested: 'tested end to end',
   documented: 'documented configuration',
   unverified: 'not yet verified',
+  contract: 'gateway contract',
 } as const;
+
+/** The first entry of the picker: an application the presets do not name. */
+const CUSTOM_OPTION = '__custom__';
 
 /**
  * Step 6 — the AI client and its gateway key.
@@ -17,23 +21,37 @@ const STATUS_LABEL = {
  * The key is created by the same endpoint the Clients screen uses and belongs to
  * the client, so the traffic it carries is attributed to that client. Only the
  * hash is stored: the value is shown once here and cannot be recovered later.
+ *
+ * Registering a client the presets do not name is the first option, because any
+ * application that can send an authenticated request is a client — the presets
+ * are only templates.
  */
 export function StepClient({ data, refresh }: StepProps) {
   const clients = data.clients;
   const provisioned = clients.filter((client) => client.key);
   const [pick, setPick] = useState('');
+  const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [revealed, setRevealed] = useState<{ name: string; key: string } | null>(null);
   const toast = useToast();
 
-  const selected = clients.find((client) => client.id === pick) ?? null;
+  const isCustom = pick === CUSTOM_OPTION;
+  const selected = isCustom ? null : (clients.find((client) => client.id === pick) ?? null);
+  const customRegistered = clients.find((client) => client.category === 'custom') ?? null;
 
   const provision = async () => {
-    if (!selected) return;
+    if (!pick) return;
     setBusy(true);
     try {
-      const result = await post<{ key?: string }>(`/api/clients/${selected.id}/provision`, {});
-      if (result.key) setRevealed({ name: selected.name, key: result.key });
+      let clientId = pick;
+      let clientName = selected?.name ?? pick;
+      if (isCustom) {
+        const created = await post<{ client: { id: string; name: string } }>('/api/clients', { name });
+        clientId = created.client.id;
+        clientName = created.client.name;
+      }
+      const result = await post<{ key?: string }>(`/api/clients/${encodeURIComponent(clientId)}/provision`, {});
+      if (result.key) setRevealed({ name: clientName, key: result.key });
       await refresh();
     } catch (error) {
       toast.push(error instanceof Error ? error.message : 'Could not issue a key', 'error');
@@ -84,9 +102,10 @@ export function StepClient({ data, refresh }: StepProps) {
         </p>
 
         <div className="mt-3">
-          <Field label="Client">
+          <Field label="Client" hint="Anything the presets do not name is a custom app. You can add more clients later.">
             <Select value={pick} onChange={(event) => setPick(event.target.value)}>
               <option value="">Choose a client…</option>
+              <option value={CUSTOM_OPTION}>Custom app / Other</option>
               {clients.map((client) => (
                 <option key={client.id} value={client.id}>
                   {client.name}
@@ -96,6 +115,14 @@ export function StepClient({ data, refresh }: StepProps) {
             </Select>
           </Field>
         </div>
+
+        {isCustom ? (
+          <div className="mt-3">
+            <Field label="Name" hint="Letters, digits, spaces and . _ & + ( ) ' - — for example: My Website.">
+              <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="My Website" autoComplete="off" />
+            </Field>
+          </div>
+        ) : null}
 
         {selected ? (
           <div className="mt-3 rounded-xl border border-line bg-panel-2/50 px-3.5 py-3">
@@ -135,10 +162,24 @@ export function StepClient({ data, refresh }: StepProps) {
           </div>
         ) : null}
 
+        {isCustom ? (
+          <p className="mt-3 text-[11.5px] leading-relaxed text-slate-500">
+            A custom app gets the gateway's own connection instructions once it is registered: the base URL, the endpoint it calls, the
+            auth header and a working example you can copy.
+            {customRegistered ? ` ${customRegistered.name} is already registered and appears in the list above.` : ''}
+          </p>
+        ) : null}
+
         <div className="mt-3.5 flex items-center gap-2">
-          <Button variant="primary" size="sm" onClick={() => void provision()} loading={busy} disabled={!selected}>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => void provision()}
+            loading={busy}
+            disabled={!pick || (isCustom && name.trim().length < 2)}
+          >
             <KeyRound className="h-3.5 w-3.5" />
-            {selected?.key ? 'Rotate key' : 'Issue key'}
+            {isCustom ? 'Register and issue key' : selected?.key ? 'Rotate key' : 'Issue key'}
           </Button>
           {selected?.key ? (
             <span className="text-[11.5px] text-amber-400">This client already has a key — issuing again replaces it.</span>
