@@ -1564,3 +1564,6 @@ PowerShell compares the selected profile before requesting a client key. Mismatc
 
 ### 13.29 Dashboard and request states
 Translated metrics, request filters and sidebar controls. Unknown circuit state and success rates remain unavailable. Sidebar keyboard controls follow direction. Web typecheck, build and four Edge groups passed including Arabic and English resizing.
+
+### 13.30 Offline Windows password recovery
+The bundled recover.mjs requires an interactive local terminal, an existing Windows account database and a confirmed password. The recovery path leaves master keys, identity and application data untouched. A disposable Windows database and terminal exercised the bundle. A rollback test, both typechecks and web build passed.

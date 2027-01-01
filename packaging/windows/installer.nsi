@@ -181,6 +181,7 @@ Section "Neverdark Gateway" SEC_APP
   IfFileExists "$R1\resources\app.asar" 0 StageFailed
   IfFileExists "$R1\resources\payload\node.exe" 0 StageFailed
   IfFileExists "$R1\resources\payload\app\server\index.mjs" 0 StageFailed
+  IfFileExists "$R1\resources\payload\app\server\recover.mjs" 0 StageFailed
   IfFileExists "$R1\resources\payload\app\web\dist\index.html" 0 StageFailed
   IfFileExists "$R1\resources\payload\update-public-key.txt" 0 StageFailed
   SetOutPath "$R0"

@@ -14,7 +14,7 @@ if ((Test-Path $target) -or (Test-Path 'HKCU:\Software\Neverdark Gateway')) { th
 $icon = (Resolve-Path desktop/build-resources/icon.ico).Path
 $script = (Resolve-Path packaging/windows/installer.nsi).Path
 $files = @('Neverdark Gateway.exe','resources\app.asar','resources\payload\node.exe',
-  'resources\payload\app\server\index.mjs','resources\payload\app\web\dist\index.html',
+  'resources\payload\app\server\index.mjs','resources\payload\app\server\recover.mjs','resources\payload\app\web\dist\index.html',
   'resources\payload\update-public-key.txt')
 New-Item -ItemType Directory -Force -Path $data | Out-Null
 $marker = Join-Path $data 'acceptance-marker.txt'

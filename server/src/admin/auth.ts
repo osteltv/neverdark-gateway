@@ -1,3 +1,4 @@
+import { MIN_PASSWORD_LENGTH, rotatePassword } from '../password.ts';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { db, id, nowMs } from '../db.ts';
 import { constantTimeEquals, hashPassword, randomToken, sha256, verifyPassword } from '../crypto.ts';
@@ -41,7 +42,7 @@ function parseCookies(request: FastifyRequest): Record<string, string> {
 }
 
 export const MIN_USERNAME_LENGTH = 3;
-export const MIN_PASSWORD_LENGTH = 10;
+export { MIN_PASSWORD_LENGTH } from '../password.ts';
 
 /** Shared credential policy for the setup endpoint and the operator CLI. */
 export function validateCredentials(username: string, password: string): string | null {
@@ -220,8 +221,7 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
     if ((body.newPassword ?? '').length < MIN_PASSWORD_LENGTH) {
       return reply.code(400).send({ error: { message: `New password must be at least ${MIN_PASSWORD_LENGTH} characters.` } });
     }
-    db.prepare('UPDATE admins SET password_hash = ? WHERE id = ?').run(hashPassword(body.newPassword!), admin.id);
-    db.prepare('DELETE FROM sessions').run();
+    rotatePassword(db, admin.id, admin.password_hash, body.newPassword!);
     return reply.send({ ok: true });
   });
 }

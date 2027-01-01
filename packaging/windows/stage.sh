@@ -30,6 +30,12 @@ npx esbuild server/src/index.ts \
   --banner:js="import { createRequire as __createRequire } from \"node:module\"; const require = __createRequire(import.meta.url);" \
   --outfile="$BUILD_DIR/server/index.mjs" --log-level=warning
 
+npx esbuild server/src/scripts/desktopRecovery.ts \
+  --bundle --platform=node --target=node22 --format=esm \
+  --external:better-sqlite3 \
+  --banner:js="import { createRequire as __createRequire } from \"node:module\"; const require = __createRequire(import.meta.url);" \
+  --outfile="$BUILD_DIR/server/recover.mjs" --log-level=warning
+
 echo "==> Staging the Windows payload in $STAGE"
 rm -rf "$STAGE"
 mkdir -p "$STAGE/app/server" "$STAGE/app/node_modules"
@@ -38,6 +44,7 @@ curl -fsSL --retry 2 -o "$STAGE/node.exe" "https://nodejs.org/dist/v${NODE_VERSI
 curl -fsSL --retry 2 -o "$BUILD_DIR/bsq.tar.gz" \
   "https://github.com/WiseLibs/better-sqlite3/releases/download/v${BSQ_VERSION}/better-sqlite3-v${BSQ_VERSION}-node-v${NODE_ABI}-win32-x64.tar.gz"
 
+cp "$BUILD_DIR/server/recover.mjs" "$STAGE/app/server/recover.mjs"
 cp "$BUILD_DIR/server/index.mjs" "$STAGE/app/server/index.mjs"
 # The bundled server reads its version from this manifest, exactly as it reads the
 # repository root's in development, so the number is never repeated in code.

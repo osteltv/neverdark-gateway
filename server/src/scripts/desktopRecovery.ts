@@ -1,0 +1,30 @@
+// Standalone local operator command. Do not import env.ts or db.ts here:
+// recovery must never create a database, run migrations or generate a key.
+import Database from 'better-sqlite3';
+import { isAbsolute, join } from 'node:path';
+import { readHidden } from './hidden.ts';
+import { MIN_PASSWORD_LENGTH, rotatePassword } from '../password.ts';
+
+async function recover() {
+  const root=process.env.APPDATA;
+  if (process.env.NDG_DB_PATH || process.env.NDG_DATA_DIR) throw new Error();
+  if (process.platform!=='win32' || !root || !isAbsolute(root) || !process.stdin.isTTY ||
+      !process.stdout.isTTY || process.argv.length!==2) throw new Error();
+  const db=new Database(join(root,'Neverdark Gateway','data','neverdark.db'),{fileMustExist:true});
+  try {
+    const accounts=db.prepare('SELECT id, username, password_hash FROM admins LIMIT 2').all() as
+      {id:string; username:string; password_hash:string}[];
+    if (accounts.length!==1) throw new Error();
+    const admin=accounts[0];
+    console.log('Neverdark Gateway — '+JSON.stringify(admin.username));
+    console.log('Changing the password signs out all sessions. Ctrl+C cancels.');
+    const password=await readHidden('New password ('+MIN_PASSWORD_LENGTH+' characters minimum): ');
+    if (password.length<MIN_PASSWORD_LENGTH || password!==await readHidden('Confirm password: ')) throw new Error();
+    rotatePassword(db,admin.id,admin.password_hash,password);
+    console.log('Password changed. Sign in again.');
+  } finally { db.close(); }
+}
+recover().catch(()=>{
+  console.error('Recovery failed or cancelled. Close Neverdark Gateway, check the account and both passwords, then retry from a local terminal.');
+  process.exitCode=1;
+});

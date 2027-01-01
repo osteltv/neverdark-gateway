@@ -151,7 +151,8 @@
       "Loading": "Loading",
       "Errors": "Errors",
       "Filter": "Filter",
-      "Resize sidebar": "Resize sidebar"
+      "Resize sidebar": "Resize sidebar",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Close the app and open PowerShell in its installation folder. Resetting signs out everyone."
     },
     "requests": {
       "one": "{count} request",
@@ -310,7 +311,8 @@
       "Loading": "Ń gbé wọlé",
       "Errors": "Àṣìṣe",
       "Filter": "Ṣàyẹ̀wò pẹ̀lú àsẹ́",
-      "Resize sidebar": "Yí ìwọ̀n ọ̀pá ẹ̀gbẹ́ padà"
+      "Resize sidebar": "Yí ìwọ̀n ọ̀pá ẹ̀gbẹ́ padà",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Ti ohun èlò náà, kí o sì ṣí PowerShell nínú fódà tí a fi sí. Títún ọ̀rọ̀ aṣínà ṣe yóò mú gbogbo ènìyàn jáde."
     },
     "requests": {
       "one": "Ìbéèrè {count}",
@@ -469,7 +471,8 @@
       "Loading": "Загрузка",
       "Errors": "Ошибки",
       "Filter": "Фильтр",
-      "Resize sidebar": "Изменить ширину боковой панели"
+      "Resize sidebar": "Изменить ширину боковой панели",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Закройте приложение и откройте PowerShell в папке установки. Сброс завершит все сеансы."
     },
     "requests": {
       "one": "{count} запрос",
@@ -630,7 +633,8 @@
       "Loading": "Chargement",
       "Errors": "Erreurs",
       "Filter": "Filtrer",
-      "Resize sidebar": "Redimensionner la barre latérale"
+      "Resize sidebar": "Redimensionner la barre latérale",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Fermez l’application et ouvrez PowerShell dans son dossier d’installation. La réinitialisation ferme toutes les sessions."
     },
     "requests": {
       "one": "{count} requête",
@@ -789,7 +793,8 @@
       "Loading": "Cargando",
       "Errors": "Errores",
       "Filter": "Filtrar",
-      "Resize sidebar": "Ajustar barra lateral"
+      "Resize sidebar": "Ajustar barra lateral",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Cierra la aplicación y abre PowerShell en la carpeta de instalación. Al restablecer se cierran todas las sesiones."
     },
     "requests": {
       "one": "{count} solicitud",
@@ -948,7 +953,8 @@
       "Loading": "Carregando",
       "Errors": "Erros",
       "Filter": "Filtrar",
-      "Resize sidebar": "Redimensionar barra lateral"
+      "Resize sidebar": "Redimensionar barra lateral",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Feche o aplicativo e abra o PowerShell na pasta de instalação. A redefinição encerra todas as sessões."
     },
     "requests": {
       "one": "{count} pedido",
@@ -1107,7 +1113,8 @@
       "Loading": "Wird geladen",
       "Errors": "Fehler",
       "Filter": "Filtern",
-      "Resize sidebar": "Seitenleiste anpassen"
+      "Resize sidebar": "Seitenleiste anpassen",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Schließen Sie die App und öffnen Sie PowerShell im Installationsordner. Das Zurücksetzen beendet alle Sitzungen."
     },
     "requests": {
       "one": "{count} Anfrage",
@@ -1266,7 +1273,8 @@
       "Loading": "Caricamento",
       "Errors": "Errori",
       "Filter": "Filtra",
-      "Resize sidebar": "Ridimensiona barra laterale"
+      "Resize sidebar": "Ridimensiona barra laterale",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Chiudi l’app e apri PowerShell nella cartella di installazione. La reimpostazione chiude tutte le sessioni."
     },
     "requests": {
       "one": "{count} richiesta",
@@ -1425,7 +1433,8 @@
       "Loading": "Laden",
       "Errors": "Fouten",
       "Filter": "Filteren",
-      "Resize sidebar": "Zijbalk aanpassen"
+      "Resize sidebar": "Zijbalk aanpassen",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Sluit de app en open PowerShell in de installatiemap. Opnieuw instellen beëindigt alle sessies."
     },
     "requests": {
       "one": "{count} verzoek",
@@ -1584,7 +1593,8 @@
       "Loading": "Ładowanie",
       "Errors": "Błędy",
       "Filter": "Filtruj",
-      "Resize sidebar": "Zmień szerokość panelu"
+      "Resize sidebar": "Zmień szerokość panelu",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Zamknij aplikację i otwórz PowerShell w folderze instalacji. Zresetowanie zakończy wszystkie sesje."
     },
     "requests": {
       "one": "{count} żądanie",
@@ -1745,7 +1755,8 @@
       "Loading": "Завантаження",
       "Errors": "Помилки",
       "Filter": "Фільтрувати",
-      "Resize sidebar": "Змінити розмір бічної панелі"
+      "Resize sidebar": "Змінити розмір бічної панелі",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Закрийте застосунок і відкрийте PowerShell у папці встановлення. Скидання завершить усі сеанси."
     },
     "requests": {
       "one": "{count} запит",
@@ -1906,7 +1917,8 @@
       "Loading": "Yükleniyor",
       "Errors": "Hatalar",
       "Filter": "Filtrele",
-      "Resize sidebar": "Kenar çubuğunu boyutlandır"
+      "Resize sidebar": "Kenar çubuğunu boyutlandır",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Uygulamayı kapatıp kurulum klasöründe PowerShell’i açın. Sıfırlama tüm oturumları kapatır."
     },
     "requests": {
       "one": "{count} istek",
@@ -2065,7 +2077,8 @@
       "Loading": "جارٍ التحميل",
       "Errors": "الأخطاء",
       "Filter": "تصفية",
-      "Resize sidebar": "تغيير حجم الشريط الجانبي"
+      "Resize sidebar": "تغيير حجم الشريط الجانبي",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "أغلق التطبيق وافتح PowerShell في مجلد التثبيت. إعادة التعيين تنهي جميع الجلسات."
     },
     "requests": {
       "one": "طلب واحد",
@@ -2228,7 +2241,8 @@
       "Loading": "בטעינה",
       "Errors": "שגיאות",
       "Filter": "סינון",
-      "Resize sidebar": "שינוי גודל סרגל הצד"
+      "Resize sidebar": "שינוי גודל סרגל הצד",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "יש לסגור את היישום ולפתוח את PowerShell בתיקיית ההתקנה. איפוס מנתק את כולם."
     },
     "requests": {
       "one": "בקשה אחת",
@@ -2388,7 +2402,8 @@
       "Loading": "लोड हो रहा है",
       "Errors": "त्रुटियाँ",
       "Filter": "फ़िल्टर करें",
-      "Resize sidebar": "साइडबार का आकार बदलें"
+      "Resize sidebar": "साइडबार का आकार बदलें",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "ऐप बंद करें और इंस्टॉलेशन फ़ोल्डर में PowerShell खोलें। रीसेट से सभी सत्र बंद हो जाएँगे।"
     },
     "requests": {
       "one": "{count} अनुरोध",
@@ -2547,7 +2562,8 @@
       "Loading": "লোড হচ্ছে",
       "Errors": "ত্রুটি",
       "Filter": "ফিল্টার",
-      "Resize sidebar": "সাইডবারের আকার বদলান"
+      "Resize sidebar": "সাইডবারের আকার বদলান",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "অ্যাপ বন্ধ করে ইনস্টলেশন ফোল্ডারে PowerShell খুলুন। রিসেট করলে সব সেশন বন্ধ হবে।"
     },
     "requests": {
       "one": "{count}টি অনুরোধ",
@@ -2706,7 +2722,8 @@
       "Loading": "لوڈ ہو رہا ہے",
       "Errors": "غلطیاں",
       "Filter": "فلٹر کریں",
-      "Resize sidebar": "سائیڈ بار کا سائز بدلیں"
+      "Resize sidebar": "سائیڈ بار کا سائز بدلیں",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "ایپ بند کریں اور تنصیب کے فولڈر میں PowerShell کھولیں۔ ری سیٹ سے تمام سیشن ختم ہو جائیں گے۔"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -2865,7 +2882,8 @@
       "Loading": "正在加载",
       "Errors": "错误",
       "Filter": "筛选",
-      "Resize sidebar": "调整侧边栏大小"
+      "Resize sidebar": "调整侧边栏大小",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "关闭应用并在安装文件夹中打开 PowerShell。重置会结束所有会话。"
     },
     "requests": {
       "one": "{count} 个请求",
@@ -3024,7 +3042,8 @@
       "Loading": "載入中",
       "Errors": "錯誤",
       "Filter": "篩選",
-      "Resize sidebar": "調整側邊欄大小"
+      "Resize sidebar": "調整側邊欄大小",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "關閉應用程式並在安裝資料夾中開啟 PowerShell。重設會結束所有工作階段。"
     },
     "requests": {
       "one": "{count} 個請求",
@@ -3183,7 +3202,8 @@
       "Loading": "読み込み中",
       "Errors": "エラー",
       "Filter": "絞り込み",
-      "Resize sidebar": "サイドバーの幅を変更"
+      "Resize sidebar": "サイドバーの幅を変更",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "アプリを閉じてインストール先のフォルダーで PowerShell を開いてください。リセットですべてのセッションが終了します。"
     },
     "requests": {
       "one": "リクエスト {count} 件",
@@ -3342,7 +3362,8 @@
       "Loading": "로딩 중",
       "Errors": "오류",
       "Filter": "필터",
-      "Resize sidebar": "사이드바 크기 조절"
+      "Resize sidebar": "사이드바 크기 조절",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "앱을 닫고 설치 폴더에서 PowerShell을 여세요. 재설정하면 모든 세션이 종료됩니다."
     },
     "requests": {
       "one": "요청 {count}건",
@@ -3501,7 +3522,8 @@
       "Loading": "Memuat",
       "Errors": "Kesalahan",
       "Filter": "Filter",
-      "Resize sidebar": "Ubah ukuran bilah sisi"
+      "Resize sidebar": "Ubah ukuran bilah sisi",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Tutup aplikasi dan buka PowerShell di folder instalasi. Pengaturan ulang mengakhiri semua sesi."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -3660,7 +3682,8 @@
       "Loading": "Memuatkan",
       "Errors": "Ralat",
       "Filter": "Tapis",
-      "Resize sidebar": "Ubah saiz bar sisi"
+      "Resize sidebar": "Ubah saiz bar sisi",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Tutup aplikasi dan buka PowerShell dalam folder pemasangan. Tetapan semula menamatkan semua sesi."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -3819,7 +3842,8 @@
       "Loading": "Inapakia",
       "Errors": "Hitilafu",
       "Filter": "Chuja",
-      "Resize sidebar": "Badilisha ukubwa wa upau wa pembeni"
+      "Resize sidebar": "Badilisha ukubwa wa upau wa pembeni",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Funga programu na ufungue PowerShell katika folda ya usakinishaji. Kuweka upya hukatisha vipindi vyote."
     },
     "requests": {
       "one": "Ombi {count}",
@@ -3978,7 +4002,8 @@
       "Loading": "Đang tải",
       "Errors": "Lỗi",
       "Filter": "Lọc",
-      "Resize sidebar": "Đổi kích thước thanh bên"
+      "Resize sidebar": "Đổi kích thước thanh bên",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Đóng ứng dụng và mở PowerShell trong thư mục cài đặt. Đặt lại sẽ kết thúc mọi phiên."
     },
     "requests": {
       "one": "{count} yêu cầu",
@@ -4137,7 +4162,8 @@
       "Loading": "Na-ebugo",
       "Errors": "Njehie",
       "Filter": "Nzacha",
-      "Resize sidebar": "Gbanwee nha ogwe akụkụ"
+      "Resize sidebar": "Gbanwee nha ogwe akụkụ",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Mechie ngwa ma mepee PowerShell na folda nrụnye. Ntọgharị ga-eme ka mmadụ niile pụọ."
     },
     "requests": {
       "one": "Arịrịọ {count}",
@@ -4296,7 +4322,8 @@
       "Loading": "Ana lodawa",
       "Errors": "Kurakurai",
       "Filter": "Tace",
-      "Resize sidebar": "Sauya girman sandar gefe"
+      "Resize sidebar": "Sauya girman sandar gefe",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Rufe manhajar ka buɗe PowerShell a babban fayil na shigarwa. Sake saiti zai fitar da kowa."
     },
     "requests": {
       "one": "Buƙata {count}",
@@ -4455,7 +4482,8 @@
       "Loading": "Iyalayisha",
       "Errors": "Amaphutha",
       "Filter": "Hlunga",
-      "Resize sidebar": "Shintsha usayizi webha eseceleni"
+      "Resize sidebar": "Shintsha usayizi webha eseceleni",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Vala uhlelo lokusebenza bese uvula i-PowerShell kufolda yokufaka. Ukusetha kabusha kukhipha wonke umuntu."
     },
     "requests": {
       "one": "Isicelo esisodwa",
@@ -4614,7 +4642,8 @@
       "Loading": "Iyalayisha",
       "Errors": "Iimpazamo",
       "Filter": "Hluza",
-      "Resize sidebar": "Tshintsha ubungakanani bebar esecaleni"
+      "Resize sidebar": "Tshintsha ubungakanani bebar esecaleni",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Vala i-app uze uvule i-PowerShell kwifolda yofakelo. Ukuseta kwakhona kukhupha wonke umntu."
     },
     "requests": {
       "one": "Isicelo esinye",
@@ -4773,7 +4802,8 @@
       "Loading": "Laai tans",
       "Errors": "Foute",
       "Filter": "Filtreer",
-      "Resize sidebar": "Verander kantbalkgrootte"
+      "Resize sidebar": "Verander kantbalkgrootte",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Sluit die toepassing en open PowerShell in die installasievouer. Terugstelling beëindig alle sessies."
     },
     "requests": {
       "one": "{count} versoek",
@@ -4932,7 +4962,8 @@
       "Loading": "በመጫን ላይ",
       "Errors": "ስህተቶች",
       "Filter": "አጣራ",
-      "Resize sidebar": "የጎን አሞሌ መጠን ቀይር"
+      "Resize sidebar": "የጎን አሞሌ መጠን ቀይር",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "መተግበሪያውን ዝጉና በተጫነበት አቃፊ ውስጥ PowerShell ይክፈቱ። ዳግም ማስጀመር ሁሉንም ያስወጣል።"
     },
     "requests": {
       "one": "{count} ጥያቄ",
@@ -5091,7 +5122,8 @@
       "Loading": "در حال بارگیری",
       "Errors": "خطاها",
       "Filter": "فیلتر",
-      "Resize sidebar": "تغییر اندازه نوار کناری"
+      "Resize sidebar": "تغییر اندازه نوار کناری",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "برنامه را ببندید و PowerShell را در پوشه نصب باز کنید. بازنشانی همه نشست‌ها را پایان می‌دهد."
     },
     "requests": {
       "one": "{count} درخواست",
@@ -5250,7 +5282,8 @@
       "Loading": "กำลังโหลด",
       "Errors": "ข้อผิดพลาด",
       "Filter": "กรอง",
-      "Resize sidebar": "ปรับขนาดแถบด้านข้าง"
+      "Resize sidebar": "ปรับขนาดแถบด้านข้าง",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "ปิดแอปแล้วเปิด PowerShell ในโฟลเดอร์ที่ติดตั้ง การรีเซ็ตจะออกจากระบบทุกเซสชัน"
     },
     "requests": {
       "one": "{count} คำขอ",
@@ -5409,7 +5442,8 @@
       "Loading": "Φόρτωση",
       "Errors": "Σφάλματα",
       "Filter": "Φίλτρο",
-      "Resize sidebar": "Αλλαγή μεγέθους πλευρικής στήλης"
+      "Resize sidebar": "Αλλαγή μεγέθους πλευρικής στήλης",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Κλείστε την εφαρμογή και ανοίξτε το PowerShell στον φάκελο εγκατάστασης. Η επαναφορά τερματίζει όλες τις συνεδρίες."
     },
     "requests": {
       "one": "{count} αίτημα",
@@ -5568,7 +5602,8 @@
       "Loading": "Se încarcă",
       "Errors": "Erori",
       "Filter": "Filtrează",
-      "Resize sidebar": "Redimensionează bara laterală"
+      "Resize sidebar": "Redimensionează bara laterală",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Închideți aplicația și deschideți PowerShell în folderul de instalare. Resetarea încheie toate sesiunile."
     },
     "requests": {
       "one": "{count} cerere",
@@ -5728,7 +5763,8 @@
       "Loading": "Načítání",
       "Errors": "Chyby",
       "Filter": "Filtrovat",
-      "Resize sidebar": "Změnit velikost postranního panelu"
+      "Resize sidebar": "Změnit velikost postranního panelu",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Zavřete aplikaci a otevřete PowerShell v instalační složce. Obnovení ukončí všechny relace."
     },
     "requests": {
       "one": "{count} požadavek",
@@ -5888,7 +5924,8 @@
       "Loading": "Läser in",
       "Errors": "Fel",
       "Filter": "Filtrera",
-      "Resize sidebar": "Ändra sidofältets storlek"
+      "Resize sidebar": "Ändra sidofältets storlek",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Stäng appen och öppna PowerShell i installationsmappen. Återställning avslutar alla sessioner."
     },
     "requests": {
       "one": "{count} förfrågan",
@@ -6047,7 +6084,8 @@
       "Loading": "Indlæser",
       "Errors": "Fejl",
       "Filter": "Filtrer",
-      "Resize sidebar": "Skift størrelse på sidepanelet"
+      "Resize sidebar": "Skift størrelse på sidepanelet",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Luk appen, og åbn PowerShell i installationsmappen. Nulstilling afslutter alle sessioner."
     },
     "requests": {
       "one": "{count} anmodning",
@@ -6206,7 +6244,8 @@
       "Loading": "Ladataan",
       "Errors": "Virheet",
       "Filter": "Suodata",
-      "Resize sidebar": "Muuta sivupalkin kokoa"
+      "Resize sidebar": "Muuta sivupalkin kokoa",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Sulje sovellus ja avaa PowerShell asennuskansiossa. Nollaus päättää kaikki istunnot."
     },
     "requests": {
       "one": "{count} pyyntö",
@@ -6365,7 +6404,8 @@
       "Loading": "Laster",
       "Errors": "Feil",
       "Filter": "Filtrer",
-      "Resize sidebar": "Endre størrelsen på sidepanelet"
+      "Resize sidebar": "Endre størrelsen på sidepanelet",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Lukk appen og åpne PowerShell i installasjonsmappen. Tilbakestilling avslutter alle økter."
     },
     "requests": {
       "one": "{count} forespørsel",
@@ -6524,7 +6564,8 @@
       "Loading": "Учитавање",
       "Errors": "Грешке",
       "Filter": "Филтрирај",
-      "Resize sidebar": "Промени величину бочне траке"
+      "Resize sidebar": "Промени величину бочне траке",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Затворите апликацију и отворите PowerShell у фасцикли инсталације. Ресетовање завршава све сесије."
     },
     "requests": {
       "one": "{count} захтев",
@@ -6684,7 +6725,8 @@
       "Loading": "Učitavanje",
       "Errors": "Pogreške",
       "Filter": "Filtriraj",
-      "Resize sidebar": "Promijeni veličinu bočne trake"
+      "Resize sidebar": "Promijeni veličinu bočne trake",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Zatvorite aplikaciju i otvorite PowerShell u instalacijskoj mapi. Ponovno postavljanje završava sve sesije."
     },
     "requests": {
       "one": "{count} zahtjev",
@@ -6844,7 +6886,8 @@
       "Loading": "Betöltés",
       "Errors": "Hibák",
       "Filter": "Szűrés",
-      "Resize sidebar": "Oldalsáv átméretezése"
+      "Resize sidebar": "Oldalsáv átméretezése",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Zárja be az alkalmazást és nyissa meg a PowerShellt a telepítési mappában. A visszaállítás minden munkamenetet lezár."
     },
     "requests": {
       "one": "{count} kérés",
@@ -7003,7 +7046,8 @@
       "Loading": "Naglo-load",
       "Errors": "Mga error",
       "Filter": "Salain",
-      "Resize sidebar": "Baguhin ang laki ng sidebar"
+      "Resize sidebar": "Baguhin ang laki ng sidebar",
+      "Close the app and open PowerShell in its installation folder. Resetting signs out everyone.": "Isara ang app at buksan ang PowerShell sa folder ng pag-install. Isinasara ng pag-reset ang lahat ng session."
     },
     "requests": {
       "one": "{count} kahilingan",

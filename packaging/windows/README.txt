@@ -58,3 +58,12 @@ Verifying the build
 -------------------
 SHA-256 checksums and the source commit for this build are in the repository's
 HANDOVER.md.
+
+Local administrator password recovery
+Close Neverdark Gateway. Open PowerShell in this installation directory as
+the Windows user who set up the gateway. Run this without extra arguments:
+
+  & ".\resources\payload\node.exe" ".\resources\payload\app\server\recover.mjs"
+
+Enter the new password twice in the masked prompt. This signs out all
+sessions. It cannot create an account or restore a missing database.
