@@ -1,3 +1,4 @@
+import { clientStatus } from '../i18n/client-status.ts';
 import { budgetHelp, MessageError } from '../i18n/messages.ts';
 import { terminalSession } from '../lib/terminalSession.ts';
 import { requestCount } from '../i18n/index.ts';
@@ -13,7 +14,7 @@ import type { ClientStatus, GatewayClient } from '../lib/types.ts';
 
 const CATEGORIES = [
   { id: 'coding-agent', label: 'Coding agents' },
-  { id: 'sdk', label: 'SDKs & HTTP' },
+  { id: 'sdk', label: 'SDK · HTTP' },
   { id: 'editor', label: 'Editors' },
 ] as const;
 
@@ -27,19 +28,14 @@ const STATUS_TONE: Record<ClientStatus, 'success' | 'neutral' | 'warning'> = {
   contract: 'neutral',
 };
 
-const STATUS_LABEL: Record<ClientStatus, string> = {
-  tested: 'tested end to end',
-  documented: 'documented configuration',
-  unverified: 'not yet verified',
-  contract: 'gateway contract',
-};
+
 
 function StatusBadge({ status }: { status: ClientStatus }) {
   const Icon = status === 'tested' ? BadgeCheck : status === 'unverified' ? FileQuestion : Info;
   return (
     <Badge tone={STATUS_TONE[status]}>
       <Icon className="h-3 w-3" />
-      {STATUS_LABEL[status]}
+      {clientStatus(status)}
     </Badge>
   );
 }
@@ -151,7 +147,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-[14px] font-medium text-ink">{client.name}</h3>
             <StatusBadge status={client.status} />
-            {client.detected != null && <Badge tone="neutral">{client.detected ? 'Launcher detected on gateway host' : 'Launcher not detected'}</Badge>}
+            {client.detected != null && <Badge tone="neutral">{client.detected ? t('Launcher detected') : t('Launcher not detected')}</Badge>}
             {client.key && <Badge tone="neutral">{client.key.enabled ? t('API key') + ' · ' + t('Enabled') : t('API key') + ' · ' + t('Disabled')}</Badge>}
           </div>
           <p className="mt-1.5 max-w-2xl text-[12.5px] leading-relaxed text-slate-500">{client.summary}</p>
@@ -228,17 +224,16 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
 
         {client.detected != null && (
           <p className="text-xs text-slate-400">
-            {client.key ? 'Registered with a dedicated key.' : 'Preset only. Issue a dedicated key to register.'}
+            {client.key ? t('Key already issued') : t('Register client') + ' → ' + t('Issue key')}
             {' '}{t('AI client')} · {t('Settings')} · {t('Not verified')}
             {client.id === 'codex-cli' && client.key && client.key.budgetUsd !== 'unlimited' &&
               ' ' + t('This budget blocks native Responses. Configuration unchanged.')}
-            {!client.detected && ' Check the launcher path and access permissions on the gateway host.'}
+            {!client.detected && ' · ' + t('Launcher not detected') + ' · ' + t('Security and access')}
           </p>
         )}
         {client.id === 'cursor' && (
           <p className="text-xs text-slate-400">
-            For a private terminal workflow, select Codex CLI under Coding agents and use its separate profile
-            in Cursor’s integrated terminal. This does not connect Cursor Chat or share a key with Cursor’s backend.
+            {t('Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.')}
           </p>
         )}
         {models.length > 0 && client.body && (
@@ -251,9 +246,8 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
         )}
         {client.id === 'codex-cli' && configuration && client.key?.enabled && client.key.budgetUsd === 'unlimited' && (
           <details className="text-xs text-slate-400">
-            <summary>Start a private Windows terminal session</summary>
-            <p>Check the URL and model. Save the exact profile in CODEX_HOME without replacing existing settings. Run this in a trusted Windows PowerShell terminal. A mismatch stops before the key prompt.
-              The key prompt is masked. Sending a prompt may incur charges.</p>
+            <summary>{t('Start')} · Windows PowerShell · Codex CLI</summary>
+            <p>{t('Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.')} · <bdi>CODEX_HOME/neverdark.config.toml</bdi></p>
             <pre dir="ltr" className="overflow-auto p-2"><code>{codexSession}</code></pre>
             <CopyButton value={codexSession} />
           </details>
@@ -265,12 +259,12 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
               {client.id === 'codex-cli' && (
                 <a className="text-xs text-ember-400" download="neverdark.config.toml"
                    href={'data:application/toml;charset=utf-8,' + encodeURIComponent(configuration)}>
-                  Download profile without key
+                  {t('Download')} · neverdark.config.toml · {t('API key')} ✕
                 </a>
               )}
               <CopyButton value={configuration} />
             </div>
-            <pre className="overflow-x-auto px-4 py-3 font-mono text-[12px] leading-relaxed text-slate-300">
+            <pre dir="ltr" className="overflow-x-auto px-4 py-3 font-mono text-[12px] leading-relaxed text-slate-300">
               <code>{configuration}</code>
             </pre>
           </div>
@@ -414,12 +408,12 @@ export default function Clients() {
       <PageHeader
         eyebrow={t('Integrations')}
         title={t('Clients')}
-        description="Any application, agent, script or SDK that can send an authenticated request is a client. The presets below are optional templates; register your own and it is managed the same way."
+        description={t("Issue a separate key to track each client's usage.")}
         actions={
           <>
             <Button size="sm" variant="primary" onClick={() => setRegisterOpen(true)}>
               <Plus className="h-3.5 w-3.5" />
-              Register client
+              {t('Register client')}
             </Button>
             <Button size="sm" variant="secondary" onClick={() => void load()} loading={loading}>
               <RefreshCw className="h-3.5 w-3.5" />
@@ -432,7 +426,7 @@ export default function Clients() {
       <Card className="mb-5 p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1">
-            <label className="mb-1.5 block text-[12.5px] font-medium text-slate-300">Gateway base URL</label>
+            <label className="mb-1.5 block text-[12.5px] font-medium text-slate-300">{t('Base URL')}</label>
             <Input
               value={draftBaseUrl}
               onChange={(event) => {
@@ -442,7 +436,7 @@ export default function Clients() {
               placeholder="http://localhost:8787"
             />
             <p className="mt-1.5 text-[11.5px] text-slate-500">
-              The address clients use to reach this gateway. Use a hostname other machines can resolve if you are not running everything locally.
+              {t('For client setup only. Does not change the listening address.')}
             </p>
           </div>
           <Button variant="secondary" onClick={() => void saveBaseUrl()} loading={saving} disabled={draftBaseUrl === baseUrl}>
@@ -473,7 +467,7 @@ export default function Clients() {
         <>
           {custom.length ? (
             <section className="mb-6">
-              <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ember-400">Custom apps</h2>
+              <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ember-400">{t('Custom app')}</h2>
               <div className="space-y-3">
                 {custom.map((client) => (
                   <ClientCard key={client.id} client={client} onChanged={load} onKey={(clientName, key) => setRevealed({ name: clientName, key })} />
@@ -483,16 +477,16 @@ export default function Clients() {
           ) : null}
 
           <div className="mb-3 flex items-center justify-between">
-            <Tabs tabs={CATEGORIES.map((item) => ({ id: item.id, label: item.label }))} value={category} onChange={setCategory} />
+            <Tabs tabs={CATEGORIES.map((item) => ({ id: item.id, label: item.label === 'SDK · HTTP' ? item.label : t(item.label) }))} value={category} onChange={setCategory} />
             <span className="hidden text-[11.5px] text-slate-600 sm:block">
-              Every example reads the key from <code className="font-mono text-slate-500">NEVERDARK_API_KEY</code>
+              {t('API key')} → <code className="font-mono text-slate-500">NEVERDARK_API_KEY</code>
             </span>
           </div>
 
           <div className="space-y-3">
             {visible.length === 0 ? (
               <Card>
-                <EmptyState title="No clients in this group yet" description="Nothing is listed here until a configuration has been verified." />
+                <EmptyState title={t('Clients') + ' · 0'} description={t('Register client')} />
               </Card>
             ) : (
               visible.map((client) => (
@@ -509,12 +503,9 @@ export default function Clients() {
             <Info className="h-3.5 w-3.5" />
           </div>
           <div className="text-[12px] leading-relaxed text-slate-500">
-            <strong className="font-medium text-slate-300">Status means what it says.</strong> <em>Tested</em> is exercised by this
-            repository's automated tests. <em>Documented</em> is configuration taken from the client's own documentation and has not
-            been run here. <em>Not yet verified</em> means no configuration is claimed at all. A client you registered is shown as a{' '}
-            <em>gateway contract</em>: the endpoints and example are this gateway's own, tested by its own suite, and nothing is claimed
-            about that application. Any client holding a key can read what this gateway supports from{' '}
-            <code className="font-mono text-slate-400">GET /v1/gateway/capabilities</code>.
+            <strong className="font-medium text-slate-300">{t('Status')}</strong> · {clientStatus('tested')} · {clientStatus('documented')} · {clientStatus('unverified')}
+            <div>{clientStatus('contract')} · {t('Client')} · {t('Not verified')}</div>
+                        <code className="font-mono text-slate-400">GET /v1/gateway/capabilities</code>.
           </div>
         </div>
       </Card>
@@ -522,8 +513,8 @@ export default function Clients() {
       <Modal
         open={registerOpen}
         onClose={closeRegister}
-        title="Register a client"
-        description="Any application that can send an authenticated request can connect. Registering it gives it its own key, budget and usage."
+        title={t('Register client')}
+        description={t("Issue a separate key to track each client's usage.")}
         footer={
           <>
             <Button variant="ghost" onClick={closeRegister}>
@@ -536,27 +527,27 @@ export default function Clients() {
               disabled={pick === CUSTOM_OPTION && name.trim().length < 2}
             >
               <KeyRound className="h-3.5 w-3.5" />
-              Register and issue key
+              {t('Register client')} · {t('Issue key')}
             </Button>
           </>
         }
       >
         <div className="space-y-4">
-          <Field label={t('Client')} hint="Custom app / Other is for anything the presets do not name.">
+          <Field label={t('Client')} hint={t('Custom app') + ' · ' + t('optional')}>
             <Select value={pick} onChange={(event) => setPick(event.target.value)} autoFocus>
-              <option value={CUSTOM_OPTION}>Custom app / Other</option>
+              <option value={CUSTOM_OPTION}>{t('Custom app')}</option>
               {clients.map((client) => (
                 <option key={client.id} value={client.id}>
                   {client.name}
-                  {client.key ? ' — has a key' : ''}
+                  {client.key ? ' · ' + t('Key already issued') : ''}
                 </option>
               ))}
             </Select>
           </Field>
 
           {pick === CUSTOM_OPTION ? (
-            <Field label={t('Name')} hint="Letters, digits, spaces and . _ & + ( ) ' - — for example: My Website.">
-              <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="My Website" autoComplete="off" />
+            <Field label={t('Name')} hint="A–Z a–z 0–9 . _ &amp; + ( ) ' -">
+              <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="my-app" autoComplete="off" />
             </Field>
           ) : null}
 

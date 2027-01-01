@@ -139,6 +139,15 @@ it('requires translated JSX for catalog labels and control descriptions', () => 
   expect(raw).toEqual([]);
   // Don't let a snapshot refresh silently bless new prose in localized views.
   const technical = new Set([
+    '· Neverdark Gateway…', 'npm run dev', 'Neverdark', 'Gateway', '(← → / Home)', '· Neverdark Gateway',
+    'Windows ·', '· HttpOnly · CSRF', 'npm run admin:reset -w server',
+    String.raw`&amp; ".\resources\payload\node.exe" ".\resources\payload\app\server\recover.mjs" --language`,
+    "A–Z a–z 0–9 . _ &amp; + ( ) ' -", 'my-app', 'NEVERDARK_API_KEY', '· API · Authorization ·',
+    '· Windows PowerShell · Codex CLI', 'CODEX_HOME/neverdark.config.toml', '· neverdark.config.toml ·',
+    'GET /v1/gateway/capabilities', '· 24 B → SHA-256', '· 24 B → SHA-256 ·', 'ci-runner',
+    'JSON', '· JSON ·', 'MCP', '· MCP Streamable HTTP · initialize → tools/list',
+    'tools/list ·', '· tools/list', '· MCP', 'MCP Streamable HTTP · JSON-RPC · POST', 'MCP URL',
+    'https://example.com/mcp', 'Authorization: Bearer', '/v1 ·', '(USD)', '\u2066unlimited\u2069',
     'p95 ·', '· μ', '→ /v1', 'API','/<model>','anthropic','OpenAI API','Anthropic Messages','Google Gemini',
     'https://api.openai.com/v1','https://api.anthropic.com','https://generativelanguage.googleapis.com',
     'sk-…','· USD /','ID','ctx','USD /','USD / 1M','· API','/v1/','USD',
@@ -150,7 +159,6 @@ it('requires translated JSX for catalog labels and control descriptions', () => 
     'v', 'SHA-256', '≥ v', '/s', '· SHA-256…', '· Neverdark Gateway Desktop →', '· Ed25519 + SHA-256 ·',
   ]);
   for (const file of Object.keys(remaining)) {
-    if (!/^(pages\/(Providers|Routes|Playground|Settings|Overview|Requests)\.tsx|components\/(settings\/.*|onboarding\/Step(Provider|Models|Request|Route)\.tsx))$/.test(file)) continue;
     expect((remaining[file] ?? []).filter(value => !technical.has(value)), file).toEqual([]);
   }
   // Temporary inventory of existing literals including product and protocol names.

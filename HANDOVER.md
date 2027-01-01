@@ -1708,3 +1708,6 @@ Translated one-time key and unsettled spend warnings, budget controls and missin
 
 ### 13.77 Integration safety messages
 Safe localized errors for discovery and invocation, credential storage guidance and client budget warnings. No execution or connection behavior changed. Focused tests 10/10, typechecks and build passed.
+
+### 13.78 Client registration and global JSX guard
+Translated registration, detection, credential and verification labels. Technical JSX exceptions are checked throughout web/src. Edge checks registration in three locales. Local suite 10/10, typechecks and build passed. Server-provided integration notes and external content remain separate from the web catalog. Native review still pending.

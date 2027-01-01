@@ -1,3 +1,4 @@
+import { clientStatus } from '../../i18n/client-status.ts';
 import { t, requestCount } from '../../i18n/index.ts';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -6,12 +7,7 @@ import { Badge, Button, CopyButton, Field, Input, Select, useToast } from '../ui
 import { post } from '../../lib/api.ts';
 import type { StepProps } from './shared.tsx';
 
-const STATUS_LABEL = {
-  tested: 'tested end to end',
-  documented: 'documented configuration',
-  unverified: 'not yet verified',
-  contract: 'gateway contract',
-} as const;
+
 
 /** The first entry of the picker: an application the presets do not name. */
 const CUSTOM_OPTION = '__custom__';
@@ -70,7 +66,7 @@ export function StepClient({ data, refresh }: StepProps) {
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="truncate text-[12.5px] text-slate-200">{client.name}</span>
-                  <Badge tone="neutral">{STATUS_LABEL[client.status]}</Badge>
+                  <Badge tone="neutral">{clientStatus(client.status)}</Badge>
                 </div>
                 <div className="mt-0.5 font-mono text-[11px] text-slate-600">
                   {client.key?.prefix}… · {requestCount(client.key?.requestCount ?? 0)}
@@ -103,10 +99,10 @@ export function StepClient({ data, refresh }: StepProps) {
         </p>
 
         <div className="mt-3">
-          <Field label={t('Client')} hint="Anything the presets do not name is a custom app. You can add more clients later.">
+          <Field label={t('Client')} hint={t('Custom app') + ' · ' + t('optional')}>
             <Select value={pick} onChange={(event) => setPick(event.target.value)}>
-              <option value="">Choose a client…</option>
-              <option value={CUSTOM_OPTION}>Custom app / Other</option>
+              <option value="">{t('Client')}…</option>
+              <option value={CUSTOM_OPTION}>{t('Custom app')}</option>
               {clients.map((client) => (
                 <option key={client.id} value={client.id}>
                   {client.name}
@@ -119,8 +115,8 @@ export function StepClient({ data, refresh }: StepProps) {
 
         {isCustom ? (
           <div className="mt-3">
-            <Field label={t('Name')} hint="Letters, digits, spaces and . _ & + ( ) ' - — for example: My Website.">
-              <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="My Website" autoComplete="off" />
+            <Field label={t('Name')} hint="A–Z a–z 0–9 . _ &amp; + ( ) ' -">
+              <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="my-app" autoComplete="off" />
             </Field>
           </div>
         ) : null}
@@ -129,7 +125,7 @@ export function StepClient({ data, refresh }: StepProps) {
           <div className="mt-3 rounded-xl border border-line bg-panel-2/50 px-3.5 py-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[12.5px] text-slate-200">{selected.name}</span>
-              <Badge tone="neutral">{STATUS_LABEL[selected.status]}</Badge>
+              <Badge tone="neutral">{clientStatus(selected.status)}</Badge>
             </div>
             <p className="mt-1 text-[11.5px] leading-relaxed text-slate-500">{selected.summary}</p>
             {selected.connect ? (
@@ -166,9 +162,8 @@ export function StepClient({ data, refresh }: StepProps) {
 
         {isCustom ? (
           <p className="mt-3 text-[11.5px] leading-relaxed text-slate-500">
-            A custom app gets the gateway's own connection instructions once it is registered: the base URL, the endpoint it calls, the
-            auth header and a working example you can copy.
-            {customRegistered ? ` ${customRegistered.name} is already registered and appears in the list above.` : ''}
+            {t('Register client')} → {t('Base URL')} · API · Authorization · {t('Copy')}
+            {customRegistered && <> · <bdi>{customRegistered.name}</bdi> · {t('Created')}</>}
           </p>
         ) : null}
 
@@ -181,7 +176,7 @@ export function StepClient({ data, refresh }: StepProps) {
             disabled={!pick || (isCustom && name.trim().length < 2)}
           >
             <KeyRound className="h-3.5 w-3.5" />
-            {isCustom ? 'Register and issue key' : selected?.key ? t('Rotate key') : t('Issue key')}
+            {isCustom ? t('Register client') + ' · ' + t('Issue key') : selected?.key ? t('Rotate key') : t('Issue key')}
           </Button>
           {selected?.key ? (
             <span className="text-[11.5px] text-amber-400">{t('Key already issued')} · {t('The current key will stop working immediately.')}</span>

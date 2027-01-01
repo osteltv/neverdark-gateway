@@ -321,7 +321,17 @@
       "Connected": "Connected",
       "Encrypted on this device.": "Encrypted on this device.",
       "This budget blocks native Responses. Configuration unchanged.": "This budget blocks native Responses. Configuration unchanged.",
-      "Not verified": "Not verified"
+      "Not verified": "Not verified",
+      "Register client": "Register client",
+      "Custom app": "Custom app",
+      "Launcher detected": "Launcher detected",
+      "Launcher not detected": "Launcher not detected",
+      "Documentation only": "Documentation only",
+      "Automated tests": "Automated tests",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.",
+      "Coding agents": "Coding agents",
+      "Editors": "Editors"
     },
     "requests": {
       "one": "{count} request",
@@ -650,7 +660,17 @@
       "Connected": "A ti so pọ̀",
       "Encrypted on this device.": "A fi àṣírí pamọ́ lórí ẹ̀rọ yìí.",
       "This budget blocks native Responses. Configuration unchanged.": "Ètò owó yìí dí Responses tààrà. Ètò kò yí padà.",
-      "Not verified": "A kò tíì jẹ́rìí"
+      "Not verified": "A kò tíì jẹ́rìí",
+      "Register client": "Forúkọ oníbàárà sílẹ̀",
+      "Custom app": "Ìṣàfilọ́lẹ̀ àdáni",
+      "Launcher detected": "A rí ohun èlò ìbẹ̀rẹ̀",
+      "Launcher not detected": "A kò rí ohun èlò ìbẹ̀rẹ̀",
+      "Documentation only": "Àkọsílẹ̀ nìkan",
+      "Automated tests": "Àwọn ìdánwò aládàáṣiṣẹ́",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Lo prófáìlì Codex CLI ọ̀tọ̀ nínú tẹ́mínà Cursor. Èyí kò so Cursor Chat pọ̀, kò sì pín kọ́kọ́rọ́ pẹ̀lú Cursor.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Ṣàyẹ̀wò URL àti àwòṣe. Má ṣe kọ lé ètò tó wà lórí. Lo PowerShell tí o gbẹ́kẹ̀ lé nìkan. Ìbéèrè lè ná owó.",
+      "Coding agents": "Àwọn aṣojú kíkọ kóòdù",
+      "Editors": "Àwọn olóòtú"
     },
     "requests": {
       "one": "Ìbéèrè {count}",
@@ -979,7 +999,17 @@
       "Connected": "Подключено",
       "Encrypted on this device.": "Зашифровано на этом устройстве.",
       "This budget blocks native Responses. Configuration unchanged.": "Этот бюджет блокирует прямые вызовы Responses. Настройки не изменены.",
-      "Not verified": "Не проверено"
+      "Not verified": "Не проверено",
+      "Register client": "Зарегистрировать клиента",
+      "Custom app": "Своё приложение",
+      "Launcher detected": "Программа запуска найдена",
+      "Launcher not detected": "Программа запуска не найдена",
+      "Documentation only": "Только документация",
+      "Automated tests": "Автотесты",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Используйте отдельный профиль Codex CLI в терминале Cursor. Это не подключает Cursor Chat и не передаёт ключ в Cursor.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Проверьте URL и модель. Не перезаписывайте настройки. Используйте только доверенную среду PowerShell. Запросы могут быть платными.",
+      "Coding agents": "Агенты программирования",
+      "Editors": "Редакторы"
     },
     "requests": {
       "one": "{count} запрос",
@@ -1310,7 +1340,17 @@
       "Connected": "Connecté",
       "Encrypted on this device.": "Chiffré sur cet appareil.",
       "This budget blocks native Responses. Configuration unchanged.": "Ce budget bloque les appels natifs à Responses. Configuration inchangée.",
-      "Not verified": "Non vérifié"
+      "Not verified": "Non vérifié",
+      "Register client": "Enregistrer le client",
+      "Custom app": "Application personnalisée",
+      "Launcher detected": "Lanceur détecté",
+      "Launcher not detected": "Lanceur non détecté",
+      "Documentation only": "Documentation uniquement",
+      "Automated tests": "Tests automatisés",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Utilisez un profil Codex CLI distinct dans le terminal Cursor. Cela ne connecte pas Cursor Chat et ne partage aucune clé avec Cursor.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Vérifiez l’URL et le modèle. Ne remplacez jamais vos réglages. Utilisez un PowerShell de confiance. Les requêtes peuvent être payantes.",
+      "Coding agents": "Agents de programmation",
+      "Editors": "Éditeurs"
     },
     "requests": {
       "one": "{count} requête",
@@ -1639,7 +1679,17 @@
       "Connected": "Conectado",
       "Encrypted on this device.": "Cifrado en este dispositivo.",
       "This budget blocks native Responses. Configuration unchanged.": "Este presupuesto bloquea Responses nativo. La configuración no cambió.",
-      "Not verified": "Sin verificar"
+      "Not verified": "Sin verificar",
+      "Register client": "Registrar cliente",
+      "Custom app": "Aplicación personalizada",
+      "Launcher detected": "Iniciador detectado",
+      "Launcher not detected": "Iniciador no detectado",
+      "Documentation only": "Solo documentación",
+      "Automated tests": "Pruebas automatizadas",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Usa un perfil separado de Codex CLI en la terminal de Cursor. Esto no conecta Cursor Chat ni comparte claves con Cursor.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Verifica la URL y el modelo. No sobrescribas ajustes. Usa solo PowerShell de confianza. Las solicitudes pueden generar cargos.",
+      "Coding agents": "Agentes de programación",
+      "Editors": "Editores"
     },
     "requests": {
       "one": "{count} solicitud",
@@ -1968,7 +2018,17 @@
       "Connected": "Conectado",
       "Encrypted on this device.": "Criptografado neste dispositivo.",
       "This budget blocks native Responses. Configuration unchanged.": "Este orçamento bloqueia Responses nativo. Configuração inalterada.",
-      "Not verified": "Não verificado"
+      "Not verified": "Não verificado",
+      "Register client": "Registrar cliente",
+      "Custom app": "Aplicativo personalizado",
+      "Launcher detected": "Inicializador detectado",
+      "Launcher not detected": "Inicializador não detectado",
+      "Documentation only": "Apenas documentação",
+      "Automated tests": "Testes automatizados",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Use um perfil separado do Codex CLI no terminal do Cursor. Isso não conecta o Cursor Chat nem compartilha chaves com o Cursor.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Confira a URL e o modelo. Nunca sobrescreva configurações. Use apenas PowerShell confiável. Solicitações podem gerar cobranças.",
+      "Coding agents": "Agentes de programação",
+      "Editors": "Editores"
     },
     "requests": {
       "one": "{count} pedido",
@@ -2297,7 +2357,17 @@
       "Connected": "Verbunden",
       "Encrypted on this device.": "Auf diesem Gerät verschlüsselt.",
       "This budget blocks native Responses. Configuration unchanged.": "Dieses Budget blockiert native Responses-Aufrufe. Konfiguration unverändert.",
-      "Not verified": "Ungeprüft"
+      "Not verified": "Ungeprüft",
+      "Register client": "Client registrieren",
+      "Custom app": "Eigene Anwendung",
+      "Launcher detected": "Startprogramm gefunden",
+      "Launcher not detected": "Startprogramm nicht gefunden",
+      "Documentation only": "Nur Dokumentation",
+      "Automated tests": "Automatisierte Tests",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Separates Codex-CLI-Profil im Cursor-Terminal verwenden. Cursor Chat wird nicht verbunden und Cursor erhält keinen Schlüssel.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "URL und Modell prüfen. Vorhandene Einstellungen nie überschreiben. Nur vertrauenswürdige PowerShell verwenden. Anfragen können kostenpflichtig sein.",
+      "Coding agents": "Programmieragenten",
+      "Editors": "Editoren"
     },
     "requests": {
       "one": "{count} Anfrage",
@@ -2626,7 +2696,17 @@
       "Connected": "Connesso",
       "Encrypted on this device.": "Cifrato su questo dispositivo.",
       "This budget blocks native Responses. Configuration unchanged.": "Questo budget blocca le chiamate native a Responses. Configurazione invariata.",
-      "Not verified": "Non verificato"
+      "Not verified": "Non verificato",
+      "Register client": "Registra client",
+      "Custom app": "App personalizzata",
+      "Launcher detected": "Avviatore rilevato",
+      "Launcher not detected": "Avviatore non rilevato",
+      "Documentation only": "Solo documentazione",
+      "Automated tests": "Test automatici",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Usa un profilo Codex CLI separato nel terminale Cursor. Non collega Cursor Chat né condivide chiavi con Cursor.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Verifica URL e modello. Non sovrascrivere le impostazioni. Usa solo PowerShell affidabile. Le richieste possono comportare costi.",
+      "Coding agents": "Agenti di programmazione",
+      "Editors": "Editor di codice"
     },
     "requests": {
       "one": "{count} richiesta",
@@ -2955,7 +3035,17 @@
       "Connected": "Verbonden",
       "Encrypted on this device.": "Versleuteld op dit apparaat.",
       "This budget blocks native Responses. Configuration unchanged.": "Dit budget blokkeert directe Responses-aanroepen. Configuratie ongewijzigd.",
-      "Not verified": "Niet geverifieerd"
+      "Not verified": "Niet geverifieerd",
+      "Register client": "Client registreren",
+      "Custom app": "Eigen app",
+      "Launcher detected": "Startprogramma gevonden",
+      "Launcher not detected": "Startprogramma niet gevonden",
+      "Documentation only": "Alleen documentatie",
+      "Automated tests": "Geautomatiseerde tests",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Gebruik een apart Codex CLI-profiel in de Cursor-terminal. Cursor Chat wordt niet gekoppeld en Cursor ontvangt geen sleutel.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Controleer URL en model. Overschrijf nooit instellingen. Gebruik alleen vertrouwde PowerShell. Verzoeken kunnen geld kosten.",
+      "Coding agents": "Programmeeragenten",
+      "Editors": "Code-editors"
     },
     "requests": {
       "one": "{count} verzoek",
@@ -3284,7 +3374,17 @@
       "Connected": "Połączono",
       "Encrypted on this device.": "Zaszyfrowano na tym urządzeniu.",
       "This budget blocks native Responses. Configuration unchanged.": "Ten budżet blokuje natywne wywołania Responses. Konfiguracja bez zmian.",
-      "Not verified": "Niezweryfikowane"
+      "Not verified": "Niezweryfikowane",
+      "Register client": "Zarejestruj klienta",
+      "Custom app": "Własna aplikacja",
+      "Launcher detected": "Wykryto program uruchamiający",
+      "Launcher not detected": "Nie wykryto programu uruchamiającego",
+      "Documentation only": "Tylko dokumentacja",
+      "Automated tests": "Testy automatyczne",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Użyj osobnego profilu Codex CLI w terminalu Cursor. Nie łączy to z Cursor Chat ani nie udostępnia klucza aplikacji Cursor.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Sprawdź URL i model. Nie nadpisuj ustawień. Używaj tylko zaufanego PowerShell. Żądania mogą kosztować.",
+      "Coding agents": "Agenci programistyczni",
+      "Editors": "Edytory"
     },
     "requests": {
       "one": "{count} żądanie",
@@ -3615,7 +3715,17 @@
       "Connected": "Підключено",
       "Encrypted on this device.": "Зашифровано на цьому пристрої.",
       "This budget blocks native Responses. Configuration unchanged.": "Цей бюджет блокує прямі виклики Responses. Налаштування не змінено.",
-      "Not verified": "Не перевірено"
+      "Not verified": "Не перевірено",
+      "Register client": "Зареєструвати клієнта",
+      "Custom app": "Власний застосунок",
+      "Launcher detected": "Засіб запуску знайдено",
+      "Launcher not detected": "Засіб запуску не знайдено",
+      "Documentation only": "Лише документація",
+      "Automated tests": "Автоматичні тести",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Використовуйте окремий профіль Codex CLI у терміналі Cursor. Це не підключає Cursor Chat і не передає ключ у Cursor.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Перевірте URL і модель. Не перезаписуйте налаштування. Використовуйте лише довірене середовище PowerShell. Запити можуть бути платними.",
+      "Coding agents": "Агенти програмування",
+      "Editors": "Редактори"
     },
     "requests": {
       "one": "{count} запит",
@@ -3946,7 +4056,17 @@
       "Connected": "Bağlı",
       "Encrypted on this device.": "Bu cihazda şifrelendi.",
       "This budget blocks native Responses. Configuration unchanged.": "Bu bütçe yerel Responses çağrılarını engeller. Yapılandırma değişmedi.",
-      "Not verified": "Doğrulanmadı"
+      "Not verified": "Doğrulanmadı",
+      "Register client": "İstemciyi kaydet",
+      "Custom app": "Özel uygulama",
+      "Launcher detected": "Başlatıcı bulundu",
+      "Launcher not detected": "Başlatıcı bulunamadı",
+      "Documentation only": "Yalnızca belgeler",
+      "Automated tests": "Otomatik testler",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Cursor terminalinde ayrı bir Codex CLI profili kullanın. Bu işlem Cursor Chat’i bağlamaz ve Cursor ile anahtar paylaşmaz.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "URL ve modeli kontrol edin. Ayarların üzerine yazmayın. Yalnızca güvenilir PowerShell kullanın. İstekler ücretli olabilir.",
+      "Coding agents": "Kodlama aracıları",
+      "Editors": "Düzenleyiciler"
     },
     "requests": {
       "one": "{count} istek",
@@ -4275,7 +4395,17 @@
       "Connected": "متصل",
       "Encrypted on this device.": "مشفّر على هذا الجهاز.",
       "This budget blocks native Responses. Configuration unchanged.": "تمنع هذه الميزانية طلبات Responses الأصلية. لم تتغير الإعدادات.",
-      "Not verified": "غير متحقق منه"
+      "Not verified": "غير متحقق منه",
+      "Register client": "تسجيل عميل",
+      "Custom app": "تطبيق مخصص",
+      "Launcher detected": "تم اكتشاف المشغّل",
+      "Launcher not detected": "لم يُكتشف المشغّل",
+      "Documentation only": "التوثيق فقط",
+      "Automated tests": "اختبارات آلية",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "استخدم ملف تعريف Codex CLI منفصلًا في طرفية Cursor. لن يتصل Cursor Chat ولن يُشارك مفتاح مع Cursor.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "تحقق من الرابط والنموذج. لا تستبدل الإعدادات الحالية. استخدم PowerShell موثوقًا فقط. قد تُفرض رسوم على الطلبات.",
+      "Coding agents": "وكلاء البرمجة",
+      "Editors": "المحررات"
     },
     "requests": {
       "one": "طلب واحد",
@@ -4608,7 +4738,17 @@
       "Connected": "מחובר",
       "Encrypted on this device.": "מוצפן במכשיר זה.",
       "This budget blocks native Responses. Configuration unchanged.": "תקציב זה חוסם קריאות ישירות ל־Responses. ההגדרות לא שונו.",
-      "Not verified": "לא אומת"
+      "Not verified": "לא אומת",
+      "Register client": "רישום לקוח",
+      "Custom app": "יישום מותאם אישית",
+      "Launcher detected": "המפעיל זוהה",
+      "Launcher not detected": "המפעיל לא זוהה",
+      "Documentation only": "תיעוד בלבד",
+      "Automated tests": "בדיקות אוטומטיות",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "השתמשו בפרופיל Codex CLI נפרד במסוף Cursor. הפעולה לא מחברת את Cursor Chat ולא משתפת מפתח עם Cursor.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "בדקו כתובת ומודל. אין לדרוס הגדרות. השתמשו רק בסביבת PowerShell מהימנה. בקשות עשויות לעלות כסף.",
+      "Coding agents": "סוכני תכנות",
+      "Editors": "עורכי קוד"
     },
     "requests": {
       "one": "בקשה אחת",
@@ -4938,7 +5078,17 @@
       "Connected": "जुड़ा हुआ",
       "Encrypted on this device.": "इस डिवाइस पर एन्क्रिप्ट किया गया।",
       "This budget blocks native Responses. Configuration unchanged.": "यह बजट सीधे Responses अनुरोध रोकता है। सेटिंग नहीं बदली।",
-      "Not verified": "असत्यापित"
+      "Not verified": "असत्यापित",
+      "Register client": "क्लाइंट पंजीकृत करें",
+      "Custom app": "कस्टम ऐप",
+      "Launcher detected": "लॉन्चर मिला",
+      "Launcher not detected": "लॉन्चर नहीं मिला",
+      "Documentation only": "केवल दस्तावेज़",
+      "Automated tests": "स्वचालित परीक्षण",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Cursor टर्मिनल में अलग Codex CLI प्रोफ़ाइल का उपयोग करें। इससे Cursor Chat नहीं जुड़ता और Cursor से कुंजी साझा नहीं होती।",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "URL और मॉडल जाँचें। मौजूदा सेटिंग न बदलें। भरोसेमंद PowerShell ही इस्तेमाल करें। अनुरोधों पर शुल्क लग सकता है।",
+      "Coding agents": "कोडिंग एजेंट",
+      "Editors": "संपादक"
     },
     "requests": {
       "one": "{count} अनुरोध",
@@ -5267,7 +5417,17 @@
       "Connected": "সংযুক্ত",
       "Encrypted on this device.": "এই ডিভাইসে এনক্রিপ্ট করা হয়েছে।",
       "This budget blocks native Responses. Configuration unchanged.": "এই বাজেট সরাসরি Responses অনুরোধ আটকায়। সেটিংস অপরিবর্তিত।",
-      "Not verified": "যাচাই হয়নি"
+      "Not verified": "যাচাই হয়নি",
+      "Register client": "ক্লায়েন্ট নিবন্ধন করুন",
+      "Custom app": "নিজস্ব অ্যাপ",
+      "Launcher detected": "লঞ্চার পাওয়া গেছে",
+      "Launcher not detected": "লঞ্চার পাওয়া যায়নি",
+      "Documentation only": "শুধু নথি",
+      "Automated tests": "স্বয়ংক্রিয় পরীক্ষা",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Cursor টার্মিনালে আলাদা Codex CLI প্রোফাইল ব্যবহার করুন। এতে Cursor Chat সংযুক্ত হয় না বা Cursor-কে কী দেওয়া হয় না।",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "URL ও মডেল যাচাই করুন। সেটিংস মুছবেন না। শুধু বিশ্বস্ত PowerShell ব্যবহার করুন। অনুরোধে খরচ হতে পারে।",
+      "Coding agents": "কোডিং এজেন্ট",
+      "Editors": "সম্পাদক"
     },
     "requests": {
       "one": "{count}টি অনুরোধ",
@@ -5596,7 +5756,17 @@
       "Connected": "منسلک",
       "Encrypted on this device.": "اس آلے پر خفیہ کیا گیا۔",
       "This budget blocks native Responses. Configuration unchanged.": "یہ بجٹ براہ راست Responses کی درخواستیں روکتا ہے۔ ترتیبات تبدیل نہیں ہوئیں۔",
-      "Not verified": "غیر تصدیق شدہ"
+      "Not verified": "غیر تصدیق شدہ",
+      "Register client": "کلائنٹ رجسٹر کریں",
+      "Custom app": "حسب ضرورت ایپ",
+      "Launcher detected": "لانچر ملا",
+      "Launcher not detected": "لانچر نہیں ملا",
+      "Documentation only": "صرف دستاویزات",
+      "Automated tests": "خودکار ٹیسٹ",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Cursor ٹرمینل میں الگ Codex CLI پروفائل استعمال کریں۔ اس سے Cursor Chat نہیں جڑتا اور Cursor کو کلید نہیں ملتی۔",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "URL اور ماڈل دیکھیں۔ موجودہ ترتیبات پر نہ لکھیں۔ صرف قابل اعتماد PowerShell استعمال کریں۔ درخواستوں پر خرچ ہو سکتا ہے۔",
+      "Coding agents": "پروگرامنگ ایجنٹ",
+      "Editors": "مدیرانِ کوڈ"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -5925,7 +6095,17 @@
       "Connected": "已连接",
       "Encrypted on this device.": "已在此设备上加密。",
       "This budget blocks native Responses. Configuration unchanged.": "此预算阻止原生 Responses 请求。配置未更改。",
-      "Not verified": "未验证"
+      "Not verified": "未验证",
+      "Register client": "注册客户端",
+      "Custom app": "自定义应用",
+      "Launcher detected": "已检测到启动器",
+      "Launcher not detected": "未检测到启动器",
+      "Documentation only": "仅依据文档",
+      "Automated tests": "自动化测试",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "在 Cursor 终端中使用单独的 Codex CLI 配置。此操作不会连接 Cursor Chat，也不会向 Cursor 提供密钥。",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "检查 URL 和模型。切勿覆盖已有设置。仅使用可信的 PowerShell。请求可能产生费用。",
+      "Coding agents": "编程智能体",
+      "Editors": "编辑器"
     },
     "requests": {
       "one": "{count} 个请求",
@@ -6254,7 +6434,17 @@
       "Connected": "已連線",
       "Encrypted on this device.": "已在此裝置上加密。",
       "This budget blocks native Responses. Configuration unchanged.": "此預算會封鎖原生 Responses 請求。設定未變更。",
-      "Not verified": "未驗證"
+      "Not verified": "未驗證",
+      "Register client": "註冊用戶端",
+      "Custom app": "自訂應用程式",
+      "Launcher detected": "已偵測到啟動器",
+      "Launcher not detected": "未偵測到啟動器",
+      "Documentation only": "僅依據文件",
+      "Automated tests": "自動化測試",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "在 Cursor 終端機使用獨立的 Codex CLI 設定檔。這不會連接 Cursor Chat，也不會與 Cursor 共用金鑰。",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "確認 URL 和模型。切勿覆寫現有設定。僅使用可信任的 PowerShell。請求可能產生費用。",
+      "Coding agents": "程式設計代理",
+      "Editors": "編輯器"
     },
     "requests": {
       "one": "{count} 個請求",
@@ -6583,7 +6773,17 @@
       "Connected": "接続済み",
       "Encrypted on this device.": "この端末で暗号化されます。",
       "This budget blocks native Responses. Configuration unchanged.": "この予算ではネイティブの Responses 呼び出しはできません。設定は変更されていません。",
-      "Not verified": "未確認"
+      "Not verified": "未確認",
+      "Register client": "クライアントを登録",
+      "Custom app": "カスタムアプリ",
+      "Launcher detected": "ランチャーを検出",
+      "Launcher not detected": "ランチャー未検出",
+      "Documentation only": "ドキュメントのみ",
+      "Automated tests": "自動テスト",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Cursor のターミナルで専用の Codex CLI プロファイルを使います。Cursor Chat への接続や Cursor とのキー共有は行いません。",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "URL とモデルを確認し、既存設定を上書きしないでください。信頼できる PowerShell のみ使用してください。リクエストは有料の場合があります。",
+      "Coding agents": "コーディングエージェント",
+      "Editors": "エディター"
     },
     "requests": {
       "one": "リクエスト {count} 件",
@@ -6912,7 +7112,17 @@
       "Connected": "연결됨",
       "Encrypted on this device.": "이 기기에서 암호화됩니다.",
       "This budget blocks native Responses. Configuration unchanged.": "이 예산은 네이티브 Responses 요청을 차단합니다. 설정은 변경되지 않았습니다.",
-      "Not verified": "미확인"
+      "Not verified": "미확인",
+      "Register client": "클라이언트 등록",
+      "Custom app": "사용자 지정 앱",
+      "Launcher detected": "실행기 감지됨",
+      "Launcher not detected": "실행기 감지 안 됨",
+      "Documentation only": "문서만 참조",
+      "Automated tests": "자동화 테스트",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Cursor 터미널에서 별도 Codex CLI 프로필을 사용하세요. Cursor Chat을 연결하거나 Cursor에 키를 전달하지 않습니다.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "URL과 모델을 확인하세요. 기존 설정을 덮어쓰지 마세요. 신뢰하는 PowerShell만 사용하세요. 요청에 비용이 들 수 있습니다.",
+      "Coding agents": "코딩 에이전트",
+      "Editors": "편집기"
     },
     "requests": {
       "one": "요청 {count}건",
@@ -7241,7 +7451,17 @@
       "Connected": "Terhubung",
       "Encrypted on this device.": "Dienkripsi di perangkat ini.",
       "This budget blocks native Responses. Configuration unchanged.": "Anggaran ini memblokir Responses asli. Konfigurasi tidak berubah.",
-      "Not verified": "Belum diverifikasi"
+      "Not verified": "Belum diverifikasi",
+      "Register client": "Daftarkan klien",
+      "Custom app": "Aplikasi khusus",
+      "Launcher detected": "Peluncur terdeteksi",
+      "Launcher not detected": "Peluncur tidak terdeteksi",
+      "Documentation only": "Hanya dokumentasi",
+      "Automated tests": "Pengujian otomatis",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Gunakan profil Codex CLI terpisah di terminal Cursor. Ini tidak menghubungkan Cursor Chat atau membagikan kunci kepada Cursor.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Periksa URL dan model. Jangan timpa pengaturan. Gunakan hanya PowerShell tepercaya. Permintaan dapat dikenai biaya.",
+      "Coding agents": "Agen pemrograman",
+      "Editors": "Penyunting"
     },
     "requests": {
       "one": "{count} permintaan",
@@ -7570,7 +7790,17 @@
       "Connected": "Disambungkan",
       "Encrypted on this device.": "Disulitkan pada peranti ini.",
       "This budget blocks native Responses. Configuration unchanged.": "Bajet ini menyekat Responses asli. Konfigurasi tidak berubah.",
-      "Not verified": "Belum disahkan"
+      "Not verified": "Belum disahkan",
+      "Register client": "Daftar klien",
+      "Custom app": "Aplikasi tersuai",
+      "Launcher detected": "Pelancar dikesan",
+      "Launcher not detected": "Pelancar tidak dikesan",
+      "Documentation only": "Dokumentasi sahaja",
+      "Automated tests": "Ujian automatik",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Gunakan profil Codex CLI berasingan dalam terminal Cursor. Ini tidak menyambungkan Cursor Chat atau berkongsi kunci dengan Cursor.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Semak URL dan model. Jangan timpa tetapan. Gunakan PowerShell yang dipercayai sahaja. Permintaan mungkin dikenakan caj.",
+      "Coding agents": "Ejen pengekodan",
+      "Editors": "Penyunting"
     },
     "requests": {
       "one": "{count} permintaan",
@@ -7899,7 +8129,17 @@
       "Connected": "Imeunganishwa",
       "Encrypted on this device.": "Imesimbwa kwa njia fiche kwenye kifaa hiki.",
       "This budget blocks native Responses. Configuration unchanged.": "Bajeti hii inazuia maombi asili ya Responses. Mipangilio haijabadilika.",
-      "Not verified": "Haijathibitishwa"
+      "Not verified": "Haijathibitishwa",
+      "Register client": "Sajili kiteja",
+      "Custom app": "Programu maalum",
+      "Launcher detected": "Kizindua kimepatikana",
+      "Launcher not detected": "Kizindua hakijapatikana",
+      "Documentation only": "Nyaraka pekee",
+      "Automated tests": "Majaribio ya kiotomatiki",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Tumia wasifu tofauti wa Codex CLI kwenye terminali ya Cursor. Hii haiunganishi Cursor Chat wala kushiriki ufunguo na Cursor.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Angalia URL na modeli. Usiandike juu ya mipangilio. Tumia PowerShell inayoaminika tu. Maombi yanaweza kutozwa.",
+      "Coding agents": "Mawakala wa programu",
+      "Editors": "Vihariri"
     },
     "requests": {
       "one": "Ombi {count}",
@@ -8228,7 +8468,17 @@
       "Connected": "Đã kết nối",
       "Encrypted on this device.": "Được mã hóa trên thiết bị này.",
       "This budget blocks native Responses. Configuration unchanged.": "Ngân sách này chặn yêu cầu Responses gốc. Cấu hình không đổi.",
-      "Not verified": "Chưa xác minh"
+      "Not verified": "Chưa xác minh",
+      "Register client": "Đăng ký máy khách",
+      "Custom app": "Ứng dụng tùy chỉnh",
+      "Launcher detected": "Đã phát hiện trình khởi chạy",
+      "Launcher not detected": "Không phát hiện trình khởi chạy",
+      "Documentation only": "Chỉ dựa vào tài liệu",
+      "Automated tests": "Kiểm thử tự động",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Dùng hồ sơ Codex CLI riêng trong cửa sổ dòng lệnh Cursor. Cách này không kết nối Cursor Chat hay chia sẻ khóa với Cursor.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Kiểm tra URL và mô hình. Không ghi đè cài đặt. Chỉ dùng PowerShell đáng tin cậy. Yêu cầu có thể mất phí.",
+      "Coding agents": "Tác nhân lập trình",
+      "Editors": "Trình soạn thảo"
     },
     "requests": {
       "one": "{count} yêu cầu",
@@ -8557,7 +8807,17 @@
       "Connected": "Ejikọtara",
       "Encrypted on this device.": "E zoro ya na nzuzo na ngwaọrụ a.",
       "This budget blocks native Responses. Configuration unchanged.": "Mmefu ego a na-egbochi oku Responses ozugbo. Nhazi agbanwebeghị.",
-      "Not verified": "Ekwenyebeghị"
+      "Not verified": "Ekwenyebeghị",
+      "Register client": "Debanye aha ngwa ahịa",
+      "Custom app": "Ngwa nke gị",
+      "Launcher detected": "Ahụrụ ihe mmalite",
+      "Launcher not detected": "Ahụghị ihe mmalite",
+      "Documentation only": "Naanị akwụkwọ ntuziaka",
+      "Automated tests": "Nnwale akpaka",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Jiri profaịlụ Codex CLI dị iche na teminal Cursor. Nke a anaghị ejikọ Cursor Chat ma ọ bụ nye Cursor igodo.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Lelee URL na ụdị. Edekwala n’elu ntọala dị ugbu a. Jiri naanị PowerShell a tụkwasịrị obi. Arịrịọ nwere ike iri ego.",
+      "Coding agents": "Ndị enyemaka ide koodu",
+      "Editors": "Ndị ndezi"
     },
     "requests": {
       "one": "Arịrịọ {count}",
@@ -8886,7 +9146,17 @@
       "Connected": "An haɗa",
       "Encrypted on this device.": "An ɓoye shi a wannan na’ura.",
       "This budget blocks native Responses. Configuration unchanged.": "Wannan kasafi yana hana kiran Responses kai tsaye. Ba a canza saiti ba.",
-      "Not verified": "Ba a tabbatar ba"
+      "Not verified": "Ba a tabbatar ba",
+      "Register client": "Yi rajistar manhaja",
+      "Custom app": "Manhaja ta musamman",
+      "Launcher detected": "An gano mai ƙaddamarwa",
+      "Launcher not detected": "Ba a gano mai ƙaddamarwa ba",
+      "Documentation only": "Takardu kawai",
+      "Automated tests": "Gwaji na atomatik",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Yi amfani da bayanin Codex CLI na daban a tashar Cursor. Wannan ba ya haɗa Cursor Chat ko ba Cursor maɓalli.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Duba URL da samfuri. Kada a rubuta bisa saitunan da ake da su. Yi amfani da PowerShell amintacce kawai. Buƙatu na iya jawo kuɗi.",
+      "Coding agents": "Wakilan rubuta lamba",
+      "Editors": "Masu gyara lamba"
     },
     "requests": {
       "one": "Buƙata {count}",
@@ -9215,7 +9485,17 @@
       "Connected": "Kuxhunyiwe",
       "Encrypted on this device.": "Kubethelwe kule divayisi.",
       "This budget blocks native Responses. Configuration unchanged.": "Lesi sabelomali sivimba izicelo eziqondile ze-Responses. Izilungiselelo azishintshile.",
-      "Not verified": "Akuqinisekisiwe"
+      "Not verified": "Akuqinisekisiwe",
+      "Register client": "Bhalisa iklayenti",
+      "Custom app": "Uhlelo lwakho",
+      "Launcher detected": "Isiqalisi sitholakele",
+      "Launcher not detected": "Isiqalisi asitholakalanga",
+      "Documentation only": "Imibhalo kuphela",
+      "Automated tests": "Ukuhlola okuzenzakalelayo",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Sebenzisa iphrofayela ehlukile ye-Codex CLI kutheminali ye-Cursor. Lokhu akuxhumi i-Cursor Chat futhi akuniki i-Cursor ukhiye.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Hlola i-URL nemodeli. Ungabhali phezu kwezilungiselelo. Sebenzisa i-PowerShell ethembekile kuphela. Izicelo zingabiza imali.",
+      "Coding agents": "Ama-ejenti okubhala ikhodi",
+      "Editors": "Abahleli bekhodi"
     },
     "requests": {
       "one": "Isicelo esisodwa",
@@ -9544,7 +9824,17 @@
       "Connected": "Kuqhagamshelwe",
       "Encrypted on this device.": "Kufihliwe kwesi sixhobo.",
       "This budget blocks native Responses. Configuration unchanged.": "Olu hlahlo lwabiwo-mali luthintela izicelo ngqo ze-Responses. Iisetingi azitshintshanga.",
-      "Not verified": "Akuqinisekiswanga"
+      "Not verified": "Akuqinisekiswanga",
+      "Register client": "Bhalisa umxhasi",
+      "Custom app": "Usetyenziso lwakho",
+      "Launcher detected": "Isindululi sifunyenwe",
+      "Launcher not detected": "Isindululi asifunyenwanga",
+      "Documentation only": "Amaxwebhu kuphela",
+      "Automated tests": "Uvavanyo oluzenzekelayo",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Sebenzisa iprofayile eyahlukileyo ye-Codex CLI kwitheminali ye-Cursor. Oku akuqhagamsheli i-Cursor Chat okanye kwabelane ngesitshixo ne-Cursor.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Jonga i-URL nemodeli. Sukubhala phezu kweesetingi. Sebenzisa kuphela i-PowerShell ethembekileyo. Izicelo zingabiza imali.",
+      "Coding agents": "Iiarhente zokubhala ikhowudi",
+      "Editors": "Abahleli bekhowudi"
     },
     "requests": {
       "one": "Isicelo esinye",
@@ -9873,7 +10163,17 @@
       "Connected": "Gekoppel",
       "Encrypted on this device.": "Op hierdie toestel geënkripteer.",
       "This budget blocks native Responses. Configuration unchanged.": "Dié begroting blokkeer direkte Responses-oproepe. Opstelling onveranderd.",
-      "Not verified": "Ongeverifieer"
+      "Not verified": "Ongeverifieer",
+      "Register client": "Registreer kliënt",
+      "Custom app": "Eie toepassing",
+      "Launcher detected": "Lanseerder bespeur",
+      "Launcher not detected": "Lanseerder nie bespeur nie",
+      "Documentation only": "Slegs dokumentasie",
+      "Automated tests": "Outomatiese toetse",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Gebruik ’n aparte Codex CLI-profiel in die Cursor-terminaal. Dit koppel nie Cursor Chat of deel ’n sleutel met Cursor nie.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Kontroleer URL en model. Moet nooit instellings oorskryf nie. Gebruik net vertroude PowerShell. Versoeke kan geld kos.",
+      "Coding agents": "Programmeeragente",
+      "Editors": "Redigeerders"
     },
     "requests": {
       "one": "{count} versoek",
@@ -10202,7 +10502,17 @@
       "Connected": "ተገናኝቷል",
       "Encrypted on this device.": "በዚህ መሣሪያ ላይ ተመስጥሯል።",
       "This budget blocks native Responses. Configuration unchanged.": "ይህ በጀት ቀጥተኛ የResponses ጥያቄዎችን ያግዳል። ቅንብሩ አልተቀየረም።",
-      "Not verified": "አልተረጋገጠም"
+      "Not verified": "አልተረጋገጠም",
+      "Register client": "ደንበኛ ይመዝግቡ",
+      "Custom app": "ብጁ መተግበሪያ",
+      "Launcher detected": "ማስጀመሪያ ተገኝቷል",
+      "Launcher not detected": "ማስጀመሪያ አልተገኘም",
+      "Documentation only": "ሰነድ ብቻ",
+      "Automated tests": "ራስ-ሰር ሙከራዎች",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "በCursor ተርሚናል ውስጥ የተለየ የCodex CLI መገለጫ ይጠቀሙ። ይህ Cursor Chatን አያገናኝም፣ ቁልፍም ለCursor አያጋራም።",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "URL እና ሞዴሉን ያረጋግጡ። ያሉትን ቅንብሮች አይተኩ። የታመነ PowerShell ብቻ ይጠቀሙ። ጥያቄዎች ዋጋ ሊያስከፍሉ ይችላሉ።",
+      "Coding agents": "የኮድ ወኪሎች",
+      "Editors": "አርታዒዎች"
     },
     "requests": {
       "one": "{count} ጥያቄ",
@@ -10531,7 +10841,17 @@
       "Connected": "متصل",
       "Encrypted on this device.": "روی این دستگاه رمزگذاری شده است.",
       "This budget blocks native Responses. Configuration unchanged.": "این بودجه درخواست‌های مستقیم Responses را مسدود می‌کند. تنظیمات تغییری نکرده‌اند.",
-      "Not verified": "تأیید نشده"
+      "Not verified": "تأیید نشده",
+      "Register client": "ثبت کارخواه",
+      "Custom app": "برنامهٔ سفارشی",
+      "Launcher detected": "راه‌انداز یافت شد",
+      "Launcher not detected": "راه‌انداز یافت نشد",
+      "Documentation only": "فقط مستندات",
+      "Automated tests": "آزمون‌های خودکار",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "در پایانهٔ Cursor از نمایهٔ جداگانهٔ Codex CLI استفاده کنید. این کار Cursor Chat را متصل نمی‌کند و کلیدی به Cursor نمی‌دهد.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "نشانی و مدل را بررسی کنید. تنظیمات را بازنویسی نکنید. تنها از PowerShell مطمئن استفاده کنید. درخواست‌ها ممکن است هزینه داشته باشند.",
+      "Coding agents": "عامل‌های برنامه‌نویسی",
+      "Editors": "ویرایشگرها"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -10860,7 +11180,17 @@
       "Connected": "เชื่อมต่อแล้ว",
       "Encrypted on this device.": "เข้ารหัสในอุปกรณ์นี้",
       "This budget blocks native Responses. Configuration unchanged.": "งบประมาณนี้บล็อกการเรียก Responses โดยตรง การตั้งค่าไม่เปลี่ยนแปลง",
-      "Not verified": "ยังไม่ยืนยัน"
+      "Not verified": "ยังไม่ยืนยัน",
+      "Register client": "ลงทะเบียนไคลเอนต์",
+      "Custom app": "แอปกำหนดเอง",
+      "Launcher detected": "พบตัวเรียกใช้",
+      "Launcher not detected": "ไม่พบตัวเรียกใช้",
+      "Documentation only": "อ้างอิงเอกสารเท่านั้น",
+      "Automated tests": "การทดสอบอัตโนมัติ",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "ใช้โปรไฟล์ Codex CLI แยกในเทอร์มินัล Cursor วิธีนี้ไม่เชื่อมต่อ Cursor Chat หรือส่งคีย์ให้ Cursor",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "ตรวจ URL และโมเดล ห้ามเขียนทับการตั้งค่าเดิม ใช้ PowerShell ที่เชื่อถือได้เท่านั้น คำขออาจมีค่าใช้จ่าย",
+      "Coding agents": "เอเจนต์เขียนโค้ด",
+      "Editors": "ตัวแก้ไข"
     },
     "requests": {
       "one": "{count} คำขอ",
@@ -11189,7 +11519,17 @@
       "Connected": "Συνδέθηκε",
       "Encrypted on this device.": "Κρυπτογραφημένο σε αυτή τη συσκευή.",
       "This budget blocks native Responses. Configuration unchanged.": "Αυτός ο προϋπολογισμός αποκλείει εγγενείς κλήσεις Responses. Οι ρυθμίσεις δεν άλλαξαν.",
-      "Not verified": "Μη επαληθευμένο"
+      "Not verified": "Μη επαληθευμένο",
+      "Register client": "Εγγραφή πελάτη",
+      "Custom app": "Προσαρμοσμένη εφαρμογή",
+      "Launcher detected": "Εντοπίστηκε εκκινητής",
+      "Launcher not detected": "Δεν εντοπίστηκε εκκινητής",
+      "Documentation only": "Μόνο τεκμηρίωση",
+      "Automated tests": "Αυτοματοποιημένες δοκιμές",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Χρησιμοποιήστε ξεχωριστό προφίλ Codex CLI στο τερματικό Cursor. Δεν συνδέεται το Cursor Chat ούτε κοινοποιείται κλειδί στο Cursor.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Ελέγξτε URL και μοντέλο. Μην αντικαθιστάτε ρυθμίσεις. Χρησιμοποιήστε μόνο έμπιστο PowerShell. Ενδέχεται να υπάρξουν χρεώσεις.",
+      "Coding agents": "Πράκτορες προγραμματισμού",
+      "Editors": "Επεξεργαστές"
     },
     "requests": {
       "one": "{count} αίτημα",
@@ -11518,7 +11858,17 @@
       "Connected": "Conectat",
       "Encrypted on this device.": "Criptat pe acest dispozitiv.",
       "This budget blocks native Responses. Configuration unchanged.": "Acest buget blochează apelurile native Responses. Configurația nu s-a schimbat.",
-      "Not verified": "Neverificat"
+      "Not verified": "Neverificat",
+      "Register client": "Înregistrează clientul",
+      "Custom app": "Aplicație personalizată",
+      "Launcher detected": "Lansator detectat",
+      "Launcher not detected": "Lansator nedetectat",
+      "Documentation only": "Doar documentație",
+      "Automated tests": "Teste automate",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Folosește un profil Codex CLI separat în terminalul Cursor. Nu conectează Cursor Chat și nu partajează cheia cu Cursor.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Verifică URL-ul și modelul. Nu suprascrie setările. Folosește doar PowerShell de încredere. Cererile pot costa.",
+      "Coding agents": "Agenți de programare",
+      "Editors": "Editoare"
     },
     "requests": {
       "one": "{count} cerere",
@@ -11848,7 +12198,17 @@
       "Connected": "Připojeno",
       "Encrypted on this device.": "Šifrováno na tomto zařízení.",
       "This budget blocks native Responses. Configuration unchanged.": "Tento rozpočet blokuje nativní volání Responses. Nastavení se nezměnilo.",
-      "Not verified": "Neověřeno"
+      "Not verified": "Neověřeno",
+      "Register client": "Registrovat klienta",
+      "Custom app": "Vlastní aplikace",
+      "Launcher detected": "Spouštěč nalezen",
+      "Launcher not detected": "Spouštěč nenalezen",
+      "Documentation only": "Pouze dokumentace",
+      "Automated tests": "Automatické testy",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "V terminálu Cursor použijte samostatný profil Codex CLI. Nepřipojí se Cursor Chat ani se s Cursor nesdílí klíč.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Ověřte URL a model. Nepřepisujte nastavení. Používejte jen důvěryhodný PowerShell. Požadavky mohou být placené.",
+      "Coding agents": "Programovací agenti",
+      "Editors": "Editory"
     },
     "requests": {
       "one": "{count} požadavek",
@@ -12178,7 +12538,17 @@
       "Connected": "Ansluten",
       "Encrypted on this device.": "Krypterad på den här enheten.",
       "This budget blocks native Responses. Configuration unchanged.": "Budgeten blockerar direkta Responses-anrop. Inställningarna är oförändrade.",
-      "Not verified": "Ej verifierad"
+      "Not verified": "Ej verifierad",
+      "Register client": "Registrera klient",
+      "Custom app": "Egen app",
+      "Launcher detected": "Startprogram hittat",
+      "Launcher not detected": "Startprogram hittades inte",
+      "Documentation only": "Endast dokumentation",
+      "Automated tests": "Automatiska tester",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Använd en separat Codex CLI-profil i Cursor-terminalen. Det ansluter inte Cursor Chat eller delar någon nyckel med Cursor.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Kontrollera URL och modell. Skriv aldrig över inställningar. Använd bara betrodd PowerShell. Anrop kan kosta pengar.",
+      "Coding agents": "Kodagenter",
+      "Editors": "Redigerare"
     },
     "requests": {
       "one": "{count} förfrågan",
@@ -12507,7 +12877,17 @@
       "Connected": "Tilsluttet",
       "Encrypted on this device.": "Krypteret på denne enhed.",
       "This budget blocks native Responses. Configuration unchanged.": "Budgettet blokerer direkte Responses-kald. Opsætningen er uændret.",
-      "Not verified": "Ikke bekræftet"
+      "Not verified": "Ikke bekræftet",
+      "Register client": "Registrér klient",
+      "Custom app": "Egen app",
+      "Launcher detected": "Startprogram fundet",
+      "Launcher not detected": "Startprogram ikke fundet",
+      "Documentation only": "Kun dokumentation",
+      "Automated tests": "Automatiske test",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Brug en separat Codex CLI-profil i Cursor-terminalen. Det forbinder ikke Cursor Chat eller deler en nøgle med Cursor.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Kontrollér URL og model. Overskriv aldrig indstillinger. Brug kun betroet PowerShell. Kald kan koste penge.",
+      "Coding agents": "Kodeagenter",
+      "Editors": "Redigeringsværktøjer"
     },
     "requests": {
       "one": "{count} anmodning",
@@ -12836,7 +13216,17 @@
       "Connected": "Yhdistetty",
       "Encrypted on this device.": "Salattu tällä laitteella.",
       "This budget blocks native Responses. Configuration unchanged.": "Tämä budjetti estää suorat Responses-kutsut. Asetuksia ei muutettu.",
-      "Not verified": "Ei vahvistettu"
+      "Not verified": "Ei vahvistettu",
+      "Register client": "Rekisteröi asiakas",
+      "Custom app": "Oma sovellus",
+      "Launcher detected": "Käynnistin löytyi",
+      "Launcher not detected": "Käynnistintä ei löytynyt",
+      "Documentation only": "Vain dokumentaatio",
+      "Automated tests": "Automaattiset testit",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Käytä erillistä Codex CLI -profiilia Cursorin päätteessä. Tämä ei yhdistä Cursor Chatia eikä jaa avainta Cursorille.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Tarkista URL ja malli. Älä korvaa asetuksia. Käytä vain luotettua PowerShelliä. Pyynnöt voivat maksaa.",
+      "Coding agents": "Ohjelmointiagentit",
+      "Editors": "Muokkaimet"
     },
     "requests": {
       "one": "{count} pyyntö",
@@ -13165,7 +13555,17 @@
       "Connected": "Tilkoblet",
       "Encrypted on this device.": "Kryptert på denne enheten.",
       "This budget blocks native Responses. Configuration unchanged.": "Budsjettet blokkerer direkte Responses-kall. Oppsettet er uendret.",
-      "Not verified": "Ikke verifisert"
+      "Not verified": "Ikke verifisert",
+      "Register client": "Registrer klient",
+      "Custom app": "Egen app",
+      "Launcher detected": "Startprogram funnet",
+      "Launcher not detected": "Startprogram ikke funnet",
+      "Documentation only": "Kun dokumentasjon",
+      "Automated tests": "Automatiske tester",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Bruk en egen Codex CLI-profil i Cursor-terminalen. Dette kobler ikke til Cursor Chat eller deler en nøkkel med Cursor.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Sjekk URL og modell. Ikke overskriv innstillinger. Bruk kun pålitelig PowerShell. Forespørsler kan koste penger.",
+      "Coding agents": "Kodeagenter",
+      "Editors": "Redigeringsverktøy"
     },
     "requests": {
       "one": "{count} forespørsel",
@@ -13494,7 +13894,17 @@
       "Connected": "Повезано",
       "Encrypted on this device.": "Шифровано на овом уређају.",
       "This budget blocks native Responses. Configuration unchanged.": "Овај буџет блокира директне Responses позиве. Подешавања нису промењена.",
-      "Not verified": "Није потврђено"
+      "Not verified": "Није потврђено",
+      "Register client": "Региструј клијента",
+      "Custom app": "Сопствена апликација",
+      "Launcher detected": "Покретач је пронађен",
+      "Launcher not detected": "Покретач није пронађен",
+      "Documentation only": "Само документација",
+      "Automated tests": "Аутоматски тестови",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Користите посебан Codex CLI профил у терминалу Cursor. Ово не повезује Cursor Chat и не дели кључ са Cursor-ом.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Проверите URL и модел. Не преписујте подешавања. Користите само поуздан PowerShell. Захтеви се могу наплатити.",
+      "Coding agents": "Програмерски агенти",
+      "Editors": "Уређивачи"
     },
     "requests": {
       "one": "{count} захтев",
@@ -13824,7 +14234,17 @@
       "Connected": "Povezano",
       "Encrypted on this device.": "Šifrirano na ovom uređaju.",
       "This budget blocks native Responses. Configuration unchanged.": "Ovaj proračun blokira izravne Responses pozive. Postavke nisu promijenjene.",
-      "Not verified": "Nije potvrđeno"
+      "Not verified": "Nije potvrđeno",
+      "Register client": "Registriraj klijenta",
+      "Custom app": "Prilagođena aplikacija",
+      "Launcher detected": "Pokretač pronađen",
+      "Launcher not detected": "Pokretač nije pronađen",
+      "Documentation only": "Samo dokumentacija",
+      "Automated tests": "Automatski testovi",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Koristite zaseban Codex CLI profil u terminalu Cursor. Ovo ne povezuje Cursor Chat ni ne dijeli ključ s Cursorom.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Provjerite URL i model. Ne prepisujte postavke. Koristite samo pouzdan PowerShell. Zahtjevi se mogu naplatiti.",
+      "Coding agents": "Agenti za programiranje",
+      "Editors": "Uređivači"
     },
     "requests": {
       "one": "{count} zahtjev",
@@ -14154,7 +14574,17 @@
       "Connected": "Csatlakoztatva",
       "Encrypted on this device.": "Titkosítva ezen az eszközön.",
       "This budget blocks native Responses. Configuration unchanged.": "Ez a keret tiltja a natív Responses-hívásokat. A beállítások változatlanok.",
-      "Not verified": "Nem ellenőrzött"
+      "Not verified": "Nem ellenőrzött",
+      "Register client": "Ügyfél regisztrálása",
+      "Custom app": "Egyéni alkalmazás",
+      "Launcher detected": "Indító észlelve",
+      "Launcher not detected": "Indító nem található",
+      "Documentation only": "Csak dokumentáció",
+      "Automated tests": "Automatizált tesztek",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Használjon külön Codex CLI-profilt a Cursor termináljában. Ez nem csatlakoztatja a Cursor Chatet, és nem oszt meg kulcsot a Cursorral.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Ellenőrizze az URL-t és a modellt. Ne írja felül a beállításokat. Csak megbízható PowerShellt használjon. A kérések pénzbe kerülhetnek.",
+      "Coding agents": "Programozóügynökök",
+      "Editors": "Szerkesztők"
     },
     "requests": {
       "one": "{count} kérés",
@@ -14483,7 +14913,17 @@
       "Connected": "Nakakonekta",
       "Encrypted on this device.": "Naka-encrypt sa device na ito.",
       "This budget blocks native Responses. Configuration unchanged.": "Hinaharang ng badyet na ito ang direktang tawag sa Responses. Walang nabagong setting.",
-      "Not verified": "Hindi beripikado"
+      "Not verified": "Hindi beripikado",
+      "Register client": "Irehistro ang kliyente",
+      "Custom app": "Sariling app",
+      "Launcher detected": "Nakita ang launcher",
+      "Launcher not detected": "Hindi nakita ang launcher",
+      "Documentation only": "Dokumentasyon lang",
+      "Automated tests": "Mga awtomatikong pagsusuri",
+      "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Gumamit ng hiwalay na profile ng Codex CLI sa terminal ng Cursor. Hindi nito ikinokonekta ang Cursor Chat o ibinabahagi ang key sa Cursor.",
+      "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Suriin ang URL at modelo. Huwag patungan ang mga setting. Gumamit lang ng mapagkakatiwalaang PowerShell. Maaaring may bayad ang mga kahilingan.",
+      "Coding agents": "Mga ahente sa pag-code",
+      "Editors": "Mga editor"
     },
     "requests": {
       "one": "{count} kahilingan",
