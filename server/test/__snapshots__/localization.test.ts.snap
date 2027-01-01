@@ -15,9 +15,6 @@ exports[`requires translated JSX for catalog labels and control descriptions 1`]
   "components/UpdateBanner.tsx": [
     "· Neverdark Gateway",
   ],
-  "components/charts.tsx": [
-    "errors",
-  ],
   "components/onboarding/StepClient.tsx": [
     "key issued",
     "Key for",
@@ -325,8 +322,6 @@ exports[`requires translated JSX for catalog labels and control descriptions 1`]
     "Traffic, reliability and spend across every provider and route this gateway serves.",
     "Resume guided setup",
     "Setup checklist",
-    "These figures were loaded earlier and may be out of date — the last refresh failed:",
-    "The overview could not be loaded:",
     "Partial totals.",
     "successful requests lack usage and",
     "lack prices. Spend includes only measured, priced usage.",
@@ -423,26 +418,8 @@ exports[`requires translated JSX for catalog labels and control descriptions 1`]
     "Last refreshed",
     "· keys are masked, model discovery is live.",
   ],
-  "pages/Requests.tsx": [
-    "Every proxied call, with the routing decision that produced it, token usage and estimated cost.",
-    "Show requests from every client",
-    "These records were loaded earlier and may be out of date —",
-    "The request log did not load, so this is not an empty log. Use Retry above.",
-    "Requests appear here as soon as a client calls /v1/chat/completions, /v1/messages or the playground.",
-    "ok",
-    "error",
-    "of {} matching",
-    "· older records are available",
-    "· end of the log",
-    "No attempts were recorded — the request failed before reaching a provider.",
-    "skipped — {}",
-    "succeeded in {}",
-    "failed in {}{}",
-  ],
   "pages/Routes.tsx": [
     "Aliases give clients one stable model name. Each alias resolves to an ordered set of provider models with its own selection strategy.",
-    "Showing routes loaded earlier — the last refresh failed:",
-    "Routes could not be loaded:",
     "The gateway did not return this instance's routes, so this is not an empty configuration. Use Retry above.",
     "Routes point at models from connected providers. Connect one and its models become available here.",
     "Create an alias such as "fast" or "claude-sonnet" and point it at one or more provider models. Clients then request the alias instead of a provider-specific name.",
@@ -458,7 +435,6 @@ exports[`requires translated JSX for catalog labels and control descriptions 1`]
   "pages/Settings.tsx": [
     "Appearance, gateway runtime, security, privacy, usage limits, storage and diagnostics for this instance.",
     "The gateway API did not return this instance's settings, so nothing is shown rather than defaults that are not actually stored.",
-    "These settings were loaded earlier and may be out of date — the last refresh failed:",
   ],
 }
 `;

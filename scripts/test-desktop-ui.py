@@ -154,6 +154,11 @@ def exercise(browser, base):
     page.reload()
     expect(language).to_have_value("yo")
     expect(page.locator("main h1")).to_have_text("Ètò")
+    page.goto("/requests")
+    for code in ("ru", "ar", "yo"):
+        language.select_option(code)
+        for key in ("All", "Succeeded", "Failed"):
+            expect(page.locator("main").get_by_role("button", name=catalog[code]["messages"][key], exact=True)).to_be_visible()
     dialogs = []
     def dismiss_clear(dialog):
         dialogs.append(dialog.message)

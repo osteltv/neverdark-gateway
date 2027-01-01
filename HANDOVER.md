@@ -1675,3 +1675,6 @@ Localized password and session controls, retention rules and restore password in
 
 ### 13.66 Guided setup and dashboard checklist
 Shared typed checklist messages and wizard summaries now translate at render time. Added English, Yoruba and Russian browser switching checks. Nine focused tests, typechecks and web build passed. Native review pending.
+
+### 13.67 Request history and refresh errors
+Translated filters, attempt outcomes and stale data warnings. Added live Edge filter checks for Russian, Arabic and Yoruba. Local localization tests 9/9, both typechecks and production web build passed. Native review pending.

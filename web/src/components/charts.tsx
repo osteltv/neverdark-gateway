@@ -120,7 +120,7 @@ export function AreaChart({
           </div>
           {hasSecondary ? (
             <div className="mt-0.5 flex items-center justify-between gap-3 text-rose-400">
-              <span>{secondaryLabel ?? 'errors'}</span>
+              <span>{secondaryLabel ?? t('Errors')}</span>
               <span className="font-mono">{valueFormatter(active.secondary ?? 0)}</span>
             </div>
           ) : null}

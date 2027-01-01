@@ -119,8 +119,7 @@ export default function Overview() {
       {error ? (
         <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-[12px] text-rose-400">
           <span className="min-w-0 flex-1">
-            {data ? 'These figures were loaded earlier and may be out of date — the last refresh failed: ' : 'The overview could not be loaded: '}
-            {error}
+            {data ? t('Refresh failed. Displayed data may be outdated.') : t('Loading failed')} · <bdi>{error}</bdi>
           </span>
           <Button size="sm" variant="subtle" onClick={() => void load()} loading={loading}>
             {t('Retry')}

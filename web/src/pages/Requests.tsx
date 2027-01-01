@@ -24,7 +24,7 @@ const FILTERS = [
   { id: 'all', label: 'All' },
   { id: 'success', label: 'Succeeded' },
   { id: 'error', label: 'Failed' },
-];
+] as const;
 
 const PAGE_SIZE = 100;
 
@@ -146,7 +146,7 @@ export default function Requests() {
       <PageHeader
         eyebrow={t('Observability')}
         title={t('Requests')}
-        description="Every proxied call, with the routing decision that produced it, token usage and estimated cost."
+        description={[t('Routing'), t('Tokens'), t('Estimated spend')].join(' · ')}
         actions={
           <>
             <Button size="sm" variant="secondary" onClick={() => void load()} loading={loading}>
@@ -163,12 +163,12 @@ export default function Requests() {
 
       <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <Tabs tabs={FILTERS} value={status} onChange={setStatus} />
+          <Tabs tabs={FILTERS.map(tab => ({ ...tab, label: t(tab.label) }))} value={status} onChange={setStatus} />
           {clientFilter ? (
             <button
               onClick={clearClient}
               className="inline-flex items-center gap-1.5 rounded-lg border border-ember-500/40 bg-ember-500/10 px-2.5 py-1 text-[11.5px] text-ember-400 transition-colors hover:bg-ember-500/15"
-              title="Show requests from every client"
+              title={t('Clients') + ' · ' + t('All')}
             >
               {t('Client')} · {requests[0]?.clientName ?? clientFilter}
               <X className="h-3 w-3" />
@@ -189,8 +189,8 @@ export default function Requests() {
       {error ? (
         <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-[12px] text-rose-400">
           <span className="min-w-0 flex-1">
-            {requests.length > 0 ? 'These records were loaded earlier and may be out of date — ' : ''}
-            {error}
+            {requests.length > 0 ? t('Refresh failed. Displayed data may be outdated.') : t('Loading failed')}
+            {' · '}<bdi>{error}</bdi>
           </span>
           <Button size="sm" variant="subtle" onClick={() => void load()} loading={loading}>
             {t('Retry')}
@@ -207,7 +207,7 @@ export default function Requests() {
           <EmptyState
             icon={<Activity className="h-5 w-5" />}
             title={t('Requests')+' · '+t('Unavailable')}
-            description="The request log did not load, so this is not an empty log. Use Retry above."
+            description={t('Loading failed') + ' · ' + t('Retry')}
           />
         ) : requests.length === 0 && total > 0 && filtered ? (
           <EmptyState
@@ -224,7 +224,7 @@ export default function Requests() {
           <EmptyState
             icon={<Activity className="h-5 w-5" />}
             title={t('No requests yet')}
-            description="Requests appear here as soon as a client calls /v1/chat/completions, /v1/messages or the playground."
+            description={t('Test the route in the Playground. Provider charges may apply.')}
           />
         ) : (
           <div className="overflow-x-auto">
@@ -280,7 +280,7 @@ export default function Requests() {
                         )}
                       >
                         <StatusDot tone={request.status === 'success' ? 'success' : 'danger'} />
-                        {request.status === 'success' ? 'ok' : request.httpStatus ?? 'error'}
+                        {request.status === 'success' ? t('Succeeded') : request.httpStatus ?? t('Error')}
                       </span>
                     </td>
                   </tr>
@@ -295,8 +295,7 @@ export default function Requests() {
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-slate-500">
           <span>
             {requestCount(requests.length)} / {formatNumber(total)}
-            {filtered ? ` of ${formatNumber(total)} matching` : ''}
-            {hasMore ? ' · older records are available' : ' · end of the log'}
+            {filtered && <> · {t('Filter')}</>}
           </span>
           {hasMore ? (
             <Button size="sm" variant="secondary" onClick={() => void loadMore()} loading={loadingMore}>
@@ -321,8 +320,8 @@ export default function Requests() {
                 { label: t('Model'), value: selected.model ?? '—' },
                 { label: t('Provider'), value: selected.providerName ?? '—' },
                 { label: t('Strategy'), value: selected.strategy ?? '—' },
-                { label: t('Client'), value: selected.clientName ?? 'no client bound' },
-                { label: 'Observed client', value: selected.clientLabel ?? '—' },
+                { label: t('Client'), value: selected.clientName ?? '—' },
+                { label: t('Observed client'), value: selected.clientLabel ?? '—' },
                 { label: t('Tokens')+' · '+t('Input'), value: selected.usageReported ? formatNumber(selected.promptTokens) : t('Unavailable') },
                 { label: t('Tokens')+' · '+t('Output'), value: selected.usageReported ? formatNumber(selected.completionTokens) : t('Unavailable') },
                 { label: t('Latency'), value: formatMs(selected.latencyMs) },
@@ -340,7 +339,7 @@ export default function Requests() {
             <div>
               <div className="mb-2 text-[12.5px] font-medium text-slate-300">{t('Routing attempts')}</div>
               {selected.attempts.length === 0 ? (
-                <p className="text-[12px] text-slate-500">No attempts were recorded — the request failed before reaching a provider.</p>
+                <p className="text-[12px] text-slate-500">{t('The request failed before reaching a provider.')}</p>
               ) : (
                 <ol className="space-y-2">
                   {selected.attempts.map((attempt, index) => (
@@ -354,10 +353,10 @@ export default function Requests() {
                         </div>
                         <div className="mt-0.5 text-[11.5px] text-slate-500">
                           {attempt.skipped
-                            ? `skipped — ${attempt.skipped}`
+                            ? `${t('Skipped')} · ${attempt.skipped}`
                             : attempt.ok
-                              ? `succeeded in ${formatMs(attempt.latencyMs)}`
-                              : `failed in ${formatMs(attempt.latencyMs)}${attempt.status ? ` (${attempt.status})` : ''}`}
+                              ? `${t('Succeeded')} · ${formatMs(attempt.latencyMs)}`
+                              : `${t('Failed')} · ${formatMs(attempt.latencyMs)}${attempt.status ? ` (${attempt.status})` : ''}`}
                         </div>
                         {attempt.error ? <div className="mt-1 break-words font-mono text-[11px] text-rose-400">{attempt.error}</div> : null}
                       </div>

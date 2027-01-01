@@ -193,8 +193,7 @@ export default function RoutesPage() {
       {error ? (
         <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-[12px] text-rose-400">
           <span className="min-w-0 flex-1">
-            {routes.length > 0 || providers.length > 0 ? 'Showing routes loaded earlier — the last refresh failed: ' : 'Routes could not be loaded: '}
-            {error}
+            {routes.length > 0 || providers.length > 0 ? t('Refresh failed. Displayed data may be outdated.') : t('Loading failed')} · <bdi>{error}</bdi>
           </span>
           <Button size="sm" variant="subtle" onClick={() => void load()} loading={loading}>
             {t('Retry')}

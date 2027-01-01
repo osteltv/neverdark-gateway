@@ -202,7 +202,7 @@ export default function Settings() {
             {loadError ? (
               <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-2.5 text-[12px] text-amber-400">
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                <span className="min-w-0 flex-1">These settings were loaded earlier and may be out of date — the last refresh failed: {loadError}</span>
+                <span className="min-w-0 flex-1">{t('Refresh failed. Displayed data may be outdated.')} · <bdi>{loadError}</bdi></span>
                 <Button size="sm" variant="subtle" onClick={() => void load()} loading={loading}>
                   {t('Retry')}
                 </Button>
