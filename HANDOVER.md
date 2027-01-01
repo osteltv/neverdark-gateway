@@ -1597,3 +1597,6 @@ The loopback contract consumes complete multiline events and fails on truncated 
 
 ### 13.40 Localized recovery
 The sign-in command passes only the selected locale. Passwords stay in hidden terminal prompts. Shared and native message checks flag unexpected copies of English. Both typechecks and five focused tests passed. Native language review remains pending.
+
+### 13.41 Windows recovery
+Added an eighth inert installer case for interruption before activation followed by missing recovery tooling. See docs/windows-acceptance.md for independent VM checks. PowerShell syntax passed locally. Packaged Windows acceptance remains pending.

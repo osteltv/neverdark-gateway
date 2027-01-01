@@ -20,7 +20,11 @@ New-Item -ItemType Directory -Force -Path $data | Out-Null
 $marker = Join-Path $data 'acceptance-marker.txt'
 Set-Content $marker 'keep'
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-foreach ($pass in 0,1,2,3,4,5,6) {
+foreach ($pass in 0,1,2,3,4,5,6,7) {
+  if ($pass -eq 7) {
+    # Power loss between the two renames. A bad retry must still restore version 3.
+    Move-Item -LiteralPath $target -Destination "$target.ndg-previous"
+  }
   if ($pass -eq 6) {
     # Interrupt the swap after rename but before the health probe returns.
     Move-Item -LiteralPath $target -Destination "$target.ndg-previous"
@@ -40,19 +44,20 @@ foreach ($pass in 0,1,2,3,4,5,6) {
     } else { Set-Content $path "fixture-$pass" }
   }
   if ($pass -in 2,6) { Remove-Item -LiteralPath (Join-Path $stage 'resources\app.asar') }
+  if ($pass -eq 7) { Remove-Item -LiteralPath (Join-Path $stage 'resources\payload\app\server\recover.mjs') }
   $out = Join-Path $root "fixture-$pass.exe"
   $flags = @()
   if ($pass -eq 5) { $flags += '/DNDG_TEST_ACTIVATION_FAILURE' }
   & $nsis /V2 @flags "/DICON=$icon" "/DOUTFILE=$out" "/DSTAGE=$stage" "/DAPP_VERSION=0.0.$pass" $script
   if ($LASTEXITCODE) { throw 'NSIS compile failed' }
   $proc = Start-Process -FilePath $out -ArgumentList '/S' -PassThru -Wait
-  if (($proc.ExitCode -eq 0) -eq ($pass -in 0,2,4,5,6)) { throw "Unexpected setup result $pass ($($proc.ExitCode))" }
+  if (($proc.ExitCode -eq 0) -eq ($pass -in 0,2,4,5,6,7)) { throw "Unexpected setup result $pass ($($proc.ExitCode))" }
   if ($pass -eq 0) {
     if ((Test-Path $target) -or (Test-Path 'HKCU:\Software\Neverdark Gateway') -or (Get-Content $marker) -ne 'keep') { throw 'Broken fresh setup' }
     continue
   }
   if (Test-Path (Join-Path $target '.ndg-pending')) { throw 'Unconfirmed program left active' }
-  if ($pass -eq 6 -and (Get-Content -LiteralPath "$target.ndg-interrupted\unverified.txt") -ne 'preserve') {
+  if ($pass -ge 6 -and (Get-Content -LiteralPath "$target.ndg-interrupted\unverified.txt") -ne 'preserve') {
     throw 'Interrupted files were lost'
   }
   $expected = if ($pass -le 2) { 1 } else { 3 }

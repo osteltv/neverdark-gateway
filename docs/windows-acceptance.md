@@ -1,0 +1,11 @@
+# Windows acceptance
+
+Repeat separately on clean Windows 10 and Windows 11 x64 VMs under a standard user. Use only authorized QA installers, an isolated network, synthetic records and a disposable profile. Record OS build, artifact hashes, version, locale, expected and observed results. Take snapshots before installation and upgrade. Never collect secrets or raw profile files.
+
+1. Install the baseline. Check shortcuts, per-user location and version. Launch without a development server. Set up the administrator and skip optional setup. Verify loopback access only and no connected providers.
+2. Select a different language, create a zero-budget client and save a disabled route. Record their nonsecret identifiers. Verify rejection before provider dispatch. Close, confirm the listener exits, reopen and verify state. Occupy the port with an inert listener and confirm a clear failure without terminating it. Free the port and retry.
+3. Upgrade in place. Confirm one installed entry, correct version and successful launch. Verify the same account, language, route, disabled state, budget and history. Check sign-out and denial of stale sessions.
+4. On a snapshot clone, close the application and use the sign-in recovery command. Cancel and try mismatched passwords first. Verify the old login still works. Complete recovery, check that old sessions and the former password fail, and verify preserved data.
+5. Exercise interrupted swaps, staging, activation and startup failures only with the disposable CI fixtures in scripts/test-installer.ps1. Separately test actual recovery on an authorized VM snapshot with approved fault-injection artifacts. Require a working prior version and untouched profile after failure.
+6. With separately approved isolated signed update artifacts, check rejection of tampered files, interrupted download, retry, explicit handoff, restart and actual installed version. Version 0.2.2 needs the one-time trusted installer migration. Never alter trust or the production feed.
+7. Uninstall and verify program removal and retained profile. Reinstall in the same VM and verify account and data. Revert the VM. Mark unavailable cases pending, including any missing signed artifacts.
