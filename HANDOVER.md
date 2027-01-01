@@ -1615,3 +1615,6 @@ The ninth inert fixture checks a complete retry, activation, cleanup and preserv
 
 ### 13.46 Startup and JSX guard
 Production startup now suggests restarting the application in the selected language. The snapshot tracks remaining static JSX text and control attributes, including technical identifiers. Translate outstanding prose instead of adding new English copy. Both typechecks and web build passed.
+
+### 13.47 Route controls
+Translated the route creation and target validation controls. The JSX check caught a duplicate in guided setup. Five localization tests, web typecheck and build passed.

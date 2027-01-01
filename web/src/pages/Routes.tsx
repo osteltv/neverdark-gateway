@@ -179,7 +179,7 @@ export default function RoutesPage() {
     <>
       <PageHeader
         eyebrow="Routing"
-        title="Model routes"
+        title={t('Routes')}
         description="Aliases give clients one stable model name. Each alias resolves to an ordered set of provider models with its own selection strategy."
         actions={
           <>
@@ -189,7 +189,7 @@ export default function RoutesPage() {
             </Button>
             <Button size="sm" variant="primary" onClick={openCreate} disabled={providers.length === 0}>
               <Plus className="h-3.5 w-3.5" />
-              New route
+              {t('New route')}
             </Button>
           </>
         }
@@ -217,7 +217,7 @@ export default function RoutesPage() {
         <Card>
           <EmptyState
             icon={<RouteIcon className="h-5 w-5" />}
-            title="Routes are unavailable"
+            title={t('Routes are unavailable')}
             description="The gateway did not return this instance's routes, so this is not an empty configuration. Use Retry above."
           />
         </Card>
@@ -225,7 +225,7 @@ export default function RoutesPage() {
         <Card>
           <EmptyState
             icon={<Waypoints className="h-5 w-5" />}
-            title="Add a provider first"
+            title={t('Add a provider')}
             description="Routes point at models from connected providers. Connect one and its models become available here."
           />
         </Card>
@@ -233,12 +233,12 @@ export default function RoutesPage() {
         <Card>
           <EmptyState
             icon={<RouteIcon className="h-5 w-5" />}
-            title="No routes yet"
+            title={t('No routes yet')}
             description='Create an alias such as "fast" or "claude-sonnet" and point it at one or more provider models. Clients then request the alias instead of a provider-specific name.'
             action={
               <Button variant="primary" onClick={openCreate}>
                 <Plus className="h-4 w-4" />
-                Create the first route
+                {t('Create route')}
               </Button>
             }
           />
@@ -305,7 +305,7 @@ export default function RoutesPage() {
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editing ? `Edit ${editing.alias}` : 'New route'}
+        title={editing ? `${t('Edit')} ${editing.alias}` : t('New route')}
         description="The alias is the model name clients send. Targets are attempted in order, or ranked by the strategy you choose."
         width="max-w-2xl"
         footer={
@@ -314,7 +314,7 @@ export default function RoutesPage() {
               {t('Cancel')}
             </Button>
             <Button variant="primary" onClick={() => void save()} loading={saving} disabled={!alias || targets.length === 0}>
-              {editing ? 'Save route' : 'Create route'}
+              {editing ? t('Save') : t('Create route')}
             </Button>
           </>
         }
@@ -353,7 +353,7 @@ export default function RoutesPage() {
                 }}
               >
                 <Plus className="h-3.5 w-3.5" />
-                Add target
+                {t('Add target')}
               </Button>
             </div>
 
@@ -414,7 +414,7 @@ export default function RoutesPage() {
               })}
               {targets.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-[12.5px] text-slate-600">
-                  Add at least one target. {allModels.length === 0 ? 'No provider models are available yet.' : ''}
+                  {t('Add at least one target.')} {allModels.length === 0 ? 'No provider models are available yet.' : ''}
                 </div>
               ) : null}
             </div>

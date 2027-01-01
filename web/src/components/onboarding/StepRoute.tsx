@@ -162,7 +162,7 @@ export function StepRoute({ data, refresh }: StepProps) {
               disabled={!alias.trim() || targets.length === 0 || data.routes.some((route) => route.alias === alias.trim())}
             >
               <Waypoints className="h-3.5 w-3.5" />
-              Create route
+              {t('Create route')}
             </Button>
             {data.routes.some((route) => route.alias === alias.trim()) ? (
               <span className="ml-2 text-[11.5px] text-amber-400">That alias already exists.</span>

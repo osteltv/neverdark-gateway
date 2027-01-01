@@ -118,7 +118,6 @@ exports[`requires translated JSX for catalog labels and control descriptions 1`]
     "Add",
     "Remove target",
     "Add at least one target — the model that should answer this alias.",
-    "Create route",
     "That alias already exists.",
   ],
   "components/settings/AboutCard.tsx": [
@@ -421,16 +420,8 @@ exports[`requires translated JSX for catalog labels and control descriptions 1`]
     "No attempts were recorded — the request failed before reaching a provider.",
   ],
   "pages/Routes.tsx": [
-    "Model routes",
-    "New route",
-    "Routes are unavailable",
-    "Add a provider first",
-    "No routes yet",
-    "Create the first route",
     "No usable targets — all providers removed or disabled.",
     "fast",
-    "Add target",
-    "Add at least one target.",
   ],
   "pages/Settings.tsx": [
     "Settings could not be loaded",

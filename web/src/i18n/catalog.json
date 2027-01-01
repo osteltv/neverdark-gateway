@@ -180,7 +180,13 @@
       "Record requests": "Record requests",
       "Check for updates automatically": "Check for updates automatically",
       "Cannot reach the gateway API": "Cannot reach the gateway API",
-      "Restart Neverdark Gateway and try again.": "Restart Neverdark Gateway and try again."
+      "Restart Neverdark Gateway and try again.": "Restart Neverdark Gateway and try again.",
+      "New route": "New route",
+      "Create route": "Create route",
+      "No routes yet": "No routes yet",
+      "Routes are unavailable": "Routes are unavailable",
+      "Add target": "Add target",
+      "Add at least one target.": "Add at least one target."
     },
     "requests": {
       "one": "{count} request",
@@ -368,7 +374,13 @@
       "Record requests": "Ṣàkọsílẹ̀ àwọn ìbéèrè",
       "Check for updates automatically": "Ṣàyẹ̀wò ìmúdójúìwọ̀n láìfọwọ́yí",
       "Cannot reach the gateway API": "A kò lè dé API ẹnu ọ̀nà",
-      "Restart Neverdark Gateway and try again.": "Tún Neverdark Gateway bẹ̀rẹ̀ kí o sì gbìyànjú lẹ́ẹ̀kan sí i."
+      "Restart Neverdark Gateway and try again.": "Tún Neverdark Gateway bẹ̀rẹ̀ kí o sì gbìyànjú lẹ́ẹ̀kan sí i.",
+      "New route": "Ọ̀nà tuntun",
+      "Create route": "Ṣẹ̀dá ọ̀nà",
+      "No routes yet": "Kò tíì sí ọ̀nà",
+      "Routes are unavailable": "Àwọn ọ̀nà kò sí nílẹ̀",
+      "Add target": "Fi ibi ìráníṣẹ́ kún un",
+      "Add at least one target.": "Fi ó kéré tán ibi ìráníṣẹ́ kan kún un."
     },
     "requests": {
       "one": "Ìbéèrè {count}",
@@ -556,7 +568,13 @@
       "Record requests": "Записывать запросы",
       "Check for updates automatically": "Автоматически проверять обновления",
       "Cannot reach the gateway API": "API шлюза недоступен",
-      "Restart Neverdark Gateway and try again.": "Перезапустите Neverdark Gateway и повторите попытку."
+      "Restart Neverdark Gateway and try again.": "Перезапустите Neverdark Gateway и повторите попытку.",
+      "New route": "Новый маршрут",
+      "Create route": "Создать маршрут",
+      "No routes yet": "Маршрутов пока нет",
+      "Routes are unavailable": "Маршруты недоступны",
+      "Add target": "Добавить цель",
+      "Add at least one target.": "Добавьте хотя бы одну цель."
     },
     "requests": {
       "one": "{count} запрос",
@@ -746,7 +764,13 @@
       "Record requests": "Enregistrer les requêtes",
       "Check for updates automatically": "Rechercher automatiquement les mises à jour",
       "Cannot reach the gateway API": "API de la passerelle inaccessible",
-      "Restart Neverdark Gateway and try again.": "Redémarrez Neverdark Gateway et réessayez."
+      "Restart Neverdark Gateway and try again.": "Redémarrez Neverdark Gateway et réessayez.",
+      "New route": "Nouvelle route",
+      "Create route": "Créer une route",
+      "No routes yet": "Aucune route pour le moment",
+      "Routes are unavailable": "Routes indisponibles",
+      "Add target": "Ajouter une cible",
+      "Add at least one target.": "Ajoutez au moins une cible."
     },
     "requests": {
       "one": "{count} requête",
@@ -934,7 +958,13 @@
       "Record requests": "Registrar solicitudes",
       "Check for updates automatically": "Buscar actualizaciones automáticamente",
       "Cannot reach the gateway API": "No se puede acceder a la API de la puerta de enlace",
-      "Restart Neverdark Gateway and try again.": "Reinicia Neverdark Gateway e inténtalo de nuevo."
+      "Restart Neverdark Gateway and try again.": "Reinicia Neverdark Gateway e inténtalo de nuevo.",
+      "New route": "Nueva ruta",
+      "Create route": "Crear ruta",
+      "No routes yet": "Aún no hay rutas",
+      "Routes are unavailable": "Rutas no disponibles",
+      "Add target": "Añadir destino",
+      "Add at least one target.": "Añade al menos un destino."
     },
     "requests": {
       "one": "{count} solicitud",
@@ -1122,7 +1152,13 @@
       "Record requests": "Registrar solicitações",
       "Check for updates automatically": "Verificar atualizações automaticamente",
       "Cannot reach the gateway API": "Não foi possível acessar a API do gateway",
-      "Restart Neverdark Gateway and try again.": "Reinicie o Neverdark Gateway e tente novamente."
+      "Restart Neverdark Gateway and try again.": "Reinicie o Neverdark Gateway e tente novamente.",
+      "New route": "Nova rota",
+      "Create route": "Criar rota",
+      "No routes yet": "Ainda não há rotas",
+      "Routes are unavailable": "Rotas indisponíveis",
+      "Add target": "Adicionar destino",
+      "Add at least one target.": "Adicione pelo menos um destino."
     },
     "requests": {
       "one": "{count} pedido",
@@ -1310,7 +1346,13 @@
       "Record requests": "Anfragen protokollieren",
       "Check for updates automatically": "Automatisch nach Updates suchen",
       "Cannot reach the gateway API": "Gateway-API nicht erreichbar",
-      "Restart Neverdark Gateway and try again.": "Starten Sie Neverdark Gateway neu und versuchen Sie es erneut."
+      "Restart Neverdark Gateway and try again.": "Starten Sie Neverdark Gateway neu und versuchen Sie es erneut.",
+      "New route": "Neue Route",
+      "Create route": "Route erstellen",
+      "No routes yet": "Noch keine Routen",
+      "Routes are unavailable": "Routen nicht verfügbar",
+      "Add target": "Ziel hinzufügen",
+      "Add at least one target.": "Fügen Sie mindestens ein Ziel hinzu."
     },
     "requests": {
       "one": "{count} Anfrage",
@@ -1498,7 +1540,13 @@
       "Record requests": "Registra richieste",
       "Check for updates automatically": "Cerca aggiornamenti automaticamente",
       "Cannot reach the gateway API": "API del gateway non raggiungibile",
-      "Restart Neverdark Gateway and try again.": "Riavvia Neverdark Gateway e riprova."
+      "Restart Neverdark Gateway and try again.": "Riavvia Neverdark Gateway e riprova.",
+      "New route": "Nuova rotta",
+      "Create route": "Crea rotta",
+      "No routes yet": "Nessuna rotta ancora",
+      "Routes are unavailable": "Rotte non disponibili",
+      "Add target": "Aggiungi destinazione",
+      "Add at least one target.": "Aggiungi almeno una destinazione."
     },
     "requests": {
       "one": "{count} richiesta",
@@ -1686,7 +1734,13 @@
       "Record requests": "Verzoeken vastleggen",
       "Check for updates automatically": "Automatisch op updates controleren",
       "Cannot reach the gateway API": "Gateway-API onbereikbaar",
-      "Restart Neverdark Gateway and try again.": "Start Neverdark Gateway opnieuw en probeer het nogmaals."
+      "Restart Neverdark Gateway and try again.": "Start Neverdark Gateway opnieuw en probeer het nogmaals.",
+      "New route": "Nieuwe route",
+      "Create route": "Route maken",
+      "No routes yet": "Nog geen routes",
+      "Routes are unavailable": "Routes niet beschikbaar",
+      "Add target": "Doel toevoegen",
+      "Add at least one target.": "Voeg minstens één doel toe."
     },
     "requests": {
       "one": "{count} verzoek",
@@ -1874,7 +1928,13 @@
       "Record requests": "Rejestruj żądania",
       "Check for updates automatically": "Automatycznie sprawdzaj aktualizacje",
       "Cannot reach the gateway API": "API bramy jest niedostępne",
-      "Restart Neverdark Gateway and try again.": "Uruchom ponownie Neverdark Gateway i spróbuj jeszcze raz."
+      "Restart Neverdark Gateway and try again.": "Uruchom ponownie Neverdark Gateway i spróbuj jeszcze raz.",
+      "New route": "Nowa trasa",
+      "Create route": "Utwórz trasę",
+      "No routes yet": "Brak tras",
+      "Routes are unavailable": "Trasy niedostępne",
+      "Add target": "Dodaj cel",
+      "Add at least one target.": "Dodaj co najmniej jeden cel."
     },
     "requests": {
       "one": "{count} żądanie",
@@ -2064,7 +2124,13 @@
       "Record requests": "Записувати запити",
       "Check for updates automatically": "Автоматично перевіряти оновлення",
       "Cannot reach the gateway API": "API шлюзу недоступний",
-      "Restart Neverdark Gateway and try again.": "Перезапустіть Neverdark Gateway і спробуйте ще раз."
+      "Restart Neverdark Gateway and try again.": "Перезапустіть Neverdark Gateway і спробуйте ще раз.",
+      "New route": "Новий маршрут",
+      "Create route": "Створити маршрут",
+      "No routes yet": "Маршрутів ще немає",
+      "Routes are unavailable": "Маршрути недоступні",
+      "Add target": "Додати ціль",
+      "Add at least one target.": "Додайте хоча б одну ціль."
     },
     "requests": {
       "one": "{count} запит",
@@ -2254,7 +2320,13 @@
       "Record requests": "İstekleri kaydet",
       "Check for updates automatically": "Güncellemeleri otomatik denetle",
       "Cannot reach the gateway API": "Ağ geçidi API’sine ulaşılamıyor",
-      "Restart Neverdark Gateway and try again.": "Neverdark Gateway uygulamasını yeniden başlatıp tekrar deneyin."
+      "Restart Neverdark Gateway and try again.": "Neverdark Gateway uygulamasını yeniden başlatıp tekrar deneyin.",
+      "New route": "Yeni rota",
+      "Create route": "Rota oluştur",
+      "No routes yet": "Henüz rota yok",
+      "Routes are unavailable": "Rotalar kullanılamıyor",
+      "Add target": "Hedef ekle",
+      "Add at least one target.": "En az bir hedef ekleyin."
     },
     "requests": {
       "one": "{count} istek",
@@ -2442,7 +2514,13 @@
       "Record requests": "تسجيل الطلبات",
       "Check for updates automatically": "البحث تلقائيًا عن التحديثات",
       "Cannot reach the gateway API": "تعذر الوصول إلى واجهة API للبوابة",
-      "Restart Neverdark Gateway and try again.": "أعد تشغيل Neverdark Gateway وحاول مجددًا."
+      "Restart Neverdark Gateway and try again.": "أعد تشغيل Neverdark Gateway وحاول مجددًا.",
+      "New route": "مسار جديد",
+      "Create route": "إنشاء مسار",
+      "No routes yet": "لا توجد مسارات بعد",
+      "Routes are unavailable": "المسارات غير متاحة",
+      "Add target": "إضافة وجهة",
+      "Add at least one target.": "أضف وجهة واحدة على الأقل."
     },
     "requests": {
       "one": "طلب واحد",
@@ -2634,7 +2712,13 @@
       "Record requests": "רישום בקשות",
       "Check for updates automatically": "בדיקה אוטומטית של עדכונים",
       "Cannot reach the gateway API": "אין גישה ל־API של השער",
-      "Restart Neverdark Gateway and try again.": "יש להפעיל מחדש את Neverdark Gateway ולנסות שוב."
+      "Restart Neverdark Gateway and try again.": "יש להפעיל מחדש את Neverdark Gateway ולנסות שוב.",
+      "New route": "נתיב חדש",
+      "Create route": "יצירת נתיב",
+      "No routes yet": "עדיין אין נתיבים",
+      "Routes are unavailable": "הנתיבים אינם זמינים",
+      "Add target": "הוספת יעד",
+      "Add at least one target.": "יש להוסיף יעד אחד לפחות."
     },
     "requests": {
       "one": "בקשה אחת",
@@ -2823,7 +2907,13 @@
       "Record requests": "अनुरोध दर्ज करें",
       "Check for updates automatically": "अपडेट अपने आप जाँचें",
       "Cannot reach the gateway API": "गेटवे API से संपर्क नहीं हो सका",
-      "Restart Neverdark Gateway and try again.": "Neverdark Gateway फिर से शुरू करें और दोबारा कोशिश करें।"
+      "Restart Neverdark Gateway and try again.": "Neverdark Gateway फिर से शुरू करें और दोबारा कोशिश करें।",
+      "New route": "नया मार्ग",
+      "Create route": "मार्ग बनाएँ",
+      "No routes yet": "अभी कोई मार्ग नहीं है",
+      "Routes are unavailable": "मार्ग उपलब्ध नहीं हैं",
+      "Add target": "लक्ष्य जोड़ें",
+      "Add at least one target.": "कम से कम एक लक्ष्य जोड़ें।"
     },
     "requests": {
       "one": "{count} अनुरोध",
@@ -3011,7 +3101,13 @@
       "Record requests": "অনুরোধ রেকর্ড করুন",
       "Check for updates automatically": "স্বয়ংক্রিয়ভাবে আপডেট খুঁজুন",
       "Cannot reach the gateway API": "গেটওয়ে API-তে সংযোগ করা যায়নি",
-      "Restart Neverdark Gateway and try again.": "Neverdark Gateway আবার চালু করে চেষ্টা করুন।"
+      "Restart Neverdark Gateway and try again.": "Neverdark Gateway আবার চালু করে চেষ্টা করুন।",
+      "New route": "নতুন রুট",
+      "Create route": "রুট তৈরি করুন",
+      "No routes yet": "এখনও কোনো রুট নেই",
+      "Routes are unavailable": "রুট পাওয়া যাচ্ছে না",
+      "Add target": "গন্তব্য যোগ করুন",
+      "Add at least one target.": "অন্তত একটি গন্তব্য যোগ করুন।"
     },
     "requests": {
       "one": "{count}টি অনুরোধ",
@@ -3199,7 +3295,13 @@
       "Record requests": "درخواستیں ریکارڈ کریں",
       "Check for updates automatically": "خودکار طور پر اپ ڈیٹس تلاش کریں",
       "Cannot reach the gateway API": "گیٹ وے API تک رسائی نہیں ہو سکی",
-      "Restart Neverdark Gateway and try again.": "Neverdark Gateway دوبارہ شروع کر کے پھر کوشش کریں۔"
+      "Restart Neverdark Gateway and try again.": "Neverdark Gateway دوبارہ شروع کر کے پھر کوشش کریں۔",
+      "New route": "نیا راستہ",
+      "Create route": "راستہ بنائیں",
+      "No routes yet": "ابھی کوئی راستہ نہیں",
+      "Routes are unavailable": "راستے دستیاب نہیں",
+      "Add target": "منزل شامل کریں",
+      "Add at least one target.": "کم از کم ایک منزل شامل کریں۔"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -3387,7 +3489,13 @@
       "Record requests": "记录请求",
       "Check for updates automatically": "自动检查更新",
       "Cannot reach the gateway API": "无法访问网关 API",
-      "Restart Neverdark Gateway and try again.": "请重新启动 Neverdark Gateway 后重试。"
+      "Restart Neverdark Gateway and try again.": "请重新启动 Neverdark Gateway 后重试。",
+      "New route": "新路由",
+      "Create route": "创建路由",
+      "No routes yet": "暂无路由",
+      "Routes are unavailable": "路由不可用",
+      "Add target": "添加目标",
+      "Add at least one target.": "请至少添加一个目标。"
     },
     "requests": {
       "one": "{count} 个请求",
@@ -3575,7 +3683,13 @@
       "Record requests": "記錄請求",
       "Check for updates automatically": "自動檢查更新",
       "Cannot reach the gateway API": "無法連線至閘道 API",
-      "Restart Neverdark Gateway and try again.": "請重新啟動 Neverdark Gateway 後再試一次。"
+      "Restart Neverdark Gateway and try again.": "請重新啟動 Neverdark Gateway 後再試一次。",
+      "New route": "新路由",
+      "Create route": "建立路由",
+      "No routes yet": "尚無路由",
+      "Routes are unavailable": "路由無法使用",
+      "Add target": "新增目標",
+      "Add at least one target.": "請至少新增一個目標。"
     },
     "requests": {
       "one": "{count} 個請求",
@@ -3763,7 +3877,13 @@
       "Record requests": "リクエストを記録",
       "Check for updates automatically": "更新を自動確認",
       "Cannot reach the gateway API": "ゲートウェイ API に接続できません",
-      "Restart Neverdark Gateway and try again.": "Neverdark Gateway を再起動してもう一度お試しください。"
+      "Restart Neverdark Gateway and try again.": "Neverdark Gateway を再起動してもう一度お試しください。",
+      "New route": "新しいルート",
+      "Create route": "ルートを作成",
+      "No routes yet": "ルートはまだありません",
+      "Routes are unavailable": "ルートを利用できません",
+      "Add target": "送信先を追加",
+      "Add at least one target.": "送信先を1つ以上追加してください。"
     },
     "requests": {
       "one": "リクエスト {count} 件",
@@ -3951,7 +4071,13 @@
       "Record requests": "요청 기록",
       "Check for updates automatically": "업데이트 자동 확인",
       "Cannot reach the gateway API": "게이트웨이 API에 연결할 수 없습니다",
-      "Restart Neverdark Gateway and try again.": "Neverdark Gateway를 다시 시작하고 재시도하세요."
+      "Restart Neverdark Gateway and try again.": "Neverdark Gateway를 다시 시작하고 재시도하세요.",
+      "New route": "새 경로",
+      "Create route": "경로 만들기",
+      "No routes yet": "아직 경로가 없습니다",
+      "Routes are unavailable": "경로를 사용할 수 없습니다",
+      "Add target": "대상 추가",
+      "Add at least one target.": "대상을 하나 이상 추가하세요."
     },
     "requests": {
       "one": "요청 {count}건",
@@ -4139,7 +4265,13 @@
       "Record requests": "Catat permintaan",
       "Check for updates automatically": "Periksa pembaruan otomatis",
       "Cannot reach the gateway API": "API gateway tidak dapat dijangkau",
-      "Restart Neverdark Gateway and try again.": "Mulai ulang Neverdark Gateway dan coba lagi."
+      "Restart Neverdark Gateway and try again.": "Mulai ulang Neverdark Gateway dan coba lagi.",
+      "New route": "Rute baru",
+      "Create route": "Buat rute",
+      "No routes yet": "Belum ada rute",
+      "Routes are unavailable": "Rute tidak tersedia",
+      "Add target": "Tambah tujuan",
+      "Add at least one target.": "Tambahkan setidaknya satu tujuan."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -4327,7 +4459,13 @@
       "Record requests": "Rekod permintaan",
       "Check for updates automatically": "Semak kemas kini secara automatik",
       "Cannot reach the gateway API": "API gerbang tidak dapat dicapai",
-      "Restart Neverdark Gateway and try again.": "Mulakan semula Neverdark Gateway dan cuba lagi."
+      "Restart Neverdark Gateway and try again.": "Mulakan semula Neverdark Gateway dan cuba lagi.",
+      "New route": "Laluan baharu",
+      "Create route": "Cipta laluan",
+      "No routes yet": "Belum ada laluan",
+      "Routes are unavailable": "Laluan tidak tersedia",
+      "Add target": "Tambah sasaran",
+      "Add at least one target.": "Tambah sekurang-kurangnya satu sasaran."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -4515,7 +4653,13 @@
       "Record requests": "Rekodi maombi",
       "Check for updates automatically": "Tafuta masasisho kiotomatiki",
       "Cannot reach the gateway API": "API ya lango haipatikani",
-      "Restart Neverdark Gateway and try again.": "Anzisha upya Neverdark Gateway kisha ujaribu tena."
+      "Restart Neverdark Gateway and try again.": "Anzisha upya Neverdark Gateway kisha ujaribu tena.",
+      "New route": "Njia mpya",
+      "Create route": "Unda njia",
+      "No routes yet": "Bado hakuna njia",
+      "Routes are unavailable": "Njia hazipatikani",
+      "Add target": "Ongeza lengwa",
+      "Add at least one target.": "Ongeza angalau lengwa moja."
     },
     "requests": {
       "one": "Ombi {count}",
@@ -4703,7 +4847,13 @@
       "Record requests": "Ghi lại yêu cầu",
       "Check for updates automatically": "Tự động kiểm tra cập nhật",
       "Cannot reach the gateway API": "Không thể kết nối với API cổng",
-      "Restart Neverdark Gateway and try again.": "Khởi động lại Neverdark Gateway rồi thử lại."
+      "Restart Neverdark Gateway and try again.": "Khởi động lại Neverdark Gateway rồi thử lại.",
+      "New route": "Tuyến mới",
+      "Create route": "Tạo tuyến",
+      "No routes yet": "Chưa có tuyến",
+      "Routes are unavailable": "Tuyến không khả dụng",
+      "Add target": "Thêm đích",
+      "Add at least one target.": "Thêm ít nhất một đích."
     },
     "requests": {
       "one": "{count} yêu cầu",
@@ -4891,7 +5041,13 @@
       "Record requests": "Dekọọ arịrịọ",
       "Check for updates automatically": "Lelee mmelite na-akpaghị aka",
       "Cannot reach the gateway API": "Enweghị ike iru API ọnụ ụzọ",
-      "Restart Neverdark Gateway and try again.": "Malitegharịa Neverdark Gateway ma nwaa ọzọ."
+      "Restart Neverdark Gateway and try again.": "Malitegharịa Neverdark Gateway ma nwaa ọzọ.",
+      "New route": "Ụzọ ọhụrụ",
+      "Create route": "Mepụta ụzọ",
+      "No routes yet": "Enweghị ụzọ ugbu a",
+      "Routes are unavailable": "Ụzọ adịghị",
+      "Add target": "Tinye ebe a ga-eziga",
+      "Add at least one target.": "Tinye opekata mpe otu ebe a ga-eziga."
     },
     "requests": {
       "one": "Arịrịọ {count}",
@@ -5079,7 +5235,13 @@
       "Record requests": "Rubuta buƙatu",
       "Check for updates automatically": "Duba sabuntawa ta atomatik",
       "Cannot reach the gateway API": "An kasa samun damar API na ƙofa",
-      "Restart Neverdark Gateway and try again.": "Sake kunna Neverdark Gateway sannan a sake gwadawa."
+      "Restart Neverdark Gateway and try again.": "Sake kunna Neverdark Gateway sannan a sake gwadawa.",
+      "New route": "Sabuwar hanya",
+      "Create route": "Ƙirƙiri hanya",
+      "No routes yet": "Babu hanyoyi tukuna",
+      "Routes are unavailable": "Ba a samun hanyoyi",
+      "Add target": "Ƙara manufa",
+      "Add at least one target.": "Ƙara aƙalla manufa ɗaya."
     },
     "requests": {
       "one": "Buƙata {count}",
@@ -5267,7 +5429,13 @@
       "Record requests": "Rekhoda izicelo",
       "Check for updates automatically": "Hlola izibuyekezo ngokuzenzakalela",
       "Cannot reach the gateway API": "Ayifinyeleleki i-API yesango",
-      "Restart Neverdark Gateway and try again.": "Qala kabusha i-Neverdark Gateway bese uzama futhi."
+      "Restart Neverdark Gateway and try again.": "Qala kabusha i-Neverdark Gateway bese uzama futhi.",
+      "New route": "Umzila omusha",
+      "Create route": "Dala umzila",
+      "No routes yet": "Ayikho imizila okwamanje",
+      "Routes are unavailable": "Imizila ayitholakali",
+      "Add target": "Engeza okuqondiwe",
+      "Add at least one target.": "Engeza okungenani okukodwa okuqondiwe."
     },
     "requests": {
       "one": "Isicelo esisodwa",
@@ -5455,7 +5623,13 @@
       "Record requests": "Rekhoda izicelo",
       "Check for updates automatically": "Jonga uhlaziyo ngokuzenzekelayo",
       "Cannot reach the gateway API": "I-API yesango ayifumaneki",
-      "Restart Neverdark Gateway and try again.": "Qalisa kwakhona i-Neverdark Gateway uze uzame kwakhona."
+      "Restart Neverdark Gateway and try again.": "Qalisa kwakhona i-Neverdark Gateway uze uzame kwakhona.",
+      "New route": "Indlela entsha",
+      "Create route": "Yenza indlela",
+      "No routes yet": "Akukho zindlela okwangoku",
+      "Routes are unavailable": "Iindlela azifumaneki",
+      "Add target": "Yongeza ekujoliswe kuko",
+      "Add at least one target.": "Yongeza ubuncinane into enye ekujoliswe kuyo."
     },
     "requests": {
       "one": "Isicelo esinye",
@@ -5643,7 +5817,13 @@
       "Record requests": "Teken versoeke aan",
       "Check for updates automatically": "Soek outomaties na opdaterings",
       "Cannot reach the gateway API": "Die poort se API is onbereikbaar",
-      "Restart Neverdark Gateway and try again.": "Herbegin Neverdark Gateway en probeer weer."
+      "Restart Neverdark Gateway and try again.": "Herbegin Neverdark Gateway en probeer weer.",
+      "New route": "Nuwe roete",
+      "Create route": "Skep roete",
+      "No routes yet": "Nog geen roetes nie",
+      "Routes are unavailable": "Roetes nie beskikbaar nie",
+      "Add target": "Voeg teiken by",
+      "Add at least one target.": "Voeg minstens een teiken by."
     },
     "requests": {
       "one": "{count} versoek",
@@ -5831,7 +6011,13 @@
       "Record requests": "ጥያቄዎችን መዝግብ",
       "Check for updates automatically": "ዝማኔዎችን በራስ ሰር ፈልግ",
       "Cannot reach the gateway API": "የመግቢያውን API ማግኘት አልተቻለም",
-      "Restart Neverdark Gateway and try again.": "Neverdark Gateway ን ዳግም ያስጀምሩና እንደገና ይሞክሩ።"
+      "Restart Neverdark Gateway and try again.": "Neverdark Gateway ን ዳግም ያስጀምሩና እንደገና ይሞክሩ።",
+      "New route": "አዲስ መንገድ",
+      "Create route": "መንገድ ፍጠር",
+      "No routes yet": "እስካሁን መንገድ የለም",
+      "Routes are unavailable": "መንገዶች አይገኙም",
+      "Add target": "መድረሻ ጨምር",
+      "Add at least one target.": "ቢያንስ አንድ መድረሻ ይጨምሩ።"
     },
     "requests": {
       "one": "{count} ጥያቄ",
@@ -6019,7 +6205,13 @@
       "Record requests": "ثبت درخواست‌ها",
       "Check for updates automatically": "بررسی خودکار به‌روزرسانی‌ها",
       "Cannot reach the gateway API": "دسترسی به API دروازه ممکن نیست",
-      "Restart Neverdark Gateway and try again.": "Neverdark Gateway را دوباره راه‌اندازی و مجدداً تلاش کنید."
+      "Restart Neverdark Gateway and try again.": "Neverdark Gateway را دوباره راه‌اندازی و مجدداً تلاش کنید.",
+      "New route": "مسیر جدید",
+      "Create route": "ایجاد مسیر",
+      "No routes yet": "هنوز مسیری وجود ندارد",
+      "Routes are unavailable": "مسیرها در دسترس نیستند",
+      "Add target": "افزودن مقصد",
+      "Add at least one target.": "حداقل یک مقصد اضافه کنید."
     },
     "requests": {
       "one": "{count} درخواست",
@@ -6207,7 +6399,13 @@
       "Record requests": "บันทึกคำขอ",
       "Check for updates automatically": "ตรวจหาการอัปเดตอัตโนมัติ",
       "Cannot reach the gateway API": "ไม่สามารถเชื่อมต่อ API ของเกตเวย์ได้",
-      "Restart Neverdark Gateway and try again.": "เริ่ม Neverdark Gateway ใหม่แล้วลองอีกครั้ง"
+      "Restart Neverdark Gateway and try again.": "เริ่ม Neverdark Gateway ใหม่แล้วลองอีกครั้ง",
+      "New route": "เส้นทางใหม่",
+      "Create route": "สร้างเส้นทาง",
+      "No routes yet": "ยังไม่มีเส้นทาง",
+      "Routes are unavailable": "เส้นทางไม่พร้อมใช้งาน",
+      "Add target": "เพิ่มปลายทาง",
+      "Add at least one target.": "เพิ่มปลายทางอย่างน้อยหนึ่งแห่ง"
     },
     "requests": {
       "one": "{count} คำขอ",
@@ -6395,7 +6593,13 @@
       "Record requests": "Καταγραφή αιτημάτων",
       "Check for updates automatically": "Αυτόματος έλεγχος ενημερώσεων",
       "Cannot reach the gateway API": "Αδυναμία σύνδεσης με το API της πύλης",
-      "Restart Neverdark Gateway and try again.": "Επανεκκινήστε το Neverdark Gateway και δοκιμάστε ξανά."
+      "Restart Neverdark Gateway and try again.": "Επανεκκινήστε το Neverdark Gateway και δοκιμάστε ξανά.",
+      "New route": "Νέα διαδρομή",
+      "Create route": "Δημιουργία διαδρομής",
+      "No routes yet": "Δεν υπάρχουν ακόμη διαδρομές",
+      "Routes are unavailable": "Οι διαδρομές δεν είναι διαθέσιμες",
+      "Add target": "Προσθήκη στόχου",
+      "Add at least one target.": "Προσθέστε τουλάχιστον έναν στόχο."
     },
     "requests": {
       "one": "{count} αίτημα",
@@ -6583,7 +6787,13 @@
       "Record requests": "Înregistrează cererile",
       "Check for updates automatically": "Caută actualizări automat",
       "Cannot reach the gateway API": "API-ul gateway-ului nu este accesibil",
-      "Restart Neverdark Gateway and try again.": "Reporniți Neverdark Gateway și încercați din nou."
+      "Restart Neverdark Gateway and try again.": "Reporniți Neverdark Gateway și încercați din nou.",
+      "New route": "Rută nouă",
+      "Create route": "Creează rută",
+      "No routes yet": "Încă nu există rute",
+      "Routes are unavailable": "Rutele nu sunt disponibile",
+      "Add target": "Adaugă destinație",
+      "Add at least one target.": "Adaugă cel puțin o destinație."
     },
     "requests": {
       "one": "{count} cerere",
@@ -6772,7 +6982,13 @@
       "Record requests": "Zaznamenávat požadavky",
       "Check for updates automatically": "Automaticky vyhledat aktualizace",
       "Cannot reach the gateway API": "API brány není dostupné",
-      "Restart Neverdark Gateway and try again.": "Restartujte Neverdark Gateway a zkuste to znovu."
+      "Restart Neverdark Gateway and try again.": "Restartujte Neverdark Gateway a zkuste to znovu.",
+      "New route": "Nová trasa",
+      "Create route": "Vytvořit trasu",
+      "No routes yet": "Zatím žádné trasy",
+      "Routes are unavailable": "Trasy nejsou dostupné",
+      "Add target": "Přidat cíl",
+      "Add at least one target.": "Přidejte alespoň jeden cíl."
     },
     "requests": {
       "one": "{count} požadavek",
@@ -6961,7 +7177,13 @@
       "Record requests": "Logga förfrågningar",
       "Check for updates automatically": "Sök automatiskt efter uppdateringar",
       "Cannot reach the gateway API": "Det går inte att nå gatewayens API",
-      "Restart Neverdark Gateway and try again.": "Starta om Neverdark Gateway och försök igen."
+      "Restart Neverdark Gateway and try again.": "Starta om Neverdark Gateway och försök igen.",
+      "New route": "Ny rutt",
+      "Create route": "Skapa rutt",
+      "No routes yet": "Inga rutter ännu",
+      "Routes are unavailable": "Rutter är inte tillgängliga",
+      "Add target": "Lägg till mål",
+      "Add at least one target.": "Lägg till minst ett mål."
     },
     "requests": {
       "one": "{count} förfrågan",
@@ -7149,7 +7371,13 @@
       "Record requests": "Log anmodninger",
       "Check for updates automatically": "Søg automatisk efter opdateringer",
       "Cannot reach the gateway API": "Kan ikke få forbindelse til gatewayens API",
-      "Restart Neverdark Gateway and try again.": "Genstart Neverdark Gateway, og prøv igen."
+      "Restart Neverdark Gateway and try again.": "Genstart Neverdark Gateway, og prøv igen.",
+      "New route": "Ny rute",
+      "Create route": "Opret rute",
+      "No routes yet": "Ingen ruter endnu",
+      "Routes are unavailable": "Ruter er ikke tilgængelige",
+      "Add target": "Tilføj mål",
+      "Add at least one target.": "Tilføj mindst ét mål."
     },
     "requests": {
       "one": "{count} anmodning",
@@ -7337,7 +7565,13 @@
       "Record requests": "Kirjaa pyynnöt",
       "Check for updates automatically": "Tarkista päivitykset automaattisesti",
       "Cannot reach the gateway API": "Yhdyskäytävän API ei vastaa",
-      "Restart Neverdark Gateway and try again.": "Käynnistä Neverdark Gateway uudelleen ja yritä uudestaan."
+      "Restart Neverdark Gateway and try again.": "Käynnistä Neverdark Gateway uudelleen ja yritä uudestaan.",
+      "New route": "Uusi reitti",
+      "Create route": "Luo reitti",
+      "No routes yet": "Ei vielä reittejä",
+      "Routes are unavailable": "Reitit eivät ole käytettävissä",
+      "Add target": "Lisää kohde",
+      "Add at least one target.": "Lisää vähintään yksi kohde."
     },
     "requests": {
       "one": "{count} pyyntö",
@@ -7525,7 +7759,13 @@
       "Record requests": "Logg forespørsler",
       "Check for updates automatically": "Se etter oppdateringer automatisk",
       "Cannot reach the gateway API": "Kan ikke nå gatewayens API",
-      "Restart Neverdark Gateway and try again.": "Start Neverdark Gateway på nytt og prøv igjen."
+      "Restart Neverdark Gateway and try again.": "Start Neverdark Gateway på nytt og prøv igjen.",
+      "New route": "Ny rute",
+      "Create route": "Opprett rute",
+      "No routes yet": "Ingen ruter ennå",
+      "Routes are unavailable": "Ruter er utilgjengelige",
+      "Add target": "Legg til mål",
+      "Add at least one target.": "Legg til minst ett mål."
     },
     "requests": {
       "one": "{count} forespørsel",
@@ -7713,7 +7953,13 @@
       "Record requests": "Бележи захтеве",
       "Check for updates automatically": "Аутоматски тражи ажурирања",
       "Cannot reach the gateway API": "API мрежног пролаза није доступан",
-      "Restart Neverdark Gateway and try again.": "Поново покрените Neverdark Gateway и покушајте поново."
+      "Restart Neverdark Gateway and try again.": "Поново покрените Neverdark Gateway и покушајте поново.",
+      "New route": "Нова рута",
+      "Create route": "Направи руту",
+      "No routes yet": "Још нема рута",
+      "Routes are unavailable": "Руте нису доступне",
+      "Add target": "Додај одредиште",
+      "Add at least one target.": "Додајте бар једно одредиште."
     },
     "requests": {
       "one": "{count} захтев",
@@ -7902,7 +8148,13 @@
       "Record requests": "Bilježi zahtjeve",
       "Check for updates automatically": "Automatski provjeri ažuriranja",
       "Cannot reach the gateway API": "API pristupnika nije dostupan",
-      "Restart Neverdark Gateway and try again.": "Ponovno pokrenite Neverdark Gateway i pokušajte ponovno."
+      "Restart Neverdark Gateway and try again.": "Ponovno pokrenite Neverdark Gateway i pokušajte ponovno.",
+      "New route": "Nova ruta",
+      "Create route": "Izradi rutu",
+      "No routes yet": "Još nema ruta",
+      "Routes are unavailable": "Rute nisu dostupne",
+      "Add target": "Dodaj odredište",
+      "Add at least one target.": "Dodajte barem jedno odredište."
     },
     "requests": {
       "one": "{count} zahtjev",
@@ -8091,7 +8343,13 @@
       "Record requests": "Kérések naplózása",
       "Check for updates automatically": "Frissítések automatikus keresése",
       "Cannot reach the gateway API": "Az átjáró API-ja nem érhető el",
-      "Restart Neverdark Gateway and try again.": "Indítsa újra a Neverdark Gateway alkalmazást, és próbálja újra."
+      "Restart Neverdark Gateway and try again.": "Indítsa újra a Neverdark Gateway alkalmazást, és próbálja újra.",
+      "New route": "Új útvonal",
+      "Create route": "Útvonal létrehozása",
+      "No routes yet": "Még nincs útvonal",
+      "Routes are unavailable": "Az útvonalak nem érhetők el",
+      "Add target": "Cél hozzáadása",
+      "Add at least one target.": "Adjon hozzá legalább egy célt."
     },
     "requests": {
       "one": "{count} kérés",
@@ -8279,7 +8537,13 @@
       "Record requests": "Itala ang mga kahilingan",
       "Check for updates automatically": "Awtomatikong maghanap ng mga update",
       "Cannot reach the gateway API": "Hindi maabot ang API ng gateway",
-      "Restart Neverdark Gateway and try again.": "I-restart ang Neverdark Gateway at subukang muli."
+      "Restart Neverdark Gateway and try again.": "I-restart ang Neverdark Gateway at subukang muli.",
+      "New route": "Bagong ruta",
+      "Create route": "Gumawa ng ruta",
+      "No routes yet": "Wala pang ruta",
+      "Routes are unavailable": "Hindi magagamit ang mga ruta",
+      "Add target": "Magdagdag ng target",
+      "Add at least one target.": "Magdagdag ng kahit isang target."
     },
     "requests": {
       "one": "{count} kahilingan",
