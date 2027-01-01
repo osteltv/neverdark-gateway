@@ -12,3 +12,9 @@ export function countRequests(locale: Locale, count: number) {
   const category = new Intl.PluralRules(locale).select(count);
   return (forms[category] || forms.other).replace('{count}', new Intl.NumberFormat(locale).format(count));
 }
+
+type DisplayUnit = 'millisecond'|'second'|'minute'|'hour'|'day'|'byte'|'kilobyte'|'megabyte'|'gigabyte';
+export function measure(locale:Locale, value:number, unit:DisplayUnit, digits=0) {
+  return new Intl.NumberFormat(locale,{style:'unit',unit,unitDisplay:'short',
+    minimumFractionDigits:digits,maximumFractionDigits:digits}).format(value);
+}

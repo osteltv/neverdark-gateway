@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import menus from '../../desktop/src/menu.json';
 import catalog from '../../web/src/i18n/catalog.json';
-import { translate, countRequests } from '../../web/src/i18n/messages.ts';
+import { translate, countRequests, measure } from '../../web/src/i18n/messages.ts';
 
 it('has complete shared message sets and native names for all requested locales', () => {
   expect(Object.keys(catalog)).toHaveLength(44);
@@ -107,4 +107,12 @@ it('requires translated JSX for catalog labels and control descriptions', () => 
   // Temporary inventory of existing literals including product and protocol names.
   // Remove translated entries here. New UI copy belongs in the catalog.
   expect(Object.fromEntries(Object.entries(remaining).sort())).toMatchSnapshot();
+});
+
+it('localizes latency, uptime and transfer sizes across the catalog',()=>{
+  for (const locale of Object.keys(catalog) as (keyof typeof catalog)[]) {
+    for (const unit of ['millisecond','second','minute','hour','day','byte','kilobyte','megabyte','gigabyte'] as const)
+      expect(measure(locale,1.25,unit,2)).toContain(new Intl.NumberFormat(locale).format(1.25));
+  }
+  expect(measure('de',1.5,'second',2)).toContain('1,50');
 });

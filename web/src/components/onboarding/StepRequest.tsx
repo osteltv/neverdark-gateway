@@ -225,7 +225,7 @@ export function StepRequest({ data, refresh }: StepProps) {
               <p className="mt-1 whitespace-pre-wrap text-[12.5px] leading-relaxed text-slate-200">{answer || '…'}</p>
               {reply ? (
                 <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-line/60 pt-2.5 text-[11.5px] text-slate-500">
-                  <Badge tone="success">completed</Badge>
+                  <Badge tone="success">{t('Done')}</Badge>
                   <span className="font-mono text-slate-400">
                     {reply.provider ?? 'unknown'} · {reply.model ?? chosen}
                   </span>

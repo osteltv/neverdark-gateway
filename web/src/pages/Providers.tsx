@@ -297,7 +297,7 @@ export default function Providers() {
                 <div className="mt-3 grid grid-cols-3 gap-px border-y border-line/70 bg-line/40 text-center">
                   <div className="bg-panel/80 px-2 py-2.5">
                     <div className="font-mono text-[13px] text-slate-200">{provider.modelCount}</div>
-                    <div className="text-[10.5px] uppercase tracking-[0.1em] text-slate-600">models</div>
+                    <div className="text-[10.5px] uppercase tracking-[0.1em] text-slate-600">{t('Models')}</div>
                   </div>
                   <div className="bg-panel/80 px-2 py-2.5">
                     <div className="text-[12px] text-slate-200">{provider.kind}</div>
@@ -308,7 +308,7 @@ export default function Providers() {
                       {provider.hasApiKey ? <KeyRound className="h-3 w-3 text-slate-500" /> : <CircleSlash className="h-3 w-3 text-amber-400" />}
                       {provider.apiKeyHint ?? 'none'}
                     </div>
-                    <div className="text-[10.5px] uppercase tracking-[0.1em] text-slate-600">key</div>
+                    <div className="text-[10.5px] uppercase tracking-[0.1em] text-slate-600">{t('Key')}</div>
                   </div>
                 </div>
 
@@ -575,7 +575,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
                         <CheckCircle2 className="h-3 w-3" /> enabled
                       </span>
                     ) : (
-                      <span className="text-slate-500">disabled</span>
+                      <span className="text-slate-500">{t('Disabled')}</span>
                     )}
                   </div>
                 </div>

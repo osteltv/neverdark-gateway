@@ -1627,3 +1627,6 @@ Clients can suppress the usage chunk. Accounting remains independent of that pre
 
 ### 13.50 Windows registration checks
 The inert fixture now reads the Start menu shortcut target and registered uninstaller after each recovery step. Separate Windows 10 and 11 acceptance is pending.
+
+### 13.51 Localized measurements
+Nine display units use Intl with existing precision and thresholds. Six localization tests, both typechecks and the production web build passed. CI passed the Windows registration checks on 93cd554.

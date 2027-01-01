@@ -1,3 +1,4 @@
+import { measure } from '../i18n/messages.ts';
 import { locale, t } from '../i18n/index.ts';
 export function formatNumber(value: number): string {
   if (!Number.isFinite(value)) return '—';
@@ -12,8 +13,8 @@ export function formatUsd(value: number): string {
 
 export function formatMs(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return '—';
-  if (value < 1000) return `${Math.round(value)} ms`;
-  return `${(value / 1000).toFixed(value < 10_000 ? 2 : 1)} s`;
+  if (value < 1000) return measure(locale,value,'millisecond');
+  return measure(locale,value/1000,'second',value < 10_000 ? 2 : 1);
 }
 
 export function formatPercent(value: number, digits = 1): string {
@@ -52,20 +53,20 @@ export function formatClock(ts: number, range: string): string {
 
 export function formatDuration(ms: number): string {
   const seconds = Math.floor(ms / 1000);
-  if (seconds < 60) return `${seconds}s`;
+  if (seconds < 60) return measure(locale,seconds,'second');
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 60) return measure(locale,minutes,'minute');
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ${minutes % 60}m`;
-  return `${Math.floor(hours / 24)}d ${hours % 24}h`;
+  if (hours < 24) return measure(locale,hours,'hour')+' '+measure(locale,minutes%60,'minute');
+  return measure(locale,Math.floor(hours/24),'day')+' '+measure(locale,hours%24,'hour');
 }
 
 export function formatBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+  if (!Number.isFinite(bytes) || bytes <= 0) return measure(locale,0,'byte');
+  if (bytes < 1024) return measure(locale,bytes,'byte');
+  if (bytes < 1024 ** 2) return measure(locale,bytes/1024,'kilobyte',1);
+  if (bytes < 1024 ** 3) return measure(locale,bytes/1024**2,'megabyte',1);
+  return measure(locale,bytes/1024**3,'gigabyte',2);
 }
 
 export function maskSecret(prefix: string): string {

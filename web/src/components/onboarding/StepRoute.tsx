@@ -66,7 +66,7 @@ export function StepRoute({ data, refresh }: StepProps) {
                 <Waypoints className="h-3.5 w-3.5 text-slate-500" />
                 <span className="font-mono text-[12.5px] text-ink">{route.alias}</span>
                 <Badge tone="iris">{route.strategy}</Badge>
-                {route.enabled ? null : <Badge tone="neutral">disabled</Badge>}
+                {route.enabled ? null : <Badge tone="neutral">{t('Disabled')}</Badge>}
               </div>
               <div className="mt-1 text-[11.5px] text-slate-500">
                 {route.targets.length === 0
