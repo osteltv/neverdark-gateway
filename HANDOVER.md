@@ -1609,3 +1609,6 @@ Added assistant refusal replay and JSON-aware uniqueItems validation. Server typ
 
 ### 13.44 Private agent input
 Ordered text parts and a single token limit alias now use the same authenticated chat route. The simulated provider received the normalized request. All 14 client tests and server typecheck passed.
+
+### 13.45 Windows retry
+The ninth inert fixture checks a complete retry, activation, cleanup and preservation of interrupted files and user data. Representative Windows 10 and 11 acceptance still requires separate authorized installations.

@@ -20,7 +20,7 @@ New-Item -ItemType Directory -Force -Path $data | Out-Null
 $marker = Join-Path $data 'acceptance-marker.txt'
 Set-Content $marker 'keep'
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-foreach ($pass in 0,1,2,3,4,5,6,7) {
+foreach ($pass in 0,1,2,3,4,5,6,7,8) {
   if ($pass -eq 7) {
     # Power loss between the two renames. A bad retry must still restore version 3.
     Move-Item -LiteralPath $target -Destination "$target.ndg-previous"
@@ -60,7 +60,11 @@ foreach ($pass in 0,1,2,3,4,5,6,7) {
   if ($pass -ge 6 -and (Get-Content -LiteralPath "$target.ndg-interrupted\unverified.txt") -ne 'preserve') {
     throw 'Interrupted files were lost'
   }
-  $expected = if ($pass -le 2) { 1 } else { 3 }
+  # A complete retry must activate after both interrupted swap cases.
+  $expected = if ($pass -le 2) { 1 } elseif ($pass -eq 8) { 8 } else { 3 }
+  if ($pass -eq 8 -and (Test-Path -LiteralPath "$target.ndg-previous")) {
+    throw 'Successful retry left a stale rollback directory'
+  }
   foreach ($file in $files) {
     if ($file -eq 'Neverdark Gateway.exe') {
       if ((Start-Process -FilePath (Join-Path $target $file) -ArgumentList '--ndg-install-check' -Wait -PassThru).ExitCode -ne 42) { throw 'Broken executable' }
@@ -78,4 +82,4 @@ $proc = Start-Process -FilePath $uninstall -ArgumentList '/S' -PassThru -Wait
 if ($proc.ExitCode -or (Test-Path $shortcut) -or (Test-Path $target) -or (Test-Path 'HKCU:\Software\Neverdark Gateway') -or (Get-Content $marker) -ne 'keep') {
   throw 'Removal or retention failed'
 }
-Write-Output 'NSIS fixture passed fresh setup, failed staging, upgrade, removal and data retention.'
+Write-Output 'NSIS fixture passed fresh setup, failed staging, upgrade, rollback, interrupted swap retry, removal and data retention.'
