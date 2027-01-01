@@ -275,7 +275,13 @@
       "Only new sessions use this duration.": "Only new sessions use this duration.",
       "Hours": "Hours",
       "Days": "Days",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 keeps all history. Hourly cleanup removes only expired request records."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 keeps all history. Hourly cleanup removes only expired request records.",
+      "Add a provider key or local server, then test the connection.": "Add a provider key or local server, then test the connection.",
+      "Discover models. Prices stay unknown until configured.": "Discover models. Prices stay unknown until configured.",
+      "Use an alias to route requests to selected models.": "Use an alias to route requests to selected models.",
+      "Issue a separate key to track each client's usage.": "Issue a separate key to track each client's usage.",
+      "Test the route in the Playground. Provider charges may apply.": "Test the route in the Playground. Provider charges may apply.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device."
     },
     "requests": {
       "one": "{count} request",
@@ -558,7 +564,13 @@
       "Only new sessions use this duration.": "Àwọn ìwọlé tuntun nìkan ló ń lo àkókò yìí.",
       "Hours": "Wákàtí",
       "Days": "Ọjọ́",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 pa gbogbo àkọsílẹ̀ mọ́. Ní gbogbo wákàtí, àwọn àkọsílẹ̀ ìbéèrè tó ti kọjá àkókò nìkan ni a ó parẹ́."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 pa gbogbo àkọsílẹ̀ mọ́. Ní gbogbo wákàtí, àwọn àkọsílẹ̀ ìbéèrè tó ti kọjá àkókò nìkan ni a ó parẹ́.",
+      "Add a provider key or local server, then test the connection.": "Fi kọ́kọ́rọ́ olùpèsè tàbí sáfà àdúgbò kún un, kí o sì dán àsopọ̀ wò.",
+      "Discover models. Prices stay unknown until configured.": "Ṣàwárí àwọn àwòṣe. A kò ní mọ iye owó títí tí a ó fi ṣètò rẹ̀.",
+      "Use an alias to route requests to selected models.": "Lo orúkọ àfidípò láti darí àwọn ìbéèrè sí àwọn àwòṣe tí o yàn.",
+      "Issue a separate key to track each client's usage.": "Pèsè kọ́kọ́rọ́ ọ̀tọ̀ fún ohun èlò kọ̀ọ̀kan láti tọpa bí ó ṣe ń lò ó.",
+      "Test the route in the Playground. Provider charges may apply.": "Dán ọ̀nà wò ní Ibi ìdánwò. Olùpèsè lè gba owó.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Àwọn ohun èlò rẹ ń lo Neverdark Gateway láti fi ìbéèrè ránṣẹ́ sí àwọn àwòṣe tí o yàn. Àwọn kọ́kọ́rọ́ olùpèsè wà ní ìpamọ́ pẹ̀lú ìsekóòdù lórí ẹ̀rọ yìí."
     },
     "requests": {
       "one": "Ìbéèrè {count}",
@@ -841,7 +853,13 @@
       "Only new sessions use this duration.": "Срок действует только для новых сеансов.",
       "Hours": "Часы",
       "Days": "Дни",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 сохраняет всю историю. Каждый час удаляются только записи запросов с истёкшим сроком хранения."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 сохраняет всю историю. Каждый час удаляются только записи запросов с истёкшим сроком хранения.",
+      "Add a provider key or local server, then test the connection.": "Добавьте ключ провайдера или локальный сервер и проверьте подключение.",
+      "Discover models. Prices stay unknown until configured.": "Найдите модели. Цены неизвестны, пока вы их не зададите.",
+      "Use an alias to route requests to selected models.": "Используйте псевдоним для направления запросов к выбранным моделям.",
+      "Issue a separate key to track each client's usage.": "Выдайте каждому клиенту отдельный ключ для учёта использования.",
+      "Test the route in the Playground. Provider charges may apply.": "Проверьте маршрут на площадке тестирования. Провайдер может взимать плату.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Ваши приложения отправляют запросы выбранным моделям через Neverdark Gateway. Ключи провайдеров хранятся на этом устройстве в зашифрованном виде."
     },
     "requests": {
       "one": "{count} запрос",
@@ -1126,7 +1144,13 @@
       "Only new sessions use this duration.": "Cette durée ne concerne que les nouvelles sessions.",
       "Hours": "Heures",
       "Days": "Jours",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 conserve tout l’historique. Le nettoyage horaire supprime uniquement les requêtes dont la durée de conservation est dépassée."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 conserve tout l’historique. Le nettoyage horaire supprime uniquement les requêtes dont la durée de conservation est dépassée.",
+      "Add a provider key or local server, then test the connection.": "Ajoutez une clé fournisseur ou un serveur local, puis testez la connexion.",
+      "Discover models. Prices stay unknown until configured.": "Découvrez les modèles. Les prix restent inconnus tant qu’ils ne sont pas définis.",
+      "Use an alias to route requests to selected models.": "Utilisez un alias pour diriger les requêtes vers les modèles choisis.",
+      "Issue a separate key to track each client's usage.": "Attribuez une clé distincte à chaque client pour suivre son utilisation.",
+      "Test the route in the Playground. Provider charges may apply.": "Testez la route dans le bac à sable. Le fournisseur peut facturer cet appel.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Vos applications utilisent Neverdark Gateway pour interroger les modèles de votre choix. Les clés des fournisseurs sont conservées chiffrées sur cet appareil."
     },
     "requests": {
       "one": "{count} requête",
@@ -1409,7 +1433,13 @@
       "Only new sessions use this duration.": "Esta duración solo se aplica a las sesiones nuevas.",
       "Hours": "Horas",
       "Days": "Días",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 conserva todo el historial. Cada hora se eliminan solo los registros de solicitudes caducados."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 conserva todo el historial. Cada hora se eliminan solo los registros de solicitudes caducados.",
+      "Add a provider key or local server, then test the connection.": "Añade una clave de proveedor o un servidor local y prueba la conexión.",
+      "Discover models. Prices stay unknown until configured.": "Descubre modelos. Los precios se desconocen hasta configurarlos.",
+      "Use an alias to route requests to selected models.": "Usa un alias para dirigir las solicitudes a los modelos elegidos.",
+      "Issue a separate key to track each client's usage.": "Emite una clave por cliente para controlar su uso.",
+      "Test the route in the Playground. Provider charges may apply.": "Prueba la ruta en el entorno de pruebas. El proveedor puede cobrar.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Tus aplicaciones usan Neverdark Gateway para enviar solicitudes a los modelos que elijas. Las claves de los proveedores se guardan cifradas en este dispositivo."
     },
     "requests": {
       "one": "{count} solicitud",
@@ -1692,7 +1722,13 @@
       "Only new sessions use this duration.": "Esta duração só vale para novas sessões.",
       "Hours": "Horas",
       "Days": "Dias",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 mantém todo o histórico. A limpeza a cada hora remove apenas registros de solicitações expirados."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 mantém todo o histórico. A limpeza a cada hora remove apenas registros de solicitações expirados.",
+      "Add a provider key or local server, then test the connection.": "Adicione uma chave do provedor ou servidor local e teste a conexão.",
+      "Discover models. Prices stay unknown until configured.": "Descubra modelos. Os preços ficam desconhecidos até serem configurados.",
+      "Use an alias to route requests to selected models.": "Use um alias para encaminhar solicitações aos modelos escolhidos.",
+      "Issue a separate key to track each client's usage.": "Emita uma chave por cliente para acompanhar o uso.",
+      "Test the route in the Playground. Provider charges may apply.": "Teste a rota na área de testes. O provedor pode cobrar.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Seus aplicativos usam o Neverdark Gateway para enviar solicitações aos modelos escolhidos. As chaves dos provedores ficam criptografadas neste dispositivo."
     },
     "requests": {
       "one": "{count} pedido",
@@ -1975,7 +2011,13 @@
       "Only new sessions use this duration.": "Diese Dauer gilt nur für neue Sitzungen.",
       "Hours": "Stunden",
       "Days": "Tage",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 behält den gesamten Verlauf. Stündlich werden nur abgelaufene Anfrageeinträge gelöscht."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 behält den gesamten Verlauf. Stündlich werden nur abgelaufene Anfrageeinträge gelöscht.",
+      "Add a provider key or local server, then test the connection.": "Anbieterschlüssel oder lokalen Server hinzufügen und Verbindung testen.",
+      "Discover models. Prices stay unknown until configured.": "Modelle suchen. Preise bleiben bis zur Eingabe unbekannt.",
+      "Use an alias to route requests to selected models.": "Anfragen per Alias an ausgewählte Modelle leiten.",
+      "Issue a separate key to track each client's usage.": "Pro Client einen eigenen Schlüssel zur Nutzungserfassung ausstellen.",
+      "Test the route in the Playground. Provider charges may apply.": "Route im Testbereich prüfen. Der Anbieter kann Gebühren erheben.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Ihre Apps senden über Neverdark Gateway Anfragen an die von Ihnen gewählten Modelle. Anbieterschlüssel werden auf diesem Gerät verschlüsselt gespeichert."
     },
     "requests": {
       "one": "{count} Anfrage",
@@ -2258,7 +2300,13 @@
       "Only new sessions use this duration.": "Questa durata vale solo per le nuove sessioni.",
       "Hours": "Ore",
       "Days": "Giorni",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 conserva tutta la cronologia. Ogni ora vengono eliminati solo i record delle richieste scaduti."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 conserva tutta la cronologia. Ogni ora vengono eliminati solo i record delle richieste scaduti.",
+      "Add a provider key or local server, then test the connection.": "Aggiungi una chiave del fornitore o un server locale e prova la connessione.",
+      "Discover models. Prices stay unknown until configured.": "Scopri i modelli. I prezzi restano sconosciuti finché non li imposti.",
+      "Use an alias to route requests to selected models.": "Usa un alias per inoltrare le richieste ai modelli scelti.",
+      "Issue a separate key to track each client's usage.": "Emetti una chiave per ogni client per monitorarne l’uso.",
+      "Test the route in the Playground. Provider charges may apply.": "Prova la rotta nell’area di prova. Il fornitore potrebbe addebitare costi.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Le tue app usano Neverdark Gateway per inviare richieste ai modelli scelti. Le chiavi dei fornitori sono archiviate in forma cifrata su questo dispositivo."
     },
     "requests": {
       "one": "{count} richiesta",
@@ -2541,7 +2589,13 @@
       "Only new sessions use this duration.": "Deze duur geldt alleen voor nieuwe sessies.",
       "Hours": "Uren",
       "Days": "Dagen",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 bewaart de hele geschiedenis. Elk uur worden alleen verlopen verzoekgegevens verwijderd."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 bewaart de hele geschiedenis. Elk uur worden alleen verlopen verzoekgegevens verwijderd.",
+      "Add a provider key or local server, then test the connection.": "Voeg een aanbiedersleutel of lokale server toe en test de verbinding.",
+      "Discover models. Prices stay unknown until configured.": "Zoek modellen. Prijzen blijven onbekend tot je ze instelt.",
+      "Use an alias to route requests to selected models.": "Stuur verzoeken via een alias naar de gekozen modellen.",
+      "Issue a separate key to track each client's usage.": "Geef elke client een eigen sleutel om gebruik bij te houden.",
+      "Test the route in the Playground. Provider charges may apply.": "Test de route in de testomgeving. De aanbieder kan kosten rekenen.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Je apps sturen via Neverdark Gateway verzoeken naar de gekozen modellen. Aanbiedersleutels worden versleuteld op dit apparaat bewaard."
     },
     "requests": {
       "one": "{count} verzoek",
@@ -2824,7 +2878,13 @@
       "Only new sessions use this duration.": "Czas dotyczy tylko nowych sesji.",
       "Hours": "Godziny",
       "Days": "Dni",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 zachowuje całą historię. Co godzinę usuwane są tylko przeterminowane wpisy żądań."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 zachowuje całą historię. Co godzinę usuwane są tylko przeterminowane wpisy żądań.",
+      "Add a provider key or local server, then test the connection.": "Dodaj klucz dostawcy lub lokalny serwer i sprawdź połączenie.",
+      "Discover models. Prices stay unknown until configured.": "Wykryj modele. Ceny są nieznane do czasu konfiguracji.",
+      "Use an alias to route requests to selected models.": "Użyj aliasu, aby kierować żądania do wybranych modeli.",
+      "Issue a separate key to track each client's usage.": "Wydaj osobny klucz dla każdego klienta, aby śledzić użycie.",
+      "Test the route in the Playground. Provider charges may apply.": "Sprawdź trasę w środowisku testowym. Dostawca może naliczyć opłaty.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Aplikacje wysyłają żądania do wybranych modeli przez Neverdark Gateway. Klucze dostawców są przechowywane na tym urządzeniu w postaci zaszyfrowanej."
     },
     "requests": {
       "one": "{count} żądanie",
@@ -3109,7 +3169,13 @@
       "Only new sessions use this duration.": "Тривалість діє лише для нових сеансів.",
       "Hours": "Години",
       "Days": "Дні",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 зберігає всю історію. Щогодини видаляються лише записи запитів, строк зберігання яких минув."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 зберігає всю історію. Щогодини видаляються лише записи запитів, строк зберігання яких минув.",
+      "Add a provider key or local server, then test the connection.": "Додайте ключ постачальника або локальний сервер і перевірте з’єднання.",
+      "Discover models. Prices stay unknown until configured.": "Знайдіть моделі. Ціни невідомі, доки ви їх не задасте.",
+      "Use an alias to route requests to selected models.": "Спрямовуйте запити до вибраних моделей за псевдонімом.",
+      "Issue a separate key to track each client's usage.": "Видайте кожному клієнту окремий ключ для обліку використання.",
+      "Test the route in the Playground. Provider charges may apply.": "Перевірте маршрут у тестовому середовищі. Постачальник може стягнути плату.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Ваші програми надсилають запити вибраним моделям через Neverdark Gateway. Ключі постачальників зберігаються на цьому пристрої в зашифрованому вигляді."
     },
     "requests": {
       "one": "{count} запит",
@@ -3394,7 +3460,13 @@
       "Only new sessions use this duration.": "Bu süre yalnızca yeni oturumlara uygulanır.",
       "Hours": "Saat",
       "Days": "Gün",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 tüm geçmişi saklar. Saatlik temizlik yalnızca süresi dolan istek kayıtlarını siler."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 tüm geçmişi saklar. Saatlik temizlik yalnızca süresi dolan istek kayıtlarını siler.",
+      "Add a provider key or local server, then test the connection.": "Sağlayıcı anahtarı veya yerel sunucu ekleyip bağlantıyı sınayın.",
+      "Discover models. Prices stay unknown until configured.": "Modelleri keşfedin. Fiyatlar ayarlanana kadar bilinmez.",
+      "Use an alias to route requests to selected models.": "İstekleri takma adla seçilen modellere yönlendirin.",
+      "Issue a separate key to track each client's usage.": "Kullanımı izlemek için her istemciye ayrı anahtar verin.",
+      "Test the route in the Playground. Provider charges may apply.": "Rotayı deneme alanında sınayın. Sağlayıcı ücret alabilir.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Uygulamalarınız Neverdark Gateway üzerinden seçtiğiniz modellere istek gönderir. Sağlayıcı anahtarları bu cihazda şifreli saklanır."
     },
     "requests": {
       "one": "{count} istek",
@@ -3677,7 +3749,13 @@
       "Only new sessions use this duration.": "تسري المدة على الجلسات الجديدة فقط.",
       "Hours": "ساعات",
       "Days": "أيام",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 يحتفظ بكامل السجل. كل ساعة تُحذف فقط سجلات الطلبات المنتهية مدة حفظها."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 يحتفظ بكامل السجل. كل ساعة تُحذف فقط سجلات الطلبات المنتهية مدة حفظها.",
+      "Add a provider key or local server, then test the connection.": "أضف مفتاح مزوّد أو خادمًا محليًا ثم اختبر الاتصال.",
+      "Discover models. Prices stay unknown until configured.": "اكتشف النماذج. تبقى الأسعار مجهولة حتى تضبطها.",
+      "Use an alias to route requests to selected models.": "استخدم اسمًا بديلًا لتوجيه الطلبات إلى النماذج المختارة.",
+      "Issue a separate key to track each client's usage.": "أصدر مفتاحًا مستقلًا لكل عميل لتتبع استخدامه.",
+      "Test the route in the Playground. Provider charges may apply.": "اختبر المسار في ساحة التجربة. قد يفرض المزوّد رسومًا.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "تستخدم تطبيقاتك Neverdark Gateway لإرسال الطلبات إلى النماذج التي تختارها. تُحفظ مفاتيح المزوّدين مشفّرة على هذا الجهاز."
     },
     "requests": {
       "one": "طلب واحد",
@@ -3964,7 +4042,13 @@
       "Only new sessions use this duration.": "המשך חל רק על הפעלות חדשות.",
       "Hours": "שעות",
       "Days": "ימים",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 שומר את כל ההיסטוריה. מדי שעה נמחקות רק רשומות בקשות שתוקפן פג."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 שומר את כל ההיסטוריה. מדי שעה נמחקות רק רשומות בקשות שתוקפן פג.",
+      "Add a provider key or local server, then test the connection.": "הוסיפו מפתח ספק או שרת מקומי ובדקו את החיבור.",
+      "Discover models. Prices stay unknown until configured.": "גלו מודלים. המחירים אינם ידועים עד להגדרתם.",
+      "Use an alias to route requests to selected models.": "נתבו בקשות למודלים שנבחרו בעזרת כינוי.",
+      "Issue a separate key to track each client's usage.": "הנפיקו מפתח נפרד לכל לקוח למעקב אחר השימוש.",
+      "Test the route in the Playground. Provider charges may apply.": "בדקו את הנתיב בסביבת הניסוי. ייתכן חיוב מצד הספק.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "האפליקציות שלך שולחות בקשות למודלים שבחרת דרך Neverdark Gateway. מפתחות הספקים נשמרים מוצפנים במכשיר הזה."
     },
     "requests": {
       "one": "בקשה אחת",
@@ -4248,7 +4332,13 @@
       "Only new sessions use this duration.": "यह अवधि केवल नए सत्रों पर लागू होती है।",
       "Hours": "घंटे",
       "Days": "दिन",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 पूरा इतिहास रखता है। हर घंटे केवल वे अनुरोध रिकॉर्ड हटते हैं जिनकी अवधि समाप्त हो गई है।"
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 पूरा इतिहास रखता है। हर घंटे केवल वे अनुरोध रिकॉर्ड हटते हैं जिनकी अवधि समाप्त हो गई है।",
+      "Add a provider key or local server, then test the connection.": "प्रदाता की कुंजी या स्थानीय सर्वर जोड़कर कनेक्शन जाँचें।",
+      "Discover models. Prices stay unknown until configured.": "मॉडल खोजें। कीमतें तय होने तक अज्ञात रहेंगी।",
+      "Use an alias to route requests to selected models.": "उपनाम से अनुरोध चुने गए मॉडल तक भेजें।",
+      "Issue a separate key to track each client's usage.": "उपयोग देखने के लिए हर क्लाइंट को अलग कुंजी दें।",
+      "Test the route in the Playground. Provider charges may apply.": "प्लेग्राउंड में मार्ग जाँचें। प्रदाता शुल्क ले सकता है।",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "आपके ऐप Neverdark Gateway से चुने गए मॉडल को अनुरोध भेजते हैं। प्रदाता की कुंजियाँ इस डिवाइस पर एन्क्रिप्ट करके रखी जाती हैं।"
     },
     "requests": {
       "one": "{count} अनुरोध",
@@ -4531,7 +4621,13 @@
       "Only new sessions use this duration.": "এই মেয়াদ শুধু নতুন সেশনে প্রযোজ্য।",
       "Hours": "ঘণ্টা",
       "Days": "দিন",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 পুরো ইতিহাস রাখে। প্রতি ঘণ্টায় শুধু মেয়াদোত্তীর্ণ অনুরোধের রেকর্ড মুছে যায়।"
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 পুরো ইতিহাস রাখে। প্রতি ঘণ্টায় শুধু মেয়াদোত্তীর্ণ অনুরোধের রেকর্ড মুছে যায়।",
+      "Add a provider key or local server, then test the connection.": "প্রদানকারীর কী বা স্থানীয় সার্ভার যোগ করে সংযোগ পরীক্ষা করুন।",
+      "Discover models. Prices stay unknown until configured.": "মডেল খুঁজুন। সেট না করা পর্যন্ত মূল্য অজানা থাকবে।",
+      "Use an alias to route requests to selected models.": "বিকল্প নাম দিয়ে অনুরোধ নির্বাচিত মডেলে পাঠান।",
+      "Issue a separate key to track each client's usage.": "ব্যবহার দেখতে প্রতিটি ক্লায়েন্টকে আলাদা কী দিন।",
+      "Test the route in the Playground. Provider charges may apply.": "পরীক্ষার স্থানে রুট যাচাই করুন। প্রদানকারী চার্জ নিতে পারে।",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "আপনার অ্যাপ Neverdark Gateway দিয়ে আপনার বাছাই করা মডেলে অনুরোধ পাঠায়। প্রদানকারীর কী এই ডিভাইসে এনক্রিপ্ট করে রাখা হয়।"
     },
     "requests": {
       "one": "{count}টি অনুরোধ",
@@ -4814,7 +4910,13 @@
       "Only new sessions use this duration.": "یہ دورانیہ صرف نئی نشستوں پر لاگو ہوتا ہے۔",
       "Hours": "گھنٹے",
       "Days": "دن",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 تمام تاریخ محفوظ رکھتا ہے۔ ہر گھنٹے صرف میعاد ختم ہونے والی درخواستوں کے ریکارڈ حذف ہوتے ہیں۔"
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 تمام تاریخ محفوظ رکھتا ہے۔ ہر گھنٹے صرف میعاد ختم ہونے والی درخواستوں کے ریکارڈ حذف ہوتے ہیں۔",
+      "Add a provider key or local server, then test the connection.": "فراہم کنندہ کی کلید یا مقامی سرور شامل کر کے رابطہ جانچیں۔",
+      "Discover models. Prices stay unknown until configured.": "ماڈل تلاش کریں۔ قیمتیں مقرر ہونے تک نامعلوم رہیں گی۔",
+      "Use an alias to route requests to selected models.": "متبادل نام سے درخواستیں منتخب ماڈلوں کو بھیجیں۔",
+      "Issue a separate key to track each client's usage.": "استعمال جانچنے کے لیے ہر کلائنٹ کو الگ کلید دیں۔",
+      "Test the route in the Playground. Provider charges may apply.": "آزمائشی ماحول میں راستہ جانچیں۔ فراہم کنندہ فیس لے سکتا ہے۔",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "آپ کی ایپس Neverdark Gateway سے منتخب ماڈلوں کو درخواستیں بھیجتی ہیں۔ فراہم کنندہ کی کلیدیں اس آلے پر خفیہ حالت میں محفوظ رہتی ہیں۔"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -5097,7 +5199,13 @@
       "Only new sessions use this duration.": "此时长仅适用于新会话。",
       "Hours": "小时",
       "Days": "天",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 保留全部历史。每小时仅清理已过期的请求记录。"
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 保留全部历史。每小时仅清理已过期的请求记录。",
+      "Add a provider key or local server, then test the connection.": "添加提供商密钥或本地服务器，然后测试连接。",
+      "Discover models. Prices stay unknown until configured.": "发现模型。配置前价格保持未知。",
+      "Use an alias to route requests to selected models.": "用别名将请求路由到选定的模型。",
+      "Issue a separate key to track each client's usage.": "为每个客户端签发独立密钥以跟踪用量。",
+      "Test the route in the Playground. Provider charges may apply.": "在测试区测试路由。提供商可能收费。",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "应用通过 Neverdark Gateway 向你选择的模型发送请求。提供商密钥加密保存在此设备上。"
     },
     "requests": {
       "one": "{count} 个请求",
@@ -5380,7 +5488,13 @@
       "Only new sessions use this duration.": "此期限僅適用於新的工作階段。",
       "Hours": "小時",
       "Days": "天",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 保留所有歷程。每小時僅清除已過期的請求記錄。"
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 保留所有歷程。每小時僅清除已過期的請求記錄。",
+      "Add a provider key or local server, then test the connection.": "新增供應商金鑰或本機伺服器，然後測試連線。",
+      "Discover models. Prices stay unknown until configured.": "探索模型。設定前價格維持未知。",
+      "Use an alias to route requests to selected models.": "使用別名將請求導向選取的模型。",
+      "Issue a separate key to track each client's usage.": "為每個用戶端核發獨立金鑰以追蹤用量。",
+      "Test the route in the Playground. Provider charges may apply.": "在測試區測試路由。供應商可能會收費。",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "應用程式透過 Neverdark Gateway 向你選擇的模型傳送請求。供應商金鑰會加密儲存在此裝置上。"
     },
     "requests": {
       "one": "{count} 個請求",
@@ -5663,7 +5777,13 @@
       "Only new sessions use this duration.": "この期間は新しいセッションにのみ適用されます。",
       "Hours": "時間",
       "Days": "日",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 ではすべての履歴を保持します。毎時、保存期限を過ぎたリクエストの記録だけを削除します。"
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 ではすべての履歴を保持します。毎時、保存期限を過ぎたリクエストの記録だけを削除します。",
+      "Add a provider key or local server, then test the connection.": "プロバイダーキーまたはローカルサーバーを追加し、接続をテストします。",
+      "Discover models. Prices stay unknown until configured.": "モデルを検出します。料金は設定するまで不明です。",
+      "Use an alias to route requests to selected models.": "別名で選択したモデルにリクエストを送ります。",
+      "Issue a separate key to track each client's usage.": "使用量を追跡するため、クライアントごとにキーを発行します。",
+      "Test the route in the Playground. Provider charges may apply.": "プレイグラウンドでルートをテストします。料金が発生する場合があります。",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "アプリは Neverdark Gateway を介して選択したモデルにリクエストを送ります。プロバイダーキーはこの端末に暗号化して保存されます。"
     },
     "requests": {
       "one": "リクエスト {count} 件",
@@ -5946,7 +6066,13 @@
       "Only new sessions use this duration.": "이 기간은 새 세션에만 적용됩니다.",
       "Hours": "시간",
       "Days": "일",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0은 모든 기록을 유지합니다. 매시간 보관 기간이 지난 요청 기록만 삭제합니다."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0은 모든 기록을 유지합니다. 매시간 보관 기간이 지난 요청 기록만 삭제합니다.",
+      "Add a provider key or local server, then test the connection.": "공급자 키나 로컬 서버를 추가한 후 연결을 테스트하세요.",
+      "Discover models. Prices stay unknown until configured.": "모델을 찾으세요. 가격은 설정 전까지 알 수 없습니다.",
+      "Use an alias to route requests to selected models.": "별칭으로 선택한 모델에 요청을 보냅니다.",
+      "Issue a separate key to track each client's usage.": "사용량을 추적하려면 클라이언트마다 별도 키를 발급하세요.",
+      "Test the route in the Playground. Provider charges may apply.": "플레이그라운드에서 경로를 테스트하세요. 공급자가 요금을 부과할 수 있습니다.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "앱은 Neverdark Gateway를 통해 선택한 모델에 요청을 보냅니다. 공급자 키는 이 기기에 암호화되어 저장됩니다."
     },
     "requests": {
       "one": "요청 {count}건",
@@ -6229,7 +6355,13 @@
       "Only new sessions use this duration.": "Durasi ini hanya berlaku untuk sesi baru.",
       "Hours": "Jam",
       "Days": "Hari",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 menyimpan seluruh riwayat. Setiap jam hanya catatan permintaan kedaluwarsa yang dihapus."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 menyimpan seluruh riwayat. Setiap jam hanya catatan permintaan kedaluwarsa yang dihapus.",
+      "Add a provider key or local server, then test the connection.": "Tambahkan kunci penyedia atau server lokal, lalu uji koneksi.",
+      "Discover models. Prices stay unknown until configured.": "Temukan model. Harga belum diketahui hingga diatur.",
+      "Use an alias to route requests to selected models.": "Gunakan alias untuk mengarahkan permintaan ke model pilihan.",
+      "Issue a separate key to track each client's usage.": "Terbitkan kunci terpisah untuk melacak penggunaan tiap klien.",
+      "Test the route in the Playground. Provider charges may apply.": "Uji rute di ruang uji. Penyedia mungkin mengenakan biaya.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Aplikasi Anda menggunakan Neverdark Gateway untuk mengirim permintaan ke model pilihan Anda. Kunci penyedia disimpan terenkripsi di perangkat ini."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -6512,7 +6644,13 @@
       "Only new sessions use this duration.": "Tempoh ini hanya untuk sesi baharu.",
       "Hours": "Jam",
       "Days": "Hari",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 menyimpan seluruh sejarah. Hanya rekod permintaan tamat tempoh dipadam setiap jam."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 menyimpan seluruh sejarah. Hanya rekod permintaan tamat tempoh dipadam setiap jam.",
+      "Add a provider key or local server, then test the connection.": "Tambah kunci penyedia atau pelayan tempatan dan uji sambungan.",
+      "Discover models. Prices stay unknown until configured.": "Cari model. Harga tidak diketahui sehingga ditetapkan.",
+      "Use an alias to route requests to selected models.": "Gunakan alias untuk menghala permintaan ke model pilihan.",
+      "Issue a separate key to track each client's usage.": "Keluarkan kunci berasingan untuk menjejak penggunaan setiap klien.",
+      "Test the route in the Playground. Provider charges may apply.": "Uji laluan di ruang ujian. Caj penyedia mungkin dikenakan.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Aplikasi anda menggunakan Neverdark Gateway untuk menghantar permintaan kepada model pilihan anda. Kunci penyedia disimpan dalam bentuk disulitkan pada peranti ini."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -6795,7 +6933,13 @@
       "Only new sessions use this duration.": "Muda huu unatumika kwa vipindi vipya pekee.",
       "Hours": "Saa",
       "Days": "Siku",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 huhifadhi historia yote. Kila saa ni rekodi za maombi zilizopitwa na muda pekee zinazofutwa."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 huhifadhi historia yote. Kila saa ni rekodi za maombi zilizopitwa na muda pekee zinazofutwa.",
+      "Add a provider key or local server, then test the connection.": "Ongeza ufunguo wa mtoa huduma au seva ya ndani kisha ujaribu muunganisho.",
+      "Discover models. Prices stay unknown until configured.": "Tafuta modeli. Bei hazijulikani hadi uziweke.",
+      "Use an alias to route requests to selected models.": "Tumia jina mbadala kuelekeza maombi kwa modeli ulizochagua.",
+      "Issue a separate key to track each client's usage.": "Toa ufunguo tofauti kufuatilia matumizi ya kila mteja.",
+      "Test the route in the Playground. Provider charges may apply.": "Jaribu njia katika eneo la majaribio. Mtoa huduma anaweza kutoza.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Programu zako hutumia Neverdark Gateway kutuma maombi kwa modeli unazochagua. Funguo za watoa huduma huhifadhiwa kwa usimbaji fiche kwenye kifaa hiki."
     },
     "requests": {
       "one": "Ombi {count}",
@@ -7078,7 +7222,13 @@
       "Only new sessions use this duration.": "Thời lượng này chỉ áp dụng cho phiên mới.",
       "Hours": "Giờ",
       "Days": "Ngày",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 giữ toàn bộ lịch sử. Mỗi giờ chỉ xóa bản ghi yêu cầu đã hết hạn."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 giữ toàn bộ lịch sử. Mỗi giờ chỉ xóa bản ghi yêu cầu đã hết hạn.",
+      "Add a provider key or local server, then test the connection.": "Thêm khóa nhà cung cấp hoặc máy chủ cục bộ rồi thử kết nối.",
+      "Discover models. Prices stay unknown until configured.": "Khám phá mô hình. Giá chưa rõ cho đến khi được thiết lập.",
+      "Use an alias to route requests to selected models.": "Dùng bí danh để gửi yêu cầu đến mô hình đã chọn.",
+      "Issue a separate key to track each client's usage.": "Cấp khóa riêng để theo dõi mức dùng từng ứng dụng khách.",
+      "Test the route in the Playground. Provider charges may apply.": "Thử tuyến trong khu thử nghiệm. Nhà cung cấp có thể tính phí.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Ứng dụng của bạn dùng Neverdark Gateway để gửi yêu cầu tới mô hình bạn chọn. Khóa nhà cung cấp được lưu dưới dạng mã hóa trên thiết bị này."
     },
     "requests": {
       "one": "{count} yêu cầu",
@@ -7361,7 +7511,13 @@
       "Only new sessions use this duration.": "Oge a metụtara naanị nnọkọ ọhụrụ.",
       "Hours": "Awa",
       "Days": "Ụbọchị",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 na-edobe akụkọ niile. Kwa awa, naanị ndekọ arịrịọ oge ha gwụrụ ka a na-ehichapụ."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 na-edobe akụkọ niile. Kwa awa, naanị ndekọ arịrịọ oge ha gwụrụ ka a na-ehichapụ.",
+      "Add a provider key or local server, then test the connection.": "Tinye igodo onye na-eweta ọrụ ma ọ bụ sava dị n’ime ngwaọrụ, nwalee njikọ.",
+      "Discover models. Prices stay unknown until configured.": "Chọta ụdị. A maghị ọnụ ahịa ruo mgbe etinyere ya.",
+      "Use an alias to route requests to selected models.": "Jiri aha nnọchi zipụ arịrịọ n’ụdị ahọpụtara.",
+      "Issue a separate key to track each client's usage.": "Nye onye ahịa ọ bụla igodo dị iche iji soro ojiji ya.",
+      "Test the route in the Playground. Provider charges may apply.": "Nwalee ụzọ n’ebe nnwale. Onye na-eweta ọrụ nwere ike ịnata ego.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Ngwa gị na-eji Neverdark Gateway eziga arịrịọ n’ụdị ị họọrọ. A na-echekwa igodo ndị na-eweta ọrụ n’ụdị ezoro ezo na ngwaọrụ a."
     },
     "requests": {
       "one": "Arịrịọ {count}",
@@ -7644,7 +7800,13 @@
       "Only new sessions use this duration.": "Wannan lokaci ya shafi sabon zaman shiga kawai.",
       "Hours": "Awanni",
       "Days": "Kwanaki",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 yana adana duk tarihi. Kowace awa ana share bayanan buƙatun da wa’adinsu ya ƙare kawai."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 yana adana duk tarihi. Kowace awa ana share bayanan buƙatun da wa’adinsu ya ƙare kawai.",
+      "Add a provider key or local server, then test the connection.": "Ƙara maɓallin mai samarwa ko sabar cikin na’ura sannan a gwada haɗin.",
+      "Discover models. Prices stay unknown until configured.": "Gano samfura. Ba a san farashi ba sai an saita shi.",
+      "Use an alias to route requests to selected models.": "Yi amfani da sunan madadin don tura buƙatu zuwa zaɓaɓɓun samfura.",
+      "Issue a separate key to track each client's usage.": "Ba kowane abokin ciniki maɓalli dabam don bin diddigin amfani.",
+      "Test the route in the Playground. Provider charges may apply.": "Gwada hanyar a wurin gwaji. Mai samarwa na iya cajin kuɗi.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Manhajojinka suna amfani da Neverdark Gateway wajen aika buƙatu zuwa samfuran da ka zaɓa. Ana adana maɓallan masu samarwa a rufe da ɓoyayyen lamba a wannan na’ura."
     },
     "requests": {
       "one": "Buƙata {count}",
@@ -7927,7 +8089,13 @@
       "Only new sessions use this duration.": "Lesi sikhathi sisebenza kumaseshini amasha kuphela.",
       "Hours": "Amahora",
       "Days": "Izinsuku",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 igcina wonke umlando. Njalo ngehora kususwa amarekhodi ezicelo aphelelwe isikhathi kuphela."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 igcina wonke umlando. Njalo ngehora kususwa amarekhodi ezicelo aphelelwe isikhathi kuphela.",
+      "Add a provider key or local server, then test the connection.": "Engeza ukhiye womhlinzeki noma iseva yasendaweni bese uhlola uxhumano.",
+      "Discover models. Prices stay unknown until configured.": "Thola amamodeli. Amanani awaziwa aze asethwe.",
+      "Use an alias to route requests to selected models.": "Sebenzisa elinye igama ukuthumela izicelo kumamodeli akhethiwe.",
+      "Issue a separate key to track each client's usage.": "Nikeza iklayenti ngalinye ukhiye walo ukuze ulandelele ukusetshenziswa.",
+      "Test the route in the Playground. Provider charges may apply.": "Hlola umzila endaweni yokuhlola. Umhlinzeki angakhokhisa.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Izinhlelo zakho zisebenzisa i-Neverdark Gateway ukuthumela izicelo kumamodeli owakhethayo. Okhiye babahlinzeki bagcinwa bebethelwe kule divayisi."
     },
     "requests": {
       "one": "Isicelo esisodwa",
@@ -8210,7 +8378,13 @@
       "Only new sessions use this duration.": "Eli xesha lisebenza kwiiseshoni ezintsha kuphela.",
       "Hours": "Iiyure",
       "Days": "Iintsuku",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 igcina yonke imbali. Rhoqo ngeyure kucinywa kuphela iirekhodi zezicelo eziphelelwe lixesha."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 igcina yonke imbali. Rhoqo ngeyure kucinywa kuphela iirekhodi zezicelo eziphelelwe lixesha.",
+      "Add a provider key or local server, then test the connection.": "Yongeza isitshixo somboneleli okanye iseva yasekuhlaleni uze uvavanye uqhagamshelo.",
+      "Discover models. Prices stay unknown until configured.": "Fumana iimodeli. Amaxabiso akaziwa de asetwe.",
+      "Use an alias to route requests to selected models.": "Sebenzisa elinye igama ukuthumela izicelo kwiimodeli ezikhethiweyo.",
+      "Issue a separate key to track each client's usage.": "Nika umxhasi ngamnye isitshixo esahlukileyo ukulandelela ukusetyenziswa.",
+      "Test the route in the Playground. Provider charges may apply.": "Vavanya indlela kwindawo yovavanyo. Umboneleli angabiza imali.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Ii-app zakho zisebenzisa i-Neverdark Gateway ukuthumela izicelo kwiimodeli ozikhethayo. Izitshixo zababoneleli zigcinwa zifihliwe ngoguqulelo oluntsonkothileyo kwesi sixhobo."
     },
     "requests": {
       "one": "Isicelo esinye",
@@ -8493,7 +8667,13 @@
       "Only new sessions use this duration.": "Hierdie tydsduur geld net vir nuwe sessies.",
       "Hours": "Ure",
       "Days": "Dae",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 behou alle geskiedenis. Slegs verstreke versoekrekords word elke uur uitgevee."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 behou alle geskiedenis. Slegs verstreke versoekrekords word elke uur uitgevee.",
+      "Add a provider key or local server, then test the connection.": "Voeg ’n verskaffersleutel of plaaslike bediener by en toets die verbinding.",
+      "Discover models. Prices stay unknown until configured.": "Soek modelle. Pryse bly onbekend totdat jy dit instel.",
+      "Use an alias to route requests to selected models.": "Gebruik ’n alias om versoeke na gekose modelle te stuur.",
+      "Issue a separate key to track each client's usage.": "Reik ’n aparte sleutel uit om elke kliënt se gebruik te volg.",
+      "Test the route in the Playground. Provider charges may apply.": "Toets die roete in die toetsomgewing. Die verskaffer kan koste hef.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Jou programme stuur versoeke deur Neverdark Gateway na die modelle wat jy kies. Verskaffersleutels word geënkripteer op hierdie toestel gestoor."
     },
     "requests": {
       "one": "{count} versoek",
@@ -8776,7 +8956,13 @@
       "Only new sessions use this duration.": "ይህ ቆይታ ለአዳዲስ ክፍለ ጊዜዎች ብቻ ነው።",
       "Hours": "ሰዓታት",
       "Days": "ቀናት",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 ሙሉውን ታሪክ ይይዛል። በየሰዓቱ ጊዜያቸው ያለፈ የጥያቄ መዝገቦች ብቻ ይሰረዛሉ።"
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 ሙሉውን ታሪክ ይይዛል። በየሰዓቱ ጊዜያቸው ያለፈ የጥያቄ መዝገቦች ብቻ ይሰረዛሉ።",
+      "Add a provider key or local server, then test the connection.": "የአቅራቢ ቁልፍ ወይም የአካባቢ አገልጋይ ያክሉና ግንኙነቱን ይፈትሹ።",
+      "Discover models. Prices stay unknown until configured.": "ሞዴሎችን ያግኙ። እስኪዋቀሩ ድረስ ዋጋዎች አይታወቁም።",
+      "Use an alias to route requests to selected models.": "ጥያቄዎችን ወደ ተመረጡ ሞዴሎች ለመላክ ቅጽል ስም ይጠቀሙ።",
+      "Issue a separate key to track each client's usage.": "አጠቃቀምን ለመከታተል ለእያንዳንዱ ደንበኛ የተለየ ቁልፍ ይስጡ።",
+      "Test the route in the Playground. Provider charges may apply.": "መንገዱን በሙከራ ቦታ ይፈትሹ። አቅራቢው ሊያስከፍል ይችላል።",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "መተግበሪያዎችዎ በNeverdark Gateway በኩል ወደ መረጧቸው ሞዴሎች ጥያቄዎችን ይልካሉ። የአቅራቢ ቁልፎች በዚህ መሣሪያ ላይ ተመስጥረው ይቀመጣሉ።"
     },
     "requests": {
       "one": "{count} ጥያቄ",
@@ -9059,7 +9245,13 @@
       "Only new sessions use this duration.": "این مدت فقط برای نشست‌های جدید است.",
       "Hours": "ساعت",
       "Days": "روز",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 همهٔ سابقه را نگه می‌دارد. هر ساعت فقط سوابق درخواست‌های منقضی حذف می‌شوند."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 همهٔ سابقه را نگه می‌دارد. هر ساعت فقط سوابق درخواست‌های منقضی حذف می‌شوند.",
+      "Add a provider key or local server, then test the connection.": "کلید ارائه‌دهنده یا سرور محلی را اضافه کنید و اتصال را بیازمایید.",
+      "Discover models. Prices stay unknown until configured.": "مدل‌ها را بیابید. قیمت‌ها تا زمان تنظیم نامشخص می‌مانند.",
+      "Use an alias to route requests to selected models.": "با نام مستعار درخواست‌ها را به مدل‌های انتخابی بفرستید.",
+      "Issue a separate key to track each client's usage.": "برای پیگیری مصرف هر کارخواه کلید جداگانه صادر کنید.",
+      "Test the route in the Playground. Provider charges may apply.": "مسیر را در محیط آزمایش بیازمایید. ممکن است ارائه‌دهنده هزینه بگیرد.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "برنامه‌هایتان از طریق Neverdark Gateway درخواست‌ها را به مدل‌های انتخابی شما می‌فرستند. کلیدهای ارائه‌دهندگان به‌صورت رمزگذاری‌شده در این دستگاه ذخیره می‌شوند."
     },
     "requests": {
       "one": "{count} درخواست",
@@ -9342,7 +9534,13 @@
       "Only new sessions use this duration.": "ระยะเวลานี้ใช้กับเซสชันใหม่เท่านั้น",
       "Hours": "ชั่วโมง",
       "Days": "วัน",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 เก็บประวัติทั้งหมด ระบบจะลบเฉพาะบันทึกคำขอที่หมดอายุทุกชั่วโมง"
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 เก็บประวัติทั้งหมด ระบบจะลบเฉพาะบันทึกคำขอที่หมดอายุทุกชั่วโมง",
+      "Add a provider key or local server, then test the connection.": "เพิ่มคีย์ผู้ให้บริการหรือเซิร์ฟเวอร์ในเครื่องแล้วทดสอบการเชื่อมต่อ",
+      "Discover models. Prices stay unknown until configured.": "ค้นหาโมเดล ราคาจะไม่ทราบจนกว่าจะกำหนด",
+      "Use an alias to route requests to selected models.": "ใช้ชื่อแทนส่งคำขอไปยังโมเดลที่เลือก",
+      "Issue a separate key to track each client's usage.": "ออกคีย์แยกเพื่อติดตามการใช้ของลูกข่ายแต่ละราย",
+      "Test the route in the Playground. Provider charges may apply.": "ทดสอบเส้นทางในพื้นที่ทดสอบ ผู้ให้บริการอาจคิดค่าบริการ",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "แอปของคุณใช้ Neverdark Gateway ส่งคำขอไปยังโมเดลที่คุณเลือก คีย์ผู้ให้บริการจะถูกเก็บแบบเข้ารหัสในอุปกรณ์นี้"
     },
     "requests": {
       "one": "{count} คำขอ",
@@ -9625,7 +9823,13 @@
       "Only new sessions use this duration.": "Η διάρκεια ισχύει μόνο για νέες συνεδρίες.",
       "Hours": "Ώρες",
       "Days": "Ημέρες",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "Το 0 διατηρεί όλο το ιστορικό. Κάθε ώρα διαγράφονται μόνο οι εγγραφές αιτημάτων που έχουν λήξει."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "Το 0 διατηρεί όλο το ιστορικό. Κάθε ώρα διαγράφονται μόνο οι εγγραφές αιτημάτων που έχουν λήξει.",
+      "Add a provider key or local server, then test the connection.": "Προσθέστε κλειδί παρόχου ή τοπικό διακομιστή και ελέγξτε τη σύνδεση.",
+      "Discover models. Prices stay unknown until configured.": "Εντοπίστε μοντέλα. Οι τιμές παραμένουν άγνωστες μέχρι να οριστούν.",
+      "Use an alias to route requests to selected models.": "Δρομολογήστε αιτήματα στα επιλεγμένα μοντέλα μέσω ψευδωνύμου.",
+      "Issue a separate key to track each client's usage.": "Εκδώστε ξεχωριστό κλειδί για καταγραφή χρήσης κάθε πελάτη.",
+      "Test the route in the Playground. Provider charges may apply.": "Δοκιμάστε τη διαδρομή στον χώρο δοκιμών. Ο πάροχος ενδέχεται να χρεώσει.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Οι εφαρμογές σας στέλνουν αιτήματα μέσω του Neverdark Gateway στα μοντέλα που επιλέγετε. Τα κλειδιά παρόχων αποθηκεύονται κρυπτογραφημένα σε αυτή τη συσκευή."
     },
     "requests": {
       "one": "{count} αίτημα",
@@ -9908,7 +10112,13 @@
       "Only new sessions use this duration.": "Durata se aplică doar sesiunilor noi.",
       "Hours": "Ore",
       "Days": "Zile",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 păstrează tot istoricul. La fiecare oră se șterg doar înregistrările cererilor expirate."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 păstrează tot istoricul. La fiecare oră se șterg doar înregistrările cererilor expirate.",
+      "Add a provider key or local server, then test the connection.": "Adaugă o cheie de furnizor sau un server local și testează conexiunea.",
+      "Discover models. Prices stay unknown until configured.": "Descoperă modele. Prețurile rămân necunoscute până la configurare.",
+      "Use an alias to route requests to selected models.": "Folosește un alias pentru a direcționa cererile către modelele selectate.",
+      "Issue a separate key to track each client's usage.": "Emite o cheie separată pentru a urmări consumul fiecărui client.",
+      "Test the route in the Playground. Provider charges may apply.": "Testează ruta în mediul de testare. Furnizorul poate percepe taxe.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Aplicațiile tale trimit cereri prin Neverdark Gateway către modelele alese. Cheile furnizorilor sunt stocate criptat pe acest dispozitiv."
     },
     "requests": {
       "one": "{count} cerere",
@@ -10192,7 +10402,13 @@
       "Only new sessions use this duration.": "Tato doba platí pouze pro nové relace.",
       "Hours": "Hodiny",
       "Days": "Dny",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 zachová celou historii. Každou hodinu se odstraní pouze záznamy požadavků po lhůtě uchování."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 zachová celou historii. Každou hodinu se odstraní pouze záznamy požadavků po lhůtě uchování.",
+      "Add a provider key or local server, then test the connection.": "Přidejte klíč poskytovatele nebo místní server a otestujte připojení.",
+      "Discover models. Prices stay unknown until configured.": "Vyhledejte modely. Ceny jsou neznámé, dokud je nenastavíte.",
+      "Use an alias to route requests to selected models.": "Pomocí aliasu směrujte požadavky na vybrané modely.",
+      "Issue a separate key to track each client's usage.": "Pro sledování využití vydejte každému klientovi vlastní klíč.",
+      "Test the route in the Playground. Provider charges may apply.": "Otestujte trasu v testovacím prostředí. Poskytovatel může účtovat poplatky.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Aplikace odesílají požadavky přes Neverdark Gateway do vybraných modelů. Klíče poskytovatelů jsou na tomto zařízení uložené šifrovaně."
     },
     "requests": {
       "one": "{count} požadavek",
@@ -10476,7 +10692,13 @@
       "Only new sessions use this duration.": "Tiden gäller endast nya sessioner.",
       "Hours": "Timmar",
       "Days": "Dagar",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 sparar all historik. Varje timme tas bara förfrågningsposter vars lagringstid gått ut bort."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 sparar all historik. Varje timme tas bara förfrågningsposter vars lagringstid gått ut bort.",
+      "Add a provider key or local server, then test the connection.": "Lägg till en leverantörsnyckel eller lokal server och testa anslutningen.",
+      "Discover models. Prices stay unknown until configured.": "Sök efter modeller. Priser är okända tills de anges.",
+      "Use an alias to route requests to selected models.": "Använd ett alias för att skicka förfrågningar till valda modeller.",
+      "Issue a separate key to track each client's usage.": "Utfärda en separat nyckel för att följa varje klients användning.",
+      "Test the route in the Playground. Provider charges may apply.": "Testa rutten i testmiljön. Leverantören kan ta betalt.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Dina appar skickar förfrågningar via Neverdark Gateway till de modeller du väljer. Leverantörsnycklar lagras krypterade på enheten."
     },
     "requests": {
       "one": "{count} förfrågan",
@@ -10759,7 +10981,13 @@
       "Only new sessions use this duration.": "Varigheden gælder kun nye sessioner.",
       "Hours": "Timer",
       "Days": "Dage",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 gemmer hele historikken. Hver time slettes kun udløbne anmodningsposter."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 gemmer hele historikken. Hver time slettes kun udløbne anmodningsposter.",
+      "Add a provider key or local server, then test the connection.": "Tilføj en udbydernøgle eller lokal server og test forbindelsen.",
+      "Discover models. Prices stay unknown until configured.": "Find modeller. Priserne er ukendte, indtil de indstilles.",
+      "Use an alias to route requests to selected models.": "Brug et alias til at sende anmodninger til valgte modeller.",
+      "Issue a separate key to track each client's usage.": "Udsted en særskilt nøgle for at spore hver klients forbrug.",
+      "Test the route in the Playground. Provider charges may apply.": "Test ruten i testmiljøet. Udbyderen kan opkræve betaling.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Dine apps sender anmodninger via Neverdark Gateway til de modeller, du vælger. Udbydernøgler gemmes krypteret på denne enhed."
     },
     "requests": {
       "one": "{count} anmodning",
@@ -11042,7 +11270,13 @@
       "Only new sessions use this duration.": "Kesto koskee vain uusia istuntoja.",
       "Hours": "Tuntia",
       "Days": "Päivää",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 säilyttää koko historian. Tunnin välein poistetaan vain vanhentuneet pyyntötietueet."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 säilyttää koko historian. Tunnin välein poistetaan vain vanhentuneet pyyntötietueet.",
+      "Add a provider key or local server, then test the connection.": "Lisää palveluntarjoajan avain tai paikallinen palvelin ja testaa yhteys.",
+      "Discover models. Prices stay unknown until configured.": "Hae malleja. Hinnat ovat tuntemattomia, kunnes ne asetetaan.",
+      "Use an alias to route requests to selected models.": "Ohjaa pyynnöt valituille malleille aliaksella.",
+      "Issue a separate key to track each client's usage.": "Anna kullekin asiakkaalle oma avain käytön seurantaan.",
+      "Test the route in the Playground. Provider charges may apply.": "Testaa reitti testiympäristössä. Palveluntarjoaja voi veloittaa.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Sovelluksesi lähettävät pyynnöt Neverdark Gateway -sovelluksen kautta valitsemiisi malleihin. Palveluntarjoajien avaimet tallennetaan salattuina tälle laitteelle."
     },
     "requests": {
       "one": "{count} pyyntö",
@@ -11325,7 +11559,13 @@
       "Only new sessions use this duration.": "Varigheten gjelder bare nye økter.",
       "Hours": "Timer",
       "Days": "Dager",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 beholder hele historikken. Bare utløpte forespørselsposter slettes hver time."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 beholder hele historikken. Bare utløpte forespørselsposter slettes hver time.",
+      "Add a provider key or local server, then test the connection.": "Legg til leverandørnøkkel eller lokal server og test tilkoblingen.",
+      "Discover models. Prices stay unknown until configured.": "Finn modeller. Prisene er ukjente til de angis.",
+      "Use an alias to route requests to selected models.": "Bruk et alias til å sende forespørsler til valgte modeller.",
+      "Issue a separate key to track each client's usage.": "Utsted en egen nøkkel for å spore hver klients bruk.",
+      "Test the route in the Playground. Provider charges may apply.": "Test ruten i testmiljøet. Leverandøren kan ta betalt.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Appene dine sender forespørsler via Neverdark Gateway til modellene du velger. Leverandørnøkler lagres kryptert på denne enheten."
     },
     "requests": {
       "one": "{count} forespørsel",
@@ -11608,7 +11848,13 @@
       "Only new sessions use this duration.": "Трајање важи само за нове сесије.",
       "Hours": "Сати",
       "Days": "Дани",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 чува целу историју. Сваког сата бришу се само записи захтева којима је истекао рок чувања."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 чува целу историју. Сваког сата бришу се само записи захтева којима је истекао рок чувања.",
+      "Add a provider key or local server, then test the connection.": "Додајте кључ добављача или локални сервер и тестирајте везу.",
+      "Discover models. Prices stay unknown until configured.": "Пронађите моделе. Цене су непознате док их не подесите.",
+      "Use an alias to route requests to selected models.": "Псеудонимом усмерите захтеве на изабране моделе.",
+      "Issue a separate key to track each client's usage.": "Издајте посебан кључ за праћење коришћења сваког клијента.",
+      "Test the route in the Playground. Provider charges may apply.": "Тестирајте руту у пробном окружењу. Добављач може наплатити услугу.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Ваше апликације преко Neverdark Gateway шаљу захтеве моделима које одаберете. Кључеви добављача се чувају шифровано на овом уређају."
     },
     "requests": {
       "one": "{count} захтев",
@@ -11892,7 +12138,13 @@
       "Only new sessions use this duration.": "Trajanje vrijedi samo za nove sesije.",
       "Hours": "Sati",
       "Days": "Dani",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 zadržava cijelu povijest. Svaki sat brišu se samo zapisi zahtjeva kojima je istekao rok čuvanja."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 zadržava cijelu povijest. Svaki sat brišu se samo zapisi zahtjeva kojima je istekao rok čuvanja.",
+      "Add a provider key or local server, then test the connection.": "Dodajte ključ pružatelja ili lokalni poslužitelj pa provjerite vezu.",
+      "Discover models. Prices stay unknown until configured.": "Pronađite modele. Cijene su nepoznate dok ih ne postavite.",
+      "Use an alias to route requests to selected models.": "Aliasom usmjerite zahtjeve prema odabranim modelima.",
+      "Issue a separate key to track each client's usage.": "Izdajte zaseban ključ za praćenje upotrebe svakog klijenta.",
+      "Test the route in the Playground. Provider charges may apply.": "Provjerite rutu u testnom okruženju. Pružatelj može naplatiti uslugu.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Vaše aplikacije šalju zahtjeve odabranim modelima putem aplikacije Neverdark Gateway. Ključevi pružatelja čuvaju se šifrirani na ovom uređaju."
     },
     "requests": {
       "one": "{count} zahtjev",
@@ -12176,7 +12428,13 @@
       "Only new sessions use this duration.": "Ez az időtartam csak az új munkamenetekre vonatkozik.",
       "Hours": "Óra",
       "Days": "Nap",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 esetén az összes előzmény megmarad. Óránként csak a lejárt kérésbejegyzések törlődnek."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 esetén az összes előzmény megmarad. Óránként csak a lejárt kérésbejegyzések törlődnek.",
+      "Add a provider key or local server, then test the connection.": "Adjon meg szolgáltatói kulcsot vagy helyi szervert, majd tesztelje a kapcsolatot.",
+      "Discover models. Prices stay unknown until configured.": "Keressen modelleket. Az árak beállításig ismeretlenek.",
+      "Use an alias to route requests to selected models.": "Álnévvel irányítsa a kéréseket a kiválasztott modellekhez.",
+      "Issue a separate key to track each client's usage.": "Adjon ki külön kulcsot az egyes kliensek használatának követéséhez.",
+      "Test the route in the Playground. Provider charges may apply.": "Tesztelje az útvonalat a tesztkörnyezetben. A szolgáltató díjat számíthat fel.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Az alkalmazásai a Neverdark Gateway segítségével küldenek kéréseket a kiválasztott modelleknek. A szolgáltatói kulcsokat az eszköz titkosítva tárolja."
     },
     "requests": {
       "one": "{count} kérés",
@@ -12459,7 +12717,13 @@
       "Only new sessions use this duration.": "Para lang sa mga bagong session ang tagal na ito.",
       "Hours": "Mga oras",
       "Days": "Mga araw",
-      "0 keeps all history. Hourly cleanup removes only expired request records.": "Pinapanatili ng 0 ang buong kasaysayan. Kada oras, mga lumang tala lang na lampas na sa takdang panahon ang burado."
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "Pinapanatili ng 0 ang buong kasaysayan. Kada oras, mga lumang tala lang na lampas na sa takdang panahon ang burado.",
+      "Add a provider key or local server, then test the connection.": "Magdagdag ng key ng provider o lokal na server at subukan ang koneksyon.",
+      "Discover models. Prices stay unknown until configured.": "Tuklasin ang mga modelo. Hindi alam ang presyo hangga’t hindi itinakda.",
+      "Use an alias to route requests to selected models.": "Gumamit ng alyas para ipadala ang mga kahilingan sa napiling modelo.",
+      "Issue a separate key to track each client's usage.": "Magbigay ng hiwalay na key para masubaybayan ang paggamit ng bawat kliyente.",
+      "Test the route in the Playground. Provider charges may apply.": "Subukan ang ruta sa lugar ng pagsubok. Maaaring maningil ang provider.",
+      "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.": "Ginagamit ng mga app mo ang Neverdark Gateway para magpadala ng mga kahilingan sa mga modelong pinili mo. Naka-encrypt ang mga key ng provider sa device na ito."
     },
     "requests": {
       "one": "{count} kahilingan",

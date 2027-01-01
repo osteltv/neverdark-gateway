@@ -1,3 +1,4 @@
+import type { Message } from '../i18n/messages.ts';
 import type { OnboardingStepId } from './types.ts';
 
 /**
@@ -9,49 +10,49 @@ import type { OnboardingStepId } from './types.ts';
  * thing that already exists before it opens.
  */
 export interface ChecklistCopy {
-  title: string;
-  description: string;
+  title: Message;
+  description: Message;
   /** Where the operator configures it after leaving the guided setup. */
   to: string;
-  action: string;
+  action: Message;
 }
 
 export const CHECKLIST_COPY: Record<OnboardingStepId, ChecklistCopy> = {
   administrator: {
-    title: 'Create the administrator account',
-    description: 'The only account this gateway has. It is never seeded, so first run claims it.',
+    title: "Create your administrator account",
+    description: "One local administrator. No default password.",
     to: '/settings',
-    action: 'Security',
+    action: "Security and access",
   },
   provider: {
-    title: 'Connect a provider',
-    description: 'Add a provider key, or point the gateway at a local OpenAI-compatible server, and test the connection.',
+    title: "Add a provider",
+    description: "Add a provider key or local server, then test the connection.",
     to: '/providers',
-    action: 'Open providers',
+    action: "Providers",
   },
   models: {
-    title: 'Discover its models',
-    description: 'The gateway asks the provider what it serves. Prices stay unknown until you set them.',
+    title: "Models",
+    description: "Discover models. Prices stay unknown until configured.",
     to: '/providers',
-    action: 'Refresh models',
+    action: "Providers",
   },
   route: {
-    title: 'Create a route',
-    description: 'An alias like “fast” lets a client name one route while the gateway chooses the provider.',
+    title: "Create route",
+    description: "Use an alias to route requests to selected models.",
     to: '/routes',
-    action: 'Create a route',
+    action: "Routes",
   },
   client: {
-    title: 'Register a client',
-    description: 'Any application that can send an authenticated request is a client. Give it a key so its traffic is attributed to it.',
+    title: "AI client",
+    description: "Issue a separate key to track each client's usage.",
     to: '/clients',
-    action: 'Open clients',
+    action: "Clients",
   },
   request: {
-    title: 'Send the first request',
-    description: 'One completion from the playground proves the whole path: key, route, provider, answer.',
+    title: "First request",
+    description: "Test the route in the Playground. Provider charges may apply.",
     to: '/playground',
-    action: 'Open playground',
+    action: "Playground",
   },
 };
 

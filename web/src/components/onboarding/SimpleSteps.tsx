@@ -5,18 +5,7 @@ import { Badge, cn } from '../ui.tsx';
 import { relativeTime } from '../../lib/format.ts';
 import { CHECKLIST_COPY } from '../../lib/checklist.ts';
 import { evidenceFor, WIZARD_STEPS, type WizardData } from './shared.tsx';
-import type { OnboardingStepId, WizardStepId } from '../../lib/types.ts';
-
-const SKIPPED_LABEL: Record<WizardStepId, string> = {
-  welcome: 'the welcome screen',
-  administrator: 'the administrator step',
-  provider: 'provider setup',
-  models: 'model discovery',
-  route: 'routing',
-  client: 'client setup',
-  request: 'the first request',
-  complete: 'the completion screen',
-};
+import type { OnboardingStepId } from '../../lib/types.ts';
 
 export function StepWelcome({ data }: { data: WizardData }) {
   // The list below is derived from the screens the wizard actually has, so the
@@ -24,28 +13,15 @@ export function StepWelcome({ data }: { data: WizardData }) {
   // through — and it names them the way the dashboard checklist does.
   const configSteps = WIZARD_STEPS.filter((step) => step.optional);
   const features = [
-    {
-      icon: Waypoints,
-      title: 'One endpoint for every client',
-      body: 'Coding agents, SDKs and editors point at this gateway instead of holding provider keys themselves.',
-    },
-    {
-      icon: Server,
-      title: 'Providers behind stable aliases',
-      body: 'Each route names the models that serve it, so a client asks for “fast” and the gateway picks the provider.',
-    },
-    {
-      icon: ShieldCheck,
-      title: 'Every call accounted for',
-      body: 'Requests, failures, tokens and estimated spend are recorded locally — nothing leaves this machine except the calls you make.',
-    },
+    { icon: Waypoints, title: t('Routing'), body: t('Use an alias to route requests to selected models.') },
+    { icon: Server, title: t('Providers'), body: t('Add a provider key or local server, then test the connection.') },
+    { icon: ShieldCheck, title: t('Usage and limits'), body: t('Limited keys require known prices and enough credit for the full context of every fallback target.') },
   ];
 
   return (
     <div>
       <p className="max-w-2xl text-[14px] leading-relaxed text-slate-300">
-        Neverdark Gateway sits between the AI clients you use and the providers that answer them. It holds the provider keys, routes each request to a
-        model you chose, and records what happened — all on this computer.
+        {t('Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device.')}
       </p>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
@@ -60,20 +36,19 @@ export function StepWelcome({ data }: { data: WizardData }) {
 
       <div className="mt-5 rounded-xl border border-line bg-panel-2/50 px-4 py-3.5">
         <div className="text-[12px] font-medium text-slate-300">
-          {configSteps.length} optional configuration steps, on {WIZARD_STEPS.length} screens
+          {metric('optional', configSteps.length)}
         </div>
         <ol className="mt-2 space-y-1 text-[12px] leading-relaxed text-slate-500">
           {configSteps.map((step, position) => (
             <li key={step.id}>
-              <span className="text-slate-300">{position + 1}.</span> {CHECKLIST_COPY[step.id as OnboardingStepId].title} —{' '}
-              {CHECKLIST_COPY[step.id as OnboardingStepId].description}
+              <span className="text-slate-300">{position + 1}.</span> {t(CHECKLIST_COPY[step.id as OnboardingStepId].title)} —{' '}
+              {t(CHECKLIST_COPY[step.id as OnboardingStepId].description)}
             </li>
           ))}
         </ol>
         <p className="mt-2.5 text-[11.5px] leading-relaxed text-slate-600">
-          Every one of them can be skipped and configured later from the dashboard. Nothing is marked done here unless this gateway holds the
-          configuration behind it, and the dashboard checklist tracks these same {configSteps.length} items plus the administrator account
-          {data.onboarding.username ? ` — ${data.onboarding.username}, the account this setup runs as` : ''}.
+          {t('Optional. You can resume from Overview.')}
+          {data.onboarding.username && <> · {t('Administrator')} · <bdi>{data.onboarding.username}</bdi></>}
         </p>
       </div>
     </div>
@@ -82,7 +57,7 @@ export function StepWelcome({ data }: { data: WizardData }) {
 
 export function StepAdministrator({ data }: { data: WizardData }) {
   const step = evidenceFor(data, 'administrator');
-  const username = data.onboarding.username ?? 'administrator';
+  const username = data.onboarding.username ?? t('Administrator');
 
   return (
     <div>
@@ -91,34 +66,31 @@ export function StepAdministrator({ data }: { data: WizardData }) {
           <Lock className="h-4 w-4" />
         </div>
         <div className="min-w-0">
-          <div className="text-[13px] font-medium text-ink">Signed in as {username}</div>
+          <div className="text-[13px] font-medium text-ink">{t('Administrator')} · <bdi>{username}</bdi></div>
           <p className="mt-1 text-[12px] leading-relaxed text-slate-400">
-            {step?.done
-              ? 'This is the administrator account you created when you claimed this gateway. Setup runs as that account and does not create another one.'
-              : 'The gateway has no administrator account yet. Create one from the sign-in screen, then return here.'}
+            {step?.done ? t('Signed in.') : t('Create your administrator account')}
           </p>
         </div>
         <Badge tone={step?.done ? 'success' : 'warning'} className="ml-auto shrink-0">
-          {step?.done ? 'exists' : 'missing'}
+          {step?.done ? t('Done') : t('Unavailable')}
         </Badge>
       </div>
 
       <dl className="mt-4 grid gap-3 sm:grid-cols-2">
         <div className="rounded-xl border border-line bg-sunken/60 px-3.5 py-3">
-          <dt className="text-[11px] uppercase tracking-[0.14em] text-slate-500">Account</dt>
+          <dt className="text-[11px] uppercase tracking-[0.14em] text-slate-500">{t('Username')}</dt>
           <dd className="mt-1 font-mono text-[12.5px] text-slate-200">{username}</dd>
         </div>
         <div className="rounded-xl border border-line bg-sunken/60 px-3.5 py-3">
-          <dt className="text-[11px] uppercase tracking-[0.14em] text-slate-500">Administrators</dt>
+          <dt className="text-[11px] uppercase tracking-[0.14em] text-slate-500">{t('Administrator')}</dt>
           <dd className="mt-1 font-mono text-[12.5px] text-slate-200">
-            {step?.count ?? 0} of 1 <span className="font-sans text-slate-600">— never seeded, never duplicated</span>
+            {metric('Administrator', step?.count ?? 0)} · {t('One local administrator. No default password.')}
           </dd>
         </div>
       </dl>
 
       <p className="mt-4 text-[12px] leading-relaxed text-slate-500">
-        The password can be changed later in <span className="text-slate-300">Settings → Security</span>. There is exactly one administrator in this
-        gateway, so this step needs no action from you.
+        {t('Update password')} · {t('Settings')} → {t('Security and access')}
       </p>
     </div>
   );
@@ -164,9 +136,8 @@ export function StepComplete({ data }: { data: WizardData }) {
   return (
     <div>
       <p className="max-w-2xl text-[13.5px] leading-relaxed text-slate-400">
-        {remaining.length === 0
-          ? 'Every setup step is backed by configuration this gateway holds. It is ready to serve requests.'
-          : `${data.onboarding.total - remaining.length} of ${data.onboarding.total} setup steps are backed by stored configuration. The rest can be finished from the dashboard.`}
+        {metric('Done', data.onboarding.total - remaining.length)} / {data.onboarding.total}
+        {remaining.length > 0 && <> · {t('Optional. You can resume from Overview.')}</>}
       </p>
 
       <div className="mt-4 divide-y divide-line/60 rounded-xl border border-line bg-sunken/40">
@@ -210,23 +181,22 @@ export function StepComplete({ data }: { data: WizardData }) {
 
       {data.onboarding.wizard.skipped.length > 0 ? (
         <div className="mt-4 rounded-xl border border-line bg-panel-2/50 px-4 py-3">
-          <div className="text-[12px] font-medium text-slate-300">Left for later</div>
+          <div className="text-[12px] font-medium text-slate-300">{t('Skipped for now')}</div>
           <p className="mt-1 text-[11.5px] leading-relaxed text-slate-500">
-            You deferred {data.onboarding.wizard.skipped.map((id) => SKIPPED_LABEL[id]).join(', ')}. Nothing was configured for you, and the
-            dashboard checklist keeps tracking these until you set them up.
+            {WIZARD_STEPS.filter(step => data.onboarding.wizard.skipped.includes(step.id)).map(step => t(step.title)).join(' · ')}
           </p>
         </div>
       ) : null}
 
       {remaining.length > 0 ? (
         <div className="mt-4 rounded-xl border border-line bg-panel-2/50 px-4 py-3">
-          <div className="text-[12px] font-medium text-slate-300">Still to do</div>
+          <div className="text-[12px] font-medium text-slate-300">{t('Checklist')}</div>
           <ul className="mt-1.5 space-y-1 text-[11.5px] leading-relaxed text-slate-500">
             {remaining.map((step) => (
               <li key={step.id} className="flex items-start gap-1.5">
                 <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-slate-600" />
                 <span>
-                  <span className="text-slate-300">{CHECKLIST_COPY[step.id as OnboardingStepId].title}</span>
+                  <span className="text-slate-300">{t(CHECKLIST_COPY[step.id as OnboardingStepId].title)}</span>
                   {step.note ? ` — ${step.note}` : ''}
                 </span>
               </li>
@@ -236,10 +206,10 @@ export function StepComplete({ data }: { data: WizardData }) {
       ) : null}
 
       <p className="mt-4 text-[11.5px] leading-relaxed text-slate-600">
-        The dashboard keeps this checklist as ongoing setup progress, and each screen — <Link to="/providers" className="text-slate-400 underline decoration-line hover:text-ember-400">{t('Providers')}</Link>,{' '}
+        {t('Optional. You can resume from Overview.')} <Link to="/providers" className="text-slate-400 underline decoration-line hover:text-ember-400">{t('Providers')}</Link>,{' '}
         <Link to="/routes" className="text-slate-400 underline decoration-line hover:text-ember-400">{t('Routes')}</Link>,{' '}
         <Link to="/clients" className="text-slate-400 underline decoration-line hover:text-ember-400">{t('Clients')}</Link>,{' '}
-        <Link to="/playground" className="text-slate-400 underline decoration-line hover:text-ember-400">{t('Playground')}</Link> — remains available.
+        <Link to="/playground" className="text-slate-400 underline decoration-line hover:text-ember-400">{t('Playground')}</Link>
       </p>
     </div>
   );

@@ -1,3 +1,4 @@
+import type { Message } from '../../i18n/messages.ts';
 import type { GatewayClient, GatewayRoute, Model, OnboardingState, OnboardingStep, Provider, WizardStepId } from '../../lib/types.ts';
 
 /** Everything the wizard screens read, loaded once and refreshed after each action. */
@@ -21,8 +22,8 @@ export interface StepProps {
 
 export interface WizardStepMeta {
   id: WizardStepId;
-  title: string;
-  summary: string;
+  title: Message;
+  summary: Message;
   /**
    * A configuration step the operator may defer. Leaving one is recorded as a
    * skip — never as completion.

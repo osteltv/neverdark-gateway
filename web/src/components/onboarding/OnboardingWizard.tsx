@@ -1,5 +1,5 @@
 import { Language } from '../../i18n/Language.tsx';
-import { t, label as localLabel } from '../../i18n/index.ts';
+import { t } from '../../i18n/index.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, ChevronLeft, Circle, MinusCircle, Sparkles } from 'lucide-react';
@@ -250,7 +250,7 @@ export function OnboardingWizard() {
           <nav aria-label={t('Guided setup')} className="mb-5 lg:mb-0 lg:sticky lg:top-[4.5rem] lg:self-start">
             <div className="mb-3 lg:hidden">
               <div className="mb-2 flex items-center justify-between text-[11.5px] text-slate-500">
-                <span className="text-slate-300">{meta && localLabel(meta.title)}</span>
+                <span className="text-slate-300">{meta && t(meta.title)}</span>
                 <span className="font-mono">
                   {index + 1}/{WIZARD_STEPS.length}
                 </span>
@@ -292,10 +292,10 @@ export function OnboardingWizard() {
                             state === 'current' ? 'text-ink' : state === 'done' ? 'text-slate-400' : 'text-slate-500',
                           )}
                         >
-                          {localLabel(step.title)}
+                          {t(step.title)}
                         </span>
                         <span className="mt-0.5 block break-words text-[11px] text-slate-600">
-                          {state === 'skipped' ? t('Skipped for now') : localLabel(step.summary)}
+                          {state === 'skipped' ? t('Skipped for now') : t(step.summary)}
                         </span>
                       </span>
                     </button>
@@ -319,8 +319,8 @@ export function OnboardingWizard() {
                     ) : null}
                     {data && isSkipped(data, current) && !done ? <Badge tone="neutral">{t('Skipped for now')}</Badge> : null}
                   </div>
-                  <h1 className="text-[19px] font-semibold tracking-tight text-ink">{meta && localLabel(meta.title)}</h1>
-                  <p className="mt-1 text-[13px] leading-relaxed text-slate-500">{meta && localLabel(meta.summary)}</p>
+                  <h1 className="text-[19px] font-semibold tracking-tight text-ink">{meta && t(meta.title)}</h1>
+                  <p className="mt-1 text-[13px] leading-relaxed text-slate-500">{meta && t(meta.summary)}</p>
                 </div>
                 <div className="hidden shrink-0 items-center gap-1.5 text-[11.5px] text-slate-500 sm:flex">
                   <Sparkles className="h-3.5 w-3.5 text-ember-400" />

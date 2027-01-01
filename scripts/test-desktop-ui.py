@@ -44,6 +44,11 @@ def exercise(browser, base):
     if response.status != 200:
         raise RuntimeError(f"Temporary setup returned {response.status}")
     page.goto("/")
+    catalog = json.loads(Path("web/src/i18n/catalog.json").read_text(encoding="utf8"))
+    for language in ("ru", "yo", "en"):
+        picker.select_option(language)
+        for key in ["Add a provider key or local server, then test the connection.", "Discover models. Prices stay unknown until configured.", "Use an alias to route requests to selected models.", "Issue a separate key to track each client's usage.", "Test the route in the Playground. Provider charges may apply.", "Your apps use Neverdark Gateway to send requests to models you choose. Provider keys stay encrypted on this device."]:
+            expect(page.get_by_text(catalog[language]["messages"][key], exact=False).first).to_be_visible()
     page.get_by_role("button", name="Begin setup").click()
     page.get_by_role("button", name="Continue", exact=True).click()
     draft = page.get_by_placeholder("openai", exact=True)
@@ -106,7 +111,7 @@ def exercise(browser, base):
     page.unroute("**/api/system/updates", offline)
     expect(banner).to_have_count(0, timeout=10000)
     print("PASS delayed checking, available, up-to-date and failed without reload")
-    catalog = json.loads(Path("web/src/i18n/catalog.json").read_text(encoding="utf8"))
+
     assert len(catalog) == 44
     assert catalog["yo"]["messages"]["Language"] == "Èdè"
     page.goto("/settings")

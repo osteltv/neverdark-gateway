@@ -43,9 +43,9 @@ export function OnboardingCard({
       <Card className="mb-4">
         <div className="flex flex-wrap items-center gap-3 px-5 py-4">
           <div className="min-w-0 flex-1">
-            <h2 className="text-[14px] font-semibold text-ink">Setup checklist unavailable</h2>
+            <h2 className="text-[14px] font-semibold text-ink">{t('Checklist')} · {t('Unavailable')}</h2>
             <p className="mt-0.5 text-[12.5px] leading-relaxed text-slate-500">
-              Progress could not be read from the gateway: {error}
+              {t('Loading failed')} · <bdi>{error}</bdi>
             </p>
           </div>
           {onRetry ? (
@@ -71,9 +71,7 @@ export function OnboardingCard({
           <div>
             <h2 className="text-[14px] font-semibold text-ink">{t('Getting started')}</h2>
             <p className="mt-0.5 text-[12.5px] leading-relaxed text-slate-500">
-              {remaining === 0
-                ? 'Every step is complete. This checklist stays out of the way from here.'
-                : `${state.completed} of ${state.total} steps done — each one is checked against what this gateway has actually stored. None of them is required to use the dashboard.`}
+              {remaining === 0 ? t('Done') : t('Optional. You can resume from Overview.')}
             </p>
           </div>
         </div>
@@ -125,14 +123,14 @@ export function OnboardingCard({
                 )}
               </span>
               <div className="min-w-0 flex-1">
-                <div className={cn('text-[13px]', step.done ? 'text-slate-400' : 'text-slate-200')}>{copy.title}</div>
-                <p className="mt-0.5 text-[11.5px] leading-relaxed text-slate-600">{step.done ? detail : copy.description}</p>
+                <div className={cn('text-[13px]', step.done ? 'text-slate-400' : 'text-slate-200')}>{t(copy.title)}</div>
+                <p className="mt-0.5 text-[11.5px] leading-relaxed text-slate-600">{step.done ? detail : t(copy.description)}</p>
                 {!step.done && detail ? <p className="mt-1 text-[11.5px] leading-relaxed text-amber-400">{detail}</p> : null}
               </div>
               {!step.done ? (
                 <Link to={copy.to} className="shrink-0">
                   <Button size="sm" variant="secondary">
-                    {copy.action}
+                    {t(copy.action)}
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </Button>
                 </Link>

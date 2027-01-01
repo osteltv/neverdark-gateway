@@ -1672,3 +1672,6 @@ Localized remaining native confirmation warnings and page headings. Settings cat
 
 ### 13.65 Settings forms
 Localized password and session controls, retention rules and restore password input. Nine localization tests and web typecheck passed.
+
+### 13.66 Guided setup and dashboard checklist
+Shared typed checklist messages and wizard summaries now translate at render time. Added English, Yoruba and Russian browser switching checks. Nine focused tests, typechecks and web build passed. Native review pending.
