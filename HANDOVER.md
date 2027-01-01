@@ -1642,3 +1642,6 @@ Added Unicode metadata bounds and checks for tool definitions, image detail and 
 
 ### 13.55 MCP cancellation
 Disconnected discovery aborts. Cancelled tool requests get a bounded notification only in their negotiated session. Remote effects cannot be undone. Typecheck and 38 MCP and settings tests passed.
+
+### 13.56 Private agent discovery
+The local descriptor lists validated request fields and hides unavailable routes. Missing target records prevent dispatch. Typecheck and 14 client tests passed.

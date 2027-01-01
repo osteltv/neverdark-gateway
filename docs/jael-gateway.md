@@ -30,6 +30,11 @@ key attributes traffic to a client. It does not attest to the calling binary.
    Remaining balance is informational. Concurrent reservations can block
    a request. Discovery does not prove upstream availability or send a test.
 
+The optional inputs descriptor lists accepted fields, roles, content forms,
+stream options and cancellation by disconnect. Ignore unknown descriptor
+fields. Refresh discovery after a model or route change. Missing model
+records prevent route dispatch. Never substitute another target on a 404.
+
 ## Send only on user action
 
 POST /v1/gateway/agent/chat/completions as application/json. Replace the

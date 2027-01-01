@@ -1,4 +1,4 @@
-import { agentBase, authenticateAgent, agentChat, explicitAgentTarget } from './agent.ts';
+import { agentBase, authenticateAgent, agentChat, knownAgentTargets, explicitAgentTarget } from './agent.ts';
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { config } from '../env.ts';
 import { db } from '../db.ts';
@@ -104,7 +104,7 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
     }
 
     const resolution = resolveRoute(body.model);
-    if (resolution.targets.length === 0 || (agent && !resolution.alias && !explicitAgentTarget(body.model))) {
+    if (resolution.targets.length === 0 || (agent && (resolution.alias ? !knownAgentTargets(resolution.targets) : !explicitAgentTarget(body.model)))) {
       const message = `No route, provider model or alias named "${body.model}". Add a model in Providers or create an alias in Routes.`;
       return reply.code(404).send({ error: { message, type: 'model_not_found', code: 'model_not_found' } });
     }

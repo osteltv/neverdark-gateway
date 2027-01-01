@@ -294,6 +294,10 @@ describe('first-class clients', () => {
     const descriptor=await call(base,path,{bearer:token});
     expect(descriptor.json).toMatchObject({client:'jael',version:1,chatCompletions:path+'/chat/completions',streaming:true});
     expect(descriptor.json.models).toContainEqual(expect.objectContaining({id:'mock/alpha',source:'provider'}));
+    expect(descriptor.json.inputs).toMatchObject({roles:['system','user','assistant'],
+      content:['string','text_parts'],streamOptions:['include_usage'],cancel:'disconnect'});
+    expect(descriptor.json.inputs.fields).toContain('max_completion_tokens');
+    expect(descriptor.json.inputs.fields).not.toContain('tools');
     expect(descriptor.text).not.toContain(token);
     expect(descriptor.text).not.toContain('sk-test');
     for(const invalid of [{tools:[]},{client:'another'},{stream_options:{include_usage:false}},{stream:true,stream_options:{include_usage:'no'}},
@@ -308,6 +312,16 @@ describe('first-class clients', () => {
     const providers=await call(base,'/api/providers',{jar});
     const route=await call(base,'/api/routes',{method:'POST',jar,body:{alias:'agent-route',strategy:'priority',targets:[{providerId:providers.json.providers[0].id,model:'alpha'}]}});
     expect(route.status).toBe(201);
+    const {db:fixtureDb}=await import('../src/db.ts');
+    const swap=fixtureDb.prepare("UPDATE routes SET targets=? WHERE alias='agent-route'");
+    const original=(fixtureDb.prepare("SELECT targets FROM routes WHERE alias='agent-route'").get() as {targets:string}).targets;
+    try {
+      swap.run(JSON.stringify([{providerId:providers.json.providers[0].id,model:'removed'}]));
+      const stale=await call(base,path,{bearer:token});
+      expect(stale.json.models.some((m:any)=>m.id==='agent-route')).toBe(false);
+      expect((await send({model:'agent-route'})).status).toBe(404);
+      expect(agentHits).toBe(before);
+    } finally { swap.run(original); }
     const answer=await send({model:'agent-route',max_completion_tokens:37,
       messages:[{role:'user',content:[{type:'text',text:'hello '},{type:'text',text:'world'}]}]});
     expect(sawNormalizedRequest).toBe(true);

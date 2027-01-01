@@ -21,10 +21,11 @@ export function authenticateAgent(request:FastifyRequest) {
   return identity;
 }
 
+const roles=['system','user','assistant'] as const;
 const agentRequest=z.object({
   model:z.string().trim().min(1),
   messages:z.array(z.object({
-    role:z.enum(['system','user','assistant']),
+    role:z.enum(roles),
     content:z.union([
       z.string().min(1),
       z.array(z.object({type:z.literal('text'),text:z.string().min(1)}).strict())
@@ -38,6 +39,15 @@ const agentRequest=z.object({
   temperature:z.number().min(0).max(2).optional(),
   top_p:z.number().min(0).max(1).optional(),
 }).strict();
+
+export const agentInputs={
+  roles,fields:Object.keys(agentRequest.shape),content:['string','text_parts'],
+  streamOptions:['include_usage'],cancel:'disconnect',
+};
+
+export function knownAgentTargets(targets:{providerId:string;model:string}[]) {
+  return targets.length>0 && targets.every(target=>Boolean(findModel(target.providerId,target.model)?.enabled));
+}
 
 export function agentChat(body:unknown) {
   const parsed=agentRequest.safeParse(body);
