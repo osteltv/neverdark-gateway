@@ -53,10 +53,10 @@ export function PrivacyCard({
     setClearing(true);
     try {
       await del('/api/requests');
-      toast.push('Request log cleared.', 'success');
+      toast.push({message:'Request log cleared.'}, 'success');
       onLogCleared();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not clear the log', 'error');
+      toast.push({subject:'Clear log', message:'Error', cause:error}, 'error');
     } finally {
       setClearing(false);
     }

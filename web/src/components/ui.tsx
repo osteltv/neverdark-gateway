@@ -1,4 +1,4 @@
-import { t } from '../i18n/index.ts';
+import { t, type Message } from '../i18n/index.ts';
 import {
   createContext,
   useCallback,
@@ -403,18 +403,19 @@ export function Kbd({ children }: { children: ReactNode }) {
 /* ------------------------------------------------------------------- toasts */
 
 type ToastTone = 'success' | 'error' | 'info';
+type ToastMessage = string | {subject?:Message; message:Message; cause?:unknown};
 interface Toast {
   id: number;
-  message: string;
+  message: ToastMessage;
   tone: ToastTone;
 }
 
-const ToastContext = createContext<{ push: (message: string, tone?: ToastTone) => void }>({ push: () => {} });
+const ToastContext = createContext<{ push: (message: ToastMessage, tone?: ToastTone) => void }>({ push: () => {} });
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
-  const push = useCallback((message: string, tone: ToastTone = 'info') => {
+  const push = useCallback((message: ToastMessage, tone: ToastTone = 'info') => {
     const id = Date.now() + Math.random();
     setToasts((current) => [...current, { id, message, tone }]);
     setTimeout(() => setToasts((current) => current.filter((toast) => toast.id !== id)), 4200);
@@ -425,7 +426,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed bottom-5 right-5 z-[60] flex w-full max-w-sm flex-col gap-2">
+      <div className="pointer-events-none fixed bottom-5 end-5 z-[60] flex w-full max-w-sm flex-col gap-2">
         {toasts.map((toast) => (
           <div
             key={toast.id}
@@ -438,7 +439,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   : 'border-line bg-panel-2/95 text-slate-200',
             )}
           >
-            {toast.message}
+            {typeof toast.message==='string' ? toast.message : <>
+              {toast.message.subject && <>{t(toast.message.subject)} · </>}
+              {t(toast.message.message)}
+              {toast.message.cause instanceof Error && toast.message.cause.message &&
+                <div dir="auto" className="mt-1 break-words">{toast.message.cause.message}</div>}
+            </>}
           </div>
         ))}
       </div>

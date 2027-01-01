@@ -73,7 +73,7 @@ export default function RoutesPage() {
       // Kept visible: an empty route list after a failed request would look like
       // an installation with no routes at all.
       setError(loadError instanceof Error ? loadError.message : 'Could not load routes');
-      toast.push(loadError instanceof Error ? loadError.message : 'Could not load routes', 'error');
+      toast.push({subject:'Routes', message:'Loading failed', cause:loadError}, 'error');
     } finally {
       setLoading(false);
     }
@@ -118,7 +118,7 @@ export default function RoutesPage() {
       setModalOpen(false);
       await load();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not save route', 'error');
+      toast.push({subject:'Routes', message:'Save failed', cause:error}, 'error');
     } finally {
       setSaving(false);
     }
@@ -128,10 +128,10 @@ export default function RoutesPage() {
     if (!window.confirm(`Delete the "${route.alias}" alias? Clients using it will start failing.`)) return;
     try {
       await del(`/api/routes/${route.id}`);
-      toast.push('Route deleted.', 'success');
+      toast.push({subject:'Routes', message:'Deleted'}, 'success');
       await load();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not delete route', 'error');
+      toast.push({subject:'Routes', message:'Deletion failed', cause:error}, 'error');
     }
   };
 

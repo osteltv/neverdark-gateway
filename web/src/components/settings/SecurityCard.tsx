@@ -31,7 +31,7 @@ export function SecurityCard({
 
   const changePassword = async () => {
     if (newPassword !== confirmPassword) {
-      toast.push('The new passwords do not match.', 'error');
+      toast.push({message:'Passwords do not match.'}, 'error');
       return;
     }
     setSaving(true);
@@ -43,7 +43,7 @@ export function SecurityCard({
       toast.push('Password changed. All sessions were signed out.', 'success');
       setTimeout(() => window.location.reload(), 1200);
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not change password', 'error');
+      toast.push({subject:'Password', message:'Error', cause:error}, 'error');
     } finally {
       setSaving(false);
     }
@@ -66,7 +66,7 @@ export function SecurityCard({
       );
       onSessionsChanged();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not sign out other sessions', 'error');
+      toast.push({subject:'Sign out other sessions', message:'Error', cause:error}, 'error');
     } finally {
       setRevoking(false);
     }

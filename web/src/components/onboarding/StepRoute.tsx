@@ -50,7 +50,7 @@ export function StepRoute({ data, refresh }: StepProps) {
       await refresh();
       setTargets([]);
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not create the route', 'error');
+      toast.push({subject:'Routes', message:'Creation failed', cause:error}, 'error');
     } finally {
       setSaving(false);
     }

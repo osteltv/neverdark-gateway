@@ -69,7 +69,7 @@ export function StepProvider({ data, refresh }: StepProps) {
       // The provider is stored; ask it directly whether it answers.
       await test(result.provider);
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not add the provider', 'error');
+      toast.push({subject:'Providers', message:'Creation failed', cause:error}, 'error');
     } finally {
       setSaving(false);
     }

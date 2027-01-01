@@ -75,7 +75,7 @@ export default function Providers() {
       // Kept as visible state so a failed request is never shown as an empty
       // installation with no providers.
       setError(loadError instanceof Error ? loadError.message : 'Could not load providers');
-      toast.push(loadError instanceof Error ? loadError.message : 'Could not load providers', 'error');
+      toast.push({subject:'Providers', message:'Loading failed', cause:loadError}, 'error');
     } finally {
       setLoading(false);
     }
@@ -127,7 +127,7 @@ export default function Providers() {
           notes: form.notes,
           apiKey: form.apiKey || undefined,
         });
-        toast.push('Provider updated.', 'success');
+        toast.push({subject:'Providers', message:'Saved'}, 'success');
       } else {
         const result = await post<{ modelsSynced: number; syncError: string | null }>('/api/providers', form);
         if (!form.syncModels) {
@@ -141,7 +141,7 @@ export default function Providers() {
       closeForm();
       await load();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not save provider', 'error');
+      toast.push({subject:'Providers', message:'Save failed', cause:error}, 'error');
     } finally {
       setSaving(false);
     }
@@ -156,7 +156,7 @@ export default function Providers() {
       // The result is stored server-side, so the card and the setup checklist show it.
       await load();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Test failed', 'error');
+      toast.push({subject:'Test connection', message:'Error', cause:error}, 'error');
     } finally {
       setTesting(null);
     }
@@ -170,7 +170,7 @@ export default function Providers() {
       const result = await patch<{provider:Provider}>('/api/providers/'+provider.id, { enabled });
       setProviders(current=>current.map(item=>item.id===provider.id ? result.provider : item));
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not update provider', 'error');
+      toast.push({subject:'Providers', message:'Save failed', cause:error}, 'error');
       await load();
     } finally { setChanging(null); }
   };
@@ -179,7 +179,7 @@ export default function Providers() {
     if (!window.confirm(`Delete ${provider.name}? Its models are removed too. If a route still uses it, you will be asked before anything is deleted.`)) return;
     try {
       await del(`/api/providers/${provider.id}`);
-      toast.push('Provider deleted.', 'success');
+      toast.push({subject:'Providers', message:'Deleted'}, 'success');
       await load();
     } catch (error) {
       // The server refuses to leave a route pointing at a deleted provider. It
@@ -202,11 +202,11 @@ export default function Providers() {
           toast.push(parts.join(' '), 'success');
           await load();
         } catch (retryError) {
-          toast.push(retryError instanceof Error ? retryError.message : 'Could not delete provider', 'error');
+          toast.push({subject:'Providers', message:'Deletion failed', cause:retryError}, 'error');
         }
         return;
       }
-      toast.push(error instanceof Error ? error.message : 'Could not delete provider', 'error');
+      toast.push({subject:'Providers', message:'Deletion failed', cause:error}, 'error');
     }
   };
 
@@ -478,7 +478,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
       await load();
       await onChanged();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Model discovery failed', 'error');
+      toast.push({subject:'Models', message:'Discovery failed', cause:error}, 'error');
     } finally {
       setSyncing(false);
     }
@@ -492,7 +492,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
       await load();
       await onChanged();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not add model', 'error');
+      toast.push({subject:'Models', message:'Creation failed', cause:error}, 'error');
     }
   };
 
@@ -503,7 +503,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
       setModels(current => current.map(item => item.id === model.id ? saved.model : item));
       await onChanged();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not update model', 'error');
+      toast.push({subject:'Models', message:'Save failed', cause:error}, 'error');
       await load();
     }
   };
@@ -514,7 +514,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
       await load();
       await onChanged();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not delete model', 'error');
+      toast.push({subject:'Models', message:'Deletion failed', cause:error}, 'error');
     }
   };
 

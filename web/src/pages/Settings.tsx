@@ -122,12 +122,12 @@ export default function Settings() {
         if (result.pruned && result.pruned > 0) {
           toast.push(`Saved. ${result.pruned} request record${result.pruned === 1 ? '' : 's'} older than the window were removed.`, 'success');
         } else {
-          toast.push('Saved.', 'success');
+          toast.push({message:'Saved'}, 'success');
         }
         void loadDiagnostics();
         return true;
       } catch (error) {
-        toast.push(error instanceof Error ? error.message : 'Could not save the setting', 'error');
+        toast.push({subject:'Settings', message:'Save failed', cause:error}, 'error');
         return false;
       }
     },
@@ -139,10 +139,10 @@ export default function Settings() {
     try {
       const result = await post<{ backups: BackupEntry[] }>('/api/system/backups');
       setBackups(result.backups);
-      toast.push('Backup created.', 'success');
+      toast.push({subject:'Backups', message:'Created'}, 'success');
       void refreshInfo();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not create a backup', 'error');
+      toast.push({subject:'Backups', message:'Creation failed', cause:error}, 'error');
     } finally {
       setCreatingBackup(false);
     }
@@ -154,10 +154,10 @@ export default function Settings() {
     try {
       const result = await del<{ backups: BackupEntry[] }>(`/api/system/backups/${encodeURIComponent(name)}`);
       setBackups(result.backups);
-      toast.push('Backup deleted.', 'success');
+      toast.push({subject:'Backups', message:'Deleted'}, 'success');
       void refreshInfo();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not delete the backup', 'error');
+      toast.push({subject:'Backups', message:'Deletion failed', cause:error}, 'error');
     } finally {
       setDeletingBackup(null);
     }

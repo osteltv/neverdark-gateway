@@ -26,7 +26,7 @@ export function StepModels({ data, refresh }: StepProps) {
       setNotice(`${providerName} answered with ${result.count} model${result.count === 1 ? '' : 's'}.`);
       await refresh();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Model discovery failed', 'error');
+      toast.push({subject:'Models', message:'Discovery failed', cause:error}, 'error');
     } finally {
       setSyncing(null);
     }

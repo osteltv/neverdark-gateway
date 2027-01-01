@@ -109,7 +109,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
       else toast.push(`Budget updated for ${client.name}.`, 'success');
       await onChanged();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not provision a key', 'error');
+      toast.push({subject:'API key', message:'Creation failed', cause:error}, 'error');
     } finally {
       setBusy(null);
     }
@@ -123,7 +123,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
       toast.push(`${client.name} key revoked.`, 'success');
       await onChanged();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not revoke the key', 'error');
+      toast.push({subject:'Revoke key', message:'Error', cause:error}, 'error');
     } finally {
       setBusy(null);
     }
@@ -137,7 +137,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
       toast.push(`${client.name} removed.`, 'success');
       await onChanged();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not remove the client', 'error');
+      toast.push({subject:'Clients', message:'Deletion failed', cause:error}, 'error');
     } finally {
       setBusy(null);
     }
@@ -194,7 +194,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
               </Button>
               <Button size="sm" variant="secondary" onClick={() => void provision(true)} loading={busy === 'rotate'}>
                 <RefreshCw className="h-3.5 w-3.5" />
-                Rotate key
+                {t('Rotate key')}
               </Button>
               <Button size="sm" variant="danger" onClick={() => void revoke()} loading={busy === 'revoke'}>
                 <Trash2 className="h-3.5 w-3.5" />
@@ -329,7 +329,7 @@ export default function Clients() {
     } catch (loadError) {
       // A failed request must not look like a gateway with no clients.
       setError(loadError instanceof Error ? loadError.message : 'Could not load clients');
-      toast.push(loadError instanceof Error ? loadError.message : 'Could not load clients', 'error');
+      toast.push({subject:'Clients', message:'Loading failed', cause:loadError}, 'error');
     } finally {
       setLoading(false);
     }
@@ -350,7 +350,7 @@ export default function Clients() {
       toast.push('Base URL updated. Configurations now use it.', 'success');
       await load();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not update base URL', 'error');
+      toast.push({subject:'Base URL', message:'Save failed', cause:error}, 'error');
     } finally {
       setSaving(false);
     }
@@ -399,7 +399,7 @@ export default function Clients() {
       }
       await load();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not register the client', 'error');
+      toast.push({subject:'Clients', message:'Creation failed', cause:error}, 'error');
     } finally {
       setRegistering(false);
     }

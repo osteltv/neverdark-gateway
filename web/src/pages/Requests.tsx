@@ -91,7 +91,7 @@ export default function Requests() {
       if (seq !== pageSeq.current) return;
       // The rows already on screen stay: a failed request is not an empty log.
       setError(loadError instanceof Error ? loadError.message : 'Could not load requests');
-      toast.push(loadError instanceof Error ? loadError.message : 'Could not load requests', 'error');
+      toast.push({subject:'Requests', message:'Loading failed', cause:loadError}, 'error');
     } finally {
       if (seq === pageSeq.current) setLoading(false);
     }
@@ -119,7 +119,7 @@ export default function Requests() {
     } catch (loadError) {
       if (seq !== pageSeq.current) return;
       setError(loadError instanceof Error ? loadError.message : 'Could not load more requests');
-      toast.push(loadError instanceof Error ? loadError.message : 'Could not load more requests', 'error');
+      toast.push({subject:'Requests', message:'Loading failed', cause:loadError}, 'error');
     } finally {
       if (seq === pageSeq.current) setLoadingMore(false);
     }
@@ -134,10 +134,10 @@ export default function Requests() {
     if (!window.confirm('Delete every recorded request? Spend totals already charged to API keys are kept.')) return;
     try {
       await del('/api/requests');
-      toast.push(t('Request log cleared.'), 'success');
+      toast.push({message:'Request log cleared.'}, 'success');
       await load();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not clear the log', 'error');
+      toast.push({subject:'Clear log', message:'Error', cause:error}, 'error');
     }
   };
 

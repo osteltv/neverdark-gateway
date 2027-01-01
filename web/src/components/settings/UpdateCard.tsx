@@ -140,7 +140,7 @@ export function UpdateCard({
       apply(next);
       return next;
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'The update request failed', 'error');
+      toast.push({subject:'Version and updates', message:'Update failed', cause:error}, 'error');
       changing.current = false;
       await refresh();
       return null;
@@ -152,7 +152,7 @@ export function UpdateCard({
 
   const checkNow = async () => {
     const next = await call('/api/system/updates/check');
-    if (next?.state === 'up-to-date') toast.push(t('Up to date'), 'success');
+    if (next?.state === 'up-to-date') toast.push({message:'Up to date'}, 'success');
     if (next?.state === 'available' && next.available) toast.push(`Version ${next.available.version} is available.`, 'info');
   };
 

@@ -1651,3 +1651,6 @@ Hosted CI reuses the last inert binary and checks retained profile and recovery 
 
 ### 13.58 Shared interface localization
 Localized chart states, appearance, uptime and the update banner. Added duplicate key, plural and interpolation checks plus live Edge assertions. Eight localization tests, typechecks and production build passed locally. Native review is pending.
+
+### 13.59 Notification state
+Store typed labels and retranslate visible notifications when the locale changes. Diagnostic detail stays separate. Eight tests and web typecheck passed.

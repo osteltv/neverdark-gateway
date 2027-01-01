@@ -42,7 +42,7 @@ export default function Keys() {
       // Kept as visible state: "No API keys yet" must never stand in for a
       // request that failed.
       setError(loadError instanceof Error ? loadError.message : 'Could not load keys');
-      toast.push(loadError instanceof Error ? loadError.message : 'Could not load keys', 'error');
+      toast.push({subject:'API keys', message:'Loading failed', cause:loadError}, 'error');
     } finally {
       setLoading(false);
     }
@@ -61,7 +61,7 @@ export default function Keys() {
       setBudget('');
       await load();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not create key', 'error');
+      toast.push({subject:'API key', message:'Creation failed', cause:error}, 'error');
     } finally {
       setSaving(false);
     }
@@ -72,7 +72,7 @@ export default function Keys() {
     try {
       await patch(`/api/keys/${key.id}`, body);
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not update key', 'error');
+      toast.push({subject:'API key', message:'Save failed', cause:error}, 'error');
       await load();
     }
   };
@@ -86,7 +86,7 @@ export default function Keys() {
       setCreateOpen(true);
       await load();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not rotate key', 'error');
+      toast.push({subject:'Rotate key', message:'Error', cause:error}, 'error');
     } finally {
       setSaving(false);
     }
@@ -99,7 +99,7 @@ export default function Keys() {
       toast.push(`Spend counter reset for ${key.name}.`, 'success');
       await load();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not reset spend', 'error');
+      toast.push({subject:'Reset spending', message:'Error', cause:error}, 'error');
     }
   };
 
@@ -107,10 +107,10 @@ export default function Keys() {
     if (!window.confirm(`Delete the key "${key.name}"? Clients using it will be rejected immediately.`)) return;
     try {
       await del(`/api/keys/${key.id}`);
-      toast.push('Key deleted.', 'success');
+      toast.push({subject:'API key', message:'Deleted'}, 'success');
       await load();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not delete key', 'error');
+      toast.push({subject:'API key', message:'Deletion failed', cause:error}, 'error');
     }
   };
 

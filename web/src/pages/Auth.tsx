@@ -47,7 +47,7 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
     setBusy(true);
     try {
       await post(setupRequired ? '/api/auth/setup' : '/api/auth/login', { username, password, remember });
-      toast.push(t('Signed in.'), 'success');
+      toast.push({message:'Signed in.'}, 'success');
       onDone();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error');

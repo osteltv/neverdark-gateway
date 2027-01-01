@@ -118,7 +118,7 @@ export default function Mcp() {
     } catch (loadError) {
       // A failed request is not "no MCP servers registered".
       setError(loadError instanceof Error ? loadError.message : 'Could not load MCP servers');
-      toast.push(loadError instanceof Error ? loadError.message : 'Could not load MCP servers', 'error');
+      toast.push({subject:'MCP servers', message:'Loading failed', cause:loadError}, 'error');
     } finally {
       setLoading(false);
     }
@@ -135,7 +135,7 @@ export default function Mcp() {
 
   const add = async () => {
     if (token.trim() && !url.trim().startsWith('https://')) {
-      toast.push(t('Credentials require HTTPS.'),'error');
+      toast.push({message:'Credentials require HTTPS.'},'error');
       return;
     }
     setSaving(true);
@@ -149,7 +149,7 @@ export default function Mcp() {
       await load();
       await refresh(created.server);
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not add server', 'error');
+      toast.push({subject:'MCP servers', message:'Creation failed', cause:error}, 'error');
     } finally {
       setSaving(false);
     }
@@ -162,7 +162,7 @@ export default function Mcp() {
       toast.push(`${result.server.name}: ${result.server.toolCount} tools discovered.`, 'success');
       await load();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Discovery failed', 'error');
+      toast.push({subject:'MCP servers', message:'Discovery failed', cause:error}, 'error');
       await load();
     } finally {
       setRefreshing(null);
@@ -175,7 +175,7 @@ export default function Mcp() {
       await del(`/api/mcp/${server.id}`);
       await load();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not remove server', 'error');
+      toast.push({subject:'MCP servers', message:'Deletion failed', cause:error}, 'error');
     }
   };
 

@@ -55,7 +55,7 @@ export function StepClient({ data, refresh }: StepProps) {
       if (result.key) setRevealed({ name: clientName, key: result.key });
       await refresh();
     } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not issue a key', 'error');
+      toast.push({subject:'API key', message:'Creation failed', cause:error}, 'error');
     } finally {
       setBusy(false);
     }
@@ -181,7 +181,7 @@ export function StepClient({ data, refresh }: StepProps) {
             disabled={!pick || (isCustom && name.trim().length < 2)}
           >
             <KeyRound className="h-3.5 w-3.5" />
-            {isCustom ? 'Register and issue key' : selected?.key ? 'Rotate key' : 'Issue key'}
+            {isCustom ? 'Register and issue key' : selected?.key ? t('Rotate key') : 'Issue key'}
           </Button>
           {selected?.key ? (
             <span className="text-[11.5px] text-amber-400">This client already has a key — issuing again replaces it.</span>
