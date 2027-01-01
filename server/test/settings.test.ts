@@ -437,6 +437,24 @@ describe('operator settings', () => {
     expect(providers.json.providers[0].hasApiKey).toBe(true);
     expect(readFileSync(join(dataDir, 'master.key'), 'utf8').length).toBeGreaterThan(0);
   });
+  it('rejects stale download and install actions before starting work', async () => {
+    const {getUpdateManager}=await import('../src/updates/index.ts');
+    const manager=getUpdateManager();
+    const current=manager.status();
+    const offer={version:'9.9.9',sha256:'a'.repeat(64),notes:null,size:100,releasedAt:null,downloadUrl:'https://example.invalid/setup',minimumVersion:'0.2.3'};
+    const read=vi.spyOn(manager,'status');
+    try {
+      for (const action of ['install','download']) {
+        read.mockReturnValue({...current,canInstall:true,state:action==='install'?'downloaded':'available',available:offer});
+        for(const body of [{},{version:offer.version,sha256:'b'.repeat(64)},{version:'9.9.8',sha256:offer.sha256}]) {
+          const res=await call(base,'/api/system/updates/'+action,{method:'POST',jar,body});
+          expect(res.status).toBe(409);
+          expect(res.json.error.code).toBe('offer_changed');
+        }
+      }
+    } finally { read.mockRestore(); }
+  });
+
   it('runs only authenticated, confirmed MCP calls with validated arguments and responses', async () => {
     let calls = 0;
     const fixture = http.createServer(async (req, res) => {

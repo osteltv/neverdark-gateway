@@ -99,7 +99,14 @@
       "Updates cannot be verified": "Updates cannot be verified",
       "Check for updates": "Check for updates",
       "View update": "View update",
-      "Update settings": "Update settings"
+      "Update settings": "Update settings",
+      "Download and Install": "Download and Install",
+      "Download installer": "Download installer",
+      "Cancel download": "Cancel download",
+      "Install verified update": "Install verified update",
+      "Installed version": "Installed version",
+      "Available version": "Available version",
+      "Last checked": "Last checked"
     },
     "requests": {
       "one": "{count} request",
@@ -206,7 +213,14 @@
       "Updates cannot be verified": "A kò lè jẹ́rìí àwọn àtúnṣe",
       "Check for updates": "Ṣàyẹ̀wò fún àtúnṣe",
       "View update": "Wo àtúnṣe",
-      "Update settings": "Ètò àtúnṣe"
+      "Update settings": "Ètò àtúnṣe",
+      "Download and Install": "Gbà sílẹ̀ kí o sì fi sí ẹ̀rọ",
+      "Download installer": "Gbà ètò ìfìsórí ẹ̀rọ sílẹ̀",
+      "Cancel download": "Fagilé gbigbà sílẹ̀",
+      "Install verified update": "Fi àtúnṣe tí a ti jẹ́rìí sí ẹ̀rọ",
+      "Installed version": "Ẹ̀yà tó wà lórí ẹ̀rọ",
+      "Available version": "Ẹ̀yà tó wà fún gbígbà",
+      "Last checked": "Ìgbà ìkẹyìn tí a ṣàyẹ̀wò"
     },
     "requests": {
       "one": "Ìbéèrè {count}",
@@ -313,7 +327,14 @@
       "Updates cannot be verified": "Не удалось проверить подлинность обновлений",
       "Check for updates": "Проверить обновления",
       "View update": "Посмотреть обновление",
-      "Update settings": "Настройки обновлений"
+      "Update settings": "Настройки обновлений",
+      "Download and Install": "Скачать и установить",
+      "Download installer": "Скачать установщик",
+      "Cancel download": "Отменить загрузку",
+      "Install verified update": "Установить проверенное обновление",
+      "Installed version": "Установленная версия",
+      "Available version": "Доступная версия",
+      "Last checked": "Последняя проверка"
     },
     "requests": {
       "one": "{count} запрос",
@@ -422,7 +443,14 @@
       "Updates cannot be verified": "Impossible de vérifier les mises à jour",
       "Check for updates": "Rechercher des mises à jour",
       "View update": "Voir la mise à jour",
-      "Update settings": "Paramètres de mise à jour"
+      "Update settings": "Paramètres de mise à jour",
+      "Download and Install": "Télécharger et installer",
+      "Download installer": "Télécharger le programme d’installation",
+      "Cancel download": "Annuler le téléchargement",
+      "Install verified update": "Installer la mise à jour vérifiée",
+      "Installed version": "Version installée",
+      "Available version": "Version disponible",
+      "Last checked": "Dernière vérification"
     },
     "requests": {
       "one": "{count} requête",
@@ -529,7 +557,14 @@
       "Updates cannot be verified": "No se pueden verificar las actualizaciones",
       "Check for updates": "Buscar actualizaciones",
       "View update": "Ver actualización",
-      "Update settings": "Ajustes de actualización"
+      "Update settings": "Ajustes de actualización",
+      "Download and Install": "Descargar e instalar",
+      "Download installer": "Descargar instalador",
+      "Cancel download": "Cancelar descarga",
+      "Install verified update": "Instalar actualización verificada",
+      "Installed version": "Versión instalada",
+      "Available version": "Versión disponible",
+      "Last checked": "Última comprobación"
     },
     "requests": {
       "one": "{count} solicitud",
@@ -636,7 +671,14 @@
       "Updates cannot be verified": "Não é possível verificar as atualizações",
       "Check for updates": "Procurar atualizações",
       "View update": "Ver atualização",
-      "Update settings": "Definições de atualização"
+      "Update settings": "Definições de atualização",
+      "Download and Install": "Transferir e instalar",
+      "Download installer": "Transferir instalador",
+      "Cancel download": "Cancelar transferência",
+      "Install verified update": "Instalar atualização verificada",
+      "Installed version": "Versão instalada",
+      "Available version": "Versão disponível",
+      "Last checked": "Última verificação"
     },
     "requests": {
       "one": "{count} pedido",
@@ -743,7 +785,14 @@
       "Updates cannot be verified": "Updates können nicht verifiziert werden",
       "Check for updates": "Nach Updates suchen",
       "View update": "Update anzeigen",
-      "Update settings": "Update-Einstellungen"
+      "Update settings": "Update-Einstellungen",
+      "Download and Install": "Herunterladen und installieren",
+      "Download installer": "Installationsprogramm herunterladen",
+      "Cancel download": "Download abbrechen",
+      "Install verified update": "Geprüftes Update installieren",
+      "Installed version": "Installierte Version",
+      "Available version": "Verfügbare Version",
+      "Last checked": "Letzte Prüfung"
     },
     "requests": {
       "one": "{count} Anfrage",
@@ -850,7 +899,14 @@
       "Updates cannot be verified": "Impossibile verificare gli aggiornamenti",
       "Check for updates": "Cerca aggiornamenti",
       "View update": "Visualizza aggiornamento",
-      "Update settings": "Impostazioni aggiornamenti"
+      "Update settings": "Impostazioni aggiornamenti",
+      "Download and Install": "Scarica e installa",
+      "Download installer": "Scarica programma di installazione",
+      "Cancel download": "Annulla download",
+      "Install verified update": "Installa aggiornamento verificato",
+      "Installed version": "Versione installata",
+      "Available version": "Versione disponibile",
+      "Last checked": "Ultimo controllo"
     },
     "requests": {
       "one": "{count} richiesta",
@@ -957,7 +1013,14 @@
       "Updates cannot be verified": "Updates kunnen niet worden geverifieerd",
       "Check for updates": "Zoeken naar updates",
       "View update": "Update bekijken",
-      "Update settings": "Update-instellingen"
+      "Update settings": "Update-instellingen",
+      "Download and Install": "Downloaden en installeren",
+      "Download installer": "Installatieprogramma downloaden",
+      "Cancel download": "Download annuleren",
+      "Install verified update": "Geverifieerde update installeren",
+      "Installed version": "Geïnstalleerde versie",
+      "Available version": "Beschikbare versie",
+      "Last checked": "Laatste controle"
     },
     "requests": {
       "one": "{count} verzoek",
@@ -1064,7 +1127,14 @@
       "Updates cannot be verified": "Nie można zweryfikować aktualizacji",
       "Check for updates": "Sprawdź aktualizacje",
       "View update": "Zobacz aktualizację",
-      "Update settings": "Ustawienia aktualizacji"
+      "Update settings": "Ustawienia aktualizacji",
+      "Download and Install": "Pobierz i zainstaluj",
+      "Download installer": "Pobierz instalator",
+      "Cancel download": "Anuluj pobieranie",
+      "Install verified update": "Zainstaluj zweryfikowaną aktualizację",
+      "Installed version": "Zainstalowana wersja",
+      "Available version": "Dostępna wersja",
+      "Last checked": "Ostatnia kontrola"
     },
     "requests": {
       "one": "{count} żądanie",
@@ -1173,7 +1243,14 @@
       "Updates cannot be verified": "Не вдалося перевірити справжність оновлень",
       "Check for updates": "Перевірити оновлення",
       "View update": "Переглянути оновлення",
-      "Update settings": "Налаштування оновлень"
+      "Update settings": "Налаштування оновлень",
+      "Download and Install": "Завантажити й установити",
+      "Download installer": "Завантажити інсталятор",
+      "Cancel download": "Скасувати завантаження",
+      "Install verified update": "Установити перевірене оновлення",
+      "Installed version": "Установлена версія",
+      "Available version": "Доступна версія",
+      "Last checked": "Остання перевірка"
     },
     "requests": {
       "one": "{count} запит",
@@ -1282,7 +1359,14 @@
       "Updates cannot be verified": "Güncellemeler doğrulanamıyor",
       "Check for updates": "Güncellemeleri denetle",
       "View update": "Güncellemeyi görüntüle",
-      "Update settings": "Güncelleme ayarları"
+      "Update settings": "Güncelleme ayarları",
+      "Download and Install": "İndir ve kur",
+      "Download installer": "Kurulum dosyasını indir",
+      "Cancel download": "İndirmeyi iptal et",
+      "Install verified update": "Doğrulanan güncellemeyi kur",
+      "Installed version": "Kurulu sürüm",
+      "Available version": "Mevcut sürüm",
+      "Last checked": "Son denetim"
     },
     "requests": {
       "one": "{count} istek",
@@ -1389,7 +1473,14 @@
       "Updates cannot be verified": "تعذّر التحقق من التحديثات",
       "Check for updates": "البحث عن تحديثات",
       "View update": "عرض التحديث",
-      "Update settings": "إعدادات التحديث"
+      "Update settings": "إعدادات التحديث",
+      "Download and Install": "تنزيل وتثبيت",
+      "Download installer": "تنزيل برنامج التثبيت",
+      "Cancel download": "إلغاء التنزيل",
+      "Install verified update": "تثبيت التحديث الذي تم التحقق منه",
+      "Installed version": "الإصدار المثبت",
+      "Available version": "الإصدار المتاح",
+      "Last checked": "آخر بحث"
     },
     "requests": {
       "one": "طلب واحد",
@@ -1500,7 +1591,14 @@
       "Updates cannot be verified": "אין אפשרות לאמת עדכונים",
       "Check for updates": "בדיקת עדכונים",
       "View update": "הצגת העדכון",
-      "Update settings": "הגדרות עדכונים"
+      "Update settings": "הגדרות עדכונים",
+      "Download and Install": "הורדה והתקנה",
+      "Download installer": "הורדת תוכנית ההתקנה",
+      "Cancel download": "ביטול ההורדה",
+      "Install verified update": "התקנת העדכון המאומת",
+      "Installed version": "גרסה מותקנת",
+      "Available version": "גרסה זמינה",
+      "Last checked": "בדיקה אחרונה"
     },
     "requests": {
       "one": "בקשה אחת",
@@ -1608,7 +1706,14 @@
       "Updates cannot be verified": "अपडेट सत्यापित नहीं हो सके",
       "Check for updates": "अपडेट खोजें",
       "View update": "अपडेट देखें",
-      "Update settings": "अपडेट सेटिंग्स"
+      "Update settings": "अपडेट सेटिंग्स",
+      "Download and Install": "डाउनलोड करके इंस्टॉल करें",
+      "Download installer": "इंस्टॉलर डाउनलोड करें",
+      "Cancel download": "डाउनलोड रद्द करें",
+      "Install verified update": "सत्यापित अपडेट इंस्टॉल करें",
+      "Installed version": "इंस्टॉल किया गया संस्करण",
+      "Available version": "उपलब्ध संस्करण",
+      "Last checked": "पिछली जाँच"
     },
     "requests": {
       "one": "{count} अनुरोध",
@@ -1715,7 +1820,14 @@
       "Updates cannot be verified": "আপডেট যাচাই করা যাচ্ছে না",
       "Check for updates": "আপডেট খুঁজুন",
       "View update": "আপডেট দেখুন",
-      "Update settings": "আপডেট সেটিংস"
+      "Update settings": "আপডেট সেটিংস",
+      "Download and Install": "ডাউনলোড ও ইনস্টল করুন",
+      "Download installer": "ইনস্টলার ডাউনলোড করুন",
+      "Cancel download": "ডাউনলোড বাতিল করুন",
+      "Install verified update": "যাচাই করা আপডেট ইনস্টল করুন",
+      "Installed version": "ইনস্টল করা সংস্করণ",
+      "Available version": "উপলব্ধ সংস্করণ",
+      "Last checked": "শেষ পরীক্ষা"
     },
     "requests": {
       "one": "{count}টি অনুরোধ",
@@ -1822,7 +1934,14 @@
       "Updates cannot be verified": "اپ ڈیٹس کی تصدیق نہیں ہو سکی",
       "Check for updates": "اپ ڈیٹس تلاش کریں",
       "View update": "اپ ڈیٹ دیکھیں",
-      "Update settings": "اپ ڈیٹ کی ترتیبات"
+      "Update settings": "اپ ڈیٹ کی ترتیبات",
+      "Download and Install": "ڈاؤن لوڈ اور انسٹال کریں",
+      "Download installer": "انسٹالر ڈاؤن لوڈ کریں",
+      "Cancel download": "ڈاؤن لوڈ منسوخ کریں",
+      "Install verified update": "تصدیق شدہ اپ ڈیٹ انسٹال کریں",
+      "Installed version": "نصب شدہ ورژن",
+      "Available version": "دستیاب ورژن",
+      "Last checked": "آخری جانچ"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -1929,7 +2048,14 @@
       "Updates cannot be verified": "无法验证更新",
       "Check for updates": "检查更新",
       "View update": "查看更新",
-      "Update settings": "更新设置"
+      "Update settings": "更新设置",
+      "Download and Install": "下载并安装",
+      "Download installer": "下载安装程序",
+      "Cancel download": "取消下载",
+      "Install verified update": "安装已验证的更新",
+      "Installed version": "已安装版本",
+      "Available version": "可用版本",
+      "Last checked": "上次检查"
     },
     "requests": {
       "one": "{count} 个请求",
@@ -2036,7 +2162,14 @@
       "Updates cannot be verified": "無法驗證更新",
       "Check for updates": "檢查更新",
       "View update": "檢視更新",
-      "Update settings": "更新設定"
+      "Update settings": "更新設定",
+      "Download and Install": "下載並安裝",
+      "Download installer": "下載安裝程式",
+      "Cancel download": "取消下載",
+      "Install verified update": "安裝已驗證的更新",
+      "Installed version": "已安裝版本",
+      "Available version": "可用版本",
+      "Last checked": "上次檢查"
     },
     "requests": {
       "one": "{count} 個請求",
@@ -2143,7 +2276,14 @@
       "Updates cannot be verified": "更新を検証できません",
       "Check for updates": "更新を確認",
       "View update": "更新を表示",
-      "Update settings": "更新設定"
+      "Update settings": "更新設定",
+      "Download and Install": "ダウンロードしてインストール",
+      "Download installer": "インストーラーをダウンロード",
+      "Cancel download": "ダウンロードをキャンセル",
+      "Install verified update": "検証済みの更新をインストール",
+      "Installed version": "インストール済みバージョン",
+      "Available version": "利用可能なバージョン",
+      "Last checked": "最終確認"
     },
     "requests": {
       "one": "リクエスト {count} 件",
@@ -2250,7 +2390,14 @@
       "Updates cannot be verified": "업데이트를 검증할 수 없음",
       "Check for updates": "업데이트 확인",
       "View update": "업데이트 보기",
-      "Update settings": "업데이트 설정"
+      "Update settings": "업데이트 설정",
+      "Download and Install": "다운로드 및 설치",
+      "Download installer": "설치 프로그램 다운로드",
+      "Cancel download": "다운로드 취소",
+      "Install verified update": "검증된 업데이트 설치",
+      "Installed version": "설치된 버전",
+      "Available version": "사용 가능한 버전",
+      "Last checked": "마지막 확인"
     },
     "requests": {
       "one": "요청 {count}건",
@@ -2357,7 +2504,14 @@
       "Updates cannot be verified": "Pembaruan tidak dapat diverifikasi",
       "Check for updates": "Periksa pembaruan",
       "View update": "Lihat pembaruan",
-      "Update settings": "Pengaturan pembaruan"
+      "Update settings": "Pengaturan pembaruan",
+      "Download and Install": "Unduh dan pasang",
+      "Download installer": "Unduh pemasang",
+      "Cancel download": "Batalkan unduhan",
+      "Install verified update": "Pasang pembaruan terverifikasi",
+      "Installed version": "Versi terpasang",
+      "Available version": "Versi tersedia",
+      "Last checked": "Terakhir diperiksa"
     },
     "requests": {
       "one": "{count} permintaan",
@@ -2464,7 +2618,14 @@
       "Updates cannot be verified": "Kemas kini tidak dapat disahkan",
       "Check for updates": "Semak kemas kini",
       "View update": "Lihat kemas kini",
-      "Update settings": "Tetapan kemas kini"
+      "Update settings": "Tetapan kemas kini",
+      "Download and Install": "Muat turun dan pasang",
+      "Download installer": "Muat turun pemasang",
+      "Cancel download": "Batalkan muat turun",
+      "Install verified update": "Pasang kemas kini yang disahkan",
+      "Installed version": "Versi dipasang",
+      "Available version": "Versi tersedia",
+      "Last checked": "Semakan terakhir"
     },
     "requests": {
       "one": "{count} permintaan",
@@ -2571,7 +2732,14 @@
       "Updates cannot be verified": "Haiwezi kuthibitisha masasisho",
       "Check for updates": "Tafuta masasisho",
       "View update": "Tazama sasisho",
-      "Update settings": "Mipangilio ya masasisho"
+      "Update settings": "Mipangilio ya masasisho",
+      "Download and Install": "Pakua na usakinishe",
+      "Download installer": "Pakua kisakinishi",
+      "Cancel download": "Ghairi upakuaji",
+      "Install verified update": "Sakinisha sasisho lililothibitishwa",
+      "Installed version": "Toleo lililosakinishwa",
+      "Available version": "Toleo linalopatikana",
+      "Last checked": "Ukaguzi wa mwisho"
     },
     "requests": {
       "one": "Ombi {count}",
@@ -2678,7 +2846,14 @@
       "Updates cannot be verified": "Không thể xác minh bản cập nhật",
       "Check for updates": "Kiểm tra cập nhật",
       "View update": "Xem bản cập nhật",
-      "Update settings": "Cài đặt cập nhật"
+      "Update settings": "Cài đặt cập nhật",
+      "Download and Install": "Tải xuống và cài đặt",
+      "Download installer": "Tải trình cài đặt",
+      "Cancel download": "Hủy tải xuống",
+      "Install verified update": "Cài bản cập nhật đã xác minh",
+      "Installed version": "Phiên bản đã cài",
+      "Available version": "Phiên bản có sẵn",
+      "Last checked": "Lần kiểm tra gần nhất"
     },
     "requests": {
       "one": "{count} yêu cầu",
@@ -2785,7 +2960,14 @@
       "Updates cannot be verified": "Enweghị ike ikwenye mmelite",
       "Check for updates": "Chọọ mmelite",
       "View update": "Lee mmelite",
-      "Update settings": "Ntọala mmelite"
+      "Update settings": "Ntọala mmelite",
+      "Download and Install": "Budata ma rụnye",
+      "Download installer": "Budata ngwa nrụnye",
+      "Cancel download": "Kagbuo nbudata",
+      "Install verified update": "Rụnye mmelite ekwenyere",
+      "Installed version": "Ụdị arụnyere",
+      "Available version": "Ụdị dị ugbu a",
+      "Last checked": "Nnyocha ikpeazụ"
     },
     "requests": {
       "one": "Arịrịọ {count}",
@@ -2892,7 +3074,14 @@
       "Updates cannot be verified": "Ba a iya tabbatar da sabuntawa ba",
       "Check for updates": "Nemi sabuntawa",
       "View update": "Duba sabuntawa",
-      "Update settings": "Saitunan sabuntawa"
+      "Update settings": "Saitunan sabuntawa",
+      "Download and Install": "Sauke kuma girka",
+      "Download installer": "Sauke manhajar girkawa",
+      "Cancel download": "Soke saukewa",
+      "Install verified update": "Girka sabuntawar da aka tabbatar",
+      "Installed version": "Sigar da aka girka",
+      "Available version": "Sigar da ake samu",
+      "Last checked": "Dubawa ta ƙarshe"
     },
     "requests": {
       "one": "Buƙata {count}",
@@ -2999,7 +3188,14 @@
       "Updates cannot be verified": "Izibuyekezo aziqinisekiseki",
       "Check for updates": "Hlola izibuyekezo",
       "View update": "Buka isibuyekezo",
-      "Update settings": "Izilungiselelo zezibuyekezo"
+      "Update settings": "Izilungiselelo zezibuyekezo",
+      "Download and Install": "Landa bese ufaka",
+      "Download installer": "Landa isifaki",
+      "Cancel download": "Khansela ukulanda",
+      "Install verified update": "Faka isibuyekezo esiqinisekisiwe",
+      "Installed version": "Inguqulo efakiwe",
+      "Available version": "Inguqulo etholakalayo",
+      "Last checked": "Kugcine ukuhlolwa"
     },
     "requests": {
       "one": "Isicelo esisodwa",
@@ -3106,7 +3302,14 @@
       "Updates cannot be verified": "Uhlaziyo alunakuqinisekiswa",
       "Check for updates": "Khangela uhlaziyo",
       "View update": "Jonga uhlaziyo",
-      "Update settings": "Iisetingi zohlaziyo"
+      "Update settings": "Iisetingi zohlaziyo",
+      "Download and Install": "Khuphela uze ufake",
+      "Download installer": "Khuphela isifakeli",
+      "Cancel download": "Rhoxisa ukukhuphela",
+      "Install verified update": "Faka uhlaziyo oluqinisekisiweyo",
+      "Installed version": "Inguqulelo efakiweyo",
+      "Available version": "Inguqulelo ekhoyo",
+      "Last checked": "Ujongo lokugqibela"
     },
     "requests": {
       "one": "Isicelo esinye",
@@ -3213,7 +3416,14 @@
       "Updates cannot be verified": "Kan nie opdaterings verifieer nie",
       "Check for updates": "Soek opdaterings",
       "View update": "Bekyk opdatering",
-      "Update settings": "Opdateringsinstellings"
+      "Update settings": "Opdateringsinstellings",
+      "Download and Install": "Laai af en installeer",
+      "Download installer": "Laai installeerder af",
+      "Cancel download": "Kanselleer aflaai",
+      "Install verified update": "Installeer geverifieerde opdatering",
+      "Installed version": "Geïnstalleerde weergawe",
+      "Available version": "Beskikbare weergawe",
+      "Last checked": "Laas nagegaan"
     },
     "requests": {
       "one": "{count} versoek",
@@ -3320,7 +3530,14 @@
       "Updates cannot be verified": "ዝማኔዎችን ማረጋገጥ አልተቻለም",
       "Check for updates": "ዝማኔዎችን ፈልግ",
       "View update": "ዝማኔ አሳይ",
-      "Update settings": "የዝማኔ ቅንብሮች"
+      "Update settings": "የዝማኔ ቅንብሮች",
+      "Download and Install": "አውርድና ጫን",
+      "Download installer": "መጫኛውን አውርድ",
+      "Cancel download": "ማውረድን ሰርዝ",
+      "Install verified update": "የተረጋገጠውን ዝማኔ ጫን",
+      "Installed version": "የተጫነው ስሪት",
+      "Available version": "የሚገኘው ስሪት",
+      "Last checked": "የመጨረሻ ፍተሻ"
     },
     "requests": {
       "one": "{count} ጥያቄ",
@@ -3427,7 +3644,14 @@
       "Updates cannot be verified": "تأیید به‌روزرسانی ممکن نیست",
       "Check for updates": "بررسی به‌روزرسانی",
       "View update": "مشاهده به‌روزرسانی",
-      "Update settings": "تنظیمات به‌روزرسانی"
+      "Update settings": "تنظیمات به‌روزرسانی",
+      "Download and Install": "دانلود و نصب",
+      "Download installer": "دانلود نصب‌کننده",
+      "Cancel download": "لغو دانلود",
+      "Install verified update": "نصب به‌روزرسانی تأییدشده",
+      "Installed version": "نسخه نصب‌شده",
+      "Available version": "نسخه موجود",
+      "Last checked": "آخرین بررسی"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -3534,7 +3758,14 @@
       "Updates cannot be verified": "ไม่สามารถยืนยันการอัปเดต",
       "Check for updates": "ตรวจสอบการอัปเดต",
       "View update": "ดูการอัปเดต",
-      "Update settings": "การตั้งค่าอัปเดต"
+      "Update settings": "การตั้งค่าอัปเดต",
+      "Download and Install": "ดาวน์โหลดและติดตั้ง",
+      "Download installer": "ดาวน์โหลดตัวติดตั้ง",
+      "Cancel download": "ยกเลิกการดาวน์โหลด",
+      "Install verified update": "ติดตั้งการอัปเดตที่ยืนยันแล้ว",
+      "Installed version": "เวอร์ชันที่ติดตั้ง",
+      "Available version": "เวอร์ชันที่มีให้ใช้",
+      "Last checked": "ตรวจสอบล่าสุด"
     },
     "requests": {
       "one": "{count} คำขอ",
@@ -3641,7 +3872,14 @@
       "Updates cannot be verified": "Αδύνατη η επαλήθευση ενημερώσεων",
       "Check for updates": "Έλεγχος για ενημερώσεις",
       "View update": "Προβολή ενημέρωσης",
-      "Update settings": "Ρυθμίσεις ενημέρωσης"
+      "Update settings": "Ρυθμίσεις ενημέρωσης",
+      "Download and Install": "Λήψη και εγκατάσταση",
+      "Download installer": "Λήψη προγράμματος εγκατάστασης",
+      "Cancel download": "Ακύρωση λήψης",
+      "Install verified update": "Εγκατάσταση επαληθευμένης ενημέρωσης",
+      "Installed version": "Εγκατεστημένη έκδοση",
+      "Available version": "Διαθέσιμη έκδοση",
+      "Last checked": "Τελευταίος έλεγχος"
     },
     "requests": {
       "one": "{count} αίτημα",
@@ -3748,7 +3986,14 @@
       "Updates cannot be verified": "Actualizările nu pot fi verificate",
       "Check for updates": "Caută actualizări",
       "View update": "Vezi actualizarea",
-      "Update settings": "Setări de actualizare"
+      "Update settings": "Setări de actualizare",
+      "Download and Install": "Descarcă și instalează",
+      "Download installer": "Descarcă programul de instalare",
+      "Cancel download": "Anulează descărcarea",
+      "Install verified update": "Instalează actualizarea verificată",
+      "Installed version": "Versiune instalată",
+      "Available version": "Versiune disponibilă",
+      "Last checked": "Ultima verificare"
     },
     "requests": {
       "one": "{count} cerere",
@@ -3856,7 +4101,14 @@
       "Updates cannot be verified": "Aktualizace nelze ověřit",
       "Check for updates": "Vyhledat aktualizace",
       "View update": "Zobrazit aktualizaci",
-      "Update settings": "Nastavení aktualizací"
+      "Update settings": "Nastavení aktualizací",
+      "Download and Install": "Stáhnout a nainstalovat",
+      "Download installer": "Stáhnout instalační program",
+      "Cancel download": "Zrušit stahování",
+      "Install verified update": "Nainstalovat ověřenou aktualizaci",
+      "Installed version": "Nainstalovaná verze",
+      "Available version": "Dostupná verze",
+      "Last checked": "Poslední kontrola"
     },
     "requests": {
       "one": "{count} požadavek",
@@ -3964,7 +4216,14 @@
       "Updates cannot be verified": "Kan inte verifiera uppdateringar",
       "Check for updates": "Sök efter uppdateringar",
       "View update": "Visa uppdatering",
-      "Update settings": "Uppdateringsinställningar"
+      "Update settings": "Uppdateringsinställningar",
+      "Download and Install": "Hämta och installera",
+      "Download installer": "Hämta installationsprogram",
+      "Cancel download": "Avbryt hämtning",
+      "Install verified update": "Installera verifierad uppdatering",
+      "Installed version": "Installerad version",
+      "Available version": "Tillgänglig version",
+      "Last checked": "Senaste kontroll"
     },
     "requests": {
       "one": "{count} förfrågan",
@@ -4071,7 +4330,14 @@
       "Updates cannot be verified": "Kan ikke bekræfte opdateringer",
       "Check for updates": "Søg efter opdateringer",
       "View update": "Vis opdatering",
-      "Update settings": "Opdateringsindstillinger"
+      "Update settings": "Opdateringsindstillinger",
+      "Download and Install": "Hent og installer",
+      "Download installer": "Hent installationsprogram",
+      "Cancel download": "Annuller hentning",
+      "Install verified update": "Installer bekræftet opdatering",
+      "Installed version": "Installeret version",
+      "Available version": "Tilgængelig version",
+      "Last checked": "Seneste kontrol"
     },
     "requests": {
       "one": "{count} anmodning",
@@ -4178,7 +4444,14 @@
       "Updates cannot be verified": "Päivityksiä ei voi vahvistaa",
       "Check for updates": "Tarkista päivitykset",
       "View update": "Näytä päivitys",
-      "Update settings": "Päivitysasetukset"
+      "Update settings": "Päivitysasetukset",
+      "Download and Install": "Lataa ja asenna",
+      "Download installer": "Lataa asennusohjelma",
+      "Cancel download": "Peruuta lataus",
+      "Install verified update": "Asenna vahvistettu päivitys",
+      "Installed version": "Asennettu versio",
+      "Available version": "Saatavilla oleva versio",
+      "Last checked": "Viimeisin tarkistus"
     },
     "requests": {
       "one": "{count} pyyntö",
@@ -4285,7 +4558,14 @@
       "Updates cannot be verified": "Kan ikke bekrefte oppdateringer",
       "Check for updates": "Se etter oppdateringer",
       "View update": "Vis oppdatering",
-      "Update settings": "Oppdateringsinnstillinger"
+      "Update settings": "Oppdateringsinnstillinger",
+      "Download and Install": "Last ned og installer",
+      "Download installer": "Last ned installasjonsprogram",
+      "Cancel download": "Avbryt nedlasting",
+      "Install verified update": "Installer bekreftet oppdatering",
+      "Installed version": "Installert versjon",
+      "Available version": "Tilgjengelig versjon",
+      "Last checked": "Sist sjekket"
     },
     "requests": {
       "one": "{count} forespørsel",
@@ -4392,7 +4672,14 @@
       "Updates cannot be verified": "Није могуће проверити аутентичност ажурирања",
       "Check for updates": "Провери ажурирања",
       "View update": "Прикажи ажурирање",
-      "Update settings": "Подешавања ажурирања"
+      "Update settings": "Подешавања ажурирања",
+      "Download and Install": "Преузми и инсталирај",
+      "Download installer": "Преузми програм за инсталацију",
+      "Cancel download": "Откажи преузимање",
+      "Install verified update": "Инсталирај проверено ажурирање",
+      "Installed version": "Инсталирана верзија",
+      "Available version": "Доступна верзија",
+      "Last checked": "Последња провера"
     },
     "requests": {
       "one": "{count} захтев",
@@ -4500,7 +4787,14 @@
       "Updates cannot be verified": "Nije moguće potvrditi ažuriranja",
       "Check for updates": "Provjeri ažuriranja",
       "View update": "Prikaži ažuriranje",
-      "Update settings": "Postavke ažuriranja"
+      "Update settings": "Postavke ažuriranja",
+      "Download and Install": "Preuzmi i instaliraj",
+      "Download installer": "Preuzmi instalacijski program",
+      "Cancel download": "Otkaži preuzimanje",
+      "Install verified update": "Instaliraj provjereno ažuriranje",
+      "Installed version": "Instalirana verzija",
+      "Available version": "Dostupna verzija",
+      "Last checked": "Zadnja provjera"
     },
     "requests": {
       "one": "{count} zahtjev",
@@ -4608,7 +4902,14 @@
       "Updates cannot be verified": "A frissítések nem ellenőrizhetők",
       "Check for updates": "Frissítések keresése",
       "View update": "Frissítés megtekintése",
-      "Update settings": "Frissítési beállítások"
+      "Update settings": "Frissítési beállítások",
+      "Download and Install": "Letöltés és telepítés",
+      "Download installer": "Telepítő letöltése",
+      "Cancel download": "Letöltés megszakítása",
+      "Install verified update": "Ellenőrzött frissítés telepítése",
+      "Installed version": "Telepített verzió",
+      "Available version": "Elérhető verzió",
+      "Last checked": "Utolsó ellenőrzés"
     },
     "requests": {
       "one": "{count} kérés",
@@ -4715,7 +5016,14 @@
       "Updates cannot be verified": "Hindi maberipika ang mga update",
       "Check for updates": "Tingnan kung may update",
       "View update": "Tingnan ang update",
-      "Update settings": "Mga setting ng update"
+      "Update settings": "Mga setting ng update",
+      "Download and Install": "I-download at i-install",
+      "Download installer": "I-download ang installer",
+      "Cancel download": "Kanselahin ang pag-download",
+      "Install verified update": "I-install ang naveripikang update",
+      "Installed version": "Naka-install na bersyon",
+      "Available version": "Magagamit na bersyon",
+      "Last checked": "Huling pagsusuri"
     },
     "requests": {
       "one": "{count} kahilingan",

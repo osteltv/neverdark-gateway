@@ -3,6 +3,12 @@ import { requireAdmin } from './auth.ts';
 import { getUpdateManager } from '../updates/index.ts';
 import type { UpdateStatus } from '../updates/manager.ts';
 
+export function matchesOffer(body:unknown,offer:UpdateStatus['available']) {
+  if (!body || typeof body !== 'object' || !offer) return false;
+  const requested=body as Record<string,unknown>;
+  return requested.version===offer.version && requested.sha256===offer.sha256;
+}
+
 /**
  * The update API.
  *
@@ -31,6 +37,9 @@ export async function registerUpdateRoutes(app: FastifyInstance): Promise<void> 
         update: update.status(),
       });
     }
+    if (!matchesOffer(request.body,update.status().available)) {
+      return reply.code(409).send({error:{code:'offer_changed',message:'Refresh and review the current update before proceeding.'}});
+    }
     // The transfer runs on its own; this answers immediately with the state it
     // just entered, and the interface polls the status for the bytes it has
     // actually received. Awaiting the whole download here would leave the
@@ -55,6 +64,9 @@ export async function registerUpdateRoutes(app: FastifyInstance): Promise<void> 
         error: { message: 'The installer has not been downloaded and verified yet.', code: 'no_verified_artifact' },
         update: before,
       });
+    }
+    if (!matchesOffer(request.body,update.status().available)) {
+      return reply.code(409).send({error:{code:'offer_changed',message:'Refresh and review the current update before proceeding.'}});
     }
     if (!before.canInstall) {
       return reply.code(409).send({

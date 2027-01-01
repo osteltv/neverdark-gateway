@@ -74,7 +74,10 @@ export function UpdateCard({
   const timer = useRef<number | null>(null);
   // Set when the operator chose "Download and Install", so the install step
   // follows the download they asked for — and never runs without that choice.
-  const installWhenReady = useRef(false);
+  const installWhenReady = useRef<string | null>(null);
+  const revision = useRef(0);
+  const reading = useRef(false);
+  const changing = useRef(false);
 
   const apply = useCallback(
     (next: UpdateStatus) => {
@@ -86,13 +89,20 @@ export function UpdateCard({
   );
 
   const refresh = useCallback(async () => {
+    if (reading.current || changing.current) return;
+    reading.current = true;
+    const start = revision.current;
     try {
       const result = await get<{ update: UpdateStatus }>('/api/system/updates');
+      if (start !== revision.current) return;
       apply(result.update);
       setLoadError(null);
     } catch (error) {
+      if (start !== revision.current) return;
+      installWhenReady.current = null;
       setLoadError(error instanceof Error ? error.message : 'Could not read the update status');
     } finally {
+      reading.current = false;
       setLoading(false);
     }
   }, [apply]);
@@ -112,17 +122,24 @@ export function UpdateCard({
     };
   }, [status, refresh]);
 
-  const call = async (path: string): Promise<UpdateStatus | null> => {
+  const call = async (path: string, offer?:UpdateStatus['available']): Promise<UpdateStatus | null> => {
+    if (changing.current) return null;
+    changing.current = true;
+    revision.current++;
+    installWhenReady.current = null;
     setBusy(true);
     try {
-      const result = await post<{ update: UpdateStatus }>(path);
+      const result = await post<{ update: UpdateStatus }>(path, offer ? {version:offer.version,sha256:offer.sha256} : undefined);
+      setLoadError(null);
       apply(result.update);
       return result.update;
     } catch (error) {
       toast.push(error instanceof Error ? error.message : 'The update request failed', 'error');
+      changing.current = false;
       await refresh();
       return null;
     } finally {
+      changing.current = false;
       setBusy(false);
     }
   };
@@ -139,35 +156,26 @@ export function UpdateCard({
    * gateway and is followed by polling, so the progress shown is the real one.
    */
   const downloadAndInstall = async () => {
-    const started = await call('/api/system/updates/download');
-    if (!started) return;
-    if (!started.canInstall) {
-      // Nothing to hand over to: the download is still real, the install is not.
-      return;
+    const offer = status?.available;
+    if (!offer) return;
+    const started = await call('/api/system/updates/download',offer);
+    if (started?.canInstall && started.available?.version===offer.version && started.available.sha256===offer.sha256 &&
+        ['downloading','verifying','downloaded'].includes(started.state)) {
+      installWhenReady.current = offer.version + '/' + offer.sha256;
     }
-    installWhenReady.current = true;
   };
 
-  // The install step follows the download the operator asked for, once the
-  // gateway reports a verified artifact.
+  // A manual download or a recovered artifact never inherits an earlier install action.
   useEffect(() => {
-    if (!status || status.state !== 'downloaded' || !installWhenReady.current) return;
-    if (!status.canInstall) {
-      installWhenReady.current = false;
-      toast.push('The installer was verified and kept on disk. Installing from inside the interface needs the desktop application.', 'info');
+    if (!status || !installWhenReady.current) return;
+    const offer = status.available;
+    if (!status.canInstall || !offer || installWhenReady.current !== offer.version + '/' + offer.sha256 ||
+        !['downloading','verifying','downloaded'].includes(status.state)) {
+      installWhenReady.current = null;
       return;
     }
-    installWhenReady.current = false;
-    void call('/api/system/updates/install');
-  }, [status, toast]);
-
-  const retry = () => {
-    if (status && (status.state === 'failed' || status.state === 'unavailable') && status.available) {
-      void downloadAndInstall();
-      return;
-    }
-    void checkNow();
-  };
+    if (status.state==='downloaded') void call('/api/system/updates/install',offer);
+  }, [status]);
 
   const available = status?.available ?? null;
   const progress = status?.progress ?? null;
@@ -202,20 +210,20 @@ export function UpdateCard({
         {status ? (
           <>
             <div className="grid gap-x-6 gap-y-2 text-[12px] leading-relaxed sm:grid-cols-2">
-              <Fact label="Installed version" value={`v${status.installedVersion}`} mono />
-              <Fact label="Available version" value={available ? `v${available.version}` : state === 'up-to-date' ? 'None — this is the latest' : '—'} mono />
+              <Fact label={t('Installed version')} value={`v${status.installedVersion}`} mono />
+              <Fact label={t('Available version')} value={available ? `v${available.version}` : state === 'up-to-date' ? t('Up to date') : '—'} mono />
               <Fact label={t('Status')} value={t(STAGE_LABEL[state])} />
               <Fact
-                label="Last checked"
-                value={status.lastCheckedAt ? relativeTime(status.lastCheckedAt) : 'Never'}
+                label={t('Last checked')}
+                value={status.lastCheckedAt ? relativeTime(status.lastCheckedAt) : t('Never')}
               />
               {available?.releasedAt ? <Fact label="Released" value={relativeTime(Date.parse(available.releasedAt))} /> : null}
               {available?.size ? <Fact label="Installer size" value={formatBytes(available.size)} mono /> : null}
               <Fact
-                label="Signed manifest"
+                label="Update signing key"
                 value={
                   status.trustKeyConfigured
-                    ? `Verified with key ${status.trustKeyFingerprint ?? 'unknown'}`
+                    ? `Configured · ${status.trustKeyFingerprint ?? 'unknown'}`
                     : 'No signing key configured in this build'
                 }
               />
@@ -350,21 +358,27 @@ export function UpdateCard({
                 {t('Check for updates')}
               </Button>
 
-              {available && (state === 'available' || state === 'failed' || state === 'unavailable') ? (
+              {available && state === 'available' ? (
                 <Button variant="primary" size="sm" onClick={() => void downloadAndInstall()} loading={busy}>
                   <Download className="h-3.5 w-3.5" />
-                  {status.canInstall ? 'Download and Install' : 'Download installer'}
+                  {status.canInstall ? t('Download and Install') : t('Download installer')}
+                </Button>
+              ) : null}
+
+              {state === 'downloaded' && status.canInstall && available && !installWhenReady.current ? (
+                <Button variant="primary" size="sm" loading={busy} onClick={() => void call('/api/system/updates/install',available)}>
+                  {t('Install verified update')}
                 </Button>
               ) : null}
 
               {state === 'downloading' ? (
                 <Button variant="secondary" size="sm" onClick={() => void call('/api/system/updates/cancel')}>
-                  Cancel download
+                  {t('Cancel download')}
                 </Button>
               ) : null}
 
               {state === 'failed' || state === 'unavailable' ? (
-                <Button variant="subtle" size="sm" onClick={retry} loading={busy}>
+                <Button variant="subtle" size="sm" onClick={() => void checkNow()} loading={busy}>
                   <RefreshCw className="h-3.5 w-3.5" />
                   {t('Retry')}
                 </Button>

@@ -1528,3 +1528,6 @@ Discovery and pre-call checks page up to 32 responses, 1024 tools and 1 MiB aggr
 
 ### 13.18 Client control
 Codex profile export requires an explicit model choice. Windows PowerShell session instructions use a masked prompt and restore the previous environment. Cursor terminal use is separate from Cursor Chat. Jael still exposes diagnostics only in the available Tauri source. Client totals no longer present missing measurements as zero. 23 client tests and the installed Codex fixture passed.
+
+### 13.19 Update consent
+Admin download and install POSTs require the reviewed version and sha256. Changed offers return 409. Verified downloads without a current install action require an explicit Install verified update click. A configured key alone is no longer described as a verified manifest. 105 web messages per locale. 70 updater/settings tests and Edge recovery checks passed with disposable fixtures.

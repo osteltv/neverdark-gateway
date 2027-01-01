@@ -137,6 +137,21 @@ def exercise(browser, base):
     page.evaluate("localStorage.setItem('ndg-language','invalid'); document.cookie='ndg-language=invalid; Path=/'")
     page.reload()
     expect(language).to_have_value("en")
+    state.update(state="downloaded", trustKeyConfigured=True, trustKeyFingerprint="test",
+                 canInstall=True, available={"version":"9.9.9","sha256":"a"*64,"minimumVersion":"0.2.3"})
+    attempts = []
+    def intercept_install(route):
+        attempts.append(route.request.post_data_json)
+        route.fulfill(json={"update":dict(state,state="installing")})
+    page.route("**/api/system/updates/install",intercept_install)
+    page.goto("/settings?section=system")
+    install = page.get_by_role("button", name="Install verified update")
+    expect(install).to_be_visible()
+    assert not attempts
+    install.click()
+    expect(install).to_have_count(0)
+    assert attempts == [{"version":"9.9.9","sha256":"a"*64}]
+    print("PASS recovered installer requires an explicit action bound to version and digest")
     print("PASS 44 languages, navigation, direction, layout, reload and invalid preference fallback")
     context.close()
 
