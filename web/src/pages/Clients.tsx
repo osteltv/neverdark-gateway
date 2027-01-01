@@ -53,9 +53,9 @@ function UsageRow({ client }: { client: GatewayClient }) {
   }
   const stats = [
     { label: t('Requests'), value: formatNumber(client.usage.requests) },
-    { label: 'Errors', value: formatNumber(client.usage.errors) },
+    { label: t('Errors'), value: formatNumber(client.usage.errors) },
     { label: t('Tokens'), value: client.usage.missingUsage ? '—' : formatNumber(client.usage.promptTokens + client.usage.completionTokens) },
-    { label: 'Estimated spend', value: client.usage.missingUsage || client.usage.missingPrice ? '—' : `${formatUsd(client.usage.costUsd)} est.` },
+    { label: t('Estimated spend'), value: client.usage.missingUsage || client.usage.missingPrice ? '—' : formatUsd(client.usage.costUsd) },
   ];
   return (
     <div>

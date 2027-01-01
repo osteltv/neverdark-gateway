@@ -1561,3 +1561,6 @@ Pending swaps at the registered application path restore the previous program an
 
 ### 13.28 Terminal profile guard
 PowerShell compares the selected profile before requesting a client key. Mismatches stop without writing. Two selected tests, isolated PowerShell matching and mismatched files with a mock prompt, both typechecks and web build passed. Windows CI for baff52a passed including interrupted setup.
+
+### 13.29 Dashboard and request states
+Translated metrics, request filters and sidebar controls. Unknown circuit state and success rates remain unavailable. Sidebar keyboard controls follow direction. Web typecheck, build and four Edge groups passed including Arabic and English resizing.

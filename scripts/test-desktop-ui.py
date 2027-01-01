@@ -115,6 +115,14 @@ def exercise(browser, base):
         expect(page.locator("html")).to_have_attribute("lang",code)
         rtl = code in ("ar","he","fa","ur")
         expect(page.locator("html")).to_have_attribute("dir","rtl" if rtl else "ltr")
+        separator = page.get_by_role("separator", name=messages["Resize sidebar"])
+        expect(separator).to_be_visible()
+        if code in ("en", "ar"):
+            separator.press("Home")
+            initial = int(separator.get_attribute("aria-valuenow"))
+            separator.press("ArrowLeft" if rtl else "ArrowRight")
+            expect(separator).to_have_attribute("aria-valuenow", str(initial + 10))
+            separator.press("Home")
         expect(page.locator("main h1")).to_have_text(messages["Settings"])
         expect(page.locator('aside a[href="/providers"]')).to_have_text(messages["Providers"])
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), code

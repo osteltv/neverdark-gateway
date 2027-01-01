@@ -54,7 +54,9 @@ const SIDEBAR_DEFAULT = 236;
 const SIDEBAR_KEY = 'ndg.sidebarWidth';
 
 function initialSidebarWidth(): number {
-  const stored = Number(localStorage.getItem(SIDEBAR_KEY));
+  let stored: number;
+  try { stored = Number(localStorage.getItem(SIDEBAR_KEY)); }
+  catch { return SIDEBAR_DEFAULT; }
   return Number.isFinite(stored) && stored >= SIDEBAR_MIN && stored <= SIDEBAR_MAX ? stored : SIDEBAR_DEFAULT;
 }
 
@@ -66,7 +68,8 @@ export function Shell({ children, username, onSignOut }: { children: React.React
   const location = useLocation();
 
   useEffect(() => {
-    localStorage.setItem(SIDEBAR_KEY, String(sidebarWidth));
+    try { localStorage.setItem(SIDEBAR_KEY, String(sidebarWidth)); }
+    catch { /* Keep the current width for this session. */ }
   }, [sidebarWidth]);
 
   function startResize(event: React.PointerEvent<HTMLDivElement>) {
@@ -165,8 +168,20 @@ export function Shell({ children, username, onSignOut }: { children: React.React
         <div
           role="separator"
           aria-orientation="vertical"
-          aria-label="Resize sidebar"
-          title="Drag to resize — double-click to reset"
+          aria-label={t('Resize sidebar')}
+          title={t('Resize sidebar') + ' (← → / Home)'}
+          tabIndex={0}
+          aria-valuemin={SIDEBAR_MIN}
+          aria-valuemax={SIDEBAR_MAX}
+          aria-valuenow={sidebarWidth}
+          onKeyDown={event => {
+            if (event.key === 'Home') setSidebarWidth(SIDEBAR_DEFAULT);
+            else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+              const delta = (event.key === 'ArrowRight' ? 10 : -10) * (document.dir === 'rtl' ? -1 : 1);
+              setSidebarWidth(width => Math.min(SIDEBAR_MAX, Math.max(SIDEBAR_MIN, width + delta)));
+            } else return;
+            event.preventDefault();
+          }}
           onPointerDown={startResize}
           onPointerMove={resize}
           onPointerUp={endResize}

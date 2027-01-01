@@ -75,7 +75,7 @@ export default function Overview() {
   const hasLatency = data?.totals.p95LatencyMs !== null && data?.totals.p95LatencyMs !== undefined;
   // Distinguishes "still loading" from "the request failed": both have no data,
   // but only one of them is about to be filled in.
-  const missing = loading ? 'Loading…' : 'Unavailable';
+  const missing = loading ? t('Loading')+'…' : t('Unavailable');
 
   return (
     <>
@@ -142,11 +142,11 @@ export default function Overview() {
           icon={<Waypoints className="h-4 w-4" />}
         />
         <StatTile
-          label="Success rate"
-          value={hasRequests ? formatPercent(data!.totals.successRate ?? 0) : '—'}
-          hint={hasRequests ? `${formatNumber(data!.totals.errors)} failed in this window` : data ? 'No requests in this window' : missing}
+          label={t('Success rate')}
+          value={hasRequests && data?.totals.successRate != null ? formatPercent(data.totals.successRate) : '—'}
+          hint={hasRequests ? t('Errors')+' · '+formatNumber(data!.totals.errors) : data ? t('No requests yet') : missing}
           tone={
-            !hasRequests
+            !hasRequests || data?.totals.successRate == null
               ? 'default'
               : (data!.totals.successRate ?? 0) < 0.95
                 ? 'danger'
@@ -157,14 +157,14 @@ export default function Overview() {
           icon={<Gauge className="h-4 w-4" />}
         />
         <StatTile
-          label="Estimated spend"
+          label={t('Estimated spend')}
           value={data && data.totals.requests && !data.totals.missingUsage && !data.totals.unpriced ? formatUsd(data.totals.costUsd) : '—'}
-          hint={data && (data.totals.unpriced || data.totals.missingUsage) ? 'Total unavailable' : 'Estimated from list prices'}
+          hint={data && (data.totals.unpriced || data.totals.missingUsage) ? t('Unavailable') : 'Estimated from list prices'}
           tone="accent"
           icon={<CircleDollarSign className="h-4 w-4" />}
         />
         <StatTile
-          label="p95 latency"
+          label={'p95 · '+t('Latency')}
           value={hasLatency ? formatMs(data!.totals.p95LatencyMs) : '—'}
           hint={
             hasLatency
@@ -179,7 +179,7 @@ export default function Overview() {
 
       <Card className="mt-4">
         <CardHeader
-          title="Traffic"
+          title={t('Traffic')}
           subtitle="Requests per bucket, with failures overlaid."
           action={
             <div className="flex items-center gap-3 text-[11.5px] text-slate-500">
@@ -219,7 +219,7 @@ export default function Overview() {
         <Card>
           <CardHeader
             title={t('Provider health')}
-            subtitle={openCircuits.length ? `${openCircuits.length} circuit${openCircuits.length === 1 ? '' : 's'} currently open` : 'All circuits closed'}
+            subtitle={info ? t('Circuit open')+' · '+formatNumber(openCircuits.length) : missing}
             action={
               <Link to="/providers" className="text-[12px] text-slate-500 transition-colors hover:text-ember-400">
                 Manage
@@ -230,7 +230,7 @@ export default function Overview() {
             {providers.length === 0 && error ? (
               <EmptyState
                 icon={<Server className="h-5 w-5" />}
-                title="Providers unavailable"
+                title={t('Providers')+' · '+t('Unavailable')}
                 description="The provider list did not load, so this is not an empty installation. Use Retry above."
               />
             ) : providers.length === 0 ? (
@@ -262,7 +262,7 @@ export default function Overview() {
         </Card>
 
         <Card>
-          <CardHeader title="Top models" subtitle="Most requested in this window." />
+          <CardHeader title={t('Top models')} subtitle="Most requested in this window." />
           <div className="px-5 py-4">
             {data ? (
               <BarList
@@ -282,7 +282,7 @@ export default function Overview() {
 
       <Card className="mt-4">
         <CardHeader
-          title="Recent requests"
+          title={t('Recent requests')}
           subtitle="Every call is recorded with its routing decision and outcome."
           action={
             <Link to="/requests" className="text-[12px] text-slate-500 transition-colors hover:text-ember-400">
@@ -330,12 +330,12 @@ export default function Overview() {
         ) : data ? (
           <EmptyState
             icon={<Waypoints className="h-5 w-5" />}
-            title="No requests yet"
+            title={t('No requests yet')}
             description="Send a message from the Playground, or point an existing client at the gateway's /v1 endpoint."
             action={
               <Link to="/playground">
                 <Button size="sm" variant="secondary">
-                  Open playground
+                  {t('Playground')}
                 </Button>
               </Link>
             }
@@ -343,7 +343,7 @@ export default function Overview() {
         ) : (
           <EmptyState
             icon={<Waypoints className="h-5 w-5" />}
-            title="Request history is unavailable"
+            title={t('Requests')+' · '+t('Unavailable')}
             description="The request log did not load, so this is not an empty installation. Retry above."
           />
         )}

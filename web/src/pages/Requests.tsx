@@ -180,7 +180,7 @@ export default function Requests() {
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Filter by model, provider, endpoint or client"
+            placeholder={t('Filter')+' · '+[t('Model'),t('Provider'),'API',t('Client')].join(', ')}
             className="pl-9"
           />
         </div>
@@ -206,29 +206,29 @@ export default function Requests() {
         ) : requests.length === 0 && error ? (
           <EmptyState
             icon={<Activity className="h-5 w-5" />}
-            title="Request log unavailable"
+            title={t('Requests')+' · '+t('Unavailable')}
             description="The request log did not load, so this is not an empty log. Use Retry above."
           />
         ) : requests.length === 0 && total > 0 && filtered ? (
           <EmptyState
             icon={<Activity className="h-5 w-5" />}
-            title="No matching requests"
+            title={t('No matching requests')}
             description={`This gateway has recorded ${formatNumber(total)} request${total === 1 ? '' : 's'}, but none match this search or filter. Clear it to see the whole log.`}
             action={
               <Button size="sm" variant="secondary" onClick={clearFilters}>
-                Clear filters
+                {t('Clear filters')}
               </Button>
             }
           />
         ) : requests.length === 0 ? (
           <EmptyState
             icon={<Activity className="h-5 w-5" />}
-            title="No requests yet"
+            title={t('No requests yet')}
             description="Requests appear here as soon as a client calls /v1/chat/completions, /v1/messages or the playground."
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-[12.5px]">
+            <table className="w-full text-start text-[12.5px]">
               <thead>
                 <tr className="border-b border-line/70 text-[10.5px] uppercase tracking-[0.12em] text-slate-600">
                   <th className="px-4 py-2.5 font-medium">{t('Time')}</th>
@@ -323,11 +323,11 @@ export default function Requests() {
                 { label: 'Strategy', value: selected.strategy ?? '—' },
                 { label: 'Client', value: selected.clientName ?? 'no client bound' },
                 { label: 'Observed client', value: selected.clientLabel ?? '—' },
-                { label: 'Prompt tokens', value: selected.usageReported ? formatNumber(selected.promptTokens) : 'Unavailable' },
-                { label: 'Completion tokens', value: selected.usageReported ? formatNumber(selected.completionTokens) : 'Unavailable' },
+                { label: 'Prompt tokens', value: selected.usageReported ? formatNumber(selected.promptTokens) : t('Unavailable') },
+                { label: 'Completion tokens', value: selected.usageReported ? formatNumber(selected.completionTokens) : t('Unavailable') },
                 { label: 'Latency', value: formatMs(selected.latencyMs) },
                 { label: 'Time to first token', value: selected.ttftMs ? formatMs(selected.ttftMs) : '—' },
-                { label: 'Estimated cost', value: !selected.usageReported ? 'Unavailable' : selected.unpriced ? 'unpriced — no price set' : formatUsd(selected.costUsd) },
+                { label: 'Estimated cost', value: !selected.usageReported ? t('Unavailable') : selected.unpriced ? 'unpriced — no price set' : formatUsd(selected.costUsd) },
                 { label: 'API key', value: selected.keyName ?? 'dashboard' },
               ].map((item) => (
                 <div key={item.label} className="rounded-lg border border-line bg-panel-2/60 px-3 py-2">
