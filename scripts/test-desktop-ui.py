@@ -154,9 +154,11 @@ def exercise(browser, base):
     page.reload()
     expect(language).to_have_value("yo")
     expect(page.locator("main h1")).to_have_text("Ètò")
-    page.goto("/requests")
     for code in ("ru", "ar", "yo"):
+        page.goto("/settings")
         language.select_option(code)
+        expect(page.locator("html")).to_have_attribute("lang", code)
+        page.locator('aside a[href="/requests"]').click()
         for key in ("All", "Succeeded", "Failed"):
             expect(page.locator("main").get_by_role("button", name=catalog[code]["messages"][key], exact=True)).to_be_visible()
     dialogs = []

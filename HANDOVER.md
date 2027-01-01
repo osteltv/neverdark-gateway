@@ -1678,3 +1678,6 @@ Shared typed checklist messages and wizard summaries now translate at render tim
 
 ### 13.67 Request history and refresh errors
 Translated filters, attempt outcomes and stale data warnings. Added live Edge filter checks for Russian, Arabic and Yoruba. Local localization tests 9/9, both typechecks and production web build passed. Native review pending.
+
+### 13.68 Request filter browser coverage
+Use the actual Settings selector before navigating to Requests. The first Windows run timed out looking for that selector on Requests.
