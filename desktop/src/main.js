@@ -20,6 +20,13 @@ const MAX_RESTARTS = 3;
 const STABLE_UPTIME_MS = 60_000;
 
 app.setName(APP_NAME);
+const checkingInstall = app.isPackaged && process.argv.includes('--ndg-install-check');
+if (checkingInstall) {
+  const temp = fs.mkdtempSync(path.join(app.getPath('temp'), 'ndg-check-'));
+  app.setPath('appData', temp);
+  app.setPath('userData', temp);
+  setTimeout(() => app.exit(1), 45000).unref();
+}
 // Taskbar identity and notifications group under this id, not under Electron's.
 if (process.platform === 'win32') app.setAppUserModelId(APP_ID);
 
@@ -69,7 +76,7 @@ function createWindow() {
   });
 
   window.once('ready-to-show', () => {
-    if (window) window.show();
+    if (window && !checkingInstall) window.show();
   });
   window.on('closed', () => {
     window = null;
@@ -387,6 +394,21 @@ if (!hasLock) {
 
     buildMenu();
     await createWindow();
+    if (checkingInstall) {
+      try {
+        await startGateway();
+        await window.webContents.executeJavaScript(
+          "new Promise(resolve => { const t = setInterval(() => { if (document.querySelector('#root')?.childElementCount) { clearInterval(t); resolve(true); } }, 100); })"
+        );
+        shuttingDown = true;
+        await gateway.stop();
+        app.exit(42); // Only this explicit status certifies successful activation.
+      } catch {
+        if (gateway) gateway.killNow();
+        app.exit(1);
+      }
+      return;
+    }
     await boot();
   });
 }

@@ -50,7 +50,7 @@ export function authenticateGateway(request: FastifyRequest): GatewayIdentity {
   if (!row || !row.enabled) {
     throw new ApiError(401, 'invalid_api_key', 'Invalid or disabled API key.');
   }
-  if (row.budget_usd > 0 && row.spend_usd >= row.budget_usd) {
+  if (row.budget_usd !== -1 && !(row.budget_usd > 0 && row.spend_usd >= 0 && row.spend_usd < row.budget_usd)) {
     const format = (value: number) => (value >= 0.01 ? `$${value.toFixed(2)}` : `$${value.toPrecision(2)}`);
     throw new ApiError(
       402,
@@ -84,7 +84,7 @@ export function authenticateGateway(request: FastifyRequest): GatewayIdentity {
  * the request is refused rather than letting unbudgeted spend through uncounted.
  */
 export function requirePriceableTargets(identity: GatewayIdentity, resolution: { targets: RouteTarget[] }): void {
-  if (identity.budgetUsd <= 0) return;
+  if (identity.budgetUsd === -1) return;
   const priced = resolution.targets.filter((target) => {
     const model = findModel(target.providerId, target.model);
     return Boolean(model && model.priced);

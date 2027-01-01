@@ -1,3 +1,4 @@
+import { destination } from '../mcpTransport.ts';
 import type { FastifyInstance } from 'fastify';
 import { db, id, nowMs } from '../db.ts';
 import { requireAdmin } from './auth.ts';
@@ -61,6 +62,8 @@ export async function registerMcpRoutes(app: FastifyInstance): Promise<void> {
     const url = String(body.url ?? '').trim();
     if (name.length < 2) return reply.code(400).send({ error: { message: 'Give the server a name.' } });
     if (!/^https?:\/\//.test(url)) return reply.code(400).send({ error: { message: 'Server URL must start with http:// or https://' } });
+    try { await destination(url); }
+    catch { return reply.code(400).send({ error: { message: 'Use a reachable public MCP endpoint.' } }); }
     const parsed = URL.canParse(url) ? new URL(url) : null;
     if (!parsed || parsed.username || parsed.password || parsed.search || parsed.hash)
       return reply.code(400).send({ error: { message: 'Use a plain endpoint URL and provide credentials separately.' } });

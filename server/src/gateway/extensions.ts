@@ -52,7 +52,7 @@ export async function registerExtensions(app: FastifyInstance) {
         if (!provider?.enabled || provider.kind !== 'openai' || !model?.enabled ||
             !JSON.parse(model.endpoints ?? '[]').includes(endpoint))
           throw unsupported('This model has no permission for ' + endpoint + '. Check Providers.');
-        if (key.budgetUsd > 0 && (endpoint !== 'embeddings' || !model.priced))
+        if (key.budgetUsd !== -1 && (endpoint !== 'embeddings' || !model.priced))
           throw new ApiError(402, 'unpriced_model', 'This operation cannot be billed safely against a key budget.');
         if (body.stream || body.background || body.store || body.previous_response_id || body.conversation ||
             body.tools || body.include || body.prompt && endpoint === 'responses')

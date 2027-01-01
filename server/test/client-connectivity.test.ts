@@ -150,7 +150,7 @@ describe('universal client connectivity', () => {
     expect(created.status).toBe(201);
     expect(created.json.client).toMatchObject({ id: 'my-website', name: 'My Website' });
 
-    const provisioned = await call(base, '/api/clients/my-website/provision', { method: 'POST', jar, body: { budgetUsd: 0 } });
+    const provisioned = await call(base, '/api/clients/my-website/provision', { method: 'POST', jar, body: { budgetUsd: 'unlimited' } });
     expect(provisioned.status).toBe(201);
     expect(provisioned.json.key).toMatch(/^ndg_/);
     expect(provisioned.json.name).toBe('My Website key');
@@ -196,7 +196,7 @@ describe('universal client connectivity', () => {
   it('keeps two custom clients independent', async () => {
     const created = await call(base, '/api/clients', { method: 'POST', jar, body: { name: 'Trading Dashboard' } });
     expect(created.status).toBe(201);
-    const provisioned = await call(base, '/api/clients/trading-dashboard/provision', { method: 'POST', jar, body: { budgetUsd: 0 } });
+    const provisioned = await call(base, '/api/clients/trading-dashboard/provision', { method: 'POST', jar, body: { budgetUsd: 'unlimited' } });
     expect(provisioned.status).toBe(201);
     expect(provisioned.json.key).toMatch(/^ndg_/);
 
@@ -269,7 +269,7 @@ describe('universal client connectivity', () => {
 
   // Scenario 5 — the presets still work.
   it('keeps the preset clients working the same way', async () => {
-    const provisioned = await call(base, '/api/clients/curl/provision', { method: 'POST', jar, body: { budgetUsd: 0 } });
+    const provisioned = await call(base, '/api/clients/curl/provision', { method: 'POST', jar, body: { budgetUsd: 'unlimited' } });
     expect(provisioned.status).toBe(201);
     const capabilities = await call(base, '/v1/gateway/capabilities', { bearer: provisioned.json.key });
     expect(capabilities.status).toBe(200);
@@ -289,7 +289,7 @@ describe('universal client connectivity', () => {
     // Visible immediately.
     expect((await clients()).some((entry) => entry.id === 'internal-assistant')).toBe(true);
 
-    const first = await call(base, '/api/clients/internal-assistant/provision', { method: 'POST', jar, body: { budgetUsd: 0 } });
+    const first = await call(base, '/api/clients/internal-assistant/provision', { method: 'POST', jar, body: { budgetUsd: 'unlimited' } });
     expect((await chat(first.json.key)).status).toBe(200);
 
     const rotated = await call(base, '/api/clients/internal-assistant/provision', { method: 'POST', jar, body: { rotate: true } });
@@ -327,7 +327,7 @@ describe('universal client connectivity', () => {
   });
 
   it('turns a free-text key binding into a real registration instead of an unmanaged label', async () => {
-    const created = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'ci runner', budgetUsd: 0, client: 'CI Runner' } });
+    const created = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'ci runner', budgetUsd: 'unlimited', client: 'CI Runner' } });
     expect(created.status).toBe(201);
     expect(created.json.client).toBe('ci-runner');
 
@@ -349,7 +349,7 @@ describe('universal client connectivity', () => {
   });
 
   it('does not let a request reach a disabled key', async () => {
-    const created = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'switchable', budgetUsd: 0, client: 'Switchable App' } });
+    const created = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'switchable', budgetUsd: 'unlimited', client: 'Switchable App' } });
     expect(created.status).toBe(201);
     expect((await chat(created.json.key)).status).toBe(200);
 

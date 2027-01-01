@@ -6,6 +6,8 @@ if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hoste
 $exe = (Resolve-Path 'releases/windows/win-unpacked/Neverdark Gateway.exe').Path
 $data = Join-Path $env:APPDATA 'Neverdark Gateway/data'
 if (Test-Path $data) { throw 'Expected a fresh application profile' }
+$check = Start-Process -FilePath $exe -ArgumentList '--ndg-install-check' -Wait -PassThru
+if ($check.ExitCode -ne 42 -or (Test-Path $data)) { throw 'Isolated startup check failed' }
 $record = Join-Path $data 'desktop-gateway.pid'
 foreach ($launch in 1,2) {
   $app = Start-Process -FilePath $exe -PassThru

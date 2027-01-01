@@ -180,7 +180,7 @@ describe('first-class clients', () => {
   it('serves the client-neutral contract to a client-bound key and names the client', async () => {
     const listed = await call(base, '/api/clients', { jar });
     const jael = listed.json.clients.find((client: { id: string }) => client.id === 'jael');
-    const rotated = await call(base, '/api/clients/jael/provision', { method: 'POST', jar, body: { budgetUsd: 0, rotate: true } });
+    const rotated = await call(base, '/api/clients/jael/provision', { method: 'POST', jar, body: { budgetUsd: 'unlimited', rotate: true } });
     const key: string = rotated.json.key;
     expect(jael.key).not.toBeNull();
 
@@ -221,7 +221,7 @@ describe('first-class clients', () => {
   });
 
   it('revokes the client key without touching other keys', async () => {
-    const other = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'unrelated', budgetUsd: 0 } });
+    const other = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'unrelated', budgetUsd: 'unlimited' } });
     expect(other.status).toBe(201);
 
     const revoked = await call(base, '/api/clients/jael', { method: 'DELETE', jar });

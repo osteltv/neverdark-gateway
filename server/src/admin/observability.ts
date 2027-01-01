@@ -1,3 +1,4 @@
+import { parseBudget, publicBudget } from '../settings.ts';
 import type { FastifyInstance } from 'fastify';
 import { db, id, nowMs } from '../db.ts';
 import { requireAdmin } from './auth.ts';
@@ -108,7 +109,7 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
         id: row.id,
         name: row.name,
         prefix: row.key_prefix,
-        budgetUsd: row.budget_usd,
+        budgetUsd: publicBudget(row.budget_usd),
         spendUsd: row.spend_usd,
         enabled: Boolean(row.enabled),
         client: row.client ?? null,
@@ -124,22 +125,10 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
     const body = (request.body ?? {}) as { name?: string; budgetUsd?: number; client?: string };
     const name = String(body.name ?? '').trim();
     if (name.length < 2) return reply.code(400).send({ error: { message: 'Give the key a name of at least 2 characters.' } });
-    // An explicitly supplied budget always wins — including an explicit 0, which
-    // means "no budget configured" and must not be silently replaced by the
-    // default. Only a field that is genuinely absent falls back to the default.
-    // This is validated before anything is written: a refused request must not
-    // leave a client registered behind it.
-    const supplied = (body as { budgetUsd?: unknown }).budgetUsd;
-    let budget: number;
-    if (supplied === undefined) {
-      budget = readDefaultKeyBudgetUsd();
-    } else if (typeof supplied === 'number' && Number.isFinite(supplied) && supplied >= 0) {
-      budget = supplied;
-    } else {
-      // Null, a string, a negative number or anything else is refused rather
-      // than quietly becoming the default budget.
+    const budget = body.budgetUsd === undefined ? readDefaultKeyBudgetUsd() : parseBudget(body.budgetUsd);
+    if (budget === null) {
       return reply.code(400).send({
-        error: { message: 'Budget must be a number of US dollars, zero or more. Omit it to use the default budget.' },
+        error: { message: 'Enter unlimited or a non-negative USD amount. Omit it to use the default budget.' },
       });
     }
     // A key can be bound to a client, but the binding always resolves to a
@@ -162,7 +151,7 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
     });
     const created = create();
     if (created.error) return reply.code(400).send({ error: { message: created.error } });
-    return reply.code(201).send({ key: generated.key, name, budgetUsd: budget, client: created.client });
+    return reply.code(201).send({ key: generated.key, name, budgetUsd: publicBudget(budget), client: created.client });
   });
 
   app.patch('/api/keys/:id', async (request, reply) => {
@@ -171,12 +160,12 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
     const existing = db.prepare('SELECT * FROM api_keys WHERE id = ?').get(keyId) as any;
     if (!existing) return reply.code(404).send({ error: { message: 'Key not found.' } });
     const body = (request.body ?? {}) as { name?: string; budgetUsd?: number; enabled?: boolean };
-    if (body.budgetUsd !== undefined && (!Number.isFinite(body.budgetUsd) || body.budgetUsd < 0)) {
+    if (body.budgetUsd !== undefined && parseBudget(body.budgetUsd) === null) {
       return reply.code(400).send({ error: { message: 'Enter a non-negative numeric budget.' } });
     }
     db.prepare('UPDATE api_keys SET name = ?, budget_usd = ?, enabled = ? WHERE id = ?').run(
       typeof body.name === 'string' && body.name.trim() ? body.name.trim() : existing.name,
-      typeof body.budgetUsd === 'number' ? Math.max(0, body.budgetUsd) : existing.budget_usd,
+      body.budgetUsd !== undefined ? parseBudget(body.budgetUsd) : existing.budget_usd,
       typeof body.enabled === 'boolean' ? (body.enabled ? 1 : 0) : existing.enabled,
       keyId,
     );

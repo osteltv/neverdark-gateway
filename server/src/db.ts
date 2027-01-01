@@ -176,6 +176,15 @@ addColumnIfMissing('providers', 'last_test_error', 'TEXT');
 // a client's usage survives rotating or revoking that key. Rows written before
 // this column existed keep NULL and are attributed through their key instead.
 addColumnIfMissing('requests', 'client_id', 'TEXT');
+// Before this migration the API explicitly defined zero as unlimited.
+db.transaction(() => {
+  db.exec('CREATE TABLE IF NOT EXISTS budget_migrations (version INTEGER PRIMARY KEY)');
+  if (db.prepare('INSERT OR IGNORE INTO budget_migrations VALUES (1)').run().changes) {
+    db.exec("UPDATE api_keys SET budget_usd=-1 WHERE budget_usd=0");
+    db.exec("UPDATE settings SET value='unlimited' WHERE key='defaultKeyBudgetUsd' AND value='0'");
+  }
+}).immediate();
+
 db.exec('CREATE INDEX IF NOT EXISTS idx_requests_client ON requests(client_id)');
 
 export function nowMs(): number {

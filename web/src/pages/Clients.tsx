@@ -75,20 +75,20 @@ function UsageRow({ client }: { client: GatewayClient }) {
 }
 
 function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onChanged: () => Promise<void>; onKey: (name: string, key: string) => void }) {
-  const [budget, setBudget] = useState(client.key?.budgetUsd ? String(client.key.budgetUsd) : '');
+  const [budget, setBudget] = useState(client.key?.budgetUsd !== undefined ? String(client.key.budgetUsd) : '');
   const [busy, setBusy] = useState<'provision' | 'rotate' | 'revoke' | 'remove' | null>(null);
   const toast = useToast();
   const isCustom = client.category === 'custom';
 
   useEffect(() => {
-    setBudget(client.key?.budgetUsd ? String(client.key.budgetUsd) : '');
+    setBudget(client.key?.budgetUsd !== undefined ? String(client.key.budgetUsd) : '');
   }, [client.key?.budgetUsd]);
 
   const provision = async (rotate: boolean) => {
     setBusy(rotate ? 'rotate' : 'provision');
     try {
-      const parsed = Number(budget);
-      if (!Number.isFinite(parsed) || parsed < 0) throw new Error('Enter a non-negative budget in USD.');
+      const parsed = (budget.trim() === 'unlimited' ? 'unlimited' : Number(budget));
+      if (parsed !== 'unlimited' && (!Number.isFinite(parsed) || parsed < 0)) throw new Error('Enter a non-negative budget in USD.');
       const result = await post<{ key?: string }>(`/api/clients/${encodeURIComponent(client.id)}/provision`, {
         budgetUsd: budget.trim() ? parsed : undefined,
         rotate,
@@ -164,7 +164,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="text-[12px] text-slate-500">
               Budget{' '}
-              <span className="font-mono text-slate-300">{client.key.budgetUsd > 0 ? `${formatUsd(client.key.budgetUsd)} est.` : 'none'}</span>
+              <span className="font-mono text-slate-300">{client.key.budgetUsd !== 'unlimited' ? `${formatUsd(client.key.budgetUsd)} est.` : 'unlimited'}</span>
               {' · '}spent <span className="font-mono text-slate-300">{formatUsd(client.key.spendUsd)}</span>
               {' · '}
               <span className="font-mono text-slate-300">{formatNumber(client.key.requestCount)}</span> requests
@@ -173,7 +173,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
               <Input
                 className="h-8 w-28 text-[12.5px]"
                 inputMode="decimal"
-                placeholder="0 = unlimited"
+                placeholder="USD or unlimited"
                 value={budget}
                 onChange={(event) => setBudget(event.target.value)}
               />
@@ -320,8 +320,8 @@ export default function Clients() {
   const register = async () => {
     setRegistering(true);
     try {
-      const parsed = Number(budget);
-      if (!Number.isFinite(parsed) || parsed < 0) throw new Error('Enter a non-negative budget in USD.');
+      const parsed = (budget.trim() === 'unlimited' ? 'unlimited' : Number(budget));
+      if (parsed !== 'unlimited' && (!Number.isFinite(parsed) || parsed < 0)) throw new Error('Enter a non-negative budget in USD.');
       const budgetUsd = budget.trim() ? parsed : undefined;
 
       if (pick === CUSTOM_OPTION) {
@@ -510,8 +510,8 @@ export default function Clients() {
             </Field>
           ) : null}
 
-          <Field label="Spend budget (USD)" hint="Leave empty for the configured default or enter 0 for unlimited. Requests are rejected with 402 once the estimate reaches the budget.">
-            <Input type="number" min="0" step="1" value={budget} onChange={(event) => setBudget(event.target.value)} placeholder="25" />
+          <Field label="Spend budget (USD)" hint="Leave empty for the configured default or enter unlimited for no limit (0 blocks requests). Requests are rejected with 402 once the estimate reaches the budget.">
+            <Input type="text" value={budget} onChange={(event) => setBudget(event.target.value)} placeholder="25" />
           </Field>
 
           <div className="rounded-lg border border-line bg-panel-2/60 px-3 py-2.5 text-[11.5px] leading-relaxed text-slate-500">

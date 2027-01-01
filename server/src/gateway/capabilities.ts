@@ -57,7 +57,7 @@ export interface GatewayCapabilities {
   key: {
     name: string;
     client: string | null;
-    budgetUsd: number;
+    budgetUsd: number | 'unlimited';
     spendUsd: number;
     remainingUsd: number | null;
     requestCount: number;
@@ -153,7 +153,7 @@ export function buildCapabilities(identity: GatewayIdentity): GatewayCapabilitie
       usageReporting: true,
       toolCalls: true,
       imageInput: true,
-      embeddings: models.some(model => model.endpoints?.includes('embeddings') && (!identity.budgetUsd || model.priced)),
+      embeddings: models.some(model => model.endpoints?.includes('embeddings') && (identity.budgetUsd === -1 || model.priced)),
       structuredOutput: false,
       mcpToolInvocation: false,
     },
@@ -176,9 +176,9 @@ export function buildCapabilities(identity: GatewayIdentity): GatewayCapabilitie
     key: {
       name: identity.name,
       client: identity.client,
-      budgetUsd: identity.budgetUsd,
+      budgetUsd: identity.budgetUsd === -1 ? 'unlimited' : identity.budgetUsd,
       spendUsd: identity.spendUsd,
-      remainingUsd: identity.budgetUsd > 0 ? Math.max(0, identity.budgetUsd - identity.spendUsd) : null,
+      remainingUsd: identity.budgetUsd !== -1 ? Math.max(0, identity.budgetUsd - identity.spendUsd) : null,
       requestCount: identity.requestCount,
     },
     limits: [

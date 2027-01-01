@@ -1,3 +1,5 @@
+import * as transport from '../src/mcpTransport.ts';
+import { vi } from 'vitest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import http from 'node:http';
 import { appendFileSync, existsSync, mkdtempSync, readFileSync } from 'node:fs';
@@ -112,7 +114,7 @@ describe('operator settings', () => {
       requestLogging: true,
       retentionDays: 0,
       sessionTtlHours: 12,
-      defaultKeyBudgetUsd: 0,
+      defaultKeyBudgetUsd: 'unlimited',
       onboardingDismissed: false,
     });
   });
@@ -375,7 +377,7 @@ describe('operator settings', () => {
     expect(withDefault.json.budgetUsd).toBe(2.5);
     const explicit = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'explicit', budgetUsd: 9 } });
     expect(explicit.json.budgetUsd).toBe(9);
-    await call(base, '/api/system/settings', { method: 'PATCH', jar, body: { defaultKeyBudgetUsd: 0 } });
+    await call(base, '/api/system/settings', { method: 'PATCH', jar, body: { defaultKeyBudgetUsd: 'unlimited' } });
   });
 
   it('rotates standalone keys without changing budget or disclosing them again', async () => {
@@ -454,7 +456,8 @@ describe('operator settings', () => {
     await new Promise<void>(resolve => fixture.listen(0, '127.0.0.1', resolve));
     try {
       const url = 'http://127.0.0.1:' + (fixture.address() as AddressInfo).port;
-      const created = await call(base, '/api/mcp', { jar, method: 'POST', body: { name: 'local', url } });
+      vi.spyOn(transport,'postMcp').mockImplementation((_,headers,body,signal) => fetch(url,{method:'POST',headers,body,signal}));
+      const created = await call(base, '/api/mcp', { jar, method: 'POST', body: { name: 'fixture', url:'https://8.8.8.8' } });
       const path = '/api/mcp/' + created.json.server.id;
       const refresh = await call(base, path + '/refresh', { jar, method: 'POST' });
       const body = { checkedAt: refresh.json.server.checkedAt, name: 'echo', arguments: { text: 'hello' }, confirmed: true };
@@ -466,7 +469,7 @@ describe('operator settings', () => {
       expect((await invoke(body)).json.text).toBe('hello');
       expect((await invoke({ ...body, arguments: { text: 'bad' } })).status).toBe(502);
       expect(calls).toBe(2);
-    } finally { fixture.close(); }
+    } finally { vi.restoreAllMocks(); fixture.close(); }
   });
 
   it('schedules private backups, rejects tampering and restores transactionally with a recovery copy', async () => {

@@ -171,15 +171,28 @@ Section "Neverdark Gateway" SEC_APP
   StrCpy $R4 1
   Activate:
   ClearErrors
+!ifdef NDG_TEST_ACTIVATION_FAILURE
+  SetErrors
+!else
   Rename "$R1" "$INSTDIR"
-  IfErrors 0 Activated
+!endif
+  IfErrors RestorePrevious
+  ClearErrors
+  ExecWait '"$INSTDIR\${APP_EXE}" --ndg-install-check' $R3
+  IfErrors StartupFailed
+  StrCmp $R3 42 Activated
+  StartupFailed:
+  ClearErrors
+  Rename "$INSTDIR" "$R1"
+  IfErrors RecoveryFailed
+  RestorePrevious:
   IfFileExists "$INSTDIR.ndg-previous\*.*" 0 StageFailed
   ClearErrors
   Rename "$INSTDIR.ndg-previous" "$INSTDIR"
   IfErrors RecoveryFailed
   StageFailed:
   SetErrorLevel 1
-  MessageBox MB_OK|MB_ICONSTOP "Setup could not stage the required files. Check free space and folder permissions, then retry. Existing program files were not replaced." /SD IDOK
+  MessageBox MB_OK|MB_ICONSTOP "Setup could not stage, activate or start the application. Check free space and folder permissions, then retry. Existing program files were not replaced." /SD IDOK
   Abort
   UnsafeFolder:
   SetErrorLevel 1

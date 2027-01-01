@@ -1,3 +1,4 @@
+import { parseBudget, publicBudget } from '../settings.ts';
 import type { FastifyInstance } from 'fastify';
 import { db, id, nowMs } from '../db.ts';
 import { requireAdmin } from './auth.ts';
@@ -71,7 +72,7 @@ function publicKey(row: ClientKeyRow) {
     id: row.id,
     name: row.name,
     prefix: row.key_prefix,
-    budgetUsd: row.budget_usd,
+    budgetUsd: publicBudget(row.budget_usd),
     spendUsd: row.spend_usd,
     enabled: Boolean(row.enabled),
     createdAt: row.created_at,
@@ -143,15 +144,10 @@ export async function registerClientRoutes(app: FastifyInstance): Promise<void> 
       return reply.code(201).send({ client, baseUrl: gatewayBaseUrl() });
     }
 
-    let budget: number;
-    if (body.budgetUsd === undefined) {
-      budget = readDefaultKeyBudgetUsd();
-    } else if (typeof body.budgetUsd === 'number' && Number.isFinite(body.budgetUsd) && body.budgetUsd >= 0) {
-      budget = body.budgetUsd;
-    } else {
-      // Validated before anything is written, so a bad budget creates nothing.
+    const budget = body.budgetUsd === undefined ? readDefaultKeyBudgetUsd() : parseBudget(body.budgetUsd);
+    if (budget === null) {
       return reply.code(400).send({
-        error: { message: 'Budget must be a number of US dollars, zero or more. Omit it to use the default.' },
+        error: { message: 'Enter unlimited or a non-negative USD amount. Omit it to use the default.' },
       });
     }
 
@@ -161,7 +157,7 @@ export async function registerClientRoutes(app: FastifyInstance): Promise<void> 
       prefix: generated.prefix,
       budgetUsd: budget,
     });
-    return reply.code(201).send({ client, key: generated.key, budgetUsd: budget, baseUrl: gatewayBaseUrl() });
+    return reply.code(201).send({ client, key: generated.key, budgetUsd: publicBudget(budget), baseUrl: gatewayBaseUrl() });
   });
 
   app.post('/api/clients/:id/provision', async (request, reply) => {
@@ -173,19 +169,19 @@ export async function registerClientRoutes(app: FastifyInstance): Promise<void> 
 
     const body = (request.body ?? {}) as { budgetUsd?: number; rotate?: boolean };
     const existing = keyForClient(clientId);
-    if (body.budgetUsd !== undefined && (!Number.isFinite(body.budgetUsd) || body.budgetUsd < 0)) {
+    if (body.budgetUsd !== undefined && parseBudget(body.budgetUsd) === null) {
       return reply.code(400).send({ error: { message: 'Enter a non-negative numeric budget.' } });
     }
-    const budget = body.budgetUsd ?? existing?.budget_usd ?? readDefaultKeyBudgetUsd();
+    const budget = parseBudget(body.budgetUsd) ?? existing?.budget_usd ?? readDefaultKeyBudgetUsd();
     if (existing) {
       db.prepare('UPDATE api_keys SET budget_usd = ?, enabled = 1 WHERE id = ?').run(budget, existing.id);
       if (body.rotate !== true) {
-        return reply.send({ id: existing.id, name: existing.name, budgetUsd: budget, rotated: false });
+        return reply.send({ id: existing.id, name: existing.name, budgetUsd: publicBudget(budget), rotated: false });
       }
       // Only the hash is stored, so a lost key is replaced rather than recovered.
       const replacement = newGatewayKey();
       db.prepare('UPDATE api_keys SET key_hash = ?, key_prefix = ? WHERE id = ?').run(replacement.hash, replacement.prefix, existing.id);
-      return reply.send({ id: existing.id, name: existing.name, key: replacement.key, budgetUsd: budget, rotated: true });
+      return reply.send({ id: existing.id, name: existing.name, key: replacement.key, budgetUsd: publicBudget(budget), rotated: true });
     }
 
     const generated = newGatewayKey();
@@ -194,7 +190,7 @@ export async function registerClientRoutes(app: FastifyInstance): Promise<void> 
     db.prepare(
       'INSERT INTO api_keys (id, name, key_hash, key_prefix, budget_usd, spend_usd, enabled, created_at, request_count, client) VALUES (?, ?, ?, ?, ?, 0, 1, ?, 0, ?)',
     ).run(keyId, name, generated.hash, generated.prefix, budget, nowMs(), clientId);
-    return reply.code(201).send({ id: keyId, name, key: generated.key, budgetUsd: budget, rotated: false });
+    return reply.code(201).send({ id: keyId, name, key: generated.key, budgetUsd: publicBudget(budget), rotated: false });
   });
 
   // Revoke the key a client holds. The client itself stays listed, along with the

@@ -1492,3 +1492,6 @@ At 289a3a8 the hosted Windows unpacked executable passed startup, admin setup, s
 session persistence, logout/login, single instance and shutdown checks. NSIS fixture tests passed fresh install,
 incomplete upgrade rejection, complete replacement and removal retaining profile data. Neither constitutes a
 production installer or signed update acceptance run on Windows 10 or 11.
+
+### 13.7 Key budgets, MCP and activation
+Legacy unlimited zeros migrate once to internal -1. Send unlimited explicitly as a string or 0 to deny inference. MCP checks every connection and returns resources as inert data. Setup requires an isolated packaged startup check before removing the previous program. Native lifecycle 9/9 and focused MCP/settings 26/26 passed. Hosted fixture and real Windows installer acceptance are separate.

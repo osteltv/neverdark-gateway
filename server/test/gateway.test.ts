@@ -212,7 +212,7 @@ describe('gateway end to end', () => {
     const priced = await call(base, `/api/models/${alpha.id}`, { method: 'PATCH', jar, body: { inputPrice: 1, outputPrice: 1 } });
     expect(priced.json.model.priced).toBe(true);
 
-    const key = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'test', budgetUsd: 0 } });
+    const key = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'test', budgetUsd: 'unlimited' } });
     apiKey = key.json.key;
   });
 
@@ -321,6 +321,15 @@ describe('gateway end to end', () => {
     });
     expect(res.status).toBe(404);
     expect(res.json.error.code).toBe('model_not_found');
+  });
+
+  it('blocks zero budgets on every inference family before routing', async () => {
+    const issued = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'blocked', budgetUsd: 0 } });
+    expect(issued.json.budgetUsd).toBe(0);
+    for (const path of ['chat/completions','responses','embeddings','images/generations','audio/speech']) {
+      const res = await call(base, '/v1/' + path, { method: 'POST', bearer: issued.json.key, body: { model: 'mock/alpha' } });
+      expect(res.status, path).toBe(402);
+    }
   });
 
   it('enforces a spend budget on the API key', async () => {

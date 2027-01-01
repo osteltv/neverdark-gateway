@@ -114,7 +114,7 @@ describe('request metrics, history and route toggling', () => {
     });
     expect(route.status).toBe(201);
 
-    const key = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'rr key', budgetUsd: 0 } });
+    const key = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'rr key', budgetUsd: 'unlimited' } });
     expect(key.status).toBe(201);
     apiKey = key.json.key;
   });

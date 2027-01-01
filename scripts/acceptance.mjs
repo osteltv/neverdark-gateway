@@ -370,7 +370,7 @@ async function runClientSuite(state, upstream) {
     eq(created.status, 201, 'POST /api/clients status');
     match(created.json.client, { id: 'my-website', name: 'My Website' }, 'the registration');
 
-    const provisioned = await call(base, '/api/clients/my-website/provision', { method: 'POST', jar, body: { budgetUsd: 0 } });
+    const provisioned = await call(base, '/api/clients/my-website/provision', { method: 'POST', jar, body: { budgetUsd: 'unlimited' } });
     eq(provisioned.status, 201, 'POST /api/clients/:id/provision status');
     assert(/^ndg_/.test(provisioned.json.key ?? ''), 'a plaintext gateway key was returned once');
     eq(provisioned.json.name, 'My Website key', 'the key name');
@@ -407,7 +407,7 @@ async function runClientSuite(state, upstream) {
   await check('scenario 2 — keeps two custom clients independent', async () => {
     const created = await call(base, '/api/clients', { method: 'POST', jar, body: { name: 'Trading Dashboard' } });
     eq(created.status, 201, 'POST /api/clients status');
-    const provisioned = await call(base, '/api/clients/trading-dashboard/provision', { method: 'POST', jar, body: { budgetUsd: 0 } });
+    const provisioned = await call(base, '/api/clients/trading-dashboard/provision', { method: 'POST', jar, body: { budgetUsd: 'unlimited' } });
     eq(provisioned.status, 201, 'provision status');
     eq((await chat(provisioned.json.key)).status, 200, 'the second client can chat');
     eq((await client('trading-dashboard')).usage.requests, 1, 'the second client has its own usage');
@@ -462,7 +462,7 @@ async function runClientSuite(state, upstream) {
   });
 
   await check('scenario 5 — keeps the preset clients working the same way', async () => {
-    const provisioned = await call(base, '/api/clients/curl/provision', { method: 'POST', jar, body: { budgetUsd: 0 } });
+    const provisioned = await call(base, '/api/clients/curl/provision', { method: 'POST', jar, body: { budgetUsd: 'unlimited' } });
     eq(provisioned.status, 201, 'provision a preset status');
     const capabilities = await call(base, '/v1/gateway/capabilities', { bearer: provisioned.json.key });
     eq(capabilities.status, 200, 'GET /v1/gateway/capabilities status');
@@ -486,7 +486,7 @@ async function runClientSuite(state, upstream) {
     eq(created.status, 201, 'register status');
     assert((await clients()).some((entry) => entry.id === 'internal-assistant'), 'visible immediately');
 
-    const first = await call(base, '/api/clients/internal-assistant/provision', { method: 'POST', jar, body: { budgetUsd: 0 } });
+    const first = await call(base, '/api/clients/internal-assistant/provision', { method: 'POST', jar, body: { budgetUsd: 'unlimited' } });
     eq((await chat(first.json.key)).status, 200, 'the first key works');
 
     const rotated = await call(base, '/api/clients/internal-assistant/provision', { method: 'POST', jar, body: { rotate: true } });
@@ -506,7 +506,7 @@ async function runClientSuite(state, upstream) {
   });
 
   await check('a key created before client registrations still authenticates and is attributed', async () => {
-    const created = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'legacy runner', budgetUsd: 0, client: 'Legacy Runner' } });
+    const created = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'legacy runner', budgetUsd: 'unlimited', client: 'Legacy Runner' } });
     eq(created.status, 201, 'POST /api/keys status');
     eq(created.json.client, 'legacy-runner', 'the free-text client became a registration');
     eq((await chat(created.json.key)).status, 200, 'the key authenticates');

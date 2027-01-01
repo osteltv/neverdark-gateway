@@ -22,13 +22,13 @@ export function LimitsCard({
     setBudget(String(settings.defaultKeyBudgetUsd));
   }, [settings.defaultKeyBudgetUsd, settings.requestsPerMinute]);
 
-  const dirty = Number(rpm) !== settings.requestsPerMinute || Number(budget) !== settings.defaultKeyBudgetUsd;
+  const dirty = Number(rpm) !== settings.requestsPerMinute || (budget.trim() === 'unlimited' ? 'unlimited' : Number(budget)) !== settings.defaultKeyBudgetUsd;
 
   const save = async () => {
     setSaving(true);
     // A failed save keeps the typed value: the page reports the error, the field
     // still reads as unsaved, and the operator can correct and retry it.
-    await onSave({ requestsPerMinute: Number(rpm), defaultKeyBudgetUsd: Number(budget) });
+    await onSave({ requestsPerMinute: Number(rpm), defaultKeyBudgetUsd: (budget.trim() === 'unlimited' ? 'unlimited' : Number(budget)) });
     setSaving(false);
   };
 
@@ -45,11 +45,11 @@ export function LimitsCard({
         </Field>
         <Field
           label="Default budget for a new key"
-          hint={`USD. 0 means no budget, which is the previous behaviour.${limits ? ` Maximum ${limits.defaultKeyBudgetMaxUsd}.` : ''} A key with a budget refuses models whose price is unknown, so spend is never unmeasured.`}
+          hint={`USD. 0 blocks requests. Type unlimited for no limit.${limits ? ` Maximum ${limits.defaultKeyBudgetMaxUsd}.` : ''} A key with a budget refuses models whose price is unknown, so spend is never unmeasured.`}
         >
           <div className="flex gap-2">
             <Input
-              type="number"
+              type="text"
               min={0}
               step="0.01"
               value={budget}

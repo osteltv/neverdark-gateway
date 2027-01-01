@@ -20,7 +20,7 @@ export interface SettingsValues {
   /** Lifetime of a new admin session, in hours. */
   sessionTtlHours: number;
   /** Budget applied to a new gateway key when none is given, in USD. 0 = none. */
-  defaultKeyBudgetUsd: number;
+  defaultKeyBudgetUsd: number | 'unlimited';
   requestsPerMinute: number;
   backupIntervalHours: number;
   pendingRestore: string | null;
@@ -107,7 +107,18 @@ export function readSessionTtlHours(): number {
 }
 
 export function readDefaultKeyBudgetUsd(): number {
-  return clamp(readNumber('defaultKeyBudgetUsd', 0), 0, DEFAULT_KEY_BUDGET_MAX_USD);
+  const raw = getSetting('defaultKeyBudgetUsd');
+  if (raw == null || raw === 'unlimited') return -1;
+  return parseBudget(Number(raw)) ?? 0;
+}
+
+export function parseBudget(value: unknown) {
+  if (value === 'unlimited') return -1;
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+export function publicBudget(value: number) {
+  return value === -1 ? 'unlimited' as const : value;
 }
 
 export function readOnboardingDismissed(): boolean {
@@ -156,7 +167,7 @@ export function readSettings(): SettingsValues {
     requestLogging: readRequestLogging(),
     retentionDays: readRetentionDays(),
     sessionTtlHours: readSessionTtlHours(),
-    defaultKeyBudgetUsd: readDefaultKeyBudgetUsd(),
+    defaultKeyBudgetUsd: publicBudget(readDefaultKeyBudgetUsd()),
     onboardingDismissed: readOnboardingDismissed(),
     updateAutoCheck: readUpdateAutoCheck(),
     onboardingWizard: readOnboardingWizard(),
@@ -212,11 +223,11 @@ export function validateSettingsPatch(body: unknown): { values: Partial<Settings
   }
 
   if (input.defaultKeyBudgetUsd !== undefined) {
-    const value = Number(input.defaultKeyBudgetUsd);
-    if (!Number.isFinite(value) || value < 0 || value > DEFAULT_KEY_BUDGET_MAX_USD) {
+    const value = parseBudget(input.defaultKeyBudgetUsd);
+    if (value === null || value > DEFAULT_KEY_BUDGET_MAX_USD) {
       return { values, error: `Default budget must be between 0 and ${DEFAULT_KEY_BUDGET_MAX_USD} USD.` };
     }
-    values.defaultKeyBudgetUsd = Math.round(value * 100) / 100;
+    values.defaultKeyBudgetUsd = publicBudget(value);
   }
 
   if (input.onboardingDismissed !== undefined) {

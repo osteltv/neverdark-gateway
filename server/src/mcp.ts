@@ -1,3 +1,4 @@
+import { postMcp } from './mcpTransport.ts';
 /**
  * Minimal, real MCP client for remote servers that speak the Streamable HTTP
  * transport (JSON-RPC 2.0 over POST, answering with JSON or an SSE stream).
@@ -64,7 +65,7 @@ async function rpc(
   if (sessionId) requestHeaders['mcp-session-id'] = sessionId;
 
   if (payload.method !== 'initialize') requestHeaders['mcp-protocol-version'] = headers['mcp-protocol-version'] ?? PROTOCOL_VERSION;
-  const res = await fetch(url, { method: 'POST', redirect: 'error', headers: requestHeaders, body: JSON.stringify(payload), signal });
+  const res = await postMcp(url, requestHeaders, JSON.stringify(payload), signal);
   const returnedSession = res.headers.get('mcp-session-id') ?? sessionId;
   if (!res.ok || payload.id == null) {
     await res.body?.cancel();
@@ -143,7 +144,7 @@ export async function discoverMcpServer(url: string, headers: Record<string, str
 }
 
 // Compile a bounded subset without executing server-provided code, references or regular expressions.
-function validator(schema: any, depth = 0): z.ZodTypeAny {
+export function validator(schema: any, depth = 0): z.ZodTypeAny {
   if (!schema || typeof schema !== 'object' || depth > 10) throw new Error('Invalid schema');
   const allowed = ['type', 'description', 'title', 'default', '$schema'];
   let result: z.ZodTypeAny;
@@ -174,6 +175,26 @@ function validator(schema: any, depth = 0): z.ZodTypeAny {
     }
     default: throw new Error('Unsupported schema');
   }
+  const numeric = ['number','integer'].includes(schema.type);
+  if (numeric || schema.type === 'string') {
+    const [low,high] = numeric ? ['minimum','maximum'] : ['minLength','maxLength'];
+    allowed.push(low,high);
+    for (const k of [low,high]) if (k in schema && (!Number.isFinite(schema[k]) ||
+      (!numeric && (!Number.isSafeInteger(schema[k]) || schema[k] < 0)))) throw new Error('Invalid bounds');
+    const min = schema[low] ?? -Infinity, max = schema[high] ?? Infinity;
+    if (min > max) throw new Error('Invalid bounds');
+    result = result.refine(value => {
+      const n = numeric ? value : Array.from(value).length;
+      return n >= min && n <= max;
+    });
+  }
+  if ('enum' in schema) {
+    allowed.push('enum');
+    if (!Array.isArray(schema.enum) || !schema.enum.length || schema.enum.some((v: unknown) => !result.safeParse(v).success))
+      throw new Error('Unsupported enum');
+    if (['object','array'].includes(schema.type)) throw new Error('Unsupported enum');
+    result = result.refine(value => schema.enum.includes(value));
+  }
   if (Object.keys(schema).some(key => !allowed.includes(key))) throw new Error('Unsupported constraint');
   return result;
 }
@@ -195,11 +216,19 @@ export async function invokeTool(url: string, headers: Record<string, string>, t
     throw new Error('Tool changed. Refresh discovery.');
   const called = await rpc(url, { ...headers, 'mcp-protocol-version': session.protocolVersion }, { jsonrpc: '2.0', id: 3, method: 'tools/call',
     params: { name: tool.name, arguments: input } }, session.sessionId, signal);
+  return toolResult(called.json.result, tool.outputSchema);
+}
+
+export function toolResult(raw: unknown, outputSchema?: unknown) {
   const result = z.object({
-    content: z.array(z.object({ type: z.literal('text'), text: z.string() })),
+    content: z.array(z.discriminatedUnion('type', [
+      z.object({ type: z.literal('text'), text: z.string() }),
+      z.object({ type: z.literal('resource'), resource: z.object({ uri:z.string(), text:z.string(), mimeType:z.string().optional() }).strict() }),
+      z.object({ type: z.literal('resource_link'), uri:z.string(), name:z.string(), description:z.string().optional(), mimeType:z.string().optional() }),
+    ])),
     isError: z.boolean().optional(), structuredContent: z.unknown().optional(),
-  }).parse(called.json.result);
+  }).parse(raw);
   if (result.isError) throw new Error('Tool reported failure');
-  const structured = tool.outputSchema ? validator(tool.outputSchema).parse(result.structuredContent) : undefined;
-  return { text: result.content.map(part => part.text).join('\n'), structured };
+  const structured = outputSchema ? validator(outputSchema).parse(result.structuredContent) : z.record(z.string(), z.unknown()).optional().parse(result.structuredContent);
+  return { resources: result.content.filter(part => part.type !== 'text'), text: result.content.filter(part => part.type === 'text').map(part => part.text).join('\n'), structured };
 }

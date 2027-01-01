@@ -19,20 +19,37 @@ $files = @('Neverdark Gateway.exe','resources\app.asar','resources\payload\node.
 New-Item -ItemType Directory -Force -Path $data | Out-Null
 $marker = Join-Path $data 'acceptance-marker.txt'
 Set-Content $marker 'keep'
-foreach ($pass in 1,2,3) {
+$compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+foreach ($pass in 0,1,2,3,4,5) {
   foreach ($file in $files) {
     $path = Join-Path $stage $file
     New-Item -ItemType Directory -Force -Path (Split-Path $path) | Out-Null
-    Set-Content $path "fixture-$pass"
+    if ($file -eq 'Neverdark Gateway.exe') {
+      $exit = if ($pass -in 0,4) { 1 } else { 42 }
+      $cs = Join-Path $root 'probe.cs'
+      Set-Content $cs "class Probe { static int Main(string[] args) { return args.Length == 1 && args[0] == `"--ndg-install-check`" ? $exit : 1; } }"
+      & $compiler /nologo "/out:$path" $cs
+      if ($LASTEXITCODE) { throw 'Fixture compilation failed' }
+    } else { Set-Content $path "fixture-$pass" }
   }
   if ($pass -eq 2) { Remove-Item -LiteralPath (Join-Path $stage 'resources\app.asar') }
   $out = Join-Path $root "fixture-$pass.exe"
-  & $nsis /V2 "/DICON=$icon" "/DOUTFILE=$out" "/DSTAGE=$stage" "/DAPP_VERSION=0.0.$pass" $script
+  $flags = @()
+  if ($pass -eq 5) { $flags += '/DNDG_TEST_ACTIVATION_FAILURE' }
+  & $nsis /V2 @flags "/DICON=$icon" "/DOUTFILE=$out" "/DSTAGE=$stage" "/DAPP_VERSION=0.0.$pass" $script
   if ($LASTEXITCODE) { throw 'NSIS compile failed' }
   $proc = Start-Process -FilePath $out -ArgumentList '/S' -PassThru -Wait
-  if (($proc.ExitCode -eq 0) -eq ($pass -eq 2)) { throw "Unexpected setup result $pass ($($proc.ExitCode))" }
-  $expected = if ($pass -eq 2) { 1 } else { $pass }
+  if (($proc.ExitCode -eq 0) -eq ($pass -in 0,2,4,5)) { throw "Unexpected setup result $pass ($($proc.ExitCode))" }
+  if ($pass -eq 0) {
+    if ((Test-Path $target) -or (Test-Path 'HKCU:\Software\Neverdark Gateway') -or (Get-Content $marker) -ne 'keep') { throw 'Broken fresh setup' }
+    continue
+  }
+  $expected = if ($pass -le 2) { 1 } else { 3 }
   foreach ($file in $files) {
+    if ($file -eq 'Neverdark Gateway.exe') {
+      if ((Start-Process -FilePath (Join-Path $target $file) -ArgumentList '--ndg-install-check' -Wait -PassThru).ExitCode -ne 42) { throw 'Broken executable' }
+      continue
+    }
     if ((Get-Content (Join-Path $target $file)) -ne "fixture-$expected") { throw "Mixed application files on pass $pass" }
   }
   if ((Get-ItemProperty 'HKCU:\Software\Neverdark Gateway').Version -ne "0.0.$expected") { throw 'Wrong registered version' }

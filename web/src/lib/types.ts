@@ -98,7 +98,7 @@ export interface ApiKey {
   id: string;
   name: string;
   prefix: string;
-  budgetUsd: number;
+  budgetUsd: number | 'unlimited';
   spendUsd: number;
   enabled: boolean;
   client: string | null;
@@ -177,7 +177,7 @@ export interface ClientKey {
   id: string;
   name: string;
   prefix: string;
-  budgetUsd: number;
+  budgetUsd: number | 'unlimited';
   spendUsd: number;
   enabled: boolean;
   createdAt: number;
@@ -217,7 +217,7 @@ export interface SettingsValues {
   /** Days of request history kept; 0 keeps everything. */
   retentionDays: number;
   sessionTtlHours: number;
-  defaultKeyBudgetUsd: number;
+  defaultKeyBudgetUsd: number | 'unlimited';
   requestsPerMinute: number;
   backupIntervalHours: number;
   pendingRestore: string | null;
