@@ -70,6 +70,8 @@ export async function registerMcpRoutes(app: FastifyInstance): Promise<void> {
     if (body.headers && Object.entries(body.headers).some(([key, value]) =>
       !/^(authorization|x-api-key)$/i.test(key) || typeof value !== 'string' || /[\r\n]/.test(value)))
       return reply.code(400).send({ error: { message: 'Use Authorization or X-API-Key.' } });
+    if (parsed.protocol!=='https:' && body.headers && Object.keys(body.headers).length)
+      return reply.code(400).send({error:{message:'Credentials require HTTPS.'}});
     const serverId = id('mcp');
     db.prepare(
       'INSERT INTO mcp_servers (id, name, url, headers_enc, enabled, status, created_at) VALUES (?, ?, ?, ?, 1, ?, ?)',

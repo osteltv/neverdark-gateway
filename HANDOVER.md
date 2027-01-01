@@ -1576,3 +1576,6 @@ Complete multiline frames support CR, LF or CRLF. Reject invalid stream options,
 
 ### 13.33 MCP execution
 Refresh old tool listings once to record full definition digests. Dispatch rechecks the session, registration and reviewed definition. Added size, exclusive range and primitive constant validation. Both full test files passed 33/33. The authenticated execution test also passed after adding the session recheck.
+
+### 13.34 MCP credentials and consent
+Authenticated MCP endpoints must use HTTPS, including existing registrations. No credential is sent on a plaintext retry. The form drops abandoned token input and uses a public URL example. Localized the tool charge warning. MCP tests passed 11/11, both typechecks and web build passed.

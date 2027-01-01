@@ -129,3 +129,10 @@ it('enforces collection sizes, exclusive limits and constants on nested MCP inpu
   expect(()=>validator({type:'array',items:{type:'null'},minItems:-1})).toThrow();
   expect(()=>validator({type:'number',exclusiveMinimum:true})).toThrow();
 });
+
+it('does not send authentication headers over cleartext MCP connections',async()=>{
+  const send=vi.spyOn(http,'request').mockImplementation(()=>{throw new Error('unexpected request');});
+  for(const name of ['Authorization','X-Api-Key','authorization'])
+    await expect(postMcp('http://8.8.8.8/mcp',{[name]:'fixture'},'{}',AbortSignal.timeout(1000))).rejects.toThrow('Credentials require HTTPS');
+  expect(send).not.toHaveBeenCalled();
+});

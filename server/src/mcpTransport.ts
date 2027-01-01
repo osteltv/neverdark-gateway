@@ -24,6 +24,8 @@ export async function destination(raw: string) {
 }
 
 export async function postMcp(raw: string, headers: Record<string,string>, body: string, signal: AbortSignal, method: 'POST'|'DELETE' = 'POST') {
+  if (new URL(raw).protocol!=='https:' && Object.keys(headers).some(name=>/^(authorization|x-api-key)$/i.test(name)))
+    throw new Error('Credentials require HTTPS.');
   const {url,address} = await destination(raw);
   signal.throwIfAborted();
   const transport = url.protocol === 'https:' ? https : http;

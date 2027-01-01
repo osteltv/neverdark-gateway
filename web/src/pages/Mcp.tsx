@@ -67,8 +67,9 @@ function ToolCall({ server, tool }: { server: McpServer; tool: McpServer['tools'
       if (!args || Array.isArray(args) || typeof args !== 'object') throw new TypeError();
     }
     catch { setResult(t('Enter a valid JSON object.')); return; }
-    if (!window.confirm('Send these arguments to ' + server.url + ' and run ' + tool.name +
-      '? This can change external data or incur charges.')) return;
+    const identifier = tool.name.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, c => '\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+    if (!window.confirm([t('Send these arguments? This may change external data or incur charges.'),
+      '\u2066'+server.url+'\u2069','\u2066'+identifier+'\u2069'].join('\n'))) return;
     setBusy(true);
     setResult('');
     try {
@@ -82,14 +83,14 @@ function ToolCall({ server, tool }: { server: McpServer; tool: McpServer['tools'
     } finally { setBusy(false); }
   };
   if (!tool.executable || !server.enabled || server.status !== 'connected')
-    return <p className="text-xs text-slate-500">Discovery only. Refresh or check schema support.</p>;
+    return <p className="text-xs text-slate-500">{t('Discovery only')} · {t('Discover tools')}</p>;
   return (
     <details className="mt-2 space-y-2 text-xs">
-      <summary className="cursor-pointer">Review and run</summary>
+      <summary className="cursor-pointer">{t('Parameters')} · {t('Run tool')}</summary>
       <pre className="max-h-48 overflow-auto">{JSON.stringify(tool.inputSchema, null, 2)}</pre>
       <textarea className="block w-full rounded border border-line bg-sunken p-2 font-mono" rows={4}
-        aria-label={'JSON arguments for ' + tool.name} disabled={busy} value={draft} onChange={e => setDraft(e.target.value)} />
-      <Button size="sm" loading={busy} onClick={() => void run()}>Run tool</Button>
+        dir="ltr" aria-label={t('Parameters')+' · JSON · '+tool.name} disabled={busy} value={draft} onChange={e => setDraft(e.target.value)} />
+      <Button size="sm" loading={busy} onClick={() => void run()}>{t('Run tool')}</Button>
       {typeof result === 'object' ? <ResultView result={result} /> : result && <pre role="status" className="max-h-64 overflow-auto whitespace-pre-wrap">{result}</pre>}
     </details>
   );
@@ -127,7 +128,16 @@ export default function Mcp() {
     void load();
   }, [load]);
 
+  const closeForm = () => {
+    setToken('');
+    setModalOpen(false);
+  };
+
   const add = async () => {
+    if (token.trim() && !url.trim().startsWith('https://')) {
+      toast.push(t('Credentials require HTTPS.'),'error');
+      return;
+    }
     setSaving(true);
     try {
       const headers = token.trim() ? { authorization: `Bearer ${token.trim()}` } : undefined;
@@ -172,7 +182,7 @@ export default function Mcp() {
   return (
     <>
       <PageHeader
-        eyebrow="Tooling"
+        eyebrow="MCP"
         title={t('MCP servers')}
         description="Register remote Model Context Protocol servers over the Streamable HTTP transport. The gateway performs a real initialize + tools/list handshake to discover their capabilities."
         actions={
@@ -183,7 +193,7 @@ export default function Mcp() {
             </Button>
             <Button size="sm" variant="primary" onClick={() => setModalOpen(true)}>
               <Plus className="h-3.5 w-3.5" />
-              Add server
+              {t('Add server')}
             </Button>
           </>
         }
@@ -197,7 +207,7 @@ export default function Mcp() {
         <Card>
           <EmptyState
             icon={<TriangleAlert className="h-5 w-5" />}
-            title="MCP servers unavailable"
+            title={t('MCP servers')+' · '+t('Unavailable')}
             description={`The server list did not load, so this is not an empty installation: ${error}`}
             action={
               <Button variant="secondary" onClick={() => void load()}>
@@ -211,12 +221,12 @@ export default function Mcp() {
         <Card>
           <EmptyState
             icon={<Plug className="h-5 w-5" />}
-            title="No MCP servers registered"
+            title={t('No servers registered')}
             description="Add a remote MCP endpoint to inspect the tools it exposes. Tools with supported schemas can run after you confirm their arguments."
             action={
               <Button variant="primary" onClick={() => setModalOpen(true)}>
                 <Plus className="h-4 w-4" />
-                Add server
+                {t('Add server')}
               </Button>
             }
           />
@@ -233,17 +243,17 @@ export default function Mcp() {
                       <StatusDot tone={server.status === 'connected' ? 'success' : server.status === 'error' ? 'danger' : 'neutral'} />
                       {server.status}
                     </Badge>
-                    <Badge tone="neutral">{server.toolCount} tools</Badge>
+                    <Badge tone="neutral">tools/list · {server.toolCount}</Badge>
                   </div>
                   <div className="mt-1 truncate font-mono text-[11px] text-slate-600">{server.url}</div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-slate-600">checked {relativeTime(server.checkedAt)}</span>
+                  <span className="text-[11px] text-slate-600">{t('Last checked')} · {relativeTime(server.checkedAt)}</span>
                   <Button size="sm" variant="secondary" onClick={() => void refresh(server)} loading={refreshing === server.id}>
                     <RefreshCw className="h-3.5 w-3.5" />
-                    Discover
+                    {t('Discover tools')}
                   </Button>
-                  <Button size="sm" variant="ghost" className="text-slate-500 hover:text-rose-400" onClick={() => void remove(server)}>
+                  <Button size="sm" variant="ghost" aria-label={t('Delete')+' · '+server.name} className="text-slate-500 hover:text-rose-400" onClick={() => void remove(server)}>
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </div>
@@ -262,7 +272,7 @@ export default function Mcp() {
                     onClick={() => setExpanded((current) => (current === server.id ? null : server.id))}
                     className="flex w-full items-center justify-between px-5 py-2.5 text-[12px] text-slate-400 transition-colors hover:text-slate-200"
                   >
-                    Discovered tools
+                    {t('Discover tools')} · tools/list
                     <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', expanded === server.id && 'rotate-180')} />
                   </button>
                   {expanded === server.id ? (
@@ -270,7 +280,7 @@ export default function Mcp() {
                       {server.tools.map((tool) => (
                         <div key={tool.name} className="rounded-lg border border-line bg-panel-2/60 px-3 py-2.5">
                           <div className="font-mono text-[12px] text-ember-400">{tool.name}</div>
-                          <div className="mt-0.5 text-[11.5px] leading-relaxed text-slate-500">{tool.description || 'No description provided.'}</div>
+                          <div className="mt-0.5 text-[11.5px] leading-relaxed text-slate-500">{tool.description || '—'}</div>
                           <ToolCall server={server} tool={tool} />
                         </div>
                       ))}
@@ -285,29 +295,29 @@ export default function Mcp() {
 
       <Modal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        title="Add an MCP server"
+        onClose={closeForm}
+        title={t('Add server')+' · MCP'}
         description="The URL must expose the MCP Streamable HTTP transport (a JSON-RPC endpoint that answers POST requests)."
         footer={
           <>
-            <Button variant="ghost" onClick={() => setModalOpen(false)}>
+            <Button variant="ghost" onClick={closeForm}>
               {t('Cancel')}
             </Button>
             <Button variant="primary" onClick={() => void add()} loading={saving} disabled={name.trim().length < 2 || !url.trim()}>
-              Add and discover
+              {t('Add server')} + {t('Discover tools')}
             </Button>
           </>
         }
       >
         <div className="space-y-4">
           <Field label={t('Name')}>
-            <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="Docs server" autoFocus />
+            <Input value={name} onChange={(event) => setName(event.target.value)} placeholder={t('Name')} autoFocus />
           </Field>
-          <Field label="Server URL" hint="For example http://127.0.0.1:3001/mcp">
+          <Field label="MCP URL" hint={t('Credentials require HTTPS.')}>
             <Input value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://example.com/mcp" />
           </Field>
           <Field label="Bearer token" hint="Optional. Sent as an Authorization header and stored encrypted.">
-            <Input type="password" value={token} onChange={(event) => setToken(event.target.value)} placeholder="optional" autoComplete="off" />
+            <Input type="password" value={token} onChange={(event) => setToken(event.target.value)} placeholder={t('optional')} autoComplete="off" />
           </Field>
         </div>
       </Modal>
