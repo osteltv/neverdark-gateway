@@ -32,14 +32,30 @@ interface RpcResponse {
   sessionId: string | null;
 }
 
-function parseSsePayload(body: string, id: unknown): any {
-  for (const block of body.split('\n\n').slice(0,-1)) {
-    const data = block.split('\n').filter(line=>line.startsWith('data:')).map(line=>line.slice(5).trimStart()).join('\n');
-    if (!data) continue;
-    const message = JSON.parse(data);
-    if (message?.id === id) return message;
-  }
-  return null;
+// Consume each decoded character once, including CRLF split across network chunks.
+// Only a blank line dispatches an event. A socket close cannot complete a frame.
+function sseReader(id:unknown) {
+  let line='';
+  let cr=false;
+  let data:string[]=[];
+  return (chunk:string) => {
+    for (const char of chunk) {
+      const skip=cr && char==='\n';
+      cr=char==='\r';
+      if (skip) continue;
+      if (!cr && char!=='\n') { line+=char; continue; }
+      if (!line && data.length) {
+        const text=data.join('\n');
+        data=[];
+        if (!text.trim()) continue;
+        const message=JSON.parse(text);
+        if (message?.id===id && !Object.hasOwn(message,'method')) return message;
+      }
+      if (line==='data' || line.startsWith('data:')) data.push(line.slice(5).replace(/^ /,''));
+      line='';
+    }
+    return null;
+  };
 }
 
 async function rpc(
@@ -71,8 +87,8 @@ async function rpc(
   }
   if (!res.body) throw new Error('Empty MCP response');
   const reader = res.body.getReader();
-  const decoder = new TextDecoder();
-  const stream = res.headers.get('content-type')?.includes('text/event-stream');
+  const decoder = new TextDecoder('utf-8',{fatal:true});
+  const stream = res.headers.get('content-type')?.split(';')[0].trim().toLowerCase()==='text/event-stream' ? sseReader(payload.id) : null;
   let body = '';
   let bytes = 0;
   try {
@@ -80,10 +96,11 @@ async function rpc(
       const { value, done } = await reader.read();
       bytes += value?.byteLength ?? 0;
       if (bytes > 1024 * 1024) throw new Error('MCP response exceeds 1 MiB');
-      body += decoder.decode(value, { stream: !done });
+      const chunk=decoder.decode(value, { stream: !done });
+      if (!stream) body+=chunk;
       if (stream || done) {
-        const json: any = stream ? parseSsePayload(body.replace(/\r\n/g, '\n'), payload.id) : JSON.parse(body);
-        if (json && json.id === payload.id && json.jsonrpc === '2.0' && !json.error && json.result) {
+        const json: any = stream ? stream(chunk) : JSON.parse(body);
+        if (json && json.id === payload.id && json.jsonrpc === '2.0' && !Object.hasOwn(json,'method') && !Object.hasOwn(json,'error') && json.result) {
           const encoded = JSON.stringify(json);
           if (Object.entries(headers).some(([k, v]) => k !== 'mcp-protocol-version' && v &&
               encoded.includes(v.replace(/^Bearer /i, '')))) throw new Error('MCP echoed credentials');

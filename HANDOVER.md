@@ -1552,3 +1552,6 @@ Localized session duration, account guidance, security and source recovery instr
 
 ### 13.25 Responses input items
 GET /v1/responses/:id/input_items supports order, after and limit within the same local credential scope. No additional storage or upstream calls. Server typecheck and focused gateway test passed.
+
+### 13.26 MCP event framing
+Streaming HTTP responses process complete events incrementally under the existing byte cap. Nine MCP tests and server typecheck passed.

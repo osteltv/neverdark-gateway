@@ -92,3 +92,23 @@ it('pages discovery, rechecks definitions and closes pinned sessions even on a c
   expect(calls).toBe(1);
   expect(closed).toBe(3);
 });
+
+it('handles byte-fragmented UTF-8, CR and CRLF, ignoring progress and rejecting unfinished frames',async()=>{
+  let terminated=true;
+  vi.spyOn(transport,'postMcp').mockImplementation(async (_url,_headers,body)=>{
+    const msg=JSON.parse(body);
+    if (!msg.id) return new Response(null,{status:202});
+    const result=msg.method==='initialize'?{protocolVersion:'2025-06-18'}:
+      {tools:[{name:'lookup',description:'Èdè Yorùbá',inputSchema:{type:'object'}}]};
+    const bytes=Buffer.from(': ping\r\rdata: {"jsonrpc":"2.0","method":"notifications/progress"}\r\n\r\n'+
+      'data: '+JSON.stringify({jsonrpc:'2.0',id:msg.id,result})+(terminated?'\r\r':'\r'));
+    return new Response(new ReadableStream({start(controller){
+      for (const byte of bytes) controller.enqueue(Uint8Array.of(byte));
+      controller.close();
+    }}),{headers:{'content-type':'Text/Event-Stream; charset=utf-8'}});
+  });
+  const read=()=>discoverMcpServer('https://fixture.example',{},new AbortController().signal);
+  expect((await read()).tools[0].description).toBe('Èdè Yorùbá');
+  terminated=false;
+  await expect(read()).rejects.toThrow('invalid response');
+});
