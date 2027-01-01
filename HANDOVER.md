@@ -1546,3 +1546,6 @@ The splash and native dialogs follow the existing saved language. Recovery dialo
 
 ### 13.23 Windows setup
 Setup prompts follow the Windows UI language. Run node packaging/windows/generate-messages.cjs after changing shared messages. Native wizard pages depend on available NSIS language packs. Generator check passed, hosted installer verification pending.
+
+### 13.24 Sign-in and setup
+Localized session duration, account guidance, security and source recovery instructions. Web typecheck, build and four Edge groups passed. Fixed NSIS section reference after compilation failed in Windows CI.

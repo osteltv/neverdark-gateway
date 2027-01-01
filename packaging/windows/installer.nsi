@@ -47,7 +47,7 @@ VIAddVersionKey "LegalCopyright" "Neverdark Gateway"
 !define MUI_UNICON "${ICON}"
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
-!define MUI_FINISHPAGE_RUN_TEXT "Start ${APP_NAME}"
+!define MUI_FINISHPAGE_RUN_TEXT "$ndStart ${APP_NAME}"
 !define MUI_FINISHPAGE_SHOWREADME "$INSTDIR\README.txt"
 !define MUI_FINISHPAGE_SHOWREADME_TEXT "$ndNotes (README.txt)"
 !define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
@@ -243,7 +243,7 @@ SectionEnd
 
 Function .onInit
   !insertmacro SelectMessages
-  SectionSetText ${SEC_DESKTOP] "$ndShortcut"
+  SectionSetText ${SEC_DESKTOP} "$ndShortcut"
 FunctionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN

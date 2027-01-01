@@ -35,6 +35,8 @@ def exercise(browser, base):
     page.get_by_label("Имя пользователя", exact=True).fill("draft-user")
     picker.select_option("ar")
     expect(page.get_by_label("اسم المستخدم", exact=True)).to_have_value("draft-user")
+    expect(page.get_by_role("checkbox", name="البقاء مسجلاً على هذا الجهاز")).to_be_checked()
+    expect(page.get_by_text("مسؤول محلي واحد. لا توجد كلمة مرور افتراضية.")).to_be_visible()
     picker.select_option("en")
     response = context.request.post("/api/auth/setup", data={
         "username": "browsercheck", "password": secrets.token_urlsafe(24)

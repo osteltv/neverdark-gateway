@@ -1,7 +1,7 @@
 import { Language } from '../i18n/Language.tsx';
-import { t, label as localLabel } from '../i18n/index.ts';
+import { locale, t, label as localLabel } from '../i18n/index.ts';
 import { useState } from 'react';
-import { ArrowRight, Eye, EyeOff, Lock, ShieldCheck, UserRoundPlus, Waypoints, Zap } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Lock, ShieldCheck, Waypoints, Zap } from 'lucide-react';
 import { Button, Field, Input, useToast } from '../components/ui.tsx';
 import { post } from '../lib/api.ts';
 
@@ -47,10 +47,10 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
     setBusy(true);
     try {
       await post(setupRequired ? '/api/auth/setup' : '/api/auth/login', { username, password, remember });
-      toast.push(setupRequired ? 'Administrator created. Welcome to Neverdark.' : 'Signed in.', 'success');
+      toast.push(t('Signed in.'), 'success');
       onDone();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong.');
+      setError(err instanceof Error ? err.message : 'Error');
     } finally {
       setBusy(false);
     }
@@ -69,25 +69,22 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
             </div>
             <div>
               <div className="text-[15px] font-semibold tracking-tight text-ink">Neverdark Gateway</div>
-              <div className="text-[11px] uppercase tracking-[0.2em] text-slate-500">Local-first AI control plane</div>
+              <div className="text-[11px] uppercase tracking-[0.2em] text-slate-500">{t('Local AI gateway')}</div>
             </div>
           </div>
         </div>
 
         <div className="relative max-w-md">
           <h1 className="text-[34px] font-semibold leading-[1.15] tracking-tight text-ink">
-            One gateway for every provider, model and agent.
-          </h1>
+            {t('Providers')} · {t('Models')} · {t('Routes')}</h1>
           <p className="mt-4 text-[14px] leading-relaxed text-slate-400">
-            Route requests across Anthropic, OpenAI, Google and any OpenAI-compatible endpoint with failover,
-            cost tracking and a full audit trail — all on your machine.
-          </p>
+            {t('Local AI gateway')} · Neverdark Gateway</p>
 
           <div className="mt-9 space-y-4">
             {[
-              { icon: Waypoints, title: 'Intelligent routing', body: 'Priority, cheapest, fastest or balanced selection with automatic failover and circuit breaking.' },
-              { icon: ShieldCheck, title: 'Credentials stay local', body: 'Provider keys are encrypted at rest with a key held on this machine. Nothing leaves your network except the upstream call.' },
-              { icon: Zap, title: 'Two API dialects', body: 'OpenAI-compatible and Anthropic-compatible endpoints, so existing tools work by changing one URL.' },
+              { icon: Waypoints, title: t('Routing'), body: [t('Strategy'), t('Targets'), t('Cost'), t('Latency')].join(' · ') },
+              { icon: ShieldCheck, title: t('Security and access'), body: t('Provider keys are encrypted on this device.') },
+              { icon: Zap, title: t('AI client'), body: 'OpenAI API · /v1/chat/completions · /v1/responses' },
             ].map((item) => (
               <div key={item.title} className="flex gap-3">
                 <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-line bg-panel-2 text-ember-400">
@@ -103,15 +100,14 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
         </div>
 
         <div className="relative text-[11.5px] text-slate-600">
-          Runs locally · No telemetry · Your keys never leave this host
-        </div>
+          {t('Privacy and data')} · {t('Requests')} · {t('Usage and limits')}</div>
       </div>
 
       <div className="flex items-center justify-center px-5 py-12">
         <div className="w-full max-w-[380px]">
           <div className="mb-8 lg:hidden">
             <div className="text-[15px] font-semibold text-ink">Neverdark Gateway</div>
-            <div className="text-[11px] uppercase tracking-[0.2em] text-slate-500">Local-first AI control plane</div>
+            <div className="text-[11px] uppercase tracking-[0.2em] text-slate-500">{t('Local AI gateway')}</div>
           </div>
 
           <div className="mb-4"><Language /></div>
@@ -119,16 +115,14 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
             {setupRequired ? t('Create your administrator account') : t('Sign in')}
           </h2>
           <p className="mt-1.5 text-[13px] leading-relaxed text-slate-500">
-            {setupRequired
-              ? 'This gateway has no administrator yet. The username and password you enter here are the ones you sign in with from now on — there are no default credentials.'
-              : 'Use the administrator credentials you created on this gateway.'}
-          </p>
+            {t('One local administrator. No default password.')}</p>
 
           <form onSubmit={submit} className="mt-6 space-y-4">
             <Field label={t('Username')}>
               <Input
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
+                minLength={setupRequired ? 3 : undefined}
                 autoComplete="username"
                 placeholder={t('Username')}
                 autoFocus
@@ -140,6 +134,7 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
+                  minLength={setupRequired ? 10 : undefined}
                   autoComplete={setupRequired ? 'new-password' : 'current-password'}
                   placeholder="••••••••••"
                   className="pr-11"
@@ -174,8 +169,8 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
                 onChange={(event) => toggleRemember(event.target.checked)}
                 className="h-4 w-4 cursor-pointer rounded border border-line bg-sunken accent-ember-500"
               />
-              Stay signed in on this device
-              <span className="text-[11px] text-slate-600">{remember ? '30 days' : 'until the browser closes'}</span>
+              {t('Stay signed in on this device')}
+              {remember && <span className="text-[11px] text-slate-500">{new Intl.NumberFormat(locale, {style:'unit', unit:'day', unitDisplay:'long'}).format(30)}</span>}
             </label>
 
             {error ? (
@@ -188,41 +183,17 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
             </Button>
           </form>
 
-          <div className="mt-6 flex items-start gap-2 rounded-xl border border-line bg-panel/60 px-3.5 py-3">
-            <UserRoundPlus className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />
-            <p className="text-[11.5px] leading-relaxed text-slate-500">
-              {setupRequired ? (
-                <>
-                  <strong className="font-medium text-slate-300">No sign-up needed.</strong> This form is the registration: the
-                  account you create now is the only one this gateway will ever have, and it is never seeded or emailed anywhere.
-                </>
-              ) : (
-                <>
-                  <strong className="font-medium text-slate-300">There is no sign-up.</strong> A gateway has exactly one
-                  administrator, created on its first visit. To create or replace it, run{' '}
-                  <code className="font-mono text-[11px] text-ember-300">npm run admin:reset -w server</code> on the host.
-                </>
-              )}
-            </p>
-          </div>
-
           {setupRequired ? null : (
             <details className="mt-3 rounded-xl border border-line bg-panel/60 px-3.5 py-3">
               <summary className="cursor-pointer text-[12px] font-medium text-slate-300">
-                Lost the administrator password?
+                {t('Forgot your password?')}
               </summary>
               <div className="mt-2.5 space-y-2 text-[11.5px] leading-relaxed text-slate-500">
                 <p>
-                  This gateway has one administrator account and no password-reset email. Recover it from a shell on the
-                  host that runs the gateway:
-                </p>
-                <code className="block overflow-x-auto rounded-lg border border-line bg-void px-2.5 py-2 font-mono text-[11px] text-ember-300">
+                  {t('Source installations only. Resetting signs out everyone.')}</p>
+                <code dir="ltr" className="block overflow-x-auto rounded-lg border border-line bg-void px-2.5 py-2 font-mono text-[11px] text-ember-300">
                   npm run admin:reset -w server
                 </code>
-                <p>
-                  It prompts for a new password and signs out every active session. The same command creates the account
-                  if none exists.
-                </p>
               </div>
             </details>
           )}
@@ -230,8 +201,7 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
           <div className="mt-6 flex items-start gap-2 rounded-xl border border-line bg-panel/60 px-3.5 py-3">
             <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />
             <p className="text-[11.5px] leading-relaxed text-slate-500">
-              Sessions are held in an HttpOnly cookie and every state-changing request is CSRF-protected.
-            </p>
+              {t('Security and access')} · HttpOnly · CSRF</p>
           </div>
         </div>
       </div>
