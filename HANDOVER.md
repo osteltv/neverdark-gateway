@@ -1690,3 +1690,6 @@ Added render-time strategy explanations, localized request states and an explici
 
 ### 13.71 Advanced settings and recovery
 Localized metadata and quota guidance. Diagnostic copies omit raw exception strings. Browser checks now require safe failure feedback while preserving drafts. Nine localization tests, typechecks and build passed.
+
+### 13.72 Guided provider and model setup
+The test greeting follows locale until edited. Localized pricing and connection feedback, stopped requests and failed updates. Focused suite 9/9, typechecks and web build passed.

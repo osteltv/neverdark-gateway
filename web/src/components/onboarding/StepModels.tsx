@@ -40,10 +40,10 @@ export function StepModels({ data, refresh }: StepProps) {
       <div className="rounded-xl border border-amber-400/25 bg-amber-400/[0.07] px-4 py-3.5">
         <div className="flex items-center gap-2 text-[12.5px] font-medium text-amber-400">
           <TriangleAlert className="h-4 w-4" />
-          No provider to ask
+          {t('No providers connected')}
         </div>
         <p className="mt-1.5 text-[12px] leading-relaxed text-slate-400">
-          Model discovery reads the catalogue of a provider you have connected. Go back a step and connect one, or finish it later from{' '}
+          {t('Add a provider key or local server, then test the connection.')} ·{' '}
           <Link to="/providers" className="text-slate-300 underline decoration-line hover:text-ember-400">
             {t('Providers')}
           </Link>
@@ -59,7 +59,7 @@ export function StepModels({ data, refresh }: StepProps) {
         <Badge tone={data.models.length > 0 ? 'success' : 'warning'}>{metric('Models',data.models.length)}</Badge>
         {unpriced > 0 ? <Badge tone="neutral">{metric('Price unknown',unpriced)}</Badge> : null}
         <span className="text-slate-600">
-          Prices are per 1M tokens and only ever set by you — the gateway never invents one.
+          {t('Discover models. Prices stay unknown until configured.')} · USD / {metric('Tokens', 1000000)}
         </span>
       </div>
 
@@ -84,7 +84,7 @@ export function StepModels({ data, refresh }: StepProps) {
 
               {models.length === 0 ? (
                 <div className="px-3.5 py-3 text-[11.5px] leading-relaxed text-slate-500">
-                  This provider has not returned a catalogue yet. Refresh it, or check the base URL and key on the provider.
+                  {t('No models discovered')} · {t('Refresh')} · {t('Check the key and base URL.')}
                 </div>
               ) : (
                 <ul className="divide-y divide-line/40">
@@ -107,12 +107,10 @@ export function StepModels({ data, refresh }: StepProps) {
       {notice ? <div className="mt-3 rounded-xl border border-line bg-panel-2/60 px-3.5 py-2.5 text-[11.5px] text-slate-400"><bdi>{notice.providerName}</bdi> · {metric('Models',notice.count)}</div> : null}
 
       <p className="mt-4 text-[11.5px] leading-relaxed text-slate-600">
-        A model without a price is recorded as unpriced: its cost is unknown, not zero, and a key that carries a spend budget refuses it until you set a
-        price. Prices and enablement live on{' '}
+        {t('Limited keys require known prices and enough credit for the full context of every fallback target.')} ·{' '}
         <Link to="/providers" className="text-slate-400 underline decoration-line hover:text-ember-400">
           {t('Providers')}
         </Link>
-        , and can be changed at any time.
       </p>
     </div>
   );

@@ -104,7 +104,8 @@ def exercise(browser, base):
     state.update(state="up-to-date", available=None)
     expect(link).to_have_count(0, timeout=10000)
     state.update(state="failed", error={"message": "Test feed unreachable"})
-    expect(banner).to_contain_text("Test feed unreachable", timeout=10000)
+    expect(banner).to_contain_text("Update failed", timeout=10000)
+    expect(banner).not_to_contain_text("Test feed unreachable")
     def offline(route):
         route.abort()
     page.route("**/api/system/updates", offline)

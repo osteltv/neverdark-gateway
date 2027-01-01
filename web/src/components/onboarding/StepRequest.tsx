@@ -34,7 +34,7 @@ interface Reply {
   finishReason: string;
 }
 
-const DEFAULT_PROMPT = 'Reply with a short greeting so I can confirm the gateway works.';
+
 
 /**
  * Step 7 — a real completion through the gateway.
@@ -46,20 +46,21 @@ const DEFAULT_PROMPT = 'Reply with a short greeting so I can confirm the gateway
 export function StepRequest({ data, refresh }: StepProps) {
   const choices = modelChoices(data);
   const targets = useMemo(() => {
-    const aliases = data.routes.filter((route) => route.enabled).map((route) => ({ value: route.alias, label: `${route.alias} — route` }));
+    const aliases = data.routes.filter((route) => route.enabled).map((route) => ({ value: route.alias, label: `${route.alias} — ${t('Alias')}` }));
     const direct = choices.map((choice) => ({
       value: `${choice.providerName}/${choice.modelId}`,
-      label: `${choice.label} — direct model`,
+      label: `${choice.label} — ${t('Model')}`,
     }));
     return [...aliases, ...direct];
-  }, [choices, data.routes]);
+  }, [choices, data.routes, locale]);
 
   const [target, setTarget] = useState(targets[0]?.value ?? '');
-  const [prompt, setPrompt] = useState(DEFAULT_PROMPT);
+  const [draft, setPrompt] = useState<string | null>(null);
+  const prompt = draft ?? t('Reply with a short greeting.');
   const [busy, setBusy] = useState(false);
   const [answer, setAnswer] = useState('');
   const [reply, setReply] = useState<Reply | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
+  const [failure, setFailure] = useState<'Stopped' | 'Failed' | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const evidence = evidenceFor(data, 'request');
 
@@ -139,9 +140,9 @@ export function StepRequest({ data, refresh }: StepProps) {
       await refresh();
     } catch (error) {
       if ((error as Error).name === 'AbortError') {
-        setFailure('The request was stopped before it finished.');
+        setFailure('Stopped');
       } else {
-        setFailure(error instanceof Error ? error.message : 'The request failed.');
+        setFailure('Failed');
       }
     } finally {
       setBusy(false);
@@ -158,7 +159,7 @@ export function StepRequest({ data, refresh }: StepProps) {
             <span className="text-slate-200">
               {metric('Successful requests',evidence.count)}
             </span>
-            {evidence.at ? ` · last ${new Date(evidence.at).toLocaleString(locale)}` : ''}. This step is complete — send another if you want to see it again.
+            {evidence.at ? ` · ${new Date(evidence.at).toLocaleString(locale)}` : ''} · {t('Done')}
           </div>
         </div>
       ) : null}
@@ -167,17 +168,16 @@ export function StepRequest({ data, refresh }: StepProps) {
         <div className="rounded-xl border border-amber-400/25 bg-amber-400/[0.07] px-4 py-3.5">
           <div className="flex items-center gap-2 text-[12.5px] font-medium text-amber-400">
             <TriangleAlert className="h-4 w-4" />
-            Nothing to send a request to
+            {t('No models available yet')}
           </div>
           <p className="mt-1.5 text-[12px] leading-relaxed text-slate-400">
-            A request needs a route alias or a discovered model. Connect a provider and discover its models first, or finish this later from the
-            Playground.
+            {t('Add a provider key or local server, then test the connection.')} {t('Optional. You can resume from Overview.')}
           </p>
         </div>
       ) : (
         <div className="rounded-xl border border-line bg-sunken/40 px-4 py-4">
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Send to" hint="A route alias uses your routing rules; a direct model names the provider model itself.">
+            <Field label={t('Model') + ' / ' + t('Alias')} hint={t('Use an alias to route requests to selected models.')}>
               <Select value={chosen} onChange={(event) => setTarget(event.target.value)}>
                 {targets.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -195,14 +195,14 @@ export function StepRequest({ data, refresh }: StepProps) {
           <div className="mt-3.5 flex items-center gap-2">
             <Button variant="primary" size="sm" onClick={() => void send()} loading={busy} disabled={!chosen || !prompt.trim()}>
               <Play className="h-3.5 w-3.5" />
-              Send test request
+              {t('Send')}
             </Button>
             {busy ? (
               <Button variant="ghost" size="sm" onClick={() => abortRef.current?.abort()}>
                 {t('Stop')}
               </Button>
             ) : null}
-            <span className="text-[11.5px] text-slate-600">This is a real call to the provider and may be billed by it.</span>
+            <span className="text-[11.5px] text-slate-600">{t('Test the route in the Playground. Provider charges may apply.')}</span>
           </div>
         </div>
       )}
@@ -217,7 +217,7 @@ export function StepRequest({ data, refresh }: StepProps) {
           {failure ? (
             <div className="flex items-start gap-2 text-[12px] leading-relaxed text-rose-400">
               <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              <span className="min-w-0 break-words">{failure}</span>
+              <span className="min-w-0 break-words">{t(failure)} · {t('Requests')}</span>
             </div>
           ) : (
             <>
@@ -227,14 +227,14 @@ export function StepRequest({ data, refresh }: StepProps) {
                 <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-line/60 pt-2.5 text-[11.5px] text-slate-500">
                   <Badge tone="success">{t('Done')}</Badge>
                   <span className="font-mono text-slate-400">
-                    {reply.provider ?? 'unknown'} · {reply.model ?? chosen}
+                    {reply.provider ?? t('Unavailable')} · {reply.model ?? chosen}
                   </span>
                   <span>{formatMs(reply.latencyMs)}</span>
                   <span>
                     {reply.promptTokens == null || reply.completionTokens == null ? t('Tokens')+' · '+t('Unavailable') : <>{metric('Input',reply.promptTokens)} · {metric('Output',reply.completionTokens)}</>}
                   </span>
-                  <span>{reply.costUsd == null && !reply.unpriced ? t('Cost')+' · '+t('Unavailable') : reply.unpriced ? t('Price unknown') : `${formatUsd(reply.costUsd ?? 0)} est.`}</span>
-                  <span>finish: {reply.finishReason}</span>
+                  <span>{reply.costUsd == null && !reply.unpriced ? t('Cost')+' · '+t('Unavailable') : reply.unpriced ? t('Price unknown') : t('Estimated spend') + ' · ' + formatUsd(reply.costUsd ?? 0)}</span>
+                  <span>finish_reason · {reply.finishReason}</span>
                 </div>
               ) : null}
             </>
@@ -243,8 +243,7 @@ export function StepRequest({ data, refresh }: StepProps) {
       ) : null}
 
       <p className="mt-4 text-[11.5px] leading-relaxed text-slate-600">
-        The request runs through the same router, provider adapter and request log as a real client call. The cost shown is an estimate from the model's
-        configured prices; a model with no price is recorded as unpriced, not free.
+        {t('Routing')} · {t('Requests')} · {t('Estimated spend')} · {t('Discover models. Prices stay unknown until configured.')}
       </p>
     </div>
   );

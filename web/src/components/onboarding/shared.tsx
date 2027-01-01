@@ -1,3 +1,4 @@
+import { t, metric } from '../../i18n/index.ts';
 import type { Message } from '../../i18n/messages.ts';
 import type { GatewayClient, GatewayRoute, Model, OnboardingState, OnboardingStep, Provider, WizardStepId } from '../../lib/types.ts';
 
@@ -84,5 +85,7 @@ export function modelChoices(data: WizardData): { providerId: string; providerNa
 }
 
 export function priceLabel(model: Model): string {
-  return model.priced ? `$${model.inputPrice} in / $${model.outputPrice} out per 1M tokens` : 'No price configured — cost is unknown, not zero';
+  return model.priced
+    ? t('Input') + ' USD ' + model.inputPrice + ' · ' + t('Output') + ' USD ' + model.outputPrice + ' / ' + metric('Tokens', 1000000)
+    : t('Price unknown');
 }

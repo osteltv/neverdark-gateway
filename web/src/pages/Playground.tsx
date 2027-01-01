@@ -340,7 +340,7 @@ export default function Playground() {
                           : 'bg-panel-2 text-slate-200 ring-1 ring-inset ring-line',
                       )}
                     >
-                      {message.stopped ? t('Streaming') + ' · ' + t('Stop') : message.content || (message.pending ? <span className="inline-flex gap-1"><Dot /><Dot delay={120} /><Dot delay={240} /></span> : '')}
+                      {message.stopped ? t('Stopped') : message.content || (message.pending ? <span className="inline-flex gap-1"><Dot /><Dot delay={120} /><Dot delay={240} /></span> : '')}
                     </div>
 
                     {message.error ? (

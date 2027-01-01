@@ -100,7 +100,7 @@ export function StepProvider({ data, refresh }: StepProps) {
                       <div className="mt-0.5 truncate font-mono text-[11px] text-slate-600">{provider.baseUrl}</div>
                       <div className="mt-1 text-[11.5px] text-slate-500">
                         {metric('Models',provider.modelCount)}
-                        {provider.lastTestAt ? ` · last tested ${relativeTime(provider.lastTestAt)}` : ''}
+                        {provider.lastTestAt ? ` · ${relativeTime(provider.lastTestAt)}` : ''}
                       </div>
                     </div>
                   </div>
@@ -118,13 +118,13 @@ export function StepProvider({ data, refresh }: StepProps) {
                   >
                     {result.ok ? <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" /> : <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />}
                     <span className="min-w-0 break-words">
-                      {result.ok ? `The endpoint answered in ${formatMs(result.latencyMs)}.` : result.error ?? 'The endpoint did not answer.'}
+                      {result.ok ? t('Last test passed') + ' · ' + formatMs(result.latencyMs) : t('Check the key and base URL.')}
                     </span>
                   </div>
                 ) : null}
                 {provider.lastTestOk === false && provider.lastTestError && !result ? (
                   <div className="mt-2.5 rounded-lg border border-rose-500/30 bg-rose-500/[0.07] px-2.5 py-2 text-[11.5px] leading-relaxed text-rose-400">
-                    {provider.lastTestError}
+                    {t('Check the key and base URL.')}
                   </div>
                 ) : null}
               </div>
@@ -138,8 +138,8 @@ export function StepProvider({ data, refresh }: StepProps) {
         <div className="mt-4 rounded-xl border border-line bg-sunken/40 px-4 py-4">
           <div className="text-[12px] font-medium text-slate-300">{t('Add a provider')}</div>
           <p className="mt-1 text-[11.5px] leading-relaxed text-slate-500">
-            Pick a provider below, or enter any OpenAI-compatible endpoint — including a local server such as Ollama at{' '}
-            <span className="font-mono text-slate-400">http://127.0.0.1:11434/v1</span> or LM Studio at{' '}
+            {t('Add a provider key or local server, then test the connection.')} · Ollama{' '}
+            <span className="font-mono text-slate-400">http://127.0.0.1:11434/v1</span> · LM Studio{' '}
             <span className="font-mono text-slate-400">http://127.0.0.1:1234/v1</span>.
           </p>
 
@@ -163,19 +163,19 @@ export function StepProvider({ data, refresh }: StepProps) {
           ) : null}
 
           <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
-            <Field label={t('Name')} hint="Letters, digits, hyphen or underscore. Used on the dashboard.">
+            <Field label={t('Name')} hint="A–Z a–z 0–9 - _">
               <Input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="openai" autoComplete="off" />
             </Field>
-            <Field label="API shape">
+            <Field label="API">
               <Select value={form.kind} onChange={(event) => setForm({ ...form, kind: event.target.value as Preset['kind'] })}>
-                <option value="openai">OpenAI-compatible</option>
+                <option value="openai">OpenAI API</option>
                 <option value="anthropic">Anthropic</option>
                 <option value="google">Google Gemini</option>
               </Select>
             </Field>
           </div>
           <div className="mt-3">
-            <Field label={t('Base URL')} hint="The endpoint the gateway calls. Nothing is sent anywhere until you test it.">
+            <Field label={t('Base URL')} hint={t('Test connection')}>
               <Input
                 value={form.baseUrl}
                 onChange={(event) => setForm({ ...form, apiKey: '', baseUrl: event.target.value })}
@@ -213,14 +213,13 @@ export function StepProvider({ data, refresh }: StepProps) {
         <div className="mt-4">
           <Button variant="secondary" size="sm" onClick={() => setAdding(true)}>
             <PlugZap className="h-3.5 w-3.5" />
-            Add another provider
+            {t('Add a provider')}
           </Button>
         </div>
       )}
 
       <p className="mt-4 text-[11.5px] leading-relaxed text-slate-600">
-        A provider is only useful once its endpoint answers: the test above is the gateway's own probe, and its result is stored with the provider so the
-        dashboard can show it after a restart.
+        {t('Test connection')} → {t('Overview')} · {t('Provider health')}
       </p>
     </div>
   );

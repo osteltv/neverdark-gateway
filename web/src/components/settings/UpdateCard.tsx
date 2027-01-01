@@ -206,7 +206,7 @@ export function UpdateCard({
         {loadError ? (
           <div className="flex flex-wrap items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[12px] text-rose-400">
             <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-            <span className="min-w-0 flex-1">The update status could not be read: {loadError}</span>
+            <span className="min-w-0 flex-1">{t('Update status unavailable. Retrying automatically.')}</span>
             <Button size="sm" variant="subtle" onClick={() => void refresh()} loading={loading}>
               {t('Retry')}
             </Button>
@@ -335,8 +335,8 @@ export function UpdateCard({
               <div className="flex gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[12px] leading-relaxed text-rose-400">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>
-                  {status.error.message}
-                  {status.error.code === 'download_cancelled' ? ' The update is still offered.' : ''}
+                  {t('Update failed')}
+                  {status.error.code === 'download_cancelled' ? ' · ' + t('Update available') : ''}
                 </span>
               </div>
             ) : null}

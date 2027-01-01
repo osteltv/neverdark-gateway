@@ -86,7 +86,7 @@ export function UpdateBanner() {
       <span className="min-w-0 flex-1">
         {available
           ? <>{t('Update available')} · Neverdark Gateway <bdi>{update.installedVersion}</bdi> → <bdi>{available.version}</bdi></>
-          : checking ? t('Checking for updates')+'…' : update.error?.message || t('Update failed')}
+          : checking ? t('Checking for updates')+'…' : t('Update failed')}
       </span>
       <Link to="/settings?section=system" className="rounded-md border border-ember-500/40 px-2 py-1 font-medium hover:bg-ember-500/15">
         {available ? t('View update') : t('Update settings')}
