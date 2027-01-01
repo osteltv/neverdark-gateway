@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import http from 'node:http';
-import { createHash, createPrivateKey, sign } from 'node:crypto';
+import { createHash, createPrivateKey, generateKeyPairSync, sign } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -21,8 +21,8 @@ import { EMBEDDED_UPDATE_PUBLIC_KEY } from '../src/updates/trust.ts';
  * production code paths.
  *
  * The key pair in `fixtures/update-feed/` is a test key. It is never a production
- * trust key: `server/src/updates/trust.ts` ships empty, and the tests below prove
- * that an unconfigured build trusts nothing.
+ * trust key: `server/src/updates/trust.ts` embeds only the production public key,
+ * and the tests below prove that the shipped build refuses the test key.
  */
 
 const fixture = (name: string) => join(import.meta.dirname, 'fixtures', 'update-feed', name);
@@ -238,6 +238,48 @@ describe('the shipped trust anchor', () => {
     expect(status.state).not.toBe('available');
     expect(status.error?.code).toBe('signature_invalid');
     expect(status.available).toBeNull();
+  });
+});
+
+describe('the 0.2.3 production key rotation', () => {
+  const PRODUCTION_KEY = 'FYgEFrYeXpc3+sWd0UiEL+e1Rwj9g2+MA04Atw3Ye1A=';
+  /** Public key of 0.2.2. Its private half was lost, so it must not be trusted. */
+  const RETIRED_KEY = '3TszidxO2PEe8DCXZP63EPg2wkcumMUrh5s00o4AEtw=';
+  /**
+   * Signed once with the production private key, which is not in the repository.
+   * Its product and version make it useless as an update if anyone replays it.
+   */
+  const proof = JSON.parse(readFileSync(fixture('production-signature-proof.json'), 'utf8')) as Record<string, unknown>;
+  const repositoryFile = (path: string) => readFileSync(join(import.meta.dirname, '..', '..', path), 'utf8');
+
+  it('embeds the new key in the server and in the packaged key file', () => {
+    expect(EMBEDDED_UPDATE_PUBLIC_KEY).toBe(PRODUCTION_KEY);
+    expect(repositoryFile('packaging/update-public-key.txt').trim()).toBe(PRODUCTION_KEY);
+    expect(repositoryFile('server/src/updates/trust.ts')).not.toContain(RETIRED_KEY);
+  });
+
+  it('accepts a manifest signed with the new private key', () => {
+    expect(verifyManifestSignature(proof, EMBEDDED_UPDATE_PUBLIC_KEY)).toEqual({ ok: true });
+    expect(assessManifest(proof, { platform: PLATFORM, installedVersion: '0.2.3', allowHttp: false }).status).not.toBe(
+      'available',
+    );
+  });
+
+  it('does not verify new-key signatures with the retired key, or other signatures with the new key', () => {
+    expect(verifyManifestSignature(proof, RETIRED_KEY).ok).toBe(false);
+    // The retired private key no longer exists; any key but the new one stands in for it.
+    const other = generateKeyPairSync('ed25519').privateKey;
+    const { signature: _signature, ...unsigned } = proof;
+    const forged = { ...unsigned, signature: sign(null, canonicalManifestBytes(unsigned), other).toString('base64') };
+    expect(verifyManifestSignature(forged, EMBEDDED_UPDATE_PUBLIC_KEY).ok).toBe(false);
+    expect(verifyManifestSignature(manifestFor(), EMBEDDED_UPDATE_PUBLIC_KEY).ok).toBe(false);
+  });
+
+  it('rejects an altered manifest, including a changed installer checksum, under the new key', () => {
+    for (const change of [{ sha256: 'f'.repeat(64) }, { signature: Buffer.alloc(64).toString('base64') }]) {
+      const result = verifyManifestSignature({ ...proof, ...change }, EMBEDDED_UPDATE_PUBLIC_KEY);
+      expect(result.ok === false && result.code).toBe('signature_invalid');
+    }
   });
 });
 

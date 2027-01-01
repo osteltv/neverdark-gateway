@@ -118,7 +118,7 @@ Rules that keep the installed application honest:
 - Rebuild the installer after changing server, web, desktop or packaging code, and update the artifact size, SHA-256 and
   build commit in `HANDOVER.md` §8; a recorded hash that no longer matches the file is worse than none.
 - The installer and the unpacked application are **build output, not sources**: `releases/windows/win-unpacked/` and
-  `releases/windows/*.exe` are gitignored because the Electron installer is ~140 MB (the 0.2.1 build is 139,703,591 bytes,
+  `releases/windows/*.exe` are gitignored because the Electron installer is ~140 MB (the 0.2.3 build is 139,666,283 bytes,
   i.e. 139.7 MB or 133.2 MiB), above GitHub's 100 MB per-file limit, and cannot be committed. Only
   `releases/windows/SHA256SUMS.txt` is tracked. Never commit the binary or its unpacked files; deliver it by building it,
   or by uploading it to a GitHub Release (assets allow up to 2 GiB).
@@ -183,12 +183,13 @@ table, so they survive a restart, and each value is read at the moment it matter
 - **Only a public key ships.** The private signing key never enters this repository, the installer, the build output, a log
   line or this document. `npm run update:keygen` creates the pair outside the repository; the public half goes into
   `server/src/updates/trust.ts` and `packaging/update-public-key.txt` (both carry the owner's key, fingerprint
-  `3c52fbf2fa6907df`). `.gitignore` ignores signing-key files and `packaging/windows/stage.sh` fails the build if a PEM
+  `0a9c24546d6460de`, rotated in 0.2.3 after the previous private key was lost). The private key needs two backups outside
+  the repository and any disposable sandbox; never record its location here. `.gitignore` ignores signing-key files and `packaging/windows/stage.sh` fails the build if a PEM
   private key is found in the staged payload. The one private key in the repository is the throwaway fixture at
   `server/test/fixtures/update-feed/test-signing-key.pem`: it is not the production key, its public half is not the
   embedded trust anchor, and a test proves the shipped build refuses manifests it signs.
 - **The embedded public key is the trust anchor.** Changing it breaks updates for every installation already shipped;
-  a new key needs a manual reinstall path, not a silent swap. The full architecture, manifest format, key handling and
+  a new key needs a manual reinstall path, not a silent swap (0.2.2 and earlier: `HANDOVER.md` §12.8). The full architecture, manifest format, key handling and
   release-signing procedure are in `HANDOVER.md` §12.
 - **Verify before believing.** A manifest's signature is checked before any of its fields are used, and the downloaded
   installer's SHA-256 is checked before it is kept and again before it is launched. Unsigned, tampered, truncated or

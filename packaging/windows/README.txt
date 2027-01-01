@@ -6,6 +6,14 @@ desktop shortcut. The application opens in its own window; the gateway behind it
 starts automatically and stops when you close the window. There is no console
 window to keep open and nothing opens in your browser.
 
+Upgrading from 0.2.2 or earlier (one manual step)
+-------------------------------------------------
+The update signing key was replaced in 0.2.3, so an older installation cannot
+update itself to this version. Close the application, copy the folder
+%APPDATA%\Neverdark Gateway somewhere safe, then run this installer. Install over
+the existing copy and do not uninstall first. The installer replaces the program
+files only; your account, providers, keys, routes, settings and history stay.
+
 First run
 ---------
 The administrator account is not seeded. On first launch the interface asks you

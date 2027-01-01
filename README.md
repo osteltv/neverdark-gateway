@@ -310,9 +310,9 @@ The gateway ships as a per-user Windows desktop application: an installer puts t
 the built web UI on the machine, and a desktop shell starts the gateway in the background and shows its interface in its own
 window. There is no console window and no browser tab; the application is the window.
 
-- Installer: `releases/windows/Neverdark-Gateway-Setup-0.2.2.exe` (per-user, no administrator rights, Start menu shortcut,
-  optional desktop shortcut, uninstaller) — **139,719,942 bytes** (139.7 MB / 133.2 MiB), SHA-256
-  `6fd8d17eb5035bfc81a3ed58cb1a0d878f8a6a4cb32f7e78a7cdae83681f9401`, recorded in
+- Installer: `releases/windows/Neverdark-Gateway-Setup-0.2.3.exe` (per-user, no administrator rights, Start menu shortcut,
+  optional desktop shortcut, uninstaller) — **139,666,283 bytes** (139.7 MB / 133.2 MiB), SHA-256
+  `1709e75d032144acd9b0ce7809d436652163114c0cbe6b57757671ca5c4301b2`, recorded in
   [`releases/windows/SHA256SUMS.txt`](./releases/windows/SHA256SUMS.txt). The `.exe` is build output above GitHub's 100 MB
   per-file limit, so it is not in the repository: build it with the two scripts below, or take the copy the maintainer
   delivers and check it with `sha256sum -c SHA256SUMS.txt` before installing.
@@ -330,6 +330,8 @@ window. There is no console window and no browser tab; the application is the wi
 - Network: the gateway binds `127.0.0.1` only, on the first free port from 8787 to 8797. If every one of those ports is taken,
   the application says so instead of starting half way.
 - A second launch focuses the window that is already open rather than starting a second gateway.
+- Upgrading from 0.2.2 or earlier: the update signing key changed in 0.2.3, so install 0.2.3 by hand once, over the
+  existing copy; your data is kept ([`HANDOVER.md`](./HANDOVER.md) §12.8).
 - Updates: Settings → About has **Check for updates**. A manifest is trusted only after its Ed25519 signature verifies
   against the public key built into the application, and the downloaded installer's SHA-256 is checked against the signed
   manifest before it is kept and again before it is run. Nothing downloads or installs without your explicit action, and
@@ -339,7 +341,7 @@ window. There is no console window and no browser tab; the application is the wi
   machine are recorded in [`HANDOVER.md`](./HANDOVER.md). **No Windows acceptance run has been performed:** the desktop
   lifecycle was exercised with a Linux package of the same shell under Xvfb, which covers the window, gateway supervision,
   shutdown and data persistence, but not the installer wizard, shortcuts, SmartScreen, the uninstaller, an in-app update
-  or Chromium on a Windows kernel. Treat 0.2.2 as a candidate build for the owner's own install test, not as a verified
+  or Chromium on a Windows kernel. Treat 0.2.3 as a candidate build for the owner's own install test, not as a verified
   Windows release.
 
 Building it from this checkout needs Docker and Node, not Windows:

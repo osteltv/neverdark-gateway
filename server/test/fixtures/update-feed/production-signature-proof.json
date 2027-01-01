@@ -1,0 +1,13 @@
+{
+  "manifestVersion": 1,
+  "product": "neverdark-gateway-signature-proof",
+  "version": "0.0.0",
+  "platform": "none",
+  "minimumVersion": "0.0.0",
+  "downloadUrl": "https://invalid.invalid/none.exe",
+  "size": 1,
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "releasedAt": null,
+  "notes": "Signature proof for tests. Not an update.",
+  "signature": "UgmeianlY8PAkmmM61FmT9K5FJbpI7Ezf48VySm/yxQ5XQrgVHeQlJce4hKPDYnXgrlF0TXzqdOqRCNoaeB/Cw=="
+}

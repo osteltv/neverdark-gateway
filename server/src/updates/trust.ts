@@ -25,12 +25,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 /**
- * The production verification key. Empty until the owner creates their signing
- * key pair and pastes the public half here (or ships it with
- * `packaging/update-public-key.txt`). A public key is safe to commit; a private
- * key never is.
+ * The production verification key, rotated in 0.2.3 because the private half of
+ * the 0.2.2 key was lost. Installations up to 0.2.2 do not trust this key and
+ * need one manual install (HANDOVER.md §12.8). Keep it identical to
+ * `packaging/update-public-key.txt`; a test fails when they differ.
  */
-export const EMBEDDED_UPDATE_PUBLIC_KEY = '3TszidxO2PEe8DCXZP63EPg2wkcumMUrh5s00o4AEtw=';
+export const EMBEDDED_UPDATE_PUBLIC_KEY = 'FYgEFrYeXpc3+sWd0UiEL+e1Rwj9g2+MA04Atw3Ye1A=';
 
 export interface TrustKeySource {
   key: string;
