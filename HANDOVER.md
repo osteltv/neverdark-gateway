@@ -1603,3 +1603,6 @@ Added an eighth inert installer case for interruption before activation followed
 
 ### 13.42 Settings translations
 Nine more settings messages in all locales. JSX checks caught the key dialog completion button. Five localization tests, typechecks and web build passed. Uncatalogued prose and native review remain outstanding.
+
+### 13.43 Responses and MCP
+Added assistant refusal replay and JSON-aware uniqueItems validation. Server typecheck and 36 gateway and MCP tests passed.

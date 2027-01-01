@@ -537,6 +537,12 @@ describe('gateway end to end', () => {
       expect((await turn(ref)).status).toBe(404);
       expect((await list('',apiKey,result.id)).status).toBe(404);
       expect((await turn(follow)).status).toBe(404);
+      const refusal={type:'refusal',refusal:'Unable to answer.'};
+      const replay={type:'message',role:'assistant',status:'completed',content:[refusal]};
+      expect((await send('responses',{input:[replay,{role:'user',content:'try another'}]})).status).toBe(200);
+      for(const invalid of [{...replay,role:'user'},{...replay,content:[{type:'refusal'}]},
+        {...replay,content:[{...refusal,file_url:'https://example.invalid'}]}])
+        expect((await send('responses',{input:[invalid]})).status).toBe(400);
       const selection={type:'allowed_tools',mode:'required',tools:[{type:'function',name:'lookup'}]};
       expect((await send('responses',{input:'test',tool_choice:selection})).status).toBe(400);
       expect((await send('responses',{input:'test',tools:[{type:'function',name:'lookup'}],tool_choice:selection})).status).toBe(200);

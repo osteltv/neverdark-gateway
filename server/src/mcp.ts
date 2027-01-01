@@ -271,6 +271,21 @@ function compileSchema(schema:any,depth:number,budget:SchemaBudget):z.ZodTypeAny
     if (min>=max) throw new Error('Invalid exclusive bounds');
     result=result.refine(value=>value>min && value<max);
   }
+  if (schema.type==='array' && 'uniqueItems' in schema) {
+    allowed.push('uniqueItems');
+    if (typeof schema.uniqueItems!=='boolean') throw new Error('Invalid uniqueItems');
+    if (schema.uniqueItems) result=result.refine((items:unknown[])=>{
+      // Object member order has no significance in JSON Schema. Array order does.
+      const seen=new Set<string>();
+      for (const item of items) {
+        const key=JSON.stringify(item,(_,value)=>value && typeof value==='object' && !Array.isArray(value)
+          ? Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])) : value);
+        if (seen.has(key)) return false;
+        seen.add(key);
+      }
+      return true;
+    });
+  }
   if (schema.type==='array' || schema.type==='object') {
     const [low,high]=schema.type==='array'?['minItems','maxItems']:['minProperties','maxProperties'];
     allowed.push(low,high);

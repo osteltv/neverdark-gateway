@@ -51,6 +51,8 @@ function content(parts:any,assistant=false) {
   if (typeof parts === 'string') return;
   if (!Array.isArray(parts) || !parts.length) invalid('Expected a nonempty content list.');
   for (const part of parts) {
+    if (assistant && part?.type==='refusal' && typeof part.refusal==='string' &&
+        Object.keys(part).every(key=>key==='type' || key==='refusal')) continue;
     if ((part?.type === 'input_text' || assistant && part?.type === 'output_text') && typeof part.text === 'string') continue;
     if (part?.file_id != null || part?.file_url != null) invalid('Remote file references are not supported.');
     if (part?.type === 'input_image' && typeof part.image_url === 'string' &&
@@ -169,7 +171,7 @@ export function prepareResponse(body:Record<string,any>,owner:string,scope:strin
   const calls = new Set<string>();
   for (const item of items) {
     if (item?.type==='function_call') {
-      if (!item.call_id || typeof item.call_id!=='string' || typeof item.arguments!=='string' || !item.name || seen.has(item.call_id))
+      if (!item.call_id || typeof item.call_id!=='string' || typeof item.arguments!=='string' || typeof item.name!=='string' || !/^[a-z0-9_-]{1,64}$/i.test(item.name) || seen.has(item.call_id))
         invalid('Invalid function call.');
       seen.add(item.call_id);
       calls.add(item.call_id);

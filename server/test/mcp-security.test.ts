@@ -154,3 +154,14 @@ it('validates local definitions, nullable fields and bounded alternatives withou
     {anyOf:[{type:'string'}],minLength:4},{oneOf:[]},{anyOf:Array(17).fill({type:'null'})}])
     expect(()=>validator(invalid)).toThrow();
 });
+
+it('checks unique MCP array items by JSON value including nested object keys',()=>{
+  const spec={type:'array',uniqueItems:true,items:{type:'object',properties:{
+    a:{type:'integer'},b:{type:'array',items:{type:'integer'}}}}};
+  const check=validator(spec);
+  const first={a:1,b:[2,3]};
+  expect(check.safeParse([first,{b:[2,3],a:1}]).success).toBe(false);
+  expect(check.safeParse([first,{b:[3,2],a:1}]).success).toBe(true);
+  expect(validator({...spec,uniqueItems:false}).safeParse([first,first]).success).toBe(true);
+  expect(()=>validator({...spec,uniqueItems:'true'})).toThrow();
+});
