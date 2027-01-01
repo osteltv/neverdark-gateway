@@ -1654,3 +1654,6 @@ Localized chart states, appearance, uptime and the update banner. Added duplicat
 
 ### 13.59 Notification state
 Store typed labels and retranslate visible notifications when the locale changes. Diagnostic detail stays separate. Eight tests and web typecheck passed.
+
+### 13.60 Live feedback
+Toast payloads now require catalog keys. Names and technical details stay separate. Localized budget labels and MCP JSON feedback. Eight tests, both typechecks and production build passed.

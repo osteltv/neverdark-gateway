@@ -114,7 +114,7 @@ export default function RoutesPage() {
       const body = { alias, strategy, description, targets };
       if (editing) await patch(`/api/routes/${editing.id}`, body);
       else await post('/api/routes', body);
-      toast.push(editing ? 'Route updated.' : 'Route created.', 'success');
+      toast.push({subject:'Routes',message:editing?'Saved':'Created'}, 'success');
       setModalOpen(false);
       await load();
     } catch (error) {
@@ -149,12 +149,7 @@ export default function RoutesPage() {
       // Revert from the value this toggle started with, before any reload: the
       // switch must show the server's state even if the reload below also fails.
       setRoutes((current) => current.map((item) => (item.id === route.id ? { ...item, enabled: previous } : item)));
-      toast.push(
-        error instanceof Error
-          ? `Could not ${enabled ? 'enable' : 'disable'} "${route.alias}": ${error.message}`
-          : `Could not ${enabled ? 'enable' : 'disable'} "${route.alias}".`,
-        'error',
-      );
+      toast.push({name:route.alias,subject:'Routes',message:'Save failed',cause:error}, 'error');
       await load();
     } finally {
       setToggling(null);

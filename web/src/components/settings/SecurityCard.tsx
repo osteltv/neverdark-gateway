@@ -40,7 +40,7 @@ export function SecurityCard({
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-      toast.push('Password changed. All sessions were signed out.', 'success');
+      toast.push({message:'Password changed. All sessions ended.'}, 'success');
       setTimeout(() => window.location.reload(), 1200);
     } catch (error) {
       toast.push({subject:'Password', message:'Error', cause:error}, 'error');
@@ -60,10 +60,7 @@ export function SecurityCard({
     setRevoking(true);
     try {
       const result = await post<{ revoked: number }>('/api/auth/sessions/revoke-others');
-      toast.push(
-        result.revoked > 0 ? `Signed out ${result.revoked} other session${result.revoked === 1 ? '' : 's'}.` : 'No other sessions were active.',
-        'success',
-      );
+      toast.push({message:'Sessions ended',count:result.revoked},'success');
       onSessionsChanged();
     } catch (error) {
       toast.push({subject:'Sign out other sessions', message:'Error', cause:error}, 'error');

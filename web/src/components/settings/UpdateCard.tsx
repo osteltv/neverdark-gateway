@@ -153,7 +153,7 @@ export function UpdateCard({
   const checkNow = async () => {
     const next = await call('/api/system/updates/check');
     if (next?.state === 'up-to-date') toast.push({message:'Up to date'}, 'success');
-    if (next?.state === 'available' && next.available) toast.push(`Version ${next.available.version} is available.`, 'info');
+    if (next?.state === 'available' && next.available) toast.push({name:next.available.version,message:'Update available'}, 'info');
   };
 
   /**

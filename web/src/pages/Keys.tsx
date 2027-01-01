@@ -96,7 +96,7 @@ export default function Keys() {
     if (!window.confirm('Reset recorded spend and release any reservation? Confirm that requests have finished and check provider charges first.')) return;
     try {
       await post(`/api/keys/${key.id}/reset-spend`);
-      toast.push(`Spend counter reset for ${key.name}.`, 'success');
+      toast.push({name:key.name,subject:'Reset spending',message:'Done'}, 'success');
       await load();
     } catch (error) {
       toast.push({subject:'Reset spending', message:'Error', cause:error}, 'error');
@@ -205,7 +205,7 @@ export default function Keys() {
                     <ProgressBar value={key.budgetUsd !== 'unlimited' ? usage : 0} tone={usage >= 1 ? 'danger' : usage > 0.8 ? 'accent' : 'success'} />
                   </div>
                   <label className="flex items-center gap-2 rounded-lg border border-line bg-sunken px-3 py-1.5">
-                    <span className="text-[10.5px] uppercase tracking-[0.1em] text-slate-600">budget $</span>
+                    <span className="text-[10.5px] uppercase tracking-[0.1em] text-slate-600">{t('Budget')} (USD)</span>
                     <input
                       type="text"
                       min="0"
@@ -278,7 +278,7 @@ export default function Keys() {
               A key created here is unattached. To give a key to a known client — with its own budget and usage — provision it from
               Clients instead.
             </div>
-            <Field label="Spend budget (USD)" hint="Leave empty to use the default, or enter unlimited for no limit (0 blocks requests). Limited keys require known prices and enough remaining credit for the full model context across fallback targets.">
+            <Field label={t('Budget')+' (USD)'} hint="Leave empty to use the default, or enter unlimited for no limit (0 blocks requests). Limited keys require known prices and enough remaining credit for the full model context across fallback targets.">
               <Input type="text" value={budget} onChange={(event) => setBudget(event.target.value)} placeholder="25" />
             </Field>
             <div className="flex items-start gap-2 rounded-lg border border-line bg-panel-2/60 px-3 py-2.5 text-[11.5px] leading-relaxed text-slate-500">

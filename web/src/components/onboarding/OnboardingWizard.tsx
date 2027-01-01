@@ -116,7 +116,7 @@ export function OnboardingWizard() {
             saved.skipped.join(',') !== next.skipped.join(',')) throw new Error('The gateway did not confirm this step.');
         setProgress(saved);
         // A failed read after a confirmed write is not a failed save.
-        await refresh().catch(() => toast.push('Progress saved. Could not refresh the checklist.', 'error'));
+        await refresh().catch(() => toast.push({subject:'Guided setup',message:'Saved',note:'Loading failed'}, 'error'));
         return true;
       } catch (err) {
         setSaveError(err instanceof Error ? err.message : 'Could not save setup progress');

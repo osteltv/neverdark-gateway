@@ -70,7 +70,7 @@ export default function Settings() {
       // healthy instance with no failures rather than a failed request.
       const message = error instanceof Error ? error.message : 'Could not load diagnostics';
       setDiagnosticsError(message);
-      toast.push(message, 'error');
+      toast.push({subject:'System and diagnostics',message:'Loading failed',cause:error}, 'error');
     } finally {
       setDiagnosticsLoading(false);
     }
@@ -102,7 +102,7 @@ export default function Settings() {
       // settings the operator is looking at, it is reported above them.
       const message = error instanceof Error ? error.message : 'Could not load settings';
       setLoadError(message);
-      toast.push(message, 'error');
+      toast.push({subject:'Settings',message:'Loading failed',cause:error}, 'error');
     } finally {
       setLoading(false);
     }
@@ -120,7 +120,7 @@ export default function Settings() {
         setSettings(result.settings);
         void refreshInfo();
         if (result.pruned && result.pruned > 0) {
-          toast.push(`Saved. ${result.pruned} request record${result.pruned === 1 ? '' : 's'} older than the window were removed.`, 'success');
+          toast.push({subject:'Settings',message:'Saved',countLabel:'Requests',count:result.pruned,note:'Deleted'}, 'success');
         } else {
           toast.push({message:'Saved'}, 'success');
         }

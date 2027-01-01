@@ -59,14 +59,14 @@ function ResultView({ result }: { result: ToolResult }) {
 function ToolCall({ server, tool }: { server: McpServer; tool: McpServer['tools'][number] }) {
   const [draft, setDraft] = useState('{}');
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<string | ToolResult>('');
+  const [result, setResult] = useState<string | ToolResult | null>('');
   const run = async () => {
     let args: unknown;
     try {
       args = JSON.parse(draft);
       if (!args || Array.isArray(args) || typeof args !== 'object') throw new TypeError();
     }
-    catch { setResult(t('Enter a valid JSON object.')); return; }
+    catch { setResult(null); return; }
     const identifier = tool.name.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, c => '\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
     if (!window.confirm([t('Send these arguments? This may change external data or incur charges.'),
       '\u2066'+server.url+'\u2069','\u2066'+identifier+'\u2069'].join('\n'))) return;
@@ -91,7 +91,7 @@ function ToolCall({ server, tool }: { server: McpServer; tool: McpServer['tools'
       <textarea className="block w-full rounded border border-line bg-sunken p-2 font-mono" rows={4}
         dir="ltr" aria-label={t('Parameters')+' · JSON · '+tool.name} disabled={busy} value={draft} onChange={e => setDraft(e.target.value)} />
       <Button size="sm" loading={busy} onClick={() => void run()}>{t('Run tool')}</Button>
-      {typeof result === 'object' ? <ResultView result={result} /> : result && <pre role="status" className="max-h-64 overflow-auto whitespace-pre-wrap">{result}</pre>}
+      {result===null ? <p role="alert">{t('Enter a valid JSON object.')}</p> : typeof result === 'object' ? <ResultView result={result} /> : result && <pre role="status" className="max-h-64 overflow-auto whitespace-pre-wrap">{result}</pre>}
     </details>
   );
 }
@@ -159,7 +159,7 @@ export default function Mcp() {
     setRefreshing(server.id);
     try {
       const result = await post<{ server: McpServer }>(`/api/mcp/${server.id}/refresh`);
-      toast.push(`${result.server.name}: ${result.server.toolCount} tools discovered.`, 'success');
+      toast.push({name:result.server.name,message:'Tools discovered',count:result.server.toolCount}, 'success');
       await load();
     } catch (error) {
       toast.push({subject:'MCP servers', message:'Discovery failed', cause:error}, 'error');

@@ -131,11 +131,11 @@ export default function Providers() {
       } else {
         const result = await post<{ modelsSynced: number; syncError: string | null }>('/api/providers', form);
         if (!form.syncModels) {
-          toast.push('Provider saved without contacting the endpoint.', 'success');
+          toast.push({subject:'Provider',message:'Saved without connecting'}, 'success');
         } else if (result.syncError) {
-          toast.push(`Provider saved, but model discovery failed: ${result.syncError}`, 'error');
+          toast.push({subject:'Saved',message:'Discovery failed',cause:result.syncError}, 'error');
         } else {
-          toast.push(`Provider added with ${result.modelsSynced} models.`, 'success');
+          toast.push({subject:'Provider',message:'Created',countLabel:'Models',count:result.modelsSynced}, 'success');
         }
       }
       closeForm();
@@ -151,8 +151,8 @@ export default function Providers() {
     setTesting(provider.id);
     try {
       const result = await post<{ ok: boolean; latencyMs: number; error?: string }>(`/api/providers/${provider.id}/test`);
-      if (result.ok) toast.push(`${provider.name} responded in ${result.latencyMs} ms.`, 'success');
-      else toast.push(`${provider.name}: ${result.error ?? 'connection failed'}`, 'error');
+      if (result.ok) toast.push({name:provider.name,message:'Last test passed',latency:result.latencyMs}, 'success');
+      else toast.push({name:provider.name,message:'Last test failed',cause:result.error}, 'error');
       // The result is stored server-side, so the card and the setup checklist show it.
       await load();
     } catch (error) {
@@ -189,17 +189,16 @@ export default function Providers() {
           `${error.message}\n\nDelete ${provider.name} and remove it from those routes? A route left with no targets is disabled, not deleted.`,
         );
         if (!proceed) {
-          toast.push('Nothing was deleted. The routes still use this provider.');
+          toast.push({subject:'Provider',message:'Deletion blocked by routes'}, 'info');
           return;
         }
         try {
           const result = await del<{ routesUpdated: number; routesDisabled: string[] }>(
             `/api/providers/${provider.id}?removeTargets=true`,
           );
-          const parts = ['Provider deleted.'];
-          if (result.routesUpdated > 0) parts.push(`${result.routesUpdated} route${result.routesUpdated === 1 ? '' : 's'} updated.`);
-          if (result.routesDisabled.length > 0) parts.push(`Disabled: ${result.routesDisabled.join(', ')}.`);
-          toast.push(parts.join(' '), 'success');
+          toast.push({name:provider.name,subject:'Provider',message:'Deleted',
+            countLabel:'Routes', disabled:result.routesDisabled,
+            count:result.routesUpdated || undefined}, 'success');
           await load();
         } catch (retryError) {
           toast.push({subject:'Providers', message:'Deletion failed', cause:retryError}, 'error');
@@ -474,7 +473,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
     setSyncing(true);
     try {
       const result = await post<{ count: number }>(`/api/providers/${provider.id}/sync`);
-      toast.push(`Discovered ${result.count} models.`, 'success');
+      toast.push({message:'Models',count:result.count}, 'success');
       await load();
       await onChanged();
     } catch (error) {

@@ -46,7 +46,7 @@ export function StepRoute({ data, refresh }: StepProps) {
     setSaving(true);
     try {
       await post('/api/routes', { alias: alias.trim(), strategy, targets });
-      toast.push(`Route “${alias.trim()}” created.`, 'success');
+      toast.push({name:alias.trim(),subject:'Routes',message:'Created'}, 'success');
       await refresh();
       setTargets([]);
     } catch (error) {

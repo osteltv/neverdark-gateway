@@ -43,6 +43,7 @@ it('flags unexpected English copies in shared and desktop translations', () => {
     "Routes": "fr nl",
     "Clients": "de fr nl",
     "Client": "de fr it nl ro",
+    "Budget": "fr de it nl sv da",
     "Alias": "cs da de es fr hr id it ms nb nl pl ro sv",
     "Description": "fr",
     "Notes": "fr",

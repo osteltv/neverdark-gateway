@@ -106,7 +106,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
         rotate,
       });
       if (result.key) onKey(client.name, result.key);
-      else toast.push(`Budget updated for ${client.name}.`, 'success');
+      else toast.push({name:client.name,subject:'Budget',message:'Saved'}, 'success');
       await onChanged();
     } catch (error) {
       toast.push({subject:'API key', message:'Creation failed', cause:error}, 'error');
@@ -120,7 +120,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
     setBusy('revoke');
     try {
       await del(`/api/clients/${encodeURIComponent(client.id)}`);
-      toast.push(`${client.name} key revoked.`, 'success');
+      toast.push({name:client.name,message:'Key revoked'}, 'success');
       await onChanged();
     } catch (error) {
       toast.push({subject:'Revoke key', message:'Error', cause:error}, 'error');
@@ -134,7 +134,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
     setBusy('remove');
     try {
       await del(`/api/clients/${encodeURIComponent(client.id)}/registration`);
-      toast.push(`${client.name} removed.`, 'success');
+      toast.push({name:client.name,subject:'Client',message:'Deleted'}, 'success');
       await onChanged();
     } catch (error) {
       toast.push({subject:'Clients', message:'Deletion failed', cause:error}, 'error');
@@ -175,7 +175,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
         {client.key ? (
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="text-[12px] text-slate-500">
-              Budget{' '}
+              {t('Budget')}{' '}
               <span className="font-mono text-slate-300">{client.key.budgetUsd !== 'unlimited' ? `${formatUsd(client.key.budgetUsd)} est.` : 'unlimited'}</span>
               {' · '}spent <span className="font-mono text-slate-300">{formatUsd(client.key.spendUsd)}</span>
               {' · '}
@@ -212,7 +212,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
               <Input
                 className="h-8 w-28 text-[12.5px]"
                 inputMode="decimal"
-                placeholder="Budget USD"
+                placeholder={t('Budget')+' (USD)'}
                 value={budget}
                 onChange={(event) => setBudget(event.target.value)}
               />
@@ -347,7 +347,7 @@ export default function Clients() {
       const result = await patch<{ settings: { baseUrl: string } }>('/api/system/settings', { baseUrl: draftBaseUrl });
       setBaseUrl(result.settings.baseUrl);
       draftDirty.current = false;
-      toast.push('Base URL updated. Configurations now use it.', 'success');
+      toast.push({subject:'Base URL',message:'Saved'}, 'success');
       await load();
     } catch (error) {
       toast.push({subject:'Base URL', message:'Save failed', cause:error}, 'error');
@@ -394,7 +394,7 @@ export default function Clients() {
         setRevealed({ name: clientName, key: issued.key });
         closeRegister();
       } else {
-        toast.push(`${clientName} already holds a key. Rotate it from its card if you need a new one.`, 'info');
+        toast.push({name:clientName,message:'Key already issued',note:'Rotate key'}, 'info');
         closeRegister();
       }
       await load();
@@ -560,7 +560,7 @@ export default function Clients() {
             </Field>
           ) : null}
 
-          <Field label="Spend budget (USD)" hint="Leave empty for the configured default or enter unlimited for no limit (0 blocks requests). Limited keys reserve the full model context across fallback targets.">
+          <Field label={t('Budget')+' (USD)'} hint="Leave empty for the configured default or enter unlimited for no limit (0 blocks requests). Limited keys reserve the full model context across fallback targets.">
             <Input type="text" value={budget} onChange={(event) => setBudget(event.target.value)} placeholder="25" />
           </Field>
 

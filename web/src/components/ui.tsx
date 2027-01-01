@@ -1,4 +1,5 @@
-import { t, type Message } from '../i18n/index.ts';
+import { formatMs } from '../lib/format.ts';
+import { t, locale, type Message } from '../i18n/index.ts';
 import {
   createContext,
   useCallback,
@@ -403,7 +404,31 @@ export function Kbd({ children }: { children: ReactNode }) {
 /* ------------------------------------------------------------------- toasts */
 
 type ToastTone = 'success' | 'error' | 'info';
-type ToastMessage = string | {subject?:Message; message:Message; cause?:unknown};
+type ToastMessage = {
+  subject?:Message;
+  message:Message;
+  cause?:unknown;
+  name?:string;
+  count?:number;
+  countLabel?:Message;
+  latency?:number;
+  note?:Message;
+  disabled?:string[];
+};
+
+function NotificationText({notice}: {notice:ToastMessage}) {
+  const detail=notice.cause instanceof Error ? notice.cause.message : notice.cause;
+  return <>
+    {notice.name && <><bdi>{notice.name}</bdi> · </>}
+    {notice.subject && <>{t(notice.subject)} · </>}
+    {t(notice.message)}
+    {notice.count!=null && <div>{notice.countLabel && <>{t(notice.countLabel)} · </>}{new Intl.NumberFormat(locale).format(notice.count)}</div>}
+    {notice.latency!=null && <> · {formatMs(notice.latency)}</>}
+    {notice.note && <div>{t(notice.note)}</div>}
+    {!!notice.disabled?.length && <div>{t('Disabled')} · <bdi>{new Intl.ListFormat(locale).format(notice.disabled)}</bdi></div>}
+    {typeof detail==='string' && detail && <div dir="auto" className="mt-1 break-words">{detail}</div>}
+  </>;
+}
 interface Toast {
   id: number;
   message: ToastMessage;
@@ -426,10 +451,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed bottom-5 end-5 z-[60] flex w-full max-w-sm flex-col gap-2">
+      <div className="pointer-events-none fixed bottom-5 end-5 z-[60] flex w-[calc(100%-2.5rem)] max-w-sm flex-col gap-2 break-words">
         {toasts.map((toast) => (
           <div
             key={toast.id}
+            role={toast.tone === 'error' ? 'alert' : 'status'}
             className={cn(
               'pointer-events-auto animate-rise rounded-xl border px-4 py-3 text-[13px] shadow-2xl backdrop-blur',
               toast.tone === 'error'
@@ -439,12 +465,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   : 'border-line bg-panel-2/95 text-slate-200',
             )}
           >
-            {typeof toast.message==='string' ? toast.message : <>
-              {toast.message.subject && <>{t(toast.message.subject)} · </>}
-              {t(toast.message.message)}
-              {toast.message.cause instanceof Error && toast.message.cause.message &&
-                <div dir="auto" className="mt-1 break-words">{toast.message.cause.message}</div>}
-            </>}
+            <NotificationText notice={toast.message} />
           </div>
         ))}
       </div>
