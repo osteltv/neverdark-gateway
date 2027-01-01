@@ -72,7 +72,7 @@ function UsageRow({ client }: { client: GatewayClient }) {
         {client.usage.missingUsage > 0 && <>Usage unavailable for {requestCount(client.usage.missingUsage)}. </>}
         {client.usage.missingPrice > 0 && <>Price unavailable for {requestCount(client.usage.missingPrice)}. </>}
         {client.usage.lastSuccessAt && <>Last recorded success for this registration {relativeTime(client.usage.lastSuccessAt)}. </>}
-        Last request {relativeTime(client.usage.lastRequestAt)}.{' '}
+        {t('Last request')} · {relativeTime(client.usage.lastRequestAt)}.{' '}
         <Link to={`/requests?client=${encodeURIComponent(client.id)}`} className="text-slate-400 underline decoration-line hover:text-ember-400">
           View this client's requests
         </Link>
@@ -219,7 +219,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
               />
               <Button size="sm" variant="primary" onClick={() => void provision(false)} loading={busy === 'provision'}>
                 <KeyRound className="h-3.5 w-3.5" />
-                Issue key
+                {t('Issue key')}
               </Button>
             </div>
           </div>

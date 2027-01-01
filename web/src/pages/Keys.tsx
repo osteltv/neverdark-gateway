@@ -171,7 +171,7 @@ export default function Keys() {
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <h3 className="text-[14px] font-medium text-ink">{key.name}</h3>
-                      <Badge tone={key.enabled ? 'success' : 'neutral'}>{key.enabled ? 'active' : 'disabled'}</Badge>
+                      <Badge tone={key.enabled ? 'success' : 'neutral'}>{key.enabled ? t('Enabled') : t('Disabled')}</Badge>
                       {key.unsettled && <Badge tone="danger">In progress or missing usage. Check charges before resetting.</Badge>}
                       {key.budgetUsd !== 'unlimited' && usage >= 1 ? <Badge tone="danger">{t('Budget reached')}</Badge> : null}
                     </div>

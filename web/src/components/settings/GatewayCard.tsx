@@ -1,4 +1,4 @@
-import { t } from '../../i18n/index.ts';
+import { t, metric } from '../../i18n/index.ts';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Database, Server, Waypoints } from 'lucide-react';
@@ -120,7 +120,7 @@ export function GatewayCard({
             Manage providers and models →
           </Link>
           <span className="text-slate-600">
-            {info?.counts.providers ?? 0} providers · {info?.counts.models ?? 0} models · {info?.counts.routes ?? 0} routes
+            {metric('Providers',info?.counts.providers ?? 0)} · {metric('Models',info?.counts.models ?? 0)} · {metric('Routes',info?.counts.routes ?? 0)}
           </span>
         </div>
       </div>

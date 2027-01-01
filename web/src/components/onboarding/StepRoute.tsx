@@ -94,7 +94,7 @@ export function StepRoute({ data, refresh }: StepProps) {
         </div>
       ) : (
         <div className="mt-4 rounded-xl border border-line bg-sunken/40 px-4 py-4">
-          <div className="text-[12px] font-medium text-slate-300">Create the first route</div>
+          <div className="text-[12px] font-medium text-slate-300">{t('Create route')}</div>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <Field label={t('Alias')} hint="The model name clients send, e.g. “default” or “fast”.">
               <Input value={alias} onChange={(event) => setAlias(event.target.value)} placeholder="default" autoComplete="off" spellCheck={false} />
@@ -140,7 +140,7 @@ export function StepRoute({ data, refresh }: StepProps) {
                       <button
                         onClick={() => setTargets(targets.filter((entry) => entry !== target))}
                         className="shrink-0 rounded p-1 text-slate-600 transition-colors hover:text-rose-400"
-                        aria-label="Remove target"
+                        aria-label={t('Remove target')}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

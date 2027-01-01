@@ -571,7 +571,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
                     {model.contextWindow ? <span>{model.contextWindow.toLocaleString(locale)} ctx</span> : null}
                     {model.enabled ? (
                       <span className="inline-flex items-center gap-1 text-mint-400">
-                        <CheckCircle2 className="h-3 w-3" /> enabled
+                        <CheckCircle2 className="h-3 w-3" /> {t('Enabled')}
                       </span>
                     ) : (
                       <span className="text-slate-500">{t('Disabled')}</span>

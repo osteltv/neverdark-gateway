@@ -1,5 +1,5 @@
 import { locale } from '../i18n/index.ts';
-import { t } from '../i18n/index.ts';
+import { t, metric } from '../i18n/index.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CornerDownLeft, Eraser, Gauge, RefreshCw, Sparkles, Square, Terminal, TriangleAlert, Zap } from 'lucide-react';
@@ -355,18 +355,18 @@ export default function Playground() {
                           {message.meta.provider ?? '—'} · <span className="font-mono">{message.meta.model ?? '—'}</span>
                         </span>
                         <span>{formatMs(message.meta.latencyMs)}</span>
-                        {message.meta.ttftMs ? <span>{formatMs(message.meta.ttftMs)} to first token</span> : null}
+                        {message.meta.ttftMs ? <span>{t('First token')} · {formatMs(message.meta.ttftMs)}</span> : null}
                         <span>
                           {message.meta.promptTokens == null || message.meta.completionTokens == null ? 'Usage unavailable' :
-                            <>{formatNumber(message.meta.promptTokens)} in / {formatNumber(message.meta.completionTokens)} out</>}
+                            <>{metric('Input',message.meta.promptTokens)} · {metric('Output',message.meta.completionTokens)}</>}
                         </span>
                         <span>
-                          {message.meta.promptTokens == null ? "Cost unavailable" : message.meta.unpriced
-                            ? 'unpriced — no price set'
+                          {message.meta.promptTokens == null ? t('Cost')+' · '+t('Unavailable') : message.meta.unpriced
+                            ? t('Price unknown')
                             : `${formatUsd(message.meta.costUsd ?? 0)} est.`}
                         </span>
                         {message.meta.attempts.length > 1 ? (
-                          <span className="text-amber-400">{message.meta.attempts.length} attempts</span>
+                          <span className="text-amber-400">{metric('Routing attempts',message.meta.attempts.length)}</span>
                         ) : null}
                         {message.meta.finishReason !== 'stop' ? <span className="text-amber-400">{message.meta.finishReason}</span> : null}
                       </div>

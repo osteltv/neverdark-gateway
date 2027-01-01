@@ -1,4 +1,4 @@
-import { t } from '../../i18n/index.ts';
+import { t, requestCount } from '../../i18n/index.ts';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { KeyRound, ShieldAlert } from 'lucide-react';
@@ -73,7 +73,7 @@ export function StepClient({ data, refresh }: StepProps) {
                   <Badge tone="neutral">{STATUS_LABEL[client.status]}</Badge>
                 </div>
                 <div className="mt-0.5 font-mono text-[11px] text-slate-600">
-                  {client.key?.prefix}… · {client.key?.requestCount ?? 0} request{client.key?.requestCount === 1 ? '' : 's'}
+                  {client.key?.prefix}… · {requestCount(client.key?.requestCount ?? 0)}
                 </div>
               </div>
               <Badge tone="success">key issued</Badge>
@@ -181,7 +181,7 @@ export function StepClient({ data, refresh }: StepProps) {
             disabled={!pick || (isCustom && name.trim().length < 2)}
           >
             <KeyRound className="h-3.5 w-3.5" />
-            {isCustom ? 'Register and issue key' : selected?.key ? t('Rotate key') : 'Issue key'}
+            {isCustom ? 'Register and issue key' : selected?.key ? t('Rotate key') : t('Issue key')}
           </Button>
           {selected?.key ? (
             <span className="text-[11.5px] text-amber-400">This client already has a key — issuing again replaces it.</span>

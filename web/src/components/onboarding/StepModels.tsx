@@ -1,4 +1,4 @@
-import { t } from '../../i18n/index.ts';
+import { t, metric } from '../../i18n/index.ts';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RefreshCw, Server, TriangleAlert } from 'lucide-react';
@@ -15,7 +15,7 @@ import { priceLabel, type StepProps } from './shared.tsx';
  */
 export function StepModels({ data, refresh }: StepProps) {
   const [syncing, setSyncing] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{providerName:string;count:number} | null>(null);
   const toast = useToast();
 
   const sync = async (providerId: string, providerName: string) => {
@@ -23,7 +23,7 @@ export function StepModels({ data, refresh }: StepProps) {
     setNotice(null);
     try {
       const result = await post<{ count: number }>(`/api/providers/${providerId}/sync`);
-      setNotice(`${providerName} answered with ${result.count} model${result.count === 1 ? '' : 's'}.`);
+      setNotice({providerName,count:result.count});
       await refresh();
     } catch (error) {
       toast.push({subject:'Models', message:'Discovery failed', cause:error}, 'error');
@@ -56,8 +56,8 @@ export function StepModels({ data, refresh }: StepProps) {
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2 text-[12px] text-slate-400">
-        <Badge tone={data.models.length > 0 ? 'success' : 'warning'}>{data.models.length} discovered</Badge>
-        {unpriced > 0 ? <Badge tone="neutral">{unpriced} without a price</Badge> : null}
+        <Badge tone={data.models.length > 0 ? 'success' : 'warning'}>{metric('Models',data.models.length)}</Badge>
+        {unpriced > 0 ? <Badge tone="neutral">{metric('Price unknown',unpriced)}</Badge> : null}
         <span className="text-slate-600">
           Prices are per 1M tokens and only ever set by you — the gateway never invents one.
         </span>
@@ -73,7 +73,7 @@ export function StepModels({ data, refresh }: StepProps) {
                   <Server className="h-3.5 w-3.5 shrink-0 text-slate-500" />
                   <span className="truncate text-[12.5px] text-slate-200">{provider.name}</span>
                   <span className="font-mono text-[11px] text-slate-600">
-                    {models.length} model{models.length === 1 ? '' : 's'}
+                    {metric('Models',models.length)}
                   </span>
                 </div>
                 <Button size="sm" variant="secondary" onClick={() => void sync(provider.id, provider.name)} loading={syncing === provider.id}>
@@ -94,7 +94,7 @@ export function StepModels({ data, refresh }: StepProps) {
                         <div className="truncate font-mono text-[12px] text-slate-300">{model.modelId}</div>
                         <div className={cn('mt-0.5 text-[11px]', model.priced ? 'text-slate-500' : 'text-amber-400')}>{priceLabel(model)}</div>
                       </div>
-                      <Badge tone={model.enabled ? 'success' : 'neutral'}>{model.enabled ? 'enabled' : 'disabled'}</Badge>
+                      <Badge tone={model.enabled ? 'success' : 'neutral'}>{model.enabled ? t('Enabled') : t('Disabled')}</Badge>
                     </li>
                   ))}
                 </ul>
@@ -104,7 +104,7 @@ export function StepModels({ data, refresh }: StepProps) {
         })}
       </div>
 
-      {notice ? <div className="mt-3 rounded-xl border border-line bg-panel-2/60 px-3.5 py-2.5 text-[11.5px] text-slate-400">{notice}</div> : null}
+      {notice ? <div className="mt-3 rounded-xl border border-line bg-panel-2/60 px-3.5 py-2.5 text-[11.5px] text-slate-400"><bdi>{notice.providerName}</bdi> · {metric('Models',notice.count)}</div> : null}
 
       <p className="mt-4 text-[11.5px] leading-relaxed text-slate-600">
         A model without a price is recorded as unpriced: its cost is unknown, not zero, and a key that carries a spend budget refuses it until you set a

@@ -1,4 +1,4 @@
-import { t } from '../../i18n/index.ts';
+import { t, metric } from '../../i18n/index.ts';
 import { useState } from 'react';
 import { KeyRound, ShieldCheck } from 'lucide-react';
 import { Button, Card, CardHeader, Field, Input, useToast } from '../ui.tsx';
@@ -118,7 +118,7 @@ export function SecurityCard({
           </Field>
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line px-4 py-3">
             <div>
-              <div className="text-[12.5px] text-slate-300">{sessions} active session{sessions === 1 ? '' : 's'}</div>
+              <div className="text-[12.5px] text-slate-300">{metric('Active sessions',sessions)}</div>
               <div className="text-[11.5px] text-slate-600">Sign out every session except this one.</div>
             </div>
             <Button variant="secondary" size="sm" onClick={() => void revokeOthers()} loading={revoking} disabled={sessions <= 1}>

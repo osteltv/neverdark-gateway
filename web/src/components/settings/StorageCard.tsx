@@ -1,5 +1,5 @@
 import { locale } from '../../i18n/index.ts';
-import { t } from '../../i18n/index.ts';
+import { t, metric } from '../../i18n/index.ts';
 import { Database, Download, HardDrive, Trash2 } from 'lucide-react';
 import { Button, Card, CardHeader, EmptyState } from '../ui.tsx';
 import { formatBytes, relativeTime } from '../../lib/format.ts';
@@ -132,7 +132,7 @@ export function StorageCard({
                 </div>
               ))}
               <div className="px-4 py-2 text-[11px] text-slate-600">
-                {backups.length} file{backups.length === 1 ? '' : 's'} · {formatBytes(totalBackups)} in total
+                {metric('Backups',backups.length)} · {formatBytes(totalBackups)}
               </div>
             </div>
           )}

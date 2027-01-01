@@ -1,4 +1,4 @@
-import { t } from '../../i18n/index.ts';
+import { t, metric, requestCount } from '../../i18n/index.ts';
 import { Activity, AlertTriangle, RefreshCw, ShieldAlert } from 'lucide-react';
 import { Badge, Button, Card, CardHeader, CopyButton, EmptyState } from '../ui.tsx';
 import { formatBytes, formatDateTime, formatDuration, relativeTime } from '../../lib/format.ts';
@@ -75,8 +75,8 @@ export function DiagnosticsCard({
         <div className="space-y-1 text-[11.5px] text-slate-600">
           <div>Started {diagnostics ? formatDateTime(diagnostics.startedAt) : '—'}</div>
           <div>
-            {diagnostics?.counts.sessions ?? 0} active session{(diagnostics?.counts.sessions ?? 0) === 1 ? '' : 's'} ·{' '}
-            {diagnostics?.counts.requests ?? 0} request records · {diagnostics?.backups.count ?? 0} backups
+            {metric('Active sessions',diagnostics?.counts.sessions ?? 0)} ·{' '}
+            {requestCount(diagnostics?.counts.requests ?? 0)} · {metric('Backups',diagnostics?.backups.count ?? 0)}
           </div>
         </div>
 

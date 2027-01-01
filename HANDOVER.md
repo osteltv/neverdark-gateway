@@ -1660,3 +1660,6 @@ Toast payloads now require catalog keys. Names and technical details stay separa
 
 ### 13.61 Budget guidance
 Shared localized guidance and typed validation errors. Zero and the ASCII unlimited entry are preserved across locales. Nine tests, typechecks and production web build passed. Enforcement unchanged.
+
+### 13.62 Counts and status
+Localized live model notices, session and setup counters, route controls and request usage details. Removed 56 raw JSX inventory lines. Nine tests, both typechecks and production build passed locally.

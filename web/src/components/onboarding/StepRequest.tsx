@@ -1,5 +1,5 @@
 import { locale } from '../../i18n/index.ts';
-import { t } from '../../i18n/index.ts';
+import { t, metric } from '../../i18n/index.ts';
 import { useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Play, TriangleAlert } from 'lucide-react';
 import { Badge, Button, Field, Select, Textarea, cn } from '../ui.tsx';
@@ -156,7 +156,7 @@ export function StepRequest({ data, refresh }: StepProps) {
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-mint-400" />
           <div className="min-w-0 text-[12px] leading-relaxed text-slate-400">
             <span className="text-slate-200">
-              {evidence.count} successful request{evidence.count === 1 ? '' : 's'} recorded
+              {metric('Successful requests',evidence.count)}
             </span>
             {evidence.at ? ` · last ${new Date(evidence.at).toLocaleString(locale)}` : ''}. This step is complete — send another if you want to see it again.
           </div>
@@ -188,7 +188,7 @@ export function StepRequest({ data, refresh }: StepProps) {
             </Field>
           </div>
           <div className="mt-3">
-            <Field label="Message">
+            <Field label={t('Message')}>
               <Textarea rows={3} value={prompt} onChange={(event) => setPrompt(event.target.value)} spellCheck={false} />
             </Field>
           </div>
@@ -221,7 +221,7 @@ export function StepRequest({ data, refresh }: StepProps) {
             </div>
           ) : (
             <>
-              <div className="text-[11px] uppercase tracking-[0.14em] text-slate-600">Answer</div>
+              <div className="text-[11px] uppercase tracking-[0.14em] text-slate-600">{t('Answer')}</div>
               <p className="mt-1 whitespace-pre-wrap text-[12.5px] leading-relaxed text-slate-200">{answer || '…'}</p>
               {reply ? (
                 <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-line/60 pt-2.5 text-[11.5px] text-slate-500">
@@ -231,9 +231,9 @@ export function StepRequest({ data, refresh }: StepProps) {
                   </span>
                   <span>{formatMs(reply.latencyMs)}</span>
                   <span>
-                    {reply.promptTokens == null || reply.completionTokens == null ? 'Usage unavailable' : <>{formatNumber(reply.promptTokens)} in · {formatNumber(reply.completionTokens)} out tokens</>}
+                    {reply.promptTokens == null || reply.completionTokens == null ? t('Tokens')+' · '+t('Unavailable') : <>{metric('Input',reply.promptTokens)} · {metric('Output',reply.completionTokens)}</>}
                   </span>
-                  <span>{reply.costUsd == null && !reply.unpriced ? 'Cost unavailable' : reply.unpriced ? 'unpriced — no price set' : `${formatUsd(reply.costUsd ?? 0)} est.`}</span>
+                  <span>{reply.costUsd == null && !reply.unpriced ? t('Cost')+' · '+t('Unavailable') : reply.unpriced ? t('Price unknown') : `${formatUsd(reply.costUsd ?? 0)} est.`}</span>
                   <span>finish: {reply.finishReason}</span>
                 </div>
               ) : null}

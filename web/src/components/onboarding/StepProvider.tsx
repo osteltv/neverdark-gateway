@@ -1,4 +1,4 @@
-import { t } from '../../i18n/index.ts';
+import { t, metric } from '../../i18n/index.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, PlugZap, TriangleAlert } from 'lucide-react';
 import { Badge, Button, Field, Input, Select, StatusDot, cn, useToast } from '../ui.tsx';
@@ -99,7 +99,7 @@ export function StepProvider({ data, refresh }: StepProps) {
                       </div>
                       <div className="mt-0.5 truncate font-mono text-[11px] text-slate-600">{provider.baseUrl}</div>
                       <div className="mt-1 text-[11.5px] text-slate-500">
-                        {provider.modelCount} model{provider.modelCount === 1 ? '' : 's'} stored
+                        {metric('Models',provider.modelCount)}
                         {provider.lastTestAt ? ` · last tested ${relativeTime(provider.lastTestAt)}` : ''}
                       </div>
                     </div>

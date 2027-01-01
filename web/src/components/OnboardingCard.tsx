@@ -1,4 +1,4 @@
-import { t } from '../i18n/index.ts';
+import { t, metric } from '../i18n/index.ts';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Check, Circle, Rocket, X } from 'lucide-react';
 import { Button, Card, ProgressBar, cn } from './ui.tsx';
@@ -101,18 +101,16 @@ export function OnboardingCard({
           const copy = CHECKLIST_COPY[step.id];
           const detail = step.done
             ? step.id === 'administrator'
-              ? state.username
-                ? `Signed in as ${state.username}`
-                : 'Account exists'
+              ? state.username || t('Signed in.')
               : step.id === 'provider'
-                ? `${step.count} provider${step.count === 1 ? '' : 's'}${step.at ? ` · connection verified ${relativeTime(step.at)}` : ''}`
+                ? metric('Providers',step.count)+(step.at ? ' · '+t('Verified')+' · '+relativeTime(step.at) : '')
                 : step.id === 'models'
-                  ? `${step.count} model${step.count === 1 ? '' : 's'} discovered`
+                  ? metric('Models',step.count)
                   : step.id === 'route'
-                    ? `${step.count} route${step.count === 1 ? '' : 's'} defined`
+                    ? metric('Routes',step.count)
                     : step.id === 'client'
-                      ? `${step.count} client key${step.count === 1 ? '' : 's'} issued`
-                      : `${step.count} successful request${step.count === 1 ? '' : 's'}${step.at ? ` · last ${relativeTime(step.at)}` : ''}`
+                      ? metric('API keys',step.count)
+                      : metric('Successful requests',step.count)+(step.at ? ' · '+t('Last request')+' · '+relativeTime(step.at) : '')
             : step.note;
 
           return (

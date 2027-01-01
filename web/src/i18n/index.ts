@@ -50,3 +50,7 @@ export function label(text: string) {
 export function requestCount(count: number) {
   return countRequests(locale,count);
 }
+
+export function metric(key:Message, count:number) {
+  return t(key)+' · '+new Intl.NumberFormat(locale).format(count);
+}

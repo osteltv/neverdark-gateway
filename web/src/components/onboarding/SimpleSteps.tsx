@@ -1,4 +1,4 @@
-import { t } from '../../i18n/index.ts';
+import { t, metric } from '../../i18n/index.ts';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, CircleAlert, KeyRound, Lock, Server, ShieldCheck, Waypoints, Zap } from 'lucide-react';
 import { Badge, cn } from '../ui.tsx';
@@ -172,44 +172,38 @@ export function StepComplete({ data }: { data: WizardData }) {
       <div className="mt-4 divide-y divide-line/60 rounded-xl border border-line bg-sunken/40">
         {summaryRow({
           icon: Lock,
-          label: 'Administrator',
+          label: t('Administrator'),
           value: data.onboarding.username ? `${data.onboarding.username} — the only administrator` : 'no administrator account',
           done: Boolean(evidenceFor(data, 'administrator')?.done),
         })}
         {summaryRow({
           icon: Server,
-          label: 'Providers',
-          value: providerStep?.done
-            ? `${providerStep.count} enabled${verified > 0 ? ` · ${verified} verified by a connection test` : ' · not yet verified by a connection test'}`
-            : 'none connected',
+          label: t('Providers'),
+          value: providerStep?.done ? metric('Enabled',providerStep.count)+' · '+metric('Verified',verified) : t('No providers connected'),
           done: Boolean(providerStep?.done),
         })}
         {summaryRow({
           icon: Zap,
-          label: 'Models',
-          value: modelStep?.done
-            ? `${modelStep.count} discovered${unpriced > 0 ? ` · ${unpriced} without a price (cost unknown, not zero)` : ' · all priced'}`
-            : 'nothing discovered yet',
+          label: t('Models'),
+          value: modelStep?.done ? metric('Models',modelStep.count)+' · '+metric('Price unknown',unpriced) : t('No models discovered'),
           done: Boolean(modelStep?.done),
         })}
         {summaryRow({
           icon: Waypoints,
-          label: 'Routes',
-          value: routeStep?.done ? data.routes.map((route) => route.alias).join(', ') || `${routeStep.count} defined` : 'no alias defined',
+          label: t('Routes'),
+          value: routeStep?.done ? data.routes.map((route) => route.alias).join(', ') || metric('Routes',routeStep.count) : t('No routes yet'),
           done: Boolean(routeStep?.done),
         })}
         {summaryRow({
           icon: KeyRound,
-          label: 'Client keys',
-          value: clientStep?.done ? `${clientStep.count} client key${clientStep.count === 1 ? '' : 's'} issued` : 'no client has a key yet',
+          label: t('API keys'),
+          value: metric('API keys',clientStep?.count ?? 0),
           done: Boolean(clientStep?.done),
         })}
         {summaryRow({
           icon: ShieldCheck,
-          label: 'Requests',
-          value: requestStep?.done
-            ? `${requestStep.count} successful request${requestStep.count === 1 ? '' : 's'}${requestStep.at ? ` · last ${relativeTime(requestStep.at)}` : ''}`
-            : 'no successful request recorded',
+          label: t('Requests'),
+          value: metric('Successful requests',requestStep?.count ?? 0)+(requestStep?.at ? ' · '+t('Last request')+' · '+relativeTime(requestStep.at) : ''),
           done: Boolean(requestStep?.done),
         })}
       </div>

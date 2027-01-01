@@ -1,4 +1,4 @@
-import { t } from '../i18n/index.ts';
+import { t, requestCount } from '../i18n/index.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Activity, ArrowRight, RefreshCw, Search, Trash2, X } from 'lucide-react';
@@ -170,7 +170,7 @@ export default function Requests() {
               className="inline-flex items-center gap-1.5 rounded-lg border border-ember-500/40 bg-ember-500/10 px-2.5 py-1 text-[11.5px] text-ember-400 transition-colors hover:bg-ember-500/15"
               title="Show requests from every client"
             >
-              client: {requests[0]?.clientName ?? clientFilter}
+              {t('Client')} · {requests[0]?.clientName ?? clientFilter}
               <X className="h-3 w-3" />
             </button>
           ) : null}
@@ -213,7 +213,7 @@ export default function Requests() {
           <EmptyState
             icon={<Activity className="h-5 w-5" />}
             title={t('No matching requests')}
-            description={`This gateway has recorded ${formatNumber(total)} request${total === 1 ? '' : 's'}, but none match this search or filter. Clear it to see the whole log.`}
+            description={requestCount(total)+' · '+t('Clear filters')}
             action={
               <Button size="sm" variant="secondary" onClick={clearFilters}>
                 {t('Clear filters')}
@@ -264,7 +264,7 @@ export default function Requests() {
                         <span className="text-slate-600">{request.clientLabel ?? '—'}</span>
                       )}
                     </td>
-                    <td className="hidden px-3 py-2.5 text-slate-500 xl:table-cell">{request.keyName ?? 'dashboard'}</td>
+                    <td className="hidden px-3 py-2.5 text-slate-500 xl:table-cell">{request.keyName ?? t('Overview')}</td>
                     <td className="hidden px-3 py-2.5 text-right font-mono text-slate-500 md:table-cell">
                       {request.usageReported ? <>{formatNumber(request.promptTokens)}/{formatNumber(request.completionTokens)}</> : '—'}
                     </td>
@@ -294,7 +294,7 @@ export default function Requests() {
       {requests.length > 0 ? (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-slate-500">
           <span>
-            {formatNumber(requests.length)} record{requests.length === 1 ? '' : 's'} shown
+            {requestCount(requests.length)} / {formatNumber(total)}
             {filtered ? ` of ${formatNumber(total)} matching` : ''}
             {hasMore ? ' · older records are available' : ' · end of the log'}
           </span>
@@ -312,23 +312,23 @@ export default function Requests() {
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={selected.status === 'success' ? 'success' : 'danger'}>{selected.status}</Badge>
               <Badge tone="neutral">{selected.endpoint}</Badge>
-              {selected.stream ? <Badge tone="iris">streamed</Badge> : null}
-              {selected.alias ? <Badge tone="accent">alias {selected.alias}</Badge> : null}
+              {selected.stream ? <Badge tone="iris">{t('Streaming')}</Badge> : null}
+              {selected.alias ? <Badge tone="accent">{t('Alias')} <bdi>{selected.alias}</bdi></Badge> : null}
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               {[
-                { label: 'Model', value: selected.model ?? '—' },
-                { label: 'Provider', value: selected.providerName ?? '—' },
-                { label: 'Strategy', value: selected.strategy ?? '—' },
-                { label: 'Client', value: selected.clientName ?? 'no client bound' },
+                { label: t('Model'), value: selected.model ?? '—' },
+                { label: t('Provider'), value: selected.providerName ?? '—' },
+                { label: t('Strategy'), value: selected.strategy ?? '—' },
+                { label: t('Client'), value: selected.clientName ?? 'no client bound' },
                 { label: 'Observed client', value: selected.clientLabel ?? '—' },
-                { label: 'Prompt tokens', value: selected.usageReported ? formatNumber(selected.promptTokens) : t('Unavailable') },
-                { label: 'Completion tokens', value: selected.usageReported ? formatNumber(selected.completionTokens) : t('Unavailable') },
-                { label: 'Latency', value: formatMs(selected.latencyMs) },
-                { label: 'Time to first token', value: selected.ttftMs ? formatMs(selected.ttftMs) : '—' },
-                { label: 'Estimated cost', value: !selected.usageReported ? t('Unavailable') : selected.unpriced ? t('Price unknown') : formatUsd(selected.costUsd) },
-                { label: 'API key', value: selected.keyName ?? 'dashboard' },
+                { label: t('Tokens')+' · '+t('Input'), value: selected.usageReported ? formatNumber(selected.promptTokens) : t('Unavailable') },
+                { label: t('Tokens')+' · '+t('Output'), value: selected.usageReported ? formatNumber(selected.completionTokens) : t('Unavailable') },
+                { label: t('Latency'), value: formatMs(selected.latencyMs) },
+                { label: t('Latency')+' · '+t('First token'), value: selected.ttftMs ? formatMs(selected.ttftMs) : '—' },
+                { label: t('Estimated spend'), value: !selected.usageReported ? t('Unavailable') : selected.unpriced ? t('Price unknown') : formatUsd(selected.costUsd) },
+                { label: t('API key'), value: selected.keyName ?? t('Overview') },
               ].map((item) => (
                 <div key={item.label} className="rounded-lg border border-line bg-panel-2/60 px-3 py-2">
                   <div className="text-[10.5px] uppercase tracking-[0.1em] text-slate-600">{item.label}</div>

@@ -249,7 +249,7 @@ export default function RoutesPage() {
                     <Badge tone="iris">{route.strategy}</Badge>
                     <Badge tone={route.enabled ? 'success' : 'neutral'}>
                       <StatusDot tone={route.enabled ? 'success' : 'neutral'} />
-                      {route.enabled ? 'active' : 'paused'}
+                      {route.enabled ? t('Enabled') : t('Disabled')}
                     </Badge>
                   </div>
                   {route.description ? <p className="mt-1 text-[12.5px] text-slate-500">{route.description}</p> : null}
@@ -409,7 +409,7 @@ export default function RoutesPage() {
               })}
               {targets.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-[12.5px] text-slate-600">
-                  {t('Add at least one target.')} {allModels.length === 0 ? 'No provider models are available yet.' : ''}
+                  {t('Add at least one target.')} {allModels.length === 0 ? t('No models available yet') : ''}
                 </div>
               ) : null}
             </div>
