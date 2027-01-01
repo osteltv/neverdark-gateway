@@ -32,6 +32,7 @@ const agentRequest=z.object({
     ]),
   }).strict()).min(1),
   stream:z.boolean().optional(),
+  stream_options:z.object({include_usage:z.boolean()}).strict().optional(),
   max_completion_tokens:z.number().int().positive().safe().optional(),
   max_tokens:z.number().int().positive().safe().optional(),
   temperature:z.number().min(0).max(2).optional(),
@@ -41,11 +42,14 @@ const agentRequest=z.object({
 export function agentChat(body:unknown) {
   const parsed=agentRequest.safeParse(body);
   if (!parsed.success)
-    throw new ApiError(400,'invalid_request_error','Expected model and text messages. Optional fields: stream, max_tokens or max_completion_tokens, temperature, top_p.');
-  const {max_completion_tokens,max_tokens,...rest}=parsed.data;
+    throw new ApiError(400,'invalid_request_error','Expected model and text messages. Optional fields: stream, stream_options.include_usage, max_tokens or max_completion_tokens, temperature, top_p.');
+  const {max_completion_tokens,max_tokens,stream_options,...rest}=parsed.data;
+  if (stream_options && !rest.stream)
+    throw new ApiError(400,'invalid_request_error','stream_options requires stream=true.');
   if (max_completion_tokens!==undefined && max_tokens!==undefined)
     throw new ApiError(400,'invalid_request_error','Supply only one token limit.');
-  return {...rest,max_tokens:max_tokens ?? max_completion_tokens,strictAgent:true};
+  return {includeUsage:stream_options?.include_usage ?? true,
+    chat:{...rest,max_tokens:max_tokens ?? max_completion_tokens,strictAgent:true}};
 }
 
 export function explicitAgentTarget(model:string) {

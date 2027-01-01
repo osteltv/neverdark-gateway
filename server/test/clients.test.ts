@@ -296,7 +296,8 @@ describe('first-class clients', () => {
     expect(descriptor.json.models).toContainEqual(expect.objectContaining({id:'mock/alpha',source:'provider'}));
     expect(descriptor.text).not.toContain(token);
     expect(descriptor.text).not.toContain('sk-test');
-    for(const invalid of [{tools:[]},{client:'another'},{stream:1},{max_tokens:0},{max_completion_tokens:0},
+    for(const invalid of [{tools:[]},{client:'another'},{stream_options:{include_usage:false}},{stream:true,stream_options:{include_usage:'no'}},
+      {stream:true,stream_options:{include_usage:true,extra:true}},{stream:1},{max_tokens:0},{max_completion_tokens:0},
       {max_tokens:3,max_completion_tokens:4},
       {messages:[{role:'user',content:[{type:'text',text:'ok',url:'private'}]}]},
       {messages:[{role:'user',content:[{type:'image_url',image_url:'private'}]}]},{messages:[{role:'user',content:[]}]}])
@@ -330,6 +331,14 @@ describe('first-class clients', () => {
       {client_id:'jael',usage_reported:0},
       {client_id:'jael',status:'error'},
     ]);
+    expect(agentHits).toBe(before+4);
+    const quiet=await send({stream:true,stream_options:{include_usage:false}});
+    expect(quiet.text).not.toContain('"usage"');
+    expect(quiet.text).toContain('[DONE]');
+    expect(db.prepare('SELECT usage_reported FROM requests WHERE endpoint=? ORDER BY rowid DESC LIMIT 1')
+      .get(path+'/chat/completions')).toMatchObject({usage_reported:1});
+    const explicit=await send({stream:true,stream_options:{include_usage:true}});
+    expect(explicit.text).toContain('"total_tokens":3');
     const truncated=await stream('truncate');
     expect(truncated.text).toContain('"error"');
     expect(truncated.text).not.toContain('[DONE]');
@@ -341,7 +350,7 @@ describe('first-class clients', () => {
     await live.body!.getReader().read();
     abort.abort();
     await vi.waitFor(()=>expect(cancelled).toBe(true),{timeout:3000});
-    expect(agentHits).toBe(before+6);
+    expect(agentHits).toBe(before+8);
     const rotated=await provision('unlimited',true);
     expect((await send()).status).toBe(401);
     expect((await call(base,path,{bearer:rotated.json.key})).status).toBe(200);

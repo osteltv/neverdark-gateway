@@ -93,9 +93,11 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
       return reply.code(payload.status).send(payload.body);
     }
 
+    let includeUsage=true;
     let body: ChatRequest;
     try {
-      body = agent ? agentChat(request.body) : normalizeRequest(request.body);
+      if (agent) ({chat:body,includeUsage}=agentChat(request.body));
+      else body=normalizeRequest(request.body);
     } catch (error) {
       const payload = openaiErrorPayload(error as Error, 400);
       return reply.code(payload.status).send(payload.body);
@@ -264,7 +266,7 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
         handle(event);
       }
       write({ id, object: 'chat.completion.chunk', created, model: modelLabel, choices: [{ index: 0, delta: {}, finish_reason: finishReason }] });
-      if (reported) {
+      if (reported && includeUsage) {
         write({ id, object: 'chat.completion.chunk', created, model: modelLabel, choices: [], usage });
       }
       reply.raw.write('data: [DONE]\n\n');

@@ -1621,3 +1621,6 @@ Translated the route creation and target validation controls. The JSX check caug
 
 ### 13.48 Stream errors and MCP validation
 Recognized streaming error codes survive without upstream diagnostics. Duplicate starts fail. MCP numeric checks compare decimal representations. Server typecheck and 37 tests passed.
+
+### 13.49 Agent stream preferences
+Clients can suppress the usage chunk. Accounting remains independent of that preference. All 14 client tests passed against local fixtures.

@@ -63,6 +63,10 @@ upstream model. Keep the selected route for future requests. Read usage
 only when supplied (prompt_tokens, completion_tokens, total_tokens).
 Missing means unknown. Never derive charges from names or missing counts.
 
+With stream enabled, stream_options.include_usage accepts a boolean.
+The default is true. False suppresses the final usage chunk only. Gateway
+accounting and budget checks remain active. Unreported usage stays unknown.
+
 For streaming success parse text/event-stream as UTF-8 across read
 boundaries. Parse each data field as JSON except the literal [DONE].
 Append only choices[0].delta.content, treating it as inert text. A role
