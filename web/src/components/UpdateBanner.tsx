@@ -14,24 +14,54 @@ import type { UpdateStatus } from '../lib/update-types.ts';
  */
 export function UpdateBanner() {
   const [update, setUpdate] = useState<UpdateStatus | null>(null);
-  const [dismissed, setDismissed] = useState(false);
+  const [dismissed, setDismissed] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    void (async () => {
+    let pending = false;
+    let timer: number;
+    let revision = 0;
+    const accept = (event: Event) => {
+      revision++;
+      setUpdate((event as CustomEvent<UpdateStatus>).detail);
+    };
+    window.addEventListener('ndg:update-status', accept);
+    const refresh = async () => {
+      if (pending || document.hidden) return;
+      window.clearTimeout(timer);
+      pending = true;
+      const started = revision;
+      let delay = 5000;
       try {
         const result = await get<{ update: UpdateStatus }>('/api/system/updates');
-        if (!cancelled) setUpdate(result.update);
+        if (!cancelled && revision === started) setUpdate(result.update);
+        if (result.update.state === 'checking') delay = 750;
+        else if (!result.update.autoCheck) delay = 30000;
       } catch {
-        // No notification is the correct outcome when the status cannot be read.
+        if (!cancelled && revision === started) setUpdate(null);
+      } finally {
+        pending = false;
+        if (!cancelled) timer = window.setTimeout(refresh, delay);
       }
-    })();
+    };
+    // Read cached local status only. Checking the remote feed remains opt-in.
+    void refresh();
+    document.addEventListener('visibilitychange', refresh);
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
+      window.removeEventListener('ndg:update-status', accept);
+      document.removeEventListener('visibilitychange', refresh);
     };
   }, []);
 
-  if (dismissed || !update || update.state !== 'available' || !update.available) return null;
+  if (!update) return null;
+  const available = update.state === 'available' ? update.available : null;
+  const failure = update.state === 'failed' || update.state === 'unavailable';
+  const checking = update.state === 'checking';
+  if (!available && !failure && !checking) return null;
+  const notice = available?.version ?? [update.state, update.lastCheckedAt, update.error?.code].join(':');
+  if (dismissed === notice) return null;
 
   return (
     <div
@@ -40,16 +70,18 @@ export function UpdateBanner() {
     >
       <ArrowUpCircle className="h-4 w-4 shrink-0" />
       <span className="min-w-0 flex-1">
-        Version {update.available.version} of Neverdark Gateway is available — you are running {update.installedVersion}.
+        {available
+          ? 'Neverdark Gateway ' + available.version + ' is available. You are running ' + update.installedVersion + '.'
+          : checking ? 'Checking for updates…' : update.error?.message || 'Could not check for updates.'}
       </span>
       <Link to="/settings?section=system" className="rounded-md border border-ember-500/40 px-2 py-1 font-medium hover:bg-ember-500/15">
-        View update
+        {available ? 'View update' : 'Update settings'}
       </Link>
       <button
         type="button"
         aria-label="Dismiss the update notification"
         className="text-ember-400/70 hover:text-ember-400"
-        onClick={() => setDismissed(true)}
+        onClick={() => setDismissed(notice)}
       >
         <X className="h-4 w-4" />
       </button>

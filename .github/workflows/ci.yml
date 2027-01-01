@@ -47,3 +47,33 @@ jobs:
       - name: Production web build
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: npm run build
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run test:desktop
+      - name: Stage the bundled Windows gateway
+        shell: bash
+        run: bash packaging/windows/stage.sh
+      - name: Build unpacked desktop only
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm ci --no-audit --no-fund
+          if ($LASTEXITCODE) { exit 1 }
+          npm run dist
+      - name: Exercise packaged launch and shutdown on the isolated runner
+        run: ./scripts/test-packaged.ps1

@@ -26,7 +26,7 @@ if (mode === 'crash') {
 const server = http.createServer((request, response) => {
   if (request.url === '/api/health') {
     response.writeHead(200, { 'content-type': 'application/json' });
-    response.end(JSON.stringify({ ok: true, version: 'fake' }));
+    response.end(JSON.stringify({ ok: true, version: 'fake', pid: process.pid, instance: process.env.NDG_DESKTOP_INSTANCE }));
     return;
   }
   response.writeHead(404, { 'content-type': 'application/json' });
@@ -38,7 +38,8 @@ server.listen(port, '127.0.0.1', () => {
   // FAKE_GATEWAY_INSTALL=<path> makes the fixture ask the shell to run an
   // installer, exactly as the real gateway does after verifying one.
   if (process.env.FAKE_GATEWAY_INSTALL) {
-    process.stdout.write(`NDG_UPDATE_INSTALL ${process.env.FAKE_GATEWAY_INSTALL}\n`);
+    process.stderr.write('NDG_UPDATE_INSTALL bogus.exe\n');
+    process.send({ type: 'install-update', path: process.env.FAKE_GATEWAY_INSTALL });
   }
 });
 

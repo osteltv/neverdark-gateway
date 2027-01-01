@@ -19,14 +19,7 @@ const DEFAULT_READY_TIMEOUT_MS = 60_000;
 const STOP_TIMEOUT_MS = 5_000;
 const RECENT_LOG_LINES = 60;
 
-/**
- * The line the gateway writes when it has downloaded and verified an installer
- * and needs this application to hand over to it. It is the one message that
- * travels gateway → shell, the mirror of the `shutdown` line the shell sends the
- * other way; the gateway never launches an installer itself, because the shell
- * owns the process tree and the window that has to close.
- */
-const INSTALL_REQUEST_PREFIX = 'NDG_UPDATE_INSTALL ';
+const { randomUUID } = require('node:crypto');
 
 class GatewayError extends Error {
   constructor(message, { detail = '', logLines = [] } = {}) {
@@ -43,13 +36,16 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 function probeHealth(port, timeoutMs = 800) {
   return new Promise((resolve) => {
     let settled = false;
+    const deadline = setTimeout(() => { done(null); request.destroy(); }, timeoutMs);
     const done = (value) => {
       if (!settled) {
+        clearTimeout(deadline);
         settled = true;
         resolve(value);
       }
     };
     const request = http.get({ host: '127.0.0.1', port, path: '/api/health', timeout: timeoutMs }, (response) => {
+      response.on('close', () => done(null));
       let body = '';
       response.setEncoding('utf8');
       response.on('data', (chunk) => {
@@ -161,7 +157,8 @@ class Gateway {
     this.stopping = false;
     await this.reapOrphan();
 
-    const running = await this.findRunning();
+    // Never load another process's page in the packaged administrator window.
+    const running = this.extraEnv.NDG_DESKTOP_SHELL === '1' ? null : await this.findRunning();
     if (running) {
       this.port = running.port;
       this.adopted = true;
@@ -235,8 +232,13 @@ class Gateway {
 
     const pid = Number(recorded && recorded.pid);
     const port = Number(recorded && recorded.port);
-    if (pidAlive(pid)) {
-      const healthy = Number.isInteger(port) ? await probeHealth(port) : null;
+    if (pid !== process.pid && pidAlive(pid) && Number.isInteger(port) && port >= this.firstPort && port <= this.lastPort) {
+      const healthy = await probeHealth(port);
+      // A PID alone may now refer to another application.
+      if (!recorded.instance || healthy?.instance !== recorded.instance || healthy.pid !== pid) {
+        this.removePidFile();
+        return;
+      }
       this.note(`ending a gateway left behind by a previous run (pid ${pid})`);
       terminateTree(pid);
       if (healthy) {
@@ -281,6 +283,7 @@ class Gateway {
       NDG_SHUTDOWN_ON_STDIN: '1',
     });
     Object.assign(env, this.extraEnv);
+    this.instance = env.NDG_DESKTOP_INSTANCE = randomUUID();
 
     this.note(`starting the gateway on ${this.url}`);
     const child = spawn(this.nodeBinary, [this.serverEntry], {
@@ -289,7 +292,7 @@ class Gateway {
       // No console window on Windows, and a stdin pipe the server watches so it
       // can shut down cleanly instead of being killed.
       windowsHide: true,
-      stdio: ['pipe', 'pipe', 'pipe'],
+      stdio: ['pipe', 'pipe', 'pipe', 'ipc'],
     });
     this.child = child;
     this.startedAt = Date.now();
@@ -302,14 +305,16 @@ class Gateway {
         this.recent.push(line);
         if (this.recent.length > RECENT_LOG_LINES) this.recent.shift();
         if (this.logStream) this.logStream.write(`${line}\n`);
-        if (line.startsWith(INSTALL_REQUEST_PREFIX)) {
-          // The gateway has downloaded and verified the installer; running it is
-          // this application's job, and only for a path the gateway itself sent.
-          this.updateInstallPath = line.slice(INSTALL_REQUEST_PREFIX.length).trim();
-          if (this.onUpdateInstall) this.onUpdateInstall(this.updateInstallPath);
-        }
       }
     };
+    // Only private child IPC carries launch requests. Logs are data.
+    child.on('message', (message) => {
+      if (this.stopping || child !== this.child || message?.type !== 'install-update') return;
+      if (typeof message.path !== 'string' || !path.isAbsolute(message.path)) return;
+      this.updateInstallPath = message.path;
+      this.note('NDG_UPDATE_INSTALL received over IPC');
+      this.onUpdateInstall?.(message.path);
+    });
     child.stdout.setEncoding('utf8');
     child.stderr.setEncoding('utf8');
     child.stdout.on('data', record);
@@ -346,7 +351,7 @@ class Gateway {
         });
       }
       const health = await probeHealth(this.port);
-      if (health) {
+      if (health?.instance === this.instance && health.pid === this.child?.pid) {
         this.note(`gateway ready (version ${health.version ?? 'unknown'})`);
         return health;
       }
@@ -361,7 +366,7 @@ class Gateway {
   writePidFile(pid) {
     try {
       fs.mkdirSync(this.dataDir, { recursive: true });
-      fs.writeFileSync(this.pidFile, JSON.stringify({ pid, port: this.port, startedAt: Date.now() }), 'utf8');
+      fs.writeFileSync(this.pidFile, JSON.stringify({ pid, port: this.port, instance: this.instance, startedAt: Date.now() }), 'utf8');
     } catch (error) {
       this.note(`cannot record the gateway process: ${error.message}`);
     }
@@ -416,7 +421,6 @@ module.exports = {
   probeHealth,
   portIsFree,
   pidAlive,
-  INSTALL_REQUEST_PREFIX,
   FIRST_PORT,
   LAST_PORT,
 };

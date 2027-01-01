@@ -1,0 +1,98 @@
+"""Run from a built Neverdark checkout with Python Playwright and Microsoft Edge."""
+import os
+import re
+import secrets
+import socket
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright, expect
+
+
+def exercise(browser, base):
+    context = browser.new_context(base_url=base, service_workers="block")
+    context.route("**/*", lambda route: route.continue_()
+                  if route.request.url.startswith(base + "/") else route.abort())
+    page = context.new_page()
+    page.set_default_timeout(8000)
+    for _ in range(100):
+        if gateway.poll() is not None:
+            raise RuntimeError("Temporary gateway exited during startup")
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=.2):
+                break
+        except OSError:
+            time.sleep(.15)
+    else:
+        raise TimeoutError("Gateway did not start")
+    response = context.request.post("/api/auth/setup", data={
+        "username": "browsercheck", "password": secrets.token_urlsafe(24)
+    }, max_redirects=0)
+    if response.status != 200:
+        raise RuntimeError(f"Temporary setup returned {response.status}")
+    page.goto("/")
+    page.get_by_role("button", name="Begin setup").click()
+    page.get_by_role("button", name="Continue", exact=True).click()
+    draft = page.get_by_placeholder("openai", exact=True)
+    draft.fill("unsaved-provider")
+
+    def fail_write(route):
+        if route.request.method == "PATCH":
+            route.fulfill(status=503, json={"error": {"message": "Test save failed"}})
+        else:
+            route.fallback()
+
+    settings = "**/api/system/settings"
+    leave = page.get_by_role("button", name="I'll do this later")
+    page.route(settings, fail_write)
+    for action in [page.get_by_role("button", name="Skip for now"), leave]:
+        with page.expect_response(lambda r: r.request.method == "PATCH" and r.status == 503):
+            action.click()
+        expect(page.get_by_role("alert")).to_contain_text("Test save failed")
+        expect(draft).to_have_value("unsaved-provider")
+        expect(page).to_have_url(base + "/setup")
+    page.unroute(settings, fail_write)
+    leave.click()
+    expect(page).to_have_url(base + "/")
+    print("PASS failed step and exit writes preserve input and retry succeeds")
+
+    state = {"state": "idle", "autoCheck": True, "installedVersion": "0.2.3"}
+    page.route("**/api/system/updates", lambda route: route.fulfill(json={"update": state}))
+    page.reload()
+    expect(page.get_by_role("heading", name="Getting started")).to_be_visible()
+    banner = page.get_by_role("status").filter(has_text="Update settings")
+    state["state"] = "checking"
+    expect(banner).to_contain_text("Checking for updates", timeout=10000)
+    state.update(state="available", available={"version": "9.9.9"})
+    link = page.get_by_role("link", name="View update")
+    expect(link).to_be_visible(timeout=10000)
+    expect(link).to_have_attribute("href", "/settings?section=system")
+    state.update(state="up-to-date", available=None)
+    expect(link).to_have_count(0, timeout=10000)
+    state.update(state="failed", error={"message": "Test feed unreachable"})
+    expect(banner).to_contain_text("Test feed unreachable", timeout=10000)
+    print("PASS delayed checking, available, up-to-date and failed without reload")
+    context.close()
+
+
+if __name__ == "__main__":
+    if not Path("web/dist/index.html").exists():
+        raise SystemExit("Run npm run build in the gateway repository first.")
+    with tempfile.TemporaryDirectory(prefix="ndg-browser-") as data, sync_playwright() as pw:
+        browser = pw.chromium.launch(channel="msedge", headless=True)
+        with socket.socket() as listener:
+            listener.bind(("127.0.0.1", 0))
+            port = listener.getsockname()[1]
+        env = {k: v for k, v in os.environ.items()
+               if k.upper() in {"PATH", "SYSTEMROOT", "TEMP", "TMP", "WINDIR", "COMSPEC"}}
+        env.update(NDG_DATA_DIR=data, NDG_START="1", PORT=str(port), HOST="127.0.0.1", LOG_LEVEL="silent")
+        gateway = subprocess.Popen(["node", "--import", "tsx", "server/src/index.ts"],
+                                   env=env, stdout=subprocess.DEVNULL)
+        try:
+            exercise(browser, f"http://127.0.0.1:{port}")
+        finally:
+            gateway.terminate()
+            gateway.wait(timeout=10)
+            browser.close()

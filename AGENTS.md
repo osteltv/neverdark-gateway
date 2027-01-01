@@ -203,7 +203,7 @@ table, so they survive a restart, and each value is read at the moment it matter
 - **The production feed is GitHub Releases** (`releases/latest/download/update-manifest.json`). Nothing in this repository
   publishes a release, tag or manifest. A local test feed is only honoured with `NDG_UPDATE_ALLOW_TEST_FEED=1`, is never the
   default and is never packaged.
-- **The shell installs, the gateway verifies.** The gateway prints `NDG_UPDATE_INSTALL <path>` on stdout after verifying the
+- **The shell installs, the gateway verifies.** The gateway sends the installer path over private child IPC after verifying the
   artifact; `desktop/src/main.js` launches only a `.exe` inside `<data dir>/updates`, stops the gateway through its stdin
   contract and closes, and the installer's finish page starts the new version. The next start confirms the version from the
   recorded pending installation — an update is never marked successful before that.

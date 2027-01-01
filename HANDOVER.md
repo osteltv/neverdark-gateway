@@ -1441,3 +1441,12 @@ SIGKILL and no exit code. The uptime and PID-file cleanup assertions remain inta
 Node 22.23.2 passed all 7 tests with 0 failures and 0 skips on each platform. Native Windows ran
 `npm run test:desktop`. Ubuntu 26.04 under WSL ran its equivalent `node --test desktop/test/gateway.test.js`.
 Installed Windows acceptance remains outstanding (§6 item 1).
+
+### 13.2 Desktop ownership, update handoff and setup
+The packaged shell checks its child PID and launch instance, skips occupied ports and ignores stale PID records.
+Verified installer paths travel via private child IPC. Standard output is no longer a command channel.
+NSIS waits for the target executable to unlock or aborts. Retaining data is the default uninstall choice.
+The banner refreshes local status without requesting a feed check. Guided setup keeps drafts on failed saves.
+Native Windows passed 8/8 lifecycle tests. After npm run build, python scripts/test-desktop-ui.py passed
+both Edge regressions with an isolated profile (requires existing Python Playwright and Edge).
+The Windows CI job runs the unpacked build without publishing. Installed Windows acceptance remains separate.

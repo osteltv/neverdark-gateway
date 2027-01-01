@@ -90,10 +90,10 @@ test('starts the gateway, reports ready and leaves no process behind after stop'
 
 test('ends a gateway left behind by a previous run instead of starting a second one', async () => {
   const { dir, options } = workspace();
-  const orphan = spawnStandalone(FIRST);
+  const orphan = spawnStandalone(FIRST, { NDG_DESKTOP_INSTANCE: 'orphan' });
   try {
     assert.ok(await waitFor(() => probeHealth(FIRST)), 'the leftover gateway is serving');
-    fs.writeFileSync(path.join(dir, 'desktop-gateway.pid'), JSON.stringify({ pid: orphan.pid, port: FIRST }));
+    fs.writeFileSync(path.join(dir, 'desktop-gateway.pid'), JSON.stringify({ pid: orphan.pid, port: FIRST, instance: 'orphan' }));
 
     const gateway = new Gateway(options);
     await gateway.start();
@@ -124,6 +124,23 @@ test('reports a gateway that dies during startup, with its own output', async ()
     );
   } finally {
     delete process.env.FAKE_GATEWAY_MODE;
+  }
+});
+
+test('packaged startup ignores an unrelated listener and a stale PID record', async () => {
+  const { options } = workspace({ extraEnv: { NDG_DESKTOP_SHELL: '1' } });
+  const other = spawnStandalone(FIRST, { NDG_DESKTOP_INSTANCE: 'other' });
+  const gateway = new Gateway(options);
+  try {
+    assert.ok(await waitFor(() => probeHealth(FIRST)));
+    fs.writeFileSync(gateway.pidFile, JSON.stringify({ pid: other.pid, port: FIRST, instance: 'stale' }));
+    await gateway.start();
+    assert.equal(gateway.port, FIRST + 1);
+    assert.equal(gateway.adopted, false);
+    assert.ok(pidAlive(other.pid));
+  } finally {
+    await gateway.stop();
+    other.kill();
   }
 });
 
@@ -194,7 +211,7 @@ test('asks the application to run an installer the gateway has verified', async 
   const requested = [];
   const gateway = new Gateway({
     ...options,
-    // The fixture prints the request line the real gateway prints after it has
+    // The fixture sends the IPC request the real gateway sends after it has
     // downloaded and verified an installer.
     extraEnv: { FAKE_GATEWAY_INSTALL: installer },
     onUpdateInstall: (installerPath) => requested.push(installerPath),

@@ -292,7 +292,7 @@ async function installUpdate(installerPath) {
   try {
     if (gateway) await gateway.stop();
   } catch {
-    /* the gateway is already gone; the installer's own taskkill is the fallback */
+    /* the gateway is already gone; the installer waits for the executable to unlock */
   }
   app.quit();
 }

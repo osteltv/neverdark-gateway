@@ -48,6 +48,8 @@ export function OnboardingWizard() {
   const initialised = useRef(false);
   const navigate = useNavigate();
   const toast = useToast();
+  const savingRef = useRef(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     const [onboarding, providerRes, routeRes, clientRes, settingsRes] = await Promise.all([
@@ -101,16 +103,24 @@ export function OnboardingWizard() {
 
   const persist = useCallback(
     async (next: SavedProgress): Promise<boolean> => {
+      if (savingRef.current) return false;
+      savingRef.current = true;
       setSaving(true);
+      setSaveError(null);
       try {
-        await patch('/api/system/settings', { onboardingWizard: next });
-        setProgress(next);
-        await refresh();
+        const result = await patch<{ settings: SettingsValues }>('/api/system/settings', { onboardingWizard: next });
+        const saved = result.settings.onboardingWizard;
+        if (saved.step !== next.step || saved.dismissedAt !== next.dismissedAt || saved.completedAt !== next.completedAt ||
+            saved.skipped.join(',') !== next.skipped.join(',')) throw new Error('The gateway did not confirm this step.');
+        setProgress(saved);
+        // A failed read after a confirmed write is not a failed save.
+        await refresh().catch(() => toast.push('Progress saved. Could not refresh the checklist.', 'error'));
         return true;
       } catch (err) {
-        toast.push(err instanceof Error ? err.message : 'Could not save setup progress', 'error');
+        setSaveError(err instanceof Error ? err.message : 'Could not save setup progress');
         return false;
       } finally {
+        savingRef.current = false;
         setSaving(false);
       }
     },
@@ -162,7 +172,7 @@ export function OnboardingWizard() {
   }, [current, index, persist, progress]);
 
   const leave = useCallback(async () => {
-    if (progress) await persist({ ...progress, dismissedAt: Date.now() });
+    if (!progress || !(await persist({ ...progress, dismissedAt: Date.now() }))) return;
     navigate('/');
   }, [navigate, persist, progress]);
 
@@ -250,6 +260,7 @@ export function OnboardingWizard() {
                 return (
                   <li key={step.id}>
                     <button
+                      disabled={saving || !progress}
                       onClick={() => void goTo(step.id)}
                       className={cn(
                         'group flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors',
@@ -327,6 +338,11 @@ export function OnboardingWizard() {
                 ) : (
                   body
                 )}
+                {saveError && (
+                  <p role="alert" className="mt-3 rounded-lg bg-rose-500/10 p-3 text-sm text-rose-400">
+                    {saveError} Your entries are still here. Try the same action again.
+                  </p>
+                )}
                 {data && optional && !done ? (
                   <p className="mt-4 rounded-lg border border-line bg-panel-2/50 px-3 py-2 text-[11.5px] leading-relaxed text-slate-500">
                     This step is optional. Nothing is created until you do it, and leaving it for later is not an error — the dashboard checklist
@@ -336,7 +352,7 @@ export function OnboardingWizard() {
               </div>
 
               <div className="flex items-center justify-between gap-3 border-t border-line/70 bg-panel-2/40 px-5 py-3.5 sm:px-6">
-                <Button variant="ghost" size="sm" onClick={goBack} disabled={isFirst || !data} className="gap-1">
+                <Button variant="ghost" size="sm" onClick={goBack} disabled={saving || isFirst || !data} className="gap-1">
                   <ChevronLeft className="h-3.5 w-3.5" />
                   Back
                 </Button>

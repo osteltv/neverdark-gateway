@@ -34,14 +34,14 @@ echo "==> Staging the Windows payload in $STAGE"
 rm -rf "$STAGE"
 mkdir -p "$STAGE/app/server" "$STAGE/app/node_modules"
 
-curl -sSL -o "$STAGE/node.exe" "https://nodejs.org/dist/v${NODE_VERSION}/win-x64/node.exe"
-curl -sSL -o "$BUILD_DIR/bsq.tar.gz" \
+curl -fsSL --retry 2 -o "$STAGE/node.exe" "https://nodejs.org/dist/v${NODE_VERSION}/win-x64/node.exe"
+curl -fsSL --retry 2 -o "$BUILD_DIR/bsq.tar.gz" \
   "https://github.com/WiseLibs/better-sqlite3/releases/download/v${BSQ_VERSION}/better-sqlite3-v${BSQ_VERSION}-node-v${NODE_ABI}-win32-x64.tar.gz"
 
 cp "$BUILD_DIR/server/index.mjs" "$STAGE/app/server/index.mjs"
 # The bundled server reads its version from this manifest, exactly as it reads the
 # repository root's in development, so the number is never repeated in code.
-node -p "JSON.stringify({ name: 'neverdark-gateway', version: require('$ROOT/package.json').version })" > "$STAGE/app/package.json"
+node -p "JSON.stringify({ name: 'neverdark-gateway', version: require('./package.json').version })" > "$STAGE/app/package.json"
 mkdir -p "$STAGE/app/web"
 cp -r web/dist "$STAGE/app/web/dist"
 
@@ -56,7 +56,7 @@ tar xzf "$BUILD_DIR/bsq.tar.gz" -C "$STAGE/app/node_modules/better-sqlite3"
 
 # The installed README carries the version it was built from, read from the one
 # authoritative manifest, so it can never go stale against the artifact.
-VERSION=$(node -p "require('$ROOT/package.json').version")
+VERSION=$(node -p "require('./package.json').version")
 sed "s/__VERSION__/$VERSION/" "$ROOT/packaging/windows/README.txt" > "$STAGE/README.txt"
 
 # The update trust anchor: the PUBLIC half of the Ed25519 signing key. The desktop

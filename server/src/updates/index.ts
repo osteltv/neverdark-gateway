@@ -25,22 +25,22 @@ export function desktopShellPresent(env: NodeJS.ProcessEnv = process.env): boole
   return env.NDG_DESKTOP_SHELL === '1';
 }
 
-/**
- * The install handoff. The shell owns the process tree, so it — not the gateway
- * — launches the verified installer and closes the application afterwards; the
- * gateway announces the artifact on stdout, the same channel the shell already
- * reads for readiness and crash reporting. The shell treats the line as a
- * request, and only a path this process downloaded and verified is ever sent.
- */
-export function desktopInstallHandoff(installerPath: string): void {
-  process.stdout.write(`NDG_UPDATE_INSTALL ${installerPath}\n`);
+// Provider output may appear in logs. Only child IPC carries installer instructions.
+export function desktopInstallHandoff(installerPath: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (!process.connected || !process.send) return reject(new Error('Desktop connection lost. Restart Neverdark Gateway.'));
+    process.send({ type: 'install-update', path: installerPath }, (error: Error | null) => {
+      if (error) reject(error);
+      else resolve();
+    });
+  });
 }
 
 let manager: UpdateManager | null = null;
 
 export function getUpdateManager(): UpdateManager {
   if (!manager) {
-    const shell = desktopShellPresent();
+    const shell = desktopShellPresent() && process.connected;
     manager = new UpdateManager({
       currentVersion: config.version,
       platform: currentPlatform(),

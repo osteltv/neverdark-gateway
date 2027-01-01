@@ -77,6 +77,7 @@ export function UpdateCard({
   const apply = useCallback(
     (next: UpdateStatus) => {
       setStatus(next);
+      window.dispatchEvent(new CustomEvent('ndg:update-status', { detail: next }));
       onStatusChange?.(next);
     },
     [onStatusChange],

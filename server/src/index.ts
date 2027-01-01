@@ -50,7 +50,10 @@ export async function buildServer() {
     exposedHeaders: ['mcp-session-id'],
   });
 
-  app.get('/api/health', async () => ({ ok: true, version: config.version }));
+  app.get('/api/health', async () => ({
+    ok: true, version: config.version,
+    ...(process.env.NDG_DESKTOP_INSTANCE ? { instance: process.env.NDG_DESKTOP_INSTANCE, pid: process.pid } : {}),
+  }));
 
   // A key issued to a client before client registrations existed still names its
   // client. Make those visible as registrations, without re-keying anything.
