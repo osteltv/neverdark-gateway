@@ -182,7 +182,14 @@ table, so they survive a restart, and each value is read at the moment it matter
 
 - **Only a public key ships.** The private signing key never enters this repository, the installer, the build output, a log
   line or this document. `npm run update:keygen` creates the pair outside the repository; the public half goes into
-  `server/src/updates/trust.ts`, `packaging/update-public-key.txt` or `NDG_UPDATE_PUBLIC_KEY`.
+  `server/src/updates/trust.ts` and `packaging/update-public-key.txt` (both carry the owner's key, fingerprint
+  `3c52fbf2fa6907df`). `.gitignore` ignores signing-key files and `packaging/windows/stage.sh` fails the build if a PEM
+  private key is found in the staged payload. The one private key in the repository is the throwaway fixture at
+  `server/test/fixtures/update-feed/test-signing-key.pem`: it is not the production key, its public half is not the
+  embedded trust anchor, and a test proves the shipped build refuses manifests it signs.
+- **The embedded public key is the trust anchor.** Changing it breaks updates for every installation already shipped;
+  a new key needs a manual reinstall path, not a silent swap. The full architecture, manifest format, key handling and
+  release-signing procedure are in `HANDOVER.md` §12.
 - **Verify before believing.** A manifest's signature is checked before any of its fields are used, and the downloaded
   installer's SHA-256 is checked before it is kept and again before it is launched. Unsigned, tampered, truncated or
   mismatched artifacts are discarded — never "warned about and run anyway".

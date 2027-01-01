@@ -1,1 +1,1 @@
-1e2ebf9288fd87225a0957d9219d7da5419739caffe7ce32154aee1498275812  Neverdark-Gateway-Setup-0.2.1.exe
+6fd8d17eb5035bfc81a3ed58cb1a0d878f8a6a4cb32f7e78a7cdae83681f9401  Neverdark-Gateway-Setup-0.2.2.exe

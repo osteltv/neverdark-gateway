@@ -262,6 +262,11 @@ Stated plainly, because a gateway that overstates itself is worse than a small o
 - On-demand database backups (create, list, download, delete) through SQLite's online backup API.
 - A Light / Dark / System appearance with the choice remembered per browser, applied before first paint.
 - A first-run checklist derived only from stored configuration and a recorded successful request.
+- A signed in-app updater: Ed25519-signed manifests verified against a public key built into the application, SHA-256
+  verification of the downloaded installer before it is kept and again before it runs, real measured download progress,
+  explicit consent before any download or install, automatic checking off by default, and a desktop handoff that stops the
+  gateway, runs the verified installer and confirms the new version on the next start. The production feed is unpublished
+  (see below).
 
 **Not implemented**
 
@@ -305,9 +310,9 @@ The gateway ships as a per-user Windows desktop application: an installer puts t
 the built web UI on the machine, and a desktop shell starts the gateway in the background and shows its interface in its own
 window. There is no console window and no browser tab; the application is the window.
 
-- Installer: `releases/windows/Neverdark-Gateway-Setup-0.2.1.exe` (per-user, no administrator rights, Start menu shortcut,
-  optional desktop shortcut, uninstaller) — **139,703,591 bytes** (139.7 MB / 133.2 MiB), SHA-256
-  `4061a61741fbbef0ccc8e621e3cb41f5b121a94ab17d7b5d7d78138389c679b4`, recorded in
+- Installer: `releases/windows/Neverdark-Gateway-Setup-0.2.2.exe` (per-user, no administrator rights, Start menu shortcut,
+  optional desktop shortcut, uninstaller) — **139,719,942 bytes** (139.7 MB / 133.2 MiB), SHA-256
+  `6fd8d17eb5035bfc81a3ed58cb1a0d878f8a6a4cb32f7e78a7cdae83681f9401`, recorded in
   [`releases/windows/SHA256SUMS.txt`](./releases/windows/SHA256SUMS.txt). The `.exe` is build output above GitHub's 100 MB
   per-file limit, so it is not in the repository: build it with the two scripts below, or take the copy the maintainer
   delivers and check it with `sha256sum -c SHA256SUMS.txt` before installing.
@@ -325,11 +330,17 @@ window. There is no console window and no browser tab; the application is the wi
 - Network: the gateway binds `127.0.0.1` only, on the first free port from 8787 to 8797. If every one of those ports is taken,
   the application says so instead of starting half way.
 - A second launch focuses the window that is already open rather than starting a second gateway.
+- Updates: Settings → About has **Check for updates**. A manifest is trusted only after its Ed25519 signature verifies
+  against the public key built into the application, and the downloaded installer's SHA-256 is checked against the signed
+  manifest before it is kept and again before it is run. Nothing downloads or installs without your explicit action, and
+  automatic checking is off by default. **No release is published yet**, so checking reports that no feed was found; when
+  a release is published, the update installs over the running application and the next start confirms the new version.
 - The installer's checksum, the source commit it was built from and the acceptance checks that still need a real Windows
   machine are recorded in [`HANDOVER.md`](./HANDOVER.md). **No Windows acceptance run has been performed:** the desktop
   lifecycle was exercised with a Linux package of the same shell under Xvfb, which covers the window, gateway supervision,
-  shutdown and data persistence, but not the installer wizard, shortcuts, SmartScreen, the uninstaller or Chromium on a
-  Windows kernel. Treat 0.2.1 as a candidate build for the owner's own install test, not as a verified Windows release.
+  shutdown and data persistence, but not the installer wizard, shortcuts, SmartScreen, the uninstaller, an in-app update
+  or Chromium on a Windows kernel. Treat 0.2.2 as a candidate build for the owner's own install test, not as a verified
+  Windows release.
 
 Building it from this checkout needs Docker and Node, not Windows:
 

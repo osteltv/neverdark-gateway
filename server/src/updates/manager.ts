@@ -27,7 +27,7 @@ import {
   type UpdateManifest,
 } from './manifest.ts';
 import { readUpdateState, writeUpdateState, type PersistedUpdateState } from './state.ts';
-import { resolveTrustKey } from './trust.ts';
+import { EMBEDDED_UPDATE_PUBLIC_KEY, resolveTrustKey } from './trust.ts';
 import { compareVersions } from './version.ts';
 
 /** Every state the interface can show. */
@@ -81,6 +81,12 @@ export interface UpdateManagerOptions {
   platform: string;
   dataDir: string;
   env?: NodeJS.ProcessEnv;
+  /**
+   * Overrides the trust anchor compiled into the build. Only the tests use it,
+   * to prove that a build with no key trusts nothing; the shipped default is
+   * `EMBEDDED_UPDATE_PUBLIC_KEY`.
+   */
+  embeddedPublicKey?: string;
   fetchImpl?: typeof fetch;
   /** Launches the verified installer. Absent outside the desktop application. */
   launchInstaller?: (installerPath: string) => Promise<void> | void;
@@ -97,6 +103,7 @@ export class UpdateManager {
   private readonly platform: string;
   private readonly dataDir: string;
   private readonly env: NodeJS.ProcessEnv;
+  private readonly embeddedPublicKey: string;
   private readonly fetchImpl: typeof fetch | undefined;
   private readonly launchInstaller: ((installerPath: string) => Promise<void> | void) | undefined;
   private readonly now: () => number;
@@ -121,6 +128,7 @@ export class UpdateManager {
     this.platform = options.platform;
     this.dataDir = options.dataDir;
     this.env = options.env ?? process.env;
+    this.embeddedPublicKey = options.embeddedPublicKey ?? EMBEDDED_UPDATE_PUBLIC_KEY;
     this.fetchImpl = options.fetchImpl;
     this.launchInstaller = options.launchInstaller;
     this.now = options.now ?? (() => Date.now());
@@ -198,7 +206,7 @@ export class UpdateManager {
 
   private safeTrustKey(): string | null {
     try {
-      const resolved = resolveTrustKey(this.env);
+      const resolved = resolveTrustKey(this.env, this.embeddedPublicKey);
       if (!resolved) return null;
       loadPublicKey(resolved.key);
       return resolved.key;

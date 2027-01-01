@@ -12,6 +12,13 @@ data/
 .env
 .env.local
 
+# Update signing keys never enter the repository. Only the public half is
+# committed (packaging/update-public-key.txt and server/src/updates/trust.ts);
+# the one private key tracked is the throwaway fixture the updater tests sign
+# with, which is not a production key and is never packaged.
+*update-signing-key*.pem
+*-signing-key.pem
+
 .DS_Store
 coverage/
 .vite/

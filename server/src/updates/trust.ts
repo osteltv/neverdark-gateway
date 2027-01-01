@@ -30,7 +30,7 @@ import { resolve } from 'node:path';
  * `packaging/update-public-key.txt`). A public key is safe to commit; a private
  * key never is.
  */
-export const EMBEDDED_UPDATE_PUBLIC_KEY = '';
+export const EMBEDDED_UPDATE_PUBLIC_KEY = '3TszidxO2PEe8DCXZP63EPg2wkcumMUrh5s00o4AEtw=';
 
 export interface TrustKeySource {
   key: string;
@@ -51,7 +51,10 @@ function readKeyFile(path: string): string | null {
  * Resolves the key this process should trust, with where it came from so the
  * diagnostics screen can explain an update that cannot be verified.
  */
-export function resolveTrustKey(env: NodeJS.ProcessEnv = process.env): TrustKeySource | null {
+export function resolveTrustKey(
+  env: NodeJS.ProcessEnv = process.env,
+  embeddedKey: string = EMBEDDED_UPDATE_PUBLIC_KEY,
+): TrustKeySource | null {
   const inline = (env.NDG_UPDATE_PUBLIC_KEY ?? '').trim();
   if (inline) return { key: inline, source: 'environment' };
 
@@ -66,7 +69,7 @@ export function resolveTrustKey(env: NodeJS.ProcessEnv = process.env): TrustKeyS
   const staged = readKeyFile(resolve(import.meta.dirname, '../../update-public-key.txt'));
   if (staged) return { key: staged, source: 'file' };
 
-  const embedded = EMBEDDED_UPDATE_PUBLIC_KEY.trim();
+  const embedded = embeddedKey.trim();
   if (embedded) return { key: embedded, source: 'embedded' };
 
   return null;

@@ -12,6 +12,7 @@ import { PRODUCTION_FEED_URL, resolveFeedUrl } from '../src/updates/feed.ts';
 import { downloadArtifact } from '../src/updates/download.ts';
 import { UpdateManager } from '../src/updates/manager.ts';
 import { readUpdateState } from '../src/updates/state.ts';
+import { EMBEDDED_UPDATE_PUBLIC_KEY } from '../src/updates/trust.ts';
 
 /**
  * The update system, exercised against a real local HTTP feed with real bytes
@@ -139,6 +140,8 @@ function managerFor(
     launchInstaller?: (path: string) => Promise<void> | void;
     autoCheck?: () => boolean;
     fetchImpl?: typeof fetch;
+    /** Pass '' to build a manager with no compiled-in trust anchor. */
+    embeddedPublicKey?: string;
   } = {},
 ): { manager: UpdateManager; dataDir: string } {
   const dataDir = options.dataDir ?? mkdtempSync(join(tmpdir(), 'ndg-updates-'));
@@ -158,6 +161,7 @@ function managerFor(
       launchInstaller: options.launchInstaller,
       autoCheck: options.autoCheck,
       fetchImpl: options.fetchImpl,
+      ...(options.embeddedPublicKey === undefined ? {} : { embeddedPublicKey: options.embeddedPublicKey }),
       logger: { info: () => undefined, warn: () => undefined },
     }),
   };
@@ -213,6 +217,27 @@ describe('update feed configuration', () => {
     expect(status.testFeed).toBe(true);
     expect(status.feedUrl).toBe(feed.url);
     expect(status.canInstall).toBe(false);
+  });
+});
+
+describe('the shipped trust anchor', () => {
+  it('embeds a production public key and never the test key the suite signs with', () => {
+    expect(EMBEDDED_UPDATE_PUBLIC_KEY.trim()).not.toBe('');
+    const embedded = publicKeyFingerprint(EMBEDDED_UPDATE_PUBLIC_KEY);
+    const test = publicKeyFingerprint(TEST_PUBLIC_KEY);
+    expect(embedded).toBeTruthy();
+    expect(test).toBeTruthy();
+    expect(embedded).not.toBe(test);
+  });
+
+  it('refuses a manifest signed with the test key when no key is overridden', async () => {
+    const feed = await startFeed({ manifest: manifestFor() });
+    const { manager } = managerFor({ feedUrl: feed.url, env: { NDG_UPDATE_PUBLIC_KEY: '' } });
+    const status = await manager.check();
+    expect(status.trustKeyConfigured).toBe(true);
+    expect(status.state).not.toBe('available');
+    expect(status.error?.code).toBe('signature_invalid');
+    expect(status.available).toBeNull();
   });
 });
 
@@ -330,7 +355,10 @@ describe('checking for updates', () => {
 
   it('cannot verify anything without a trust key, and advertises no update', async () => {
     const feed = await startFeed({ manifest: manifestFor() });
-    const { manager } = managerFor({ feedUrl: feed.url, env: { NDG_UPDATE_PUBLIC_KEY: '' } });
+    // The build ships with the owner's public key embedded, so this proves the
+    // no-key case by building the manager without one — the same code path a
+    // build with no key configured takes.
+    const { manager } = managerFor({ feedUrl: feed.url, env: { NDG_UPDATE_PUBLIC_KEY: '' }, embeddedPublicKey: '' });
     const status = await manager.check();
     expect(status.state).toBe('not-configured');
     expect(status.trustKeyConfigured).toBe(false);

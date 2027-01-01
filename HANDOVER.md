@@ -46,9 +46,11 @@ The gateway does not embed, host or reimplement Jael. The relationship is one-di
 its model traffic through the gateway instead of holding provider credentials of its own, using the same base URL + gateway
 key contract every other client uses.
 
-Jael is flagged `flagship` in the client registry for ordering and emphasis only — it goes through exactly the same
-contract as everything else. **Jael's actual integration is unverified** (§3.7): no Jael build has ever been run against
-this gateway, so no environment variables, endpoints, credential format or model-routing mechanism are claimed for it.
+The client registry carries **no ranking flag**: Jael is an ordinary entry with `status: "unverified"`, `body: null` and
+`connect: null`, listed with its evidence like every other client, and it goes through exactly the same contract as
+everything else. **Jael's actual integration is unverified** (§3.7): no Jael build has ever been run against this gateway,
+so no environment variables, endpoints, credential format or model-routing mechanism are claimed for it. Neverdark Gateway
+is the product developed in this repository; Jael is a separate project, not its flagship.
 
 ---
 
@@ -64,7 +66,8 @@ this gateway, so no environment variables, endpoints, credential format or model
 | Consolidation status | Pull requests **#1** (`repository-audit` → `main`) and **#2** (`1-admin-login-failure-…` → `main`) are **open and unmerged**, as the owner instructed. This branch sits on #2's tip, so its diff against `main` includes both PRs' content. Nothing was merged, force-pushed, tagged or released. |
 | Unpushed changes | None: the working tree is clean and this phase's commits are pushed to `origin/1-windows-app-packaging-a6a1d89e86`. |
 | This phase (0.2.1) | Branch `windows-onboarding-menu-91ea9755ca`, which contains `windows-0.2.1-onboarding-menu`'s tip (`792b56b`) and continues on it: the guided onboarding wizard finished and wired into the app, setup made genuinely optional (§4.10), universal custom clients (§4.10), a native File/Edit/View/Help application menu, version **0.2.1** and a rebuilt installer (§4.9, §4.10, §8). Pull requests #1, #2 and #3 stay open and unmerged. |
-| Delivery | The current artifact is `releases/windows/Neverdark-Gateway-Setup-0.2.1.exe`, the **desktop application** installer — **139,687,508 bytes**, SHA-256 `1e2ebf92…275812` (§8), rebuilt on 2027-01-01 from this branch. It is **not committed**: an Electron installer is larger than GitHub's 100 MB per-file limit, so the binary exists only as a build product. In this session it was delivered as a downloadable artifact: the `.exe` and `SHA256SUMS.txt` packed (stored, no recompression) into `Neverdark-Gateway-Setup-0.2.1.zip` (139,687,980 bytes) and uploaded — a bare `.exe` upload is refused by the delivery tool, which blocks executable files. No release or tag was published. |
+| This phase (0.2.2, signed updater) | Same branch, starting at `8ef4f72` (version 0.2.2 and the backend/frontend/test fixes of §4.11) and `a13acf4` (the in-app update system). This session embedded the owner's **public** update verification key, hardened the trust anchor (`resolveTrustKey` can be built without the compiled-in key so the no-key path stays testable), added a private-key guard to `packaging/windows/stage.sh`, generated the owner's Ed25519 key pair **outside** the repository, ran a real signed local-feed update end to end, and built and recorded the **0.2.2** installer (§4.11, §5.10, §8, §12). Nothing was merged, tagged, released or force-pushed; the production feed stays unpublished. |
+| Delivery | The current artifact is `releases/windows/Neverdark-Gateway-Setup-0.2.2.exe`, the **desktop application** installer carrying the signed in-app updater — **139,716,292 bytes**, SHA-256 `953a4dcb…613ddb` (§8), built on 2027-01-01 from this branch. It is **not committed**: an Electron installer is larger than GitHub's 100 MB per-file limit, so the binary exists only as a build product. It is delivered as a session artifact: the `.exe` and `SHA256SUMS.txt` packed into a zip and uploaded — a bare `.exe` upload is refused by the delivery tool, which blocks executable files. No release or tag was published. (The earlier 0.2.1 artifact was `Neverdark-Gateway-Setup-0.2.1.exe`, 139,687,508 bytes, SHA-256 `1e2ebf92…275812`.) |
 
 This document is committed on top of the application commit above, so the SHA of the document commit differs from it;
 `git log -1 -- HANDOVER.md` shows the newest handover commit, and the application state it describes is `761927b` plus any
@@ -225,7 +228,7 @@ branch or wording.
 
 | Aspect | Status |
 | --- | --- |
-| Registry entry | Present, `flagship: true`, `status: "unverified"`, `body: null`, `connect: null` |
+| Registry entry | Present, `status: "unverified"`, `body: null`, `connect: null` (no ranking flag — the registry has none) |
 | Configuration claimed | None. The entry states that no environment variables, endpoints, credential format or routing mechanism are known |
 | Gateway-side readiness | A Jael key can be provisioned and reads `GET /v1/gateway/capabilities` correctly (verified, §6) |
 | Tested against a real Jael build | **Never.** Requires the Jael application itself, which is not in this repository |
@@ -582,6 +585,45 @@ of a bad progress patch; `server/test/client-connectivity.test.ts` (11) covers r
 revocation, presets and restart-free changes; `server/test/settings.test.ts` gained the onboarding-progress validation.
 `npm test` now reports **7 server files / 74 tests** plus the desktop suite 6/6.
 
+### 4.11 Version 0.2.2, the outstanding-fix pass and the signed in-app updater (2027-01-01, `windows-onboarding-menu-91ea9755ca`)
+
+**Version.** `0.2.2` in the root, `server/`, `web/` and `desktop/` manifests and lockfiles, `packaging/windows/README.txt`
+and `packaging/windows/installer.nsi`. It was **not** bumped again in this session.
+
+**The 0.2.2 fix pass (`8ef4f72`).** Each item below is implemented in code and covered by a test in
+`server/test/` — the file is named so the claim can be checked rather than taken on trust.
+
+| Area | What changed | Where | Test |
+| --- | --- | --- | --- |
+| OpenRouter verification | A model list is public there, so it is not evidence of a valid key. `probe()` calls the authenticated `GET {baseUrl}/key` with the supplied key and fails on any non-2xx or malformed answer; a key is never marked Verified on a public catalogue response. | `server/src/providers/openai.ts` | `providers-admin.test.ts` |
+| Provider lifecycle | A saved credential never becomes "connected" by itself; the connection test is an explicit action, and a failed test leaves the onboarding step incomplete. | `server/src/admin/providers.ts`, `server/src/admin/system.ts` | `providers-admin.test.ts` |
+| Provider validation and deletion | Invalid names → `400`, duplicates → `409`. Deleting a provider prunes it from every route and refuses to leave a route pointing at a deleted provider; no other provider is substituted. | `server/src/admin/providers.ts`, `server/src/routing.ts` | `providers-admin.test.ts` |
+| Metrics | With no requests, `successRate`, `avgLatencyMs`, `p95LatencyMs` and `avgTtftMs` are `null` (rendered `—`), not `100%` or `0 ms`. | `server/src/admin/observability.ts`, `web/src/pages/Overview.tsx` | `requests-routes.test.ts` |
+| Request history | The list returns `total` (all recorded requests) and `matched` (the filtered set) beside `hasMore`/`offset`/`limit`, so "nothing recorded yet" and "nothing matches the filter" are different states and no page is presented as the whole log. | `server/src/admin/observability.ts`, `web/src/pages/Requests.tsx` | `requests-routes.test.ts` |
+| Budgets | An explicitly supplied `budgetUsd: 0` stays zero; only an absent field falls back to the default. No new ceiling was added. | `server/src/admin/observability.ts` | `settings.test.ts`, `requests-routes.test.ts` |
+| Playground cancellation | Stopping a request aborts only that request's controller; a stopped request is not recorded as a provider failure and a new request after a stop works. | `server/src/admin/playground.ts`, `web/src/pages/Playground.tsx` | `playground.test.ts` |
+| Client registration and key issuance | The client registration and the key insert run in one SQLite transaction, and the budget is validated before anything is written, so a refused request leaves no half-registered client. | `server/src/admin/observability.ts`, `server/src/admin/clients.ts` | `clients.test.ts`, `client-connectivity.test.ts` |
+| Route toggles | The UI keeps the server's answer; a refused enable (for example a route whose targets were pruned) shows the route still disabled. | `server/src/admin/providers.ts`, `web/src/pages/Routes.tsx` | `requests-routes.test.ts` |
+| Loading / error / empty / retry | Overview, Requests, Keys, Clients, MCP, Providers, Playground and the settings cards render distinct loading, failure-with-retry and empty states, and keep the operator's input when a save fails. | `web/src/pages/*.tsx`, `web/src/components/settings/*.tsx` | verified by using the app (§5.3) |
+| Gateway key placeholder | Every example reads the issued key from `NEVERDARK_API_KEY`; `ndg_your_gateway_key` is gone and a test forbids it from coming back. | `server/src/clients/registry.ts`, `web/src/pages/Clients.tsx` | `client-connectivity.test.ts` |
+| Settings | Five URL-backed categories — General, Security and access, Privacy and data, Usage and limits, System and diagnostics. | `web/src/pages/Settings.tsx` | `settings.test.ts` |
+
+**The signed in-app updater (`a13acf4`, completed here).** The whole update system lives in `server/src/updates/`
+(`manifest.ts`, `feed.ts`, `download.ts`, `manager.ts`, `trust.ts`, `state.ts`, `version.ts`, `index.ts`), its HTTP surface
+in `server/src/admin/updates.ts`, the desktop handoff in `desktop/src/main.js`, the installer's in-use wait in
+`packaging/windows/installer.nsi`, and the interface in `web/src/components/UpdateBanner.tsx` and
+`web/src/components/settings/UpdateCard.tsx`. §12 documents the architecture, the manifest and signature format, key
+handling and the production release procedure. This session added:
+
+- The owner's **public** verification key in `packaging/update-public-key.txt` and `EMBEDDED_UPDATE_PUBLIC_KEY`
+  (`server/src/updates/trust.ts`). Fingerprint `3c52fbf2fa6907df`. The private half was generated outside the repository
+  and never entered it.
+- `resolveTrustKey(env, embeddedKey)` and `UpdateManager`'s `embeddedPublicKey` option, so the "a build with no trust key
+  trusts nothing" test still proves that path now that a key is compiled in — and a new pair of tests prove the shipped
+  build embeds a production key, refuses the test fixture's key, and never trusts the test key.
+- A guard in `packaging/windows/stage.sh` that fails the build if a PEM private key is found anywhere in the staged
+  payload, and `.gitignore` rules for `*update-signing-key*.pem` / `*-signing-key.pem`.
+
 ---
 
 ## 5. Testing and verification
@@ -607,6 +649,18 @@ additionally needs `makensis` (`apt-get install -y nsis`, v3.10-2 here) and, to 
 (`apt-get install -y p7zip-full`).
 
 ### 5.2 Current results (re-run 2027-01-01 on `windows-onboarding-menu-91ea9755ca` with the optional-onboarding and universal-client work)
+
+**0.2.2 run (2027-01-01, this session, Node v22.23.5 / npm 10.9.9 on the sandbox host):**
+
+| Command | Result |
+| --- | --- |
+| `npm ci` | Installed **280 packages** from the lockfile. |
+| `npm test` (`npm run test -w server && npm run test:desktop`) | **11 server files / 142 tests passed** — `updates` 43, `gateway` 20, `settings` 18, `providers-admin` 14, `client-connectivity` 11, `clients` 9, `onboarding` 9, `requests-routes` 8, `admin-account` 7, `playground` 2, `admin-cli-create` 1 — **plus the desktop suite 7/7** (`node --test desktop/test/gateway.test.js`, including "asks the application to run an installer the gateway has verified"). No failures, nothing skipped. |
+| `npm run typecheck` | Clean for `server` and `web`. |
+| `npm run build` (inside `packaging/windows/stage.sh`) | Vite v6.4.6, **1627 modules**, `dist/index.html` 1.47 kB, CSS 49.61 kB (`index-DgwVDwI1.css`), JS 419.59 kB (`index-DYMDDJ6v.js`). |
+| `npm run acceptance` | **19 checks passed** — onboarding 10/10, clients 9/9 — against a real gateway process. |
+| Signed local-feed update run (`/tmp/ndg/update-e2e.mjs`, one-off, not in the repository) | **13/13 checks passed** against a real gateway process and a real Ed25519 signature from the owner's key — see §5.10. |
+| Lint | Not configured in this repository (no lint script or config), so nothing was run. |
 
 **0.2.1 run (2027-01-01, branch `windows-onboarding-menu-91ea9755ca`):** `npm run typecheck` clean for `server` and `web`;
 `npm test` — **7 server files / 74 tests passed** (`gateway` 20, `settings` 18, `client-connectivity` 11, `onboarding` 9,
@@ -883,20 +937,74 @@ uninstaller, upgrade over an installed build, Chromium on a Windows kernel, the 
 the wizard or from the packaged build; the Edit and zoom/fullscreen menu items under a real desktop session (they rely on
 Electron's standard roles and were not driven under Xvfb); and the "About" dialog's appearance.
 
+### 5.10 The signed updater — what was actually run (2027-01-01, this session)
+
+**The unit and integration suite** — `server/test/updates.test.ts`, **43 tests, all passing** (`npm run test -w server`).
+They run the real manifest verifier, the real downloader and the real manager against a real loopback HTTP feed with real
+Ed25519 signatures and real bytes; only the feed and the installer launch are controlled. Coverage, by the describe block
+the test sits in:
+
+| Group | What the tests prove |
+| --- | --- |
+| The shipped trust anchor (2) | A production public key is embedded; the test fixture's key is a different key and a manifest signed with it is refused by the shipped build. |
+| Version comparison | Semver ordering including prereleases. |
+| Update feed configuration (3) | Defaults to the GitHub Releases feed; refuses a local/HTTP feed without `NDG_UPDATE_ALLOW_TEST_FEED=1`; labels a test feed. |
+| Manifest signature verification (4) | Accepts a signed manifest; rejects unsigned, tampered-after-signing, and signed-by-another-key. |
+| Manifest assessment (6) | Accepts a newer compatible build; same version → up to date; too old → `incompatible_version`; other platform; other product, unknown schema, bad checksum; plain-HTTP installer refused unless test feed. |
+| Checking for updates (7) | No update when the feed serves the installed version; available with signed metadata; **never downloads while checking**; no trust key → `not-configured` and no update; invalid signature rejected; invalid manifest vs unreachable server reported differently; unreachable server does not break the app. |
+| Downloading an installer (5) | Real byte progress against a known size; honest indeterminate percentage with unknown size; wrong checksum discarded; truncated artifact discarded; interrupted transfer fails and leaves no partial file. |
+| Manager: download and install (8) | Refuses to download before an update is verified; downloads, verifies and keeps the installer; cancelled download keeps the offer; will not install without an explicit download and needs the desktop app; launches only the verified artifact and records the pending installation; failed launch leaves the installation alone; refuses an artifact changed on disk after verification. |
+| Restart, confirmation and recovery (3) | Confirms only when the process comes back on the new version; reports an installation that never took; leaves the user data directory untouched apart from its own state. |
+| Automatic checking (3) | Off by default and does not check on its own; checks when enabled and still never downloads; does not re-check before the interval. |
+
+**The end-to-end signed local-feed run** — a one-off script in `/tmp` (not in the repository) against a **real gateway
+process** (`node --import tsx server/src/index.ts`) with `NDG_UPDATE_FEED_URL` pointing at a loopback feed,
+`NDG_UPDATE_ALLOW_TEST_FEED=1` and `NDG_DESKTOP_SHELL=1`, and a manifest signed with the owner's real private key
+(`scripts/update-sign.mjs`). **13/13 checks passed:**
+
+- the manifest was signed with the operator key (non-empty 64-byte Ed25519 signature);
+- `GET /api/system/updates` reported `installedVersion: 0.2.2`, `state: idle`, `autoCheck: false`,
+  `trustKeyFingerprint: 3c52fbf2fa6907df` (the embedded key);
+- `POST …/check` discovered `0.2.3` with `state: available` and `testFeed: true`, and the feed log showed **only**
+  `/update-manifest.json` — the installer was not requested;
+- a manifest with `version` changed to `0.9.9` after signing was rejected with `signature_invalid` and advertised no
+  update; restoring the signed manifest made it available again;
+- `POST …/download` answered `202`; polling showed `state: downloaded` with `progress.receivedBytes = 524288` of
+  `524288` against the real artifact;
+- `POST …/install` answered `200` (`state: restarting`), and the gateway printed
+  `NDG_UPDATE_INSTALL <data dir>/updates/Neverdark-Gateway-Setup-0.2.3.exe`;
+- the handed-off file exists inside the data directory, is **524,288 bytes**, and its SHA-256 equals the checksum in the
+  signed manifest.
+
+**The 0.2.2 installer** — built with `packaging/windows/stage.sh` then `packaging/windows/build-installer.sh`
+(`makensis` in a Debian container, as the script does when `makensis` is not on the host). `sha256sum -c
+releases/windows/SHA256SUMS.txt` printed `OK`; the PE header is `MZ`/`PE`; `7z l` reports an NSIS installer of
+**118 files**; the extracted payload contains `resources/payload/update-public-key.txt` with the public key above and no
+PEM private key anywhere in the installer contents; the bundled server contains the embedded public key and
+`NDG_UPDATE_INSTALL`; `resources/app.asar` contains `NDG_UPDATE_INSTALL` and `update-public-key.txt`; the packaged UI
+contains the update card ("Download and Install"); `resources/payload/app/package.json` says `0.2.2`. Exact size and
+SHA-256 are in §8.
+
+**Not verified here:** a real update installed on Windows (the installer replacing a running installation and the new
+version starting); a download over the real GitHub Releases feed (nothing is published); and a genuinely unknown-size
+server in the packaged build (the unknown-size path is covered by the unit test against the real downloader).
+
 ---
 
 ## 6. Outstanding work
 
 Prioritised. Nothing here is started unless it says so.
 
-1. **Windows acceptance run** — install `Neverdark-Gateway-Setup-0.2.1.exe` (§8: download the copy served from the
-   development sandbox, or build it with the two scripts) on a Windows 10/11 machine and confirm what Linux could not
+1. **Windows acceptance run** — install `Neverdark-Gateway-Setup-0.2.2.exe` (§8: take the session's zip artifact, or
+   build it with the two scripts) on a Windows 10/11 machine and confirm what Linux could not
    cover (§5.5, §5.9): the NSIS wizard and per-user install, the Start menu shortcut and the optional desktop one,
    first-run setup **inside the application window** including the guided wizard with a real provider key, the window
    opening without a console window and without a browser, closing the window ending `node.exe` in Task Manager, a second
    launch focusing the existing window, a restart keeping the data, the native Windows menu bar (File/Edit/View/Help, no
    developer tools in the installed build, Exit and Close window stopping `node.exe`), an upgrade over an installed 0.2.0
-   or 0.1.0 build (its data kept), and the uninstaller's removal of files, shortcuts and registry entries while keeping
+   or 0.1.0 build (its data kept), an **in-app update installed on Windows** (a signed manifest from a test feed or a
+   real release, downloaded, verified, the installer replacing the running application and the new version starting and
+   confirming itself), and the uninstaller's removal of files, shortcuts and registry entries while keeping
    `%APPDATA%\Neverdark Gateway` unless asked. Code signing is not configured, so expect a SmartScreen warning.
 2. **Merge pull request #1** so `main` stops being README-only. It is open and mergeable; it needs the owner's merge, not
    more code.
@@ -921,7 +1029,7 @@ Prioritised. Nothing here is started unless it says so.
     and stated in the UI, not a defect.
 11. **Restore is manual by design.** There is no restore control: stop the gateway, copy a backup over `neverdark.db`, start
     again (§3.11). Do not add a button that swaps a live database.
-12. **The 0.2.1 desktop installer is built but cannot be committed.** At **139,687,508 bytes** it is above GitHub's 100 MB
+12. **The 0.2.2 desktop installer is built but cannot be committed.** At **139,719,942 bytes** it is above GitHub's 100 MB
     per-file limit, so the binary is a local build product and not part of the branch; `git` leaves it out. The repository
     carries what reproduces it (scripts, icon, installer script), the build commit and the recorded size and SHA-256 (§8).
     Two ways to get the file to a tester: build it with `packaging/windows/stage.sh` then
@@ -932,7 +1040,13 @@ Prioritised. Nothing here is started unless it says so.
     (§2); commit `8d4c734` had accidentally committed ~200 MB of the unpacked Electron application, which was removed from
     the tree afterwards. It remains in that commit's history and cannot be removed without rewriting history, which this
     repository does not do.
-14. **The Base44 preview's database is sandbox-local.** It is created on first start in `data/` (gitignored) and is lost
+14. **The update feed is unpublished, and the private signing key lives outside the repository.** No GitHub Release or
+    tag exists, so `releases/latest/download/update-manifest.json` answers 404 and Check for updates honestly reports
+    that no feed was found. The Ed25519 private key generated in this session was written to
+    `/root/neverdark-update-signing-key.pem` in the sandbox — never committed, packaged or uploaded. Copy it to offline
+    storage before the sandbox is discarded (§12.4); without it, no future release can be signed for installations that
+    already trust the embedded public key.
+15. **The Base44 preview's database is sandbox-local.** It is created on first start in `data/` (gitignored) and is lost
     when the sandbox is recreated, taking any account created there with it. The durable data location is the installed
     Windows application's `%APPDATA%\Neverdark Gateway\data`; a preview account is a scratch account, not the owner's
     long-term one (§5.8).
@@ -946,7 +1060,7 @@ Known defects: none recorded beyond the items above. There is no known failing t
 | Decision | Why |
 | --- | --- |
 | `initial-project-setup` is the baseline, not `initialize-development-environment` | Only it has a complete tested application (routing, adapters, admin API, UI, tests). The other branch's two implementations cannot be reconciled without discarding one. |
-| The gateway stays client-neutral; clients are described by a registry, not by gateway branches | A client-specific request path cannot scale to many clients and leaks product assumptions into routing. Jael is `flagship` for ordering only. |
+| The gateway stays client-neutral; clients are described by a registry, not by gateway branches | A client-specific request path cannot scale to many clients and leaks product assumptions into routing. The registry has no ranking flag; no client is presented as the flagship. |
 | A client **owns** its key (`api_keys.client`); the user-agent guess is only `clientLabel` | Attribution and budgets must be based on who actually holds the key, not on a spoofable header. |
 | No fabricated client configuration: `unverified` clients carry `body: null`, `connect: null` | Shipping invented configuration is worse than admitting it is unknown; it produces broken setups that look supported. |
 | Unknown price ≠ zero price; budgeted keys refuse unpriced models (`402 unpriced_model`) | The pre-fix behaviour let paid usage pass uncounted against a budget, which is a silent cost leak. |
@@ -977,45 +1091,41 @@ hints only, client-neutral request path, unknown-price handling, and the single-
 
 | Item | Value |
 | --- | --- |
-| Version | `0.2.1` (root, `server/`, `web/` and `desktop/` `package.json` and lockfiles, `server/src/env.ts`, `packaging/windows/installer.nsi`, `packaging/windows/README.txt`, and the installer) |
-| Milestone | Guided first-run onboarding wizard, native application menu, rebuilt Windows desktop installer |
-| Branch | `windows-onboarding-menu-91ea9755ca`, containing `windows-0.2.1-onboarding-menu`'s tip `792b56b`, itself based on PR #3's head `1-windows-app-packaging-a6a1d89e86` at `0ea861ba` |
-| Build commit SHA | Built on 2027-01-01 from a clean working tree at `e5c22ad`; the commits that follow it change only this document and the build output, no build input. |
-| Artifact | `releases/windows/Neverdark-Gateway-Setup-0.2.1.exe` |
-| Artifact size | **139,687,508 bytes** (133.2 MiB) |
-| SHA-256 | `1e2ebf9288fd87225a0957d9219d7da5419739caffe7ce32154aee1498275812` |
+| Version | `0.2.2` (root, `server/`, `web/` and `desktop/` `package.json` and lockfiles, `packaging/windows/installer.nsi`, `packaging/windows/README.txt`, and the installer) |
+| Milestone | Signed in-app updater with the owner's public key embedded, the outstanding 0.2.2 fixes (§4.11), rebuilt Windows desktop installer |
+| Branch | `windows-onboarding-menu-91ea9755ca`, containing `a13acf4` (in-app update system) on top of `8ef4f72` (0.2.2 fixes) |
+| Build commit SHA | Built on 2027-01-01 from the working tree at `a13acf4` plus this session's changes (public key, trust-key option, staging guard, documentation). The commit that carries this text is the one containing it: `git log -1 -- HANDOVER.md` is authoritative, because the document is committed together with the work it describes. The installer is built from that tree; no build input changed after the build. |
+| Artifact | `releases/windows/Neverdark-Gateway-Setup-0.2.2.exe` |
+| Artifact size | **139,719,942 bytes** (139.7 MB / 133.2 MiB) |
+| SHA-256 | `6fd8d17eb5035bfc81a3ed58cb1a0d878f8a6a4cb32f7e78a7cdae83681f9401` |
 | Checksum file | `releases/windows/SHA256SUMS.txt` (tracked, one line, matches the file — verified with `sha256sum -c`) |
-| Direct download | **A session artifact**: `Neverdark-Gateway-Setup-0.2.1.zip` (139,687,980 bytes) holding the installer stored uncompressed and `SHA256SUMS.txt`, uploaded with the session's artifact tool and listed under Artifacts. A bare `.exe` upload is refused (executable files are blocked by the delivery tool), so the archive is the delivery route; the `.exe` inside it is the same 139,687,508 bytes with the same SHA-256. There is no permanent public URL: the installer is above GitHub's 100 MB per-file limit, so it cannot be committed, and no release or tag was published. Reproduce it with `packaging/windows/stage.sh` then `packaging/windows/build-installer.sh` (output defaults to `releases/windows`). |
-| Contents | **115 files**, 466,959,765 bytes unpacked: `Neverdark Gateway.exe` (the Electron shell), `resources/app.asar` (`/package.json` `0.2.1`, `/src/main.js` byte-identical to `desktop/src/main.js` with the new menu, `/src/gateway.js`, `/src/splash.html`), `resources/payload/node.exe` (Node 22.24.0 win-x64), `resources/payload/app/server/index.mjs` (esbuild bundle containing `onboardingWizard` and the client registration routes), `resources/payload/app/web/dist/{index.html,assets/index-CqV8Q8R0.css,assets/index-Ba4SeJW2.js}` (the current UI, byte-identical to a fresh build), `resources/payload/app/node_modules/better-sqlite3/build/Release/better_sqlite3.node` (win32-x64) with `bindings` and `file-uri-to-path`, `README.txt` and Electron's runtime files. No console launcher. The uninstaller is written at install time by `WriteUninstaller`. |
+| Direct download | **A session artifact**: a zip holding the installer (stored uncompressed) and `SHA256SUMS.txt`, uploaded with the session's artifact tool. A bare `.exe` upload is refused (executable files are blocked by the delivery tool), so the archive is the delivery route. There is no permanent public URL: the installer is above GitHub's 100 MB per-file limit, so it cannot be committed, and no release or tag was published. Reproduce it with `packaging/windows/stage.sh` then `packaging/windows/build-installer.sh` (output defaults to `releases/windows`). |
+| Contents | **118 files**, 467,088,912 bytes unpacked: `Neverdark Gateway.exe` (the Electron shell), `resources/app.asar` (`/package.json`, `/src/main.js` with the `NDG_UPDATE_INSTALL` handoff, `/src/gateway.js`, `/src/splash.html`), `resources/payload/node.exe` (Node 22.24.0 win-x64), `resources/payload/update-public-key.txt` (the public verification key), `resources/payload/app/server/index.mjs` (esbuild bundle with the embedded public key and the update routes), `resources/payload/app/web/dist/{index.html,assets/index-DgwVDwI1.css,assets/index-DYMDDJ6v.js}` (the current UI including the update card), `resources/payload/app/node_modules/better-sqlite3/build/Release/better_sqlite3.node` (win32-x64) with `bindings` and `file-uri-to-path`, `README.txt` and Electron's runtime files. **No private key anywhere in the installer** (scanned for PEM private-key headers). |
 | Install location | `%LOCALAPPDATA%\Programs\Neverdark Gateway` (per-user, no administrator rights). |
-| Data location | `%APPDATA%\Neverdark Gateway\data` — database, master key, settings and wizard progress, kept across restarts, upgrades and uninstallation unless the user answers Yes. Gateway output goes to `%APPDATA%\Neverdark Gateway\logs\gateway.log` (rotated at 2 MB). |
-| Build inputs | Web UI built from this branch (`vite v6.4.6`, 1624 modules); server bundled with esbuild from `server/src/index.ts`; Node 22.24.0 win-x64 `node.exe`; `better-sqlite3` 11.10.0 win32-x64 prebuild for Node ABI 127; Electron 45.8.3 and electron-builder 26.18.0 (`--win dir`); `makensis` compiling `packaging/windows/installer.nsi` with `desktop/build-resources/icon.ico` |
-| Verified here | §5.2: `npm test` — 7 server files / **74 tests** plus the desktop suite **6/6** — `npm run typecheck` and `npm run build` clean; `npm run acceptance` — **19 checks passed** (onboarding 10/10, clients 9/9) against a real gateway process. §5.9: the wizard driven in a real browser against a mock upstream (20 assertions, 0 console errors) and its state surviving a server restart; the packaged Linux build under Xvfb — the menu read from the running application, Reload keeping one backend, Exit and Close window stopping the gateway cleanly with no orphan, relaunch keeping the data. Rebuilt 2027-01-01: the installer's checksum (`sha256sum -c` OK), its 115-file NSIS contents, the asar's `package.json` and `main.js`, the bundled server's onboarding code, and the packaged UI byte-identical to a fresh build. The Clients, onboarding, Requests and dashboard screens were driven in the running app (registering and removing a client, issuing and revoking a preset client's key, the Requests filter, exiting setup) with **no console errors**. |
-| Not verified here | Everything Windows-only: installing and running on Windows (the NSIS wizard, per-user install, shortcuts, SmartScreen/antivirus behaviour, the uninstaller and its data question, an upgrade over an installed 0.2.0 or 0.1.0 build, Chromium/GPU on a real Windows kernel, native Windows menu rendering and keyboard behaviour, and the Windows `node.exe` + `better_sqlite3.node` pair under the shell) — see §5.9 and §6 item 1. No live vendor provider call was made from the wizard or from the packaged build. |
-| Delivery location | GitHub branch `windows-onboarding-menu-91ea9755ca` (containing `windows-0.2.1-onboarding-menu`'s tip) and this session's zip artifact; pull requests #1, #2 and #3 remain open and unmerged, nothing was tagged or released. The binary itself is not in the repository (§6 item 12). |
+| Data location | `%APPDATA%\Neverdark Gateway\data` — database, master key, settings, wizard progress and downloaded updates (`updates/`), kept across restarts, upgrades and uninstallation unless the user answers Yes. Gateway output goes to `%APPDATA%\Neverdark Gateway\logs\gateway.log`. |
+| Build inputs | Web UI built from this branch (`vite v6.4.6`, 1627 modules); server bundled with esbuild from `server/src/index.ts`; Node 22.24.0 win-x64 `node.exe`; `better-sqlite3` 11.10.0 win32-x64 prebuild; Electron 45.8.3 and electron-builder 26.18.0 (`--win dir`); `makensis` compiling `packaging/windows/installer.nsi` with `desktop/build-resources/icon.ico` |
+| Verified here | §5.2 and §5.10: `npm test` — **11 server files / 142 tests** plus the desktop suite **7/7**; `npm run typecheck` clean; `npm run build` clean; `npm run acceptance` — **19 checks** against a real gateway process; a **signed local-feed update run, 13/13** against a real gateway process with the owner's key; the installer's checksum (`sha256sum -c` OK), its 118-file NSIS contents, the absence of any private key in it, the public key and handoff code inside it, and the packaged UI current. |
+| Not verified here | Everything Windows-only: installing and running on Windows (NSIS wizard, per-user install, shortcuts, SmartScreen/antivirus behaviour, uninstaller and its data question, an upgrade over an installed 0.2.1 build, **an in-app update actually installing on Windows**, Chromium on a real Windows kernel, native menu rendering), and the packaged Windows `node.exe` + `better_sqlite3.node` pair under the shell — see §6 item 1. No live vendor provider call and no production update feed (none is published). |
+| Delivery location | GitHub branch `windows-onboarding-menu-91ea9755ca` and this session's zip artifact; pull requests #1, #2 and #3 remain open and unmerged, nothing was tagged or released. The binary itself is not in the repository (§6 item 12). |
 
-**How the artifact was checked (2027-01-01, 0.2.1 rebuild).** `makensis` v3.10-2 exited 0 and the file
-is **139,687,508 bytes**:
+**How the artifact was checked (2027-01-01, 0.2.2 build).** `makensis` exited 0 and the file is **139,719,942 bytes**:
 
-- `sha256sum -c releases/windows/SHA256SUMS.txt` printed `Neverdark-Gateway-Setup-0.2.1.exe: OK`; the file's own SHA-256
-  is `1e2ebf9288fd87225a0957d9219d7da5419739caffe7ce32154aee1498275812`, identical in the checksum file and here.
-- `7z l` reports `Type = Nsis`, `Method = LZMA:23`, `SubType = NSIS-3 Unicode`, **115 files**, 466,959,765 bytes unpacked;
-  `makensis` reported `Install data: 467005136`, `Compressed data: 139557968`, `Total size: 139687508 (29.8%)`.
-- `resources/app.asar`'s `src/main.js` is byte-identical (`cmp`) to `desktop/src/main.js` (the new menu) and its
-  `package.json` declares `0.2.1`; the asar lists `/package.json`, `/src/main.js`, `/src/gateway.js`, `/src/splash.html`.
-  "Toggle developer tools" occurs in that file only inside the `app.isPackaged ? [] : […]` branch.
-- `resources/payload/app/web/dist/**` is byte-identical (`diff -r`) to a fresh `npm run build -w web` on this branch
-  (`index.html`, `assets/index-CqV8Q8R0.css`, `assets/index-Ba4SeJW2.js`); the bundled server contains `onboardingWizard`.
-- `npm test` — 7 server files / 74 tests plus the desktop suite 6/6 — `npm run typecheck`, `npm run build` and
-  `npm run acceptance` (19 checks) all exited 0.
-- The zip artifact was built from this exact file (`zip -0`, stored) and uploaded; its contents list shows the `.exe` at
-  139,687,508 bytes.
+- `sha256sum -c releases/windows/SHA256SUMS.txt` printed `Neverdark-Gateway-Setup-0.2.2.exe: OK`; the SHA-256 is
+  `6fd8d17eb5035bfc81a3ed58cb1a0d878f8a6a4cb32f7e78a7cdae83681f9401`.
+- The PE header is `MZ` at offset 0 and `PE\0\0` at the header offset; `7z l` reports `Type = Nsis`, `SubType = NSIS-3
+  Unicode`, **118 files**, 467,088,912 bytes unpacked, 139,613,442 bytes compressed.
+- Extracted with `7z x`: `resources/payload/update-public-key.txt` holds
+  `3TszidxO2PEe8DCXZP63EPg2wkcumMUrh5s00o4AEtw=`; a recursive scan for `-----BEGIN … PRIVATE KEY-----` finds **nothing**;
+  `resources/payload/app/server/index.mjs` contains the embedded public key and `NDG_UPDATE_INSTALL`;
+  `resources/app.asar` contains `NDG_UPDATE_INSTALL` and `update-public-key.txt`; the packaged JS bundle contains
+  "Download and Install"; `resources/payload/app/package.json` declares `0.2.2`.
+- `npm test` (142 server tests + 7 desktop tests), `npm run typecheck`, `npm run acceptance` (19 checks) and the signed
+  local-feed run (13/13) all passed on this tree.
 
-**Why the binary is not committed.** Electron's runtime is ~250 MB and the payload ~88 MB, so the installer is
-**139,687,508 bytes (139.7 MB, or 133.2 MiB)** — above GitHub's 100 MB per-file limit. `git` cannot accept it, and the
-platform leaves it out of the commit. The branch therefore carries the scripts, the installer script, the icon, the
-checksum record and the build commit, and the artifact is reproduced with the two commands above. NSIS output is not
-byte-reproducible, so a rebuild elsewhere produces a different SHA-256; record the new numbers here when that happens.
+**Why the binary is not committed.** The installer is **139,719,942 bytes (139.7 MB)** — above GitHub's 100 MB per-file
+limit. The branch carries the scripts, the installer script, the icon, the checksum record and the build commit; the
+artifact is reproduced with the two commands above. NSIS output is not byte-reproducible, so a rebuild elsewhere produces
+a different SHA-256; record the new numbers here when that happens.
 
 Do not claim a release or a Windows-verified installation until the acceptance run in §6 item 1 has been performed and
 recorded here. The artifact above exists and was exercised as described; that is not the same as a tested Windows
@@ -1025,40 +1135,46 @@ installation.
 
 ## 9. Next developer instructions
 
-**Exact starting point:** branch `windows-0.2.1-onboarding-menu` at the commit containing this text —
-`git log -1 -- HANDOVER.md` — above `0ea861ba` (PR #3's head: the desktop application plus the first onboarding commit),
-which sits on `2802599` from pull request #2. Pull requests **#1**, **#2** and **#3** are still open against `main` and
-must stay open and unmerged unless the owner says otherwise; this branch carries the onboarding, menu and 0.2.1 work.
-Read §4.8, §4.9, §5.5 and §5.9 before changing anything under `desktop/` or `web/src/components/onboarding/`, and §4.7 /
-§5.8 before touching `server/src/admin/auth.ts` or `web/src/pages/Auth.tsx`: the sign-in cause is established there, and
-the sign-in form must never pre-fill a username.
+**Exact starting point:** branch `windows-onboarding-menu-91ea9755ca` at the commit containing this text —
+`git log -1 -- HANDOVER.md` — above `a13acf4` (in-app update system) and `8ef4f72` (0.2.2 fixes), themselves above
+`windows-0.2.1-onboarding-menu`'s tip `792b56b`. Pull requests **#1**, **#2** and **#3** are still open against `main` and
+must stay open and unmerged unless the owner says otherwise. Read §4.8, §4.9, §5.5, §5.9 before changing anything under
+`desktop/` or `web/src/components/onboarding/`; §4.7 / §5.8 before touching `server/src/admin/auth.ts` or
+`web/src/pages/Auth.tsx` (the sign-in cause is established there, and the sign-in form must never pre-fill a username);
+and **§12** before touching anything under `server/src/updates/`, `scripts/update-*.mjs` or `packaging/update-public-key.txt`.
 
-1. `npm install && npm test && npm run typecheck` — confirm 54 server tests **plus 6 desktop lifecycle tests** pass and
-   typecheck is clean before changing anything. If the counts differ, the branch has moved; trust the run, not this table.
+1. `npm ci && npm test && npm run typecheck` — confirm **142 server tests** (43 of them updater tests) **plus 7 desktop
+   lifecycle tests** pass and typecheck is clean before changing anything. If the counts differ, the branch has moved; trust
+   the run, not this table. `npm run acceptance` (19 checks) and the updater suite are the fastest way to confirm the
+   gateway still behaves like a gateway.
 2. Confirm the branch tip, that PR #1 is still the consolidation path, and whether this branch's pull request is open.
 3. **Immediate next task:** the owner's Windows acceptance run (§6 item 1), which needs a Windows machine and the installer
-   from §8. After that, the highest-value unstarted work is a CI workflow (item 4) and a browser harness for the settings
-   centre (item 9); merging PR #1 (item 2) and the Jael verification (item 3) need the owner and the Jael application
-   respectively. Before touching the settings screen, read §3.9 and `server/src/settings.ts` — a control without an effect is
-   a defect here.
-4. Repackaging after a code change: `packaging/windows/stage.sh` (writes `desktop/payload`, gitignored), then
-   `packaging/windows/build-installer.sh` (assembles the application and compiles the installer into `releases/windows`,
-   writing `SHA256SUMS.txt`). Both run in this dev container; the `makensis` step LZMA-compresses 466 MB and takes roughly a
-   quarter of an hour. Record the new size and SHA-256 in §8 — the old numbers are stale the moment the artifact changes,
-   and a rebuild elsewhere produces a different hash. Neither the unpacked application nor the installer is committed
-   (`.gitignore`, §6 item 13).
-5. Before touching the cost path, read `server/src/gateway/auth.ts`, `server/src/pricing.ts`,
+   from §8 — including an in-app update installed on Windows. After that, the highest-value unstarted work is a CI workflow
+   (item 4) and a browser harness for the settings centre (item 9); merging PR #1 (item 2) and the Jael verification
+   (item 3) need the owner and the Jael application respectively.
+4. **Updates:** never commit, log, print or package the private signing key, and never change the embedded public key
+   without a migration plan for existing installations — it is the trust anchor. A local test feed is only honoured with
+   `NDG_UPDATE_ALLOW_TEST_FEED=1`; production stays the GitHub Releases feed (§12.5). The production feed is unpublished
+   and publishing it (a tag and a GitHub Release) is the owner's step (§12.6).
+5. Repackaging after a code change: `packaging/windows/stage.sh` (writes `desktop/payload`, gitignored, and refuses to
+   package a private key), then `packaging/windows/build-installer.sh` (assembles the application and compiles the
+   installer into `releases/windows`, writing `SHA256SUMS.txt`). The `makensis` step LZMA-compresses ~467 MB and takes a
+   few minutes. Record the new size and SHA-256 in §8 — the old numbers are stale the moment the artifact changes, and a
+   rebuild elsewhere produces a different hash. Neither the unpacked application nor the installer is committed
+   (`.gitignore`, §6 item 12–13).
+6. Before touching the cost path, read `server/src/gateway/auth.ts`, `server/src/pricing.ts`,
    `server/src/providers/index.ts` and `AGENTS.md`; the unknown-price rule is a constraint, not a preference.
-6. Before touching clients, read `server/src/clients/registry.ts`, `server/src/admin/clients.ts` and
+7. Before touching clients, read `server/src/clients/registry.ts`, `server/src/admin/clients.ts` and
    `server/src/gateway/capabilities.ts`; keep the request path client-neutral.
-7. Add tests in `server/test/` — `gateway.test.ts` for anything on the request path, `clients.test.ts` for client
-   ownership, `admin-account.test.ts` / `admin-cli-create.test.ts` for the administrator.
-8. **Preserve:** the layering (ingress → canonical types → routing → adapters), the additive migration style, the
+8. Add tests in `server/test/` — `gateway.test.ts` for anything on the request path, `clients.test.ts` for client
+   ownership, `admin-account.test.ts` / `admin-cli-create.test.ts` for the administrator, `updates.test.ts` for anything in
+   the update system.
+9. **Preserve:** the layering (ingress → canonical types → routing → adapters), the additive migration style, the
    single-administrator model, metadata-only logging, and every rule in §7.
-9. **Verify before you claim:** run the suite and typecheck, and exercise any UI change in a running instance. There is no
-   browser test harness; UI changes are verified by using the app. Use a throwaway `NDG_DATA_DIR` when you need a signed-in
-   session, so the real gateway stays unclaimed.
-10. **Update this file before you finish** (§10), then commit and push it with your work.
+10. **Verify before you claim:** run the suite and typecheck, and exercise any UI change in a running instance. There is no
+    browser test harness; UI changes are verified by using the app. Use a throwaway `NDG_DATA_DIR` when you need a signed-in
+    session, so the real gateway stays unclaimed.
+11. **Update this file before you finish** (§10), then commit and push it with your work.
 
 ---
 
@@ -1113,3 +1229,142 @@ Rules:
 | First-run checklist | `web/src/components/OnboardingCard.tsx` |
 | Repository conventions | `AGENTS.md` |
 | Product description and scope | `README.md` |
+| Update system (manifest, feed, download, manager, trust, state, version) | `server/src/updates/` |
+| Update HTTP surface | `server/src/admin/updates.ts` |
+| Update interface (banner, Settings → About → Updates) | `web/src/components/UpdateBanner.tsx`, `web/src/components/settings/UpdateCard.tsx` |
+| Update key generation and manifest signing | `scripts/update-keygen.mjs`, `scripts/update-sign.mjs` |
+| The public verification key that ships | `packaging/update-public-key.txt`, `EMBEDDED_UPDATE_PUBLIC_KEY` in `server/src/updates/trust.ts` |
+| Update tests | `server/test/updates.test.ts`, fixture key in `server/test/fixtures/update-feed/` |
+
+---
+
+## 12. The signed in-app update system
+
+Implemented in `a13acf4`, completed and keyed in this session. Everything below was observed in this repository or in the
+runs recorded in §5.2 and §5.10; where something was not exercised it says so.
+
+### 12.1 What the operator sees
+
+1. **Installed version** — shown in Settings → About (`GET /api/system/updates` reports `installedVersion`) and in the
+   update card. Nothing is checked or fetched until the operator asks.
+2. **Check for updates** — a manual action (`POST /api/system/updates/check`). Automatic checking is **off by default**
+   (`updateAutoCheck` in the settings table, read at the moment it matters); when the operator turns it on, a check runs
+   about 30 s after start and then daily, and still never downloads or installs anything.
+3. **Update available** — `UpdateBanner.tsx` shows the offered version and notes; clicking it opens the update card.
+4. **Download and Install** — one explicit action (`POST /api/system/updates/download`) starts the transfer; the UI polls
+   `GET /api/system/updates` and draws the **real** received-bytes progress. With no declared size the percentage is
+   `null` and the bar is indeterminate; speed comes only from measured transfer, never from a timer.
+5. **Verified, then handed off** — the SHA-256 of the downloaded file is checked against the signed manifest before it is
+   kept, and checked **again** before it is launched. Only then does `POST /api/system/updates/install` ask the desktop
+   shell to run it.
+6. **Install and restart** — inside the desktop application the gateway prints `NDG_UPDATE_INSTALL <path>` on stdout;
+   `desktop/src/main.js` accepts only a `.exe` inside `<data dir>/updates`, stops the gateway through the stdin contract
+   and closes, the installer waits for the executable to be released (up to ~20 s), installs over it and starts the new
+   version. The next start confirms the version from the recorded pending installation; an update is never marked
+   successful before the process actually comes back on the new version. A failed or never-completed installation is
+   reported as such and the previous installation is left in place.
+
+### 12.2 Components
+
+| File | Responsibility |
+| --- | --- |
+| `server/src/updates/manifest.ts` | Manifest shape, canonical bytes, Ed25519 verification, compatibility assessment |
+| `server/src/updates/feed.ts` | Production feed URL, test-feed opt-in, manifest fetch (size-capped, timed out) |
+| `server/src/updates/download.ts` | Streaming download with measured progress, SHA-256 and size verification, no partial file left behind |
+| `server/src/updates/manager.ts` | The state machine: idle → checking → available → downloading → downloaded → restarting, plus `failed`, `not-configured`, `updated` |
+| `server/src/updates/trust.ts` | Where the public key comes from (`NDG_UPDATE_PUBLIC_KEY`, `NDG_UPDATE_PUBLIC_KEY_FILE`, staged file, embedded) |
+| `server/src/updates/state.ts` | `<data dir>/updates/state.json` — the pending installation and last confirmation |
+| `server/src/updates/version.ts` | Semver comparison, including prereleases |
+| `server/src/updates/index.ts` | The process singleton, the desktop handoff, the auto-check timers |
+| `server/src/admin/updates.ts` | `GET /api/system/updates`, `POST …/check`, `…/download`, `…/cancel`, `…/install` (all admin-only) |
+| `desktop/src/main.js` | The `NDG_UPDATE_INSTALL` handoff: path containment, launch, shutdown, restart |
+| `packaging/windows/installer.nsi` | Waits for the running executable to be released instead of overwriting a locked file |
+| `scripts/update-keygen.mjs`, `scripts/update-sign.mjs` | Key generation (refuses any path inside the repository) and manifest signing |
+
+### 12.3 Manifest format and signature
+
+A manifest is one JSON object (max 64 KiB):
+
+```json
+{
+  "manifestVersion": 1,
+  "product": "neverdark-gateway",
+  "version": "0.2.3",
+  "platform": "win32-x64",
+  "minimumVersion": "0.2.0",
+  "downloadUrl": "https://github.com/osteltv/neverdark-gateway/releases/download/v0.2.3/Neverdark-Gateway-Setup-0.2.3.exe",
+  "size": 139716292,
+  "sha256": "<64 lowercase hex>",
+  "releasedAt": "2027-01-01T00:00:00Z",
+  "notes": "…",
+  "signature": "<base64 Ed25519 signature>"
+}
+```
+
+- **Canonical bytes** — `canonicalManifestBytes()` in `manifest.ts`: the object with `signature` removed, keys sorted
+  recursively, compact JSON, UTF-8. The signer imports the same function, so the two cannot drift apart.
+- **Signature** — Ed25519 over those bytes, base64 of the 64 raw bytes. Verified **before any field is used**; an
+  unsigned, malformed or mismatching signature rejects the whole manifest.
+- **Assessment** — after the signature: manifest schema must be 1, product must be `neverdark-gateway`, the platform must
+  match this installation (`win32-x64` on Windows x64), the version must be valid semver, the installation must be at
+  least `minimumVersion`, the URL must be HTTPS (HTTP only for an explicitly allowed test feed), the SHA-256 must be 64
+  hex characters, and the version must be newer than the installed one (`up-to-date` otherwise).
+- **Size** may be `null`; the download then reports an indeterminate percentage rather than inventing one.
+
+### 12.4 Key handling
+
+- **The private key never enters this repository, the installer or the build output.** It is created with
+  `node scripts/update-keygen.mjs --out "$HOME/neverdark-update-signing-key.pem"`, which writes mode-0600 and **refuses**
+  any path inside the repository. It is not printed, logged, packaged or committed. `.gitignore` ignores
+  `*update-signing-key*.pem` and `*-signing-key.pem`; `packaging/windows/stage.sh` fails the build if a PEM private key
+  is found anywhere in the staged payload.
+- **The public key that ships** is the owner's, embedded in `server/src/updates/trust.ts`
+  (`EMBEDDED_UPDATE_PUBLIC_KEY = 3TszidxO2PEe8DCXZP63EPg2wkcumMUrh5s00o4AEtw=`) and copied into the payload from
+  `packaging/update-public-key.txt`. Fingerprint (SHA-256 of the SPKI, first 16 hex): `3c52fbf2fa6907df`. The desktop
+  shell passes the staged file's path as `NDG_UPDATE_PUBLIC_KEY_FILE`.
+- **No trust key means no updates.** With none of the three sources configured the manager reports `not-configured` and
+  refuses every manifest; it never falls back to an unsigned manifest or to a test key. Two tests prove that the shipped
+  build embeds a production key and that a manifest signed with the test fixture's key is refused by it.
+- **The test fixture key** at `server/test/fixtures/update-feed/test-signing-key.pem` is a throwaway key that exists only
+  so the updater suite can sign its own manifests. Its public half is *not* the shipped trust anchor, it is not staged by
+  `stage.sh`, and it is not in the installer.
+- **Where the real private key is kept** (this session): `/root/neverdark-update-signing-key.pem` in the sandbox, outside
+  the repository. It is not committed, not uploaded and not packaged. Copy it to offline storage (a password manager entry
+  or an encrypted volume) before the sandbox is discarded; the sandbox copy is disposable. Losing it means no future
+  release can be signed for the installations that already trust this public key — a new key would need a manual
+  reinstall.
+
+### 12.5 The local test feed and its isolation
+
+- The production feed is the GitHub Releases URL in `feed.ts`:
+  `https://github.com/osteltv/neverdark-gateway/releases/latest/download/update-manifest.json`. Nothing in this repository
+  publishes a release, tag or manifest, and none was published in this session.
+- `NDG_UPDATE_FEED_URL` overrides the feed. If the URL is `http:` or a loopback host it is treated as a **test feed** and
+  is only honoured when `NDG_UPDATE_ALLOW_TEST_FEED=1` is also set; otherwise the check fails with `feed_invalid`. The
+  status reports `testFeed: true` so the interface can label it.
+- Neither variable is set by the desktop shell or the installer, and `stage.sh` does not copy a test feed into the
+  payload, so a shipped build can only talk to the production feed.
+
+### 12.6 How a release will be signed (not done here)
+
+1. Build the installer for the new version (§8), so its real size and SHA-256 are known.
+2. Write `update-manifest.json` with that version, `platform: "win32-x64"`, the real `size` and `sha256`, the HTTPS
+   `downloadUrl` of the asset in the GitHub Release, and a `minimumVersion` no older than what the update may be applied
+   over.
+3. Sign it: `npm run update:sign -- --manifest update-manifest.json --key "$HOME/neverdark-update-signing-key.pem"` —
+   the same canonical-bytes function the gateway verifies with.
+4. Create a GitHub **Release** for `osteltv/neverdark-gateway` (a tag, the installer asset, and the signed
+   `update-manifest.json` as a second asset). `releases/latest/download/update-manifest.json` then resolves to it. This
+   is a publishing step and needs the owner.
+5. Never regenerate the key pair to "fix" a signing problem: the public key is compiled into every installed build.
+
+### 12.7 Limits
+
+- No release has been published, so the production feed answers 404 today and a real user's Check for updates reports
+  "no update feed was found". That is the honest state, not a defect.
+- The update applies to the **Windows desktop application**. A gateway started from a terminal or a browser reports that
+  installing needs the desktop application (`canInstall: false`) instead of pretending.
+- No Windows machine was available, so the installer handoff was verified as far as Linux allows: the gateway's handoff
+  line and the verified artifact on disk (§5.10), the desktop supervisor's launch path in `desktop/test/gateway.test.js`,
+  and the installer's in-use wait by inspection. Running a real update on Windows 10/11 is still the outstanding
+  acceptance step (§6 item 1).
