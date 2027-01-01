@@ -1555,3 +1555,6 @@ GET /v1/responses/:id/input_items supports order, after and limit within the sam
 
 ### 13.26 MCP event framing
 Streaming HTTP responses process complete events incrementally under the existing byte cap. Nine MCP tests and server typecheck passed.
+
+### 13.27 Interrupted upgrade recovery
+Pending swaps at the registered application path restore the previous program and retain unverified files separately. Added an interrupted-swap fixture followed by deliberate staging failure. Requires hosted NSIS verification.

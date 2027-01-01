@@ -20,7 +20,14 @@ New-Item -ItemType Directory -Force -Path $data | Out-Null
 $marker = Join-Path $data 'acceptance-marker.txt'
 Set-Content $marker 'keep'
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-foreach ($pass in 0,1,2,3,4,5) {
+foreach ($pass in 0,1,2,3,4,5,6) {
+  if ($pass -eq 6) {
+    # Interrupt the swap after rename but before the health probe returns.
+    Move-Item -LiteralPath $target -Destination "$target.ndg-previous"
+    New-Item -ItemType Directory -Path $target | Out-Null
+    Set-Content -LiteralPath (Join-Path $target '.ndg-pending') -Value 'pending'
+    Set-Content -LiteralPath (Join-Path $target 'unverified.txt') -Value 'preserve'
+  }
   foreach ($file in $files) {
     $path = Join-Path $stage $file
     New-Item -ItemType Directory -Force -Path (Split-Path $path) | Out-Null
@@ -32,17 +39,21 @@ foreach ($pass in 0,1,2,3,4,5) {
       if ($LASTEXITCODE) { throw 'Fixture compilation failed' }
     } else { Set-Content $path "fixture-$pass" }
   }
-  if ($pass -eq 2) { Remove-Item -LiteralPath (Join-Path $stage 'resources\app.asar') }
+  if ($pass -in 2,6) { Remove-Item -LiteralPath (Join-Path $stage 'resources\app.asar') }
   $out = Join-Path $root "fixture-$pass.exe"
   $flags = @()
   if ($pass -eq 5) { $flags += '/DNDG_TEST_ACTIVATION_FAILURE' }
   & $nsis /V2 @flags "/DICON=$icon" "/DOUTFILE=$out" "/DSTAGE=$stage" "/DAPP_VERSION=0.0.$pass" $script
   if ($LASTEXITCODE) { throw 'NSIS compile failed' }
   $proc = Start-Process -FilePath $out -ArgumentList '/S' -PassThru -Wait
-  if (($proc.ExitCode -eq 0) -eq ($pass -in 0,2,4,5)) { throw "Unexpected setup result $pass ($($proc.ExitCode))" }
+  if (($proc.ExitCode -eq 0) -eq ($pass -in 0,2,4,5,6)) { throw "Unexpected setup result $pass ($($proc.ExitCode))" }
   if ($pass -eq 0) {
     if ((Test-Path $target) -or (Test-Path 'HKCU:\Software\Neverdark Gateway') -or (Get-Content $marker) -ne 'keep') { throw 'Broken fresh setup' }
     continue
+  }
+  if (Test-Path (Join-Path $target '.ndg-pending')) { throw 'Unconfirmed program left active' }
+  if ($pass -eq 6 -and (Get-Content -LiteralPath "$target.ndg-interrupted\unverified.txt") -ne 'preserve') {
+    throw 'Interrupted files were lost'
   }
   $expected = if ($pass -le 2) { 1 } else { 3 }
   foreach ($file in $files) {

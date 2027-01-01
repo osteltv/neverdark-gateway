@@ -134,9 +134,21 @@ Section "Neverdark Gateway" SEC_APP
   StrCmp $INSTDIR "$APPDATA\Neverdark Gateway\data" UnsafeFolder
   CreateDirectory "$R0"
   SetOutPath "$R0"
-  ; Recover a previous interrupted swap before starting another one.
-  IfFileExists "$INSTDIR\*.*" InspectExisting
+  ; Only recover the registered path. If both trees exist, a marker in
+  ; the staged payload distinguishes an interrupted swap from unrelated files.
   IfFileExists "$INSTDIR.ndg-previous\Uninstall.exe" 0 InspectExisting
+  ReadRegStr $R3 HKCU "${APP_REGKEY}" "InstallDir"
+  StrCmp $R3 "$INSTDIR" 0 RecoveryFailed
+  IfFileExists "$INSTDIR.ndg-previous\${APP_EXE}" RestoreInterrupted
+  IfFileExists "$INSTDIR.ndg-previous\neverdark-gateway.exe" 0 RecoveryFailed
+  RestoreInterrupted:
+  IfFileExists "$INSTDIR\*.*" 0 RestoreMissing
+  IfFileExists "$INSTDIR\.ndg-pending" 0 RecoveryFailed
+  IfFileExists "$INSTDIR.ndg-interrupted\*.*" RecoveryFailed
+  ClearErrors
+  Rename "$INSTDIR" "$INSTDIR.ndg-interrupted"
+  IfErrors RecoveryFailed
+  RestoreMissing:
   ClearErrors
   Rename "$INSTDIR.ndg-previous" "$INSTDIR"
   IfErrors RecoveryFailed
@@ -174,6 +186,10 @@ Section "Neverdark Gateway" SEC_APP
   SetOutPath "$R0"
   IfFileExists "$INSTDIR\*.*" 0 Activate
   ClearErrors
+  FileOpen $R5 "$R1\.ndg-pending" w
+  IfErrors StageFailed
+  FileClose $R5
+  IfErrors StageFailed
   Rename "$INSTDIR" "$INSTDIR.ndg-previous"
   IfErrors StageFailed
   StrCpy $R4 1
@@ -188,7 +204,12 @@ Section "Neverdark Gateway" SEC_APP
   ClearErrors
   ExecWait '"$INSTDIR\${APP_EXE}" --ndg-install-check' $R3
   IfErrors StartupFailed
-  StrCmp $R3 42 Activated
+  StrCmp $R3 42 0 StartupFailed
+  StrCmp $R4 1 0 Activated
+  ClearErrors
+  Delete "$INSTDIR\.ndg-pending"
+  IfErrors StartupFailed
+  Goto Activated
   StartupFailed:
   ClearErrors
   Rename "$INSTDIR" "$R1"
