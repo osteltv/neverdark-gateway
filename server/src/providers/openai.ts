@@ -2,7 +2,7 @@ import { decryptSecret } from '../crypto.ts';
 import type { Adapter, ChatRequest, ChatResult, FinishReason, ProviderRow, StreamEvent, ToolCall } from '../types.ts';
 import { describeUpstreamError, isRetryableStatus, joinUrl, readErrorBody, sseData, UpstreamError } from './http.ts';
 
-function headers(provider: ProviderRow): Record<string, string> {
+export function headers(provider: ProviderRow): Record<string, string> {
   const result: Record<string, string> = { 'content-type': 'application/json', accept: 'application/json' };
   const key = decryptSecret(provider.api_key_enc);
   if (key) result.authorization = `Bearer ${key}`;

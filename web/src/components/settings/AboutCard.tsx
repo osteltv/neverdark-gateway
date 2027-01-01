@@ -40,9 +40,9 @@ export function AboutCard({ info }: { info: SystemInfo | null }) {
               ['Implemented', 'Anthropic, Google Gemini and any OpenAI-compatible upstream, with model discovery and failover.'],
               ['Implemented', 'Circuit breaking, budget enforcement, per-request audit trail and MCP tool discovery.'],
               ['Implemented', 'Signed in-app updates: Ed25519 manifest, SHA-256 verification and the installer in the desktop application.'],
-              ['Not implemented', 'OpenAI Responses API, embeddings, image and audio endpoints are not proxied.'],
-              ['Not implemented', 'MCP tool invocation — the gateway discovers capabilities but does not execute tools.'],
-              ['Not implemented', 'Request rate limiting, scheduled backups and in-app restore.'],
+              ['Implemented', 'Opt-in native embeddings, plain text Responses, image generation and speech for compatible models.'],
+              ['Implemented', 'Administrator-confirmed MCP calls for supported schemas and text results.'],
+              ['Implemented', 'Per-key request limits, scheduled backups and authenticated restore on restart.'],
               ['Cost estimates', 'Token counts come from the provider. Prices are editable list-price references, not invoices.'],
             ].map(([tag, text]) => (
               <div key={text} className="flex gap-2">

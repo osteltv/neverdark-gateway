@@ -31,6 +31,21 @@ function startUpstream(): Promise<{ server: http.Server; port: number }> {
       return res.end(JSON.stringify({ error: { message: 'upstream unavailable' } }));
     }
 
+    if (['/v1/responses', '/v1/images/generations', '/v1/embeddings', '/v1/audio/speech'].includes(url.pathname)) {
+      if (parsed.model !== 'beta' || req.headers.authorization !== 'Bearer sk-test') {
+        res.writeHead(401);
+        return res.end();
+      }
+      if (url.pathname === '/v1/audio/speech') {
+        res.writeHead(200, { 'content-type': 'audio/mpeg' });
+        return res.end('test-audio');
+      }
+      if (url.pathname === '/v1/responses')
+        return res.end(JSON.stringify({ object: 'response', store: parsed.store, output: [] }));
+      if (url.pathname === '/v1/images/generations') return res.end(JSON.stringify({ data: [{ b64_json: 'dGVzdA==' }] }));
+      return res.end(JSON.stringify({ data: [{ embedding: [1, 2] }], usage: { prompt_tokens: 3, total_tokens: 3 } }));
+    }
+
     if (url.pathname === '/v1/models') {
       res.writeHead(200, { 'content-type': 'application/json' });
       return res.end(JSON.stringify({ data: [{ id: 'alpha' }, { id: 'beta' }] }));
@@ -360,6 +375,29 @@ describe('gateway end to end', () => {
     const caps = await call(base, '/v1/gateway/capabilities', { bearer: apiKey });
     const beta = caps.json.models.find((model: { id: string }) => model.id === 'mock/beta');
     expect(beta.priced).toBe(false);
+  });
+
+  it('keeps unpriced models unknown on toggle and gates native endpoints by permission and budget', async () => {
+    const models = await call(base, '/api/providers/' + providerId + '/models', { jar });
+    const beta = models.json.models.find((model: { modelId: string }) => model.modelId === 'beta');
+    const patch = (body: unknown) => call(base, '/api/models/' + beta.id, { method: 'PATCH', jar, body });
+    expect((await patch({ enabled: false })).json.model.priced).toBe(false);
+    expect((await patch({ enabled: true })).json.model.priced).toBe(false);
+    const send = (endpoint: string, fields: object, bearer = apiKey) => call(base, '/v1/' + endpoint,
+      { method: 'POST', bearer, body: { model: 'mock/beta', ...fields } });
+    expect((await send('embeddings', { input: 'test' })).status).toBe(400);
+    expect((await send('responses', { input: 'test' }, '')).status).toBe(401);
+    const endpoints = ['responses', 'embeddings', 'images/generations', 'audio/speech'];
+    expect((await patch({ endpoints })).json.model.priced).toBe(false);
+    try {
+      const limited = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'limited native', budgetUsd: 2 } });
+      expect((await send('embeddings', { input: 'test' }, limited.json.key)).status).toBe(402);
+      expect((await send('responses', { input: 'test', store: true })).status).toBe(400);
+      expect((await send('responses', { input: 'test' })).json.store).toBe(false);
+      expect((await send('embeddings', { input: 'test' })).json.data[0].embedding).toEqual([1, 2]);
+      expect((await send('images/generations', { prompt: 'test' })).json.data[0].b64_json).toBe('dGVzdA==');
+      expect((await send('audio/speech', { input: 'test', voice: 'test' })).text).toBe('test-audio');
+    } finally { await patch({ endpoints: [] }); }
   });
 
   it('stops treating a model as unpriced once its prices are set', async () => {

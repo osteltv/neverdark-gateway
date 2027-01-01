@@ -50,6 +50,7 @@ export interface GatewayCapabilities {
     inputPrice: number | null;
     outputPrice: number | null;
     /** False when no price is configured, so the figures above are unknown, not zero. */
+    endpoints?: string[];
     priced: boolean;
   }[];
   mcpServers: { name: string; status: string; toolCount: number }[];
@@ -123,6 +124,7 @@ export function buildCapabilities(identity: GatewayIdentity): GatewayCapabilitie
         contextWindow: model.context_window,
         inputPrice: model.input_price,
         outputPrice: model.output_price,
+        endpoints: provider.kind === 'openai' ? JSON.parse(model.endpoints ?? '[]') : [],
         priced: Boolean(model.priced),
       });
     }
@@ -151,7 +153,7 @@ export function buildCapabilities(identity: GatewayIdentity): GatewayCapabilitie
       usageReporting: true,
       toolCalls: true,
       imageInput: true,
-      embeddings: false,
+      embeddings: models.some(model => model.endpoints?.includes('embeddings') && (!identity.budgetUsd || model.priced)),
       structuredOutput: false,
       mcpToolInvocation: false,
     },
@@ -180,7 +182,7 @@ export function buildCapabilities(identity: GatewayIdentity): GatewayCapabilitie
       requestCount: identity.requestCount,
     },
     limits: [
-      'Chat completions and messages only. /v1/responses, embeddings, batch, files and fine-tuning are not proxied.',
+      'Additional endpoints require per-model permission and a single target. Responses are stateless. Media and Responses require unbudgeted keys.',
       'Structured output (response_format / JSON schema) is not translated; treat it as unsupported.',
       'MCP servers are discovered as metadata. The gateway does not invoke their tools on a client behalf.',
       'Model prices are editable references, so every cost figure is an estimate.',

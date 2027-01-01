@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { db, id, nowMs } from '../db.ts';
 import { requireAdmin } from './auth.ts';
 import { decryptSecret, encryptSecret } from '../crypto.ts';
-import { discoverMcpServer, type McpTool } from '../mcp.ts';
+import { invokeTool, discoverMcpServer, type McpTool } from '../mcp.ts';
 
 interface McpRow {
   id: string;
@@ -43,7 +43,7 @@ function headersFor(row: McpRow): Record<string, string> {
   try {
     return JSON.parse(decryptSecret(row.headers_enc)) as Record<string, string>;
   } catch {
-    return {};
+    throw new Error('Could not load MCP authentication.');
   }
 }
 
@@ -61,6 +61,12 @@ export async function registerMcpRoutes(app: FastifyInstance): Promise<void> {
     const url = String(body.url ?? '').trim();
     if (name.length < 2) return reply.code(400).send({ error: { message: 'Give the server a name.' } });
     if (!/^https?:\/\//.test(url)) return reply.code(400).send({ error: { message: 'Server URL must start with http:// or https://' } });
+    const parsed = URL.canParse(url) ? new URL(url) : null;
+    if (!parsed || parsed.username || parsed.password || parsed.search || parsed.hash)
+      return reply.code(400).send({ error: { message: 'Use a plain endpoint URL and provide credentials separately.' } });
+    if (body.headers && Object.entries(body.headers).some(([key, value]) =>
+      !/^(authorization|x-api-key)$/i.test(key) || typeof value !== 'string' || /[\r\n]/.test(value)))
+      return reply.code(400).send({ error: { message: 'Use Authorization or X-API-Key.' } });
     const serverId = id('mcp');
     db.prepare(
       'INSERT INTO mcp_servers (id, name, url, headers_enc, enabled, status, created_at) VALUES (?, ?, ?, ?, 1, ?, ?)',
@@ -82,6 +88,7 @@ export async function registerMcpRoutes(app: FastifyInstance): Promise<void> {
     const row = db.prepare('SELECT * FROM mcp_servers WHERE id = ?').get(serverId) as McpRow | undefined;
     if (!row) return reply.code(404).send({ error: { message: 'MCP server not found.' } });
 
+    if (!row.enabled) return reply.code(409).send({ error: { message: 'Server is disabled.' } });
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20_000);
     try {
@@ -95,12 +102,37 @@ export async function registerMcpRoutes(app: FastifyInstance): Promise<void> {
       const updated = db.prepare('SELECT * FROM mcp_servers WHERE id = ?').get(serverId) as McpRow;
       return reply.send({ server: publicServer(updated), serverInfo: result.serverInfo, protocolVersion: result.protocolVersion });
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = controller.signal.aborted ? 'Discovery timed out.' : 'MCP discovery failed. Check authentication, transport and protocol version.';
       db.prepare('UPDATE mcp_servers SET status = ?, last_error = ?, checked_at = ? WHERE id = ?').run('error', message.slice(0, 400), nowMs(), serverId);
       const updated = db.prepare('SELECT * FROM mcp_servers WHERE id = ?').get(serverId) as McpRow;
       return reply.code(502).send({ server: publicServer(updated), error: { message } });
     } finally {
       clearTimeout(timer);
+    }
+  });
+
+  app.post('/api/mcp/:id/call', { bodyLimit: 65536 }, async (request, reply) => {
+    if (!requireAdmin(request, reply)) return;
+    const { id } = request.params as { id: string };
+    const row = db.prepare('SELECT * FROM mcp_servers WHERE id = ?').get(id) as McpRow | undefined;
+    if (!row?.enabled || row.status !== 'connected') return reply.code(409).send({ error: { message: 'Refresh the server first.' } });
+    const body = request.body as { name?: string; arguments?: unknown; confirmed?: boolean; checkedAt?: number };
+    const tool = publicServer(row).tools.find(item => item.name === body?.name);
+    if (!tool?.executable || body.confirmed !== true || body.checkedAt !== row.checked_at)
+      return reply.code(400).send({ error: { message: 'Refresh and confirm a supported tool.' } });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+    const disconnect = () => controller.abort();
+    reply.raw.once('close', disconnect);
+    try {
+      const result = await invokeTool(row.url, headersFor(row), tool, body.arguments, controller.signal);
+      return reply.header('Cache-Control', 'no-store').send(result);
+    } catch {
+      const reason = controller.signal.aborted ? 'Tool timed out or disconnected.' : 'Check arguments, tool schema, server and permissions.';
+      return reply.code(controller.signal.aborted ? 504 : 502).send({ error: { message: reason + ' Check remote effects before retrying.' } });
+    } finally {
+      clearTimeout(timer);
+      reply.raw.off('close', disconnect);
     }
   });
 

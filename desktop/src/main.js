@@ -226,7 +226,7 @@ async function startGateway() {
 /**
  * Runs the installer the gateway downloaded and verified.
  *
- * The request arrives on the gateway's stdout, so the path is checked again
+ * The request arrives over the private gateway IPC channel, so the path is checked again
  * here: only a `.exe` inside this installation's own updates folder is ever
  * launched. The application then closes itself — the installer needs its files
  * unlocked — and the installer's own finish page starts the new version, which
@@ -234,58 +234,30 @@ async function startGateway() {
  */
 async function installUpdate(installerPath) {
   const resolved = path.resolve(installerPath);
-  const insideUpdates = resolved.startsWith(`${path.resolve(updatesDir)}${path.sep}`);
-  if (!insideUpdates || path.extname(resolved).toLowerCase() !== '.exe') {
-    await dialog.showMessageBox({
-      type: 'error',
-      title: `${APP_NAME} update`,
-      message: 'The update could not be installed.',
-      detail: `The gateway asked to run an installer that is not a verified download (${installerPath}). Nothing was started and the current installation is unchanged.`,
-      buttons: ['Close'],
-      noLink: true,
-    });
-    return;
-  }
+  const root = await fs.promises.realpath(updatesDir);
+  const real = await fs.promises.realpath(resolved);
+  if (path.dirname(real) !== root || path.extname(real).toLowerCase() !== '.exe' ||
+      !(await fs.promises.lstat(resolved)).isFile()) return false;
 
-  let child;
-  try {
-    // Detached: the installer outlives this application, which is about to close.
-    child = spawn(resolved, [], { detached: true, stdio: 'ignore', windowsHide: false });
-  } catch (error) {
-    await dialog.showMessageBox({
-      type: 'error',
-      title: `${APP_NAME} update`,
-      message: 'The installer could not be started.',
-      detail: `${error.message}\n\nThe current installation is unchanged.`,
-      buttons: ['Close'],
-      noLink: true,
-    });
-    return;
-  }
-  child.unref();
-
-  // A spawn failure (missing file, no permission) arrives as an event, not a
-  // throw. Give it a moment so a failed launch is reported instead of closing
-  // the application on top of a broken update.
-  const launchError = await new Promise((resolve) => {
-    const timer = setTimeout(() => resolve(null), 500);
-    child.once('error', (error) => {
-      clearTimeout(timer);
-      resolve(error);
+  // Reject failed launches without tearing down the working application.
+  const child = spawn(real, [], { detached: true, stdio: 'ignore', windowsHide: false });
+  const started = await new Promise((resolve) => {
+    let timer;
+    const failed = () => { clearTimeout(timer); resolve(false); };
+    child.once('error', failed);
+    child.once('exit', failed);
+    child.once('spawn', () => {
+      timer = setTimeout(() => resolve(child.exitCode === null && child.signalCode === null), 500);
     });
   });
-  if (launchError) {
-    await dialog.showMessageBox({
-      type: 'error',
-      title: `${APP_NAME} update`,
-      message: 'The installer could not be started.',
-      detail: `${launchError.message}\n\nThe current installation is unchanged; the download can be retried from Settings.`,
-      buttons: ['Close'],
-      noLink: true,
-    });
-    return;
-  }
+  if (!started) return false;
+  child.unref();
+  // Acknowledge before shutdown. The gateway finishes the pending HTTP request.
+  setImmediate(() => void closeForUpdate());
+  return true;
+}
 
+async function closeForUpdate() {
   // Close cleanly: the gateway stops through its stdin contract, so the database
   // is checkpointed and the installer finds its files unlocked.
   shuttingDown = true;

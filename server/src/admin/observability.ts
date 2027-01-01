@@ -343,6 +343,8 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
       range,
       totals: {
         requests: rows.length,
+        missingUsage: successes.filter(row => !(row.usage_reported ?? (row.prompt_tokens + row.completion_tokens > 0))).length,
+        unpriced: successes.filter(row => row.unpriced).length,
         errors: rows.length - successes.length,
         // A rate, an average or a percentile with no sample behind it is
         // unknown, not 100% and not 0 ms. The interface renders `null` as "—".

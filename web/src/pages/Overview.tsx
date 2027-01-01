@@ -127,11 +127,17 @@ export default function Overview() {
         </div>
       ) : null}
 
+      {data && (data.totals.missingUsage > 0 || data.totals.unpriced > 0) && (
+        <p role="status" className="mb-3 text-xs text-amber-400">
+          Partial totals. {data.totals.missingUsage} successful requests lack usage and {data.totals.unpriced} lack prices.
+          Spend includes only measured, priced usage.
+        </p>
+      )}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile
           label="Requests"
           value={data ? formatNumber(data.totals.requests) : '—'}
-          hint={data ? `${formatNumber(data.totals.promptTokens)} in · ${formatNumber(data.totals.completionTokens)} out tokens` : missing}
+          hint={data?.totals.missingUsage ? "Incomplete token usage" : data ? `${formatNumber(data.totals.promptTokens)} in · ${formatNumber(data.totals.completionTokens)} out tokens` : missing}
           icon={<Waypoints className="h-4 w-4" />}
         />
         <StatTile
@@ -151,8 +157,8 @@ export default function Overview() {
         />
         <StatTile
           label="Estimated spend"
-          value={data ? formatUsd(data.totals.costUsd) : '—'}
-          hint={data ? `${formatUsd(data.today.costUsd)} today · list-price estimate` : missing}
+          value={data && data.totals.requests && !data.totals.missingUsage && !data.totals.unpriced ? formatUsd(data.totals.costUsd) : '—'}
+          hint={data && (data.totals.unpriced || data.totals.missingUsage) ? 'Total unavailable' : 'Estimated from list prices'}
           tone="accent"
           icon={<CircleDollarSign className="h-4 w-4" />}
         />

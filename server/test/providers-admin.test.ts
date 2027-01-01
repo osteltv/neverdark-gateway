@@ -437,6 +437,9 @@ describe('provider administration over HTTP', () => {
       const step = await providerStep();
       expect(step.done).toBe(true);
       expect(step.note).toMatch(/failed their last connection test/);
+      const changed = await call(base, '/api/providers/' + working.id, { method: 'PATCH', jar, body: { apiKey: 'new-test-key' } });
+      expect(changed.json.provider.lastTestOk).toBeNull();
+      expect((await providerStep()).done).toBe(false);
     });
   });
 });

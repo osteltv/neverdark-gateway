@@ -480,10 +480,11 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
     }
   };
 
-  const update = async (model: Model, patchBody: Partial<Pick<Model, 'inputPrice' | 'outputPrice' | 'enabled'>>) => {
+  const update = async (model: Model, patchBody: Partial<Pick<Model, 'inputPrice' | 'outputPrice' | 'enabled' | 'endpoints'>>) => {
     setModels((current) => current.map((item) => (item.id === model.id ? { ...item, ...patchBody } : item)));
     try {
-      await patch(`/api/models/${model.id}`, patchBody);
+      const saved = await patch<{ model: Model }>('/api/models/' + model.id, patchBody);
+      setModels(current => current.map(item => item.id === model.id ? saved.model : item));
       await onChanged();
     } catch (error) {
       toast.push(error instanceof Error ? error.message : 'Could not update model', 'error');
@@ -569,30 +570,28 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
                   </button>
                 </div>
               </div>
-              <div className="mt-2.5 grid grid-cols-2 gap-2">
-                <label className="flex items-center gap-2 rounded-lg border border-line bg-sunken px-2.5 py-1.5">
-                  <span className="text-[10.5px] uppercase tracking-[0.1em] text-slate-600">in</span>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={model.inputPrice}
-                    onChange={(event) => void update(model, { inputPrice: Number(event.target.value) })}
-                    className="w-full bg-transparent font-mono text-[12px] text-slate-200 outline-none"
-                  />
-                </label>
-                <label className="flex items-center gap-2 rounded-lg border border-line bg-sunken px-2.5 py-1.5">
-                  <span className="text-[10.5px] uppercase tracking-[0.1em] text-slate-600">out</span>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={model.outputPrice}
-                    onChange={(event) => void update(model, { outputPrice: Number(event.target.value) })}
-                    className="w-full bg-transparent font-mono text-[12px] text-slate-200 outline-none"
-                  />
-                </label>
-              </div>
+              <form key={String(model.priced) + ':' + model.inputPrice + ':' + model.outputPrice}
+                className="mt-2 grid grid-cols-3 gap-2" onSubmit={event => {
+                  event.preventDefault();
+                  const data = new FormData(event.currentTarget);
+                  void update(model, { inputPrice: Number(data.get('input')), outputPrice: Number(data.get('output')) });
+                }}>
+                <Input name="input" aria-label="Input USD per million" placeholder="Input USD / 1M" type="number" min="0" step="any" required defaultValue={model.priced ? model.inputPrice : ''} />
+                <Input name="output" aria-label="Output USD per million" placeholder="Output USD / 1M" type="number" min="0" step="any" required defaultValue={model.priced ? model.outputPrice : ''} />
+                <Button type="submit" size="sm">Save prices</Button>
+              </form>
+              {provider.kind === 'openai' && <details className="mt-2 text-xs text-slate-500">
+                <summary className="cursor-pointer">Additional API permissions</summary>
+                <p>Enable only endpoints supported by this model. Unbudgeted keys can incur charges. No probe is sent.</p>
+                {['responses', 'embeddings', 'images/generations', 'audio/speech'].map(endpoint => {
+                  const enabled = model.endpoints ?? [];
+                  return <label key={endpoint} className="block py-1">
+                    <input type="checkbox" checked={enabled.includes(endpoint)} onChange={e => void update(model, {
+                      endpoints: e.target.checked ? [...enabled, endpoint] : enabled.filter(item => item !== endpoint),
+                    })} /> /v1/{endpoint}
+                  </label>;
+                })}
+              </details>}
               <div className="mt-1.5 text-right font-mono text-[10.5px] text-slate-600">
                 {model.priced ? `$${model.inputPrice} in / $${model.outputPrice} out per 1M tokens` : 'no price set — usage is recorded as unpriced'}
               </div>

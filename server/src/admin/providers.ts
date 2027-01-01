@@ -39,6 +39,8 @@ function publicProvider(provider: ProviderRow) {
   };
 }
 
+const ENDPOINTS = ['responses', 'embeddings', 'images/generations', 'audio/speech'];
+
 function publicModel(model: ModelRow) {
   return {
     id: model.id,
@@ -48,6 +50,7 @@ function publicModel(model: ModelRow) {
     contextWindow: model.context_window,
     inputPrice: model.input_price,
     outputPrice: model.output_price,
+    endpoints: JSON.parse(model.endpoints ?? '[]'),
     priced: Boolean(model.priced),
     enabled: Boolean(model.enabled),
   };
@@ -233,16 +236,19 @@ export async function registerProviderRoutes(app: FastifyInstance): Promise<void
     const timer = setTimeout(() => controller.abort(), 20_000);
     const started = Date.now();
     const record = (ok: boolean, message: string | null) => {
+      const current = getProvider(providerId);
+      if (!current || current.updated_at !== provider.updated_at) return false;
       db.prepare('UPDATE providers SET last_test_at = ?, last_test_ok = ?, last_test_error = ? WHERE id = ?').run(
         nowMs(),
         ok ? 1 : 0,
         message,
         providerId,
       );
+      return true;
     };
     try {
       await ADAPTERS[provider.kind].probe(provider, controller.signal);
-      record(true, null);
+      if (!record(true, null)) return reply.code(409).send({ error: { message: 'Provider changed. Test the current configuration again.' } });
       return reply.send({ ok: true, latencyMs: Date.now() - started });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -288,6 +294,8 @@ export async function registerProviderRoutes(app: FastifyInstance): Promise<void
     if (findModel(providerId, modelId)) {
       return reply.code(409).send({ error: { message: `Model "${modelId}" already exists for this provider.` } });
     }
+    if ([body.inputPrice, body.outputPrice].some(price => price !== undefined && (!Number.isFinite(price) || price < 0)))
+      return reply.code(400).send({ error: { message: 'Prices must be non-negative amounts.' } });
     const model = upsertModel(providerId, modelId, {
       displayName: typeof body.displayName === 'string' ? body.displayName : undefined,
       inputPrice: typeof body.inputPrice === 'number' ? body.inputPrice : undefined,
@@ -305,7 +313,19 @@ export async function registerProviderRoutes(app: FastifyInstance): Promise<void
     const inputPrice = typeof body.inputPrice === 'number' ? Math.max(0, body.inputPrice) : existing.input_price;
     const outputPrice = typeof body.outputPrice === 'number' ? Math.max(0, body.outputPrice) : existing.output_price;
     const enabled = typeof body.enabled === 'boolean' ? body.enabled : Boolean(existing.enabled);
-    updateModelPricing(modelRowId, inputPrice, outputPrice, enabled);
+    if (body.endpoints !== undefined && (getProvider(existing.provider_id)?.kind !== 'openai' ||
+        !Array.isArray(body.endpoints) || !body.endpoints.every((entry: unknown) => typeof entry === 'string' && ENDPOINTS.includes(entry))))
+      return reply.code(400).send({ error: { message: 'Unsupported model endpoint.' } });
+    const pricing = body.inputPrice !== undefined || body.outputPrice !== undefined;
+    if (pricing && [body.inputPrice, body.outputPrice].some(value =>
+      (value !== undefined || !existing.priced) && (!Number.isFinite(value) || value < 0)))
+      return reply.code(400).send({ error: { message: 'Confirm both non-negative prices before enabling cost estimates.' } });
+    db.transaction(() => {
+      if (pricing) updateModelPricing(modelRowId, inputPrice, outputPrice, enabled);
+      else if (body.enabled !== undefined) db.prepare('UPDATE models SET enabled = ? WHERE id = ?').run(Number(enabled), modelRowId);
+      if (body.endpoints !== undefined)
+        db.prepare('UPDATE models SET endpoints = ? WHERE id = ?').run(JSON.stringify(body.endpoints), modelRowId);
+    })();
     const updated = db.prepare('SELECT * FROM models WHERE id = ?').get(modelRowId) as ModelRow;
     return reply.send({ model: publicModel(updated) });
   });

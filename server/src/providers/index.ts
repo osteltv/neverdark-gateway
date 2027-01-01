@@ -89,6 +89,12 @@ export function updateProvider(providerId: string, patch: Partial<CreateProvider
     nowMs(),
     providerId,
   );
+  const changedEndpoint = (patch.baseUrl ?? existing.base_url).replace(/\/+$/, '') !== existing.base_url ||
+    (patch.kind !== undefined && patch.kind !== existing.kind);
+  if (changedEndpoint || apiKey || patch.headers) {
+    db.prepare('UPDATE providers SET last_test_at = NULL, last_test_ok = NULL, last_test_error = NULL WHERE id = ?').run(providerId);
+  }
+  if (changedEndpoint) db.prepare("UPDATE models SET endpoints = '[]' WHERE provider_id = ?").run(providerId);
   return getProvider(providerId);
 }
 
@@ -115,7 +121,7 @@ export function upsertModel(providerId: string, modelId: string, extra: { displa
   // Without a price from the provider's own catalogue, or one supplied here, the
   // model is unpriced: its usage is recorded as unknown instead of a fabricated
   // zero cost.
-  const priced = extra.inputPrice !== undefined || extra.outputPrice !== undefined ? 1 : 0;
+  const priced = extra.inputPrice !== undefined && extra.outputPrice !== undefined ? 1 : 0;
   const modelRowId = id('mdl');
   db.prepare(
     `INSERT INTO models (id, provider_id, model_id, display_name, context_window, input_price, output_price, priced, enabled, created_at)

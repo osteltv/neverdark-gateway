@@ -1462,3 +1462,15 @@ key hashes, budgets and spend are retained. Sessions end. Keep the master key an
 The Windows hosted runner launched and closed the unpacked desktop twice at 5fd6e8c. The Linux test fixture
 now waits for its listener to exit before reusing its port. Native desktop 8/8, server 154/154,
 acceptance 19/19, both typechecks and web build passed.
+
+### 13.4 Explicit tool and endpoint permissions
+Settings and provider controls now distinguish unknown prices from zero. Model permissions are off by default.
+Enable native Responses (foreground text input, no storage), embeddings, image generations or speech in
+Providers only for models supporting those endpoints. They require one target, do not retry and reject
+streaming. Budgeted keys may use priced embeddings only among these additions. Uploads are unsupported.
+MCP tools require administrator authentication, CSRF, confirmation and a current discovery result.
+Only supported schemas and text results are accepted. Check remote effects before retrying any failed call.
+The desktop now acknowledges installer launch over IPC. Failure keeps the gateway running.
+Local tests passed on Node 22.23.2 (156 server, 9 Windows lifecycle, 19 acceptance). Both typechecks,
+web build and Edge regressions passed. Hosted Windows checks exercise the unpacked executable separately.
+No installed upgrade or live-provider acceptance is implied.

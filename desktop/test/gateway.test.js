@@ -218,14 +218,30 @@ test('asks the application to run an installer the gateway has verified', async 
     // The fixture sends the IPC request the real gateway sends after it has
     // downloaded and verified an installer.
     extraEnv: { FAKE_GATEWAY_INSTALL: installer },
-    onUpdateInstall: (installerPath) => requested.push(installerPath),
+    onUpdateInstall: (installerPath) => { requested.push(installerPath); return true; },
   });
   try {
     await gateway.start();
     assert.ok(await waitFor(() => requested.length > 0), 'the application was asked to run the installer');
     assert.deepEqual(requested, [installer], 'the verified path is passed through unchanged');
     assert.equal(gateway.updateInstallPath, installer);
+    assert.ok(await waitFor(() => gateway.recent.some(line => line.includes('launch confirmed: true'))));
     assert.match(gateway.recent.join('\n'), /NDG_UPDATE_INSTALL/);
+  } finally {
+    await gateway.stop();
+  }
+});
+
+test('failed installer launch is reported while the current gateway stays alive', async () => {
+  const { dir, options } = workspace();
+  const gateway = new Gateway({
+    ...options, extraEnv: { FAKE_GATEWAY_INSTALL: path.join(dir, 'missing.exe') },
+    onUpdateInstall: async () => { throw new Error('launch failed'); },
+  });
+  try {
+    await gateway.start();
+    assert.ok(await waitFor(() => gateway.recent.some(line => line.includes('launch confirmed: false'))));
+    assert.ok(await probeHealth(gateway.port));
   } finally {
     await gateway.stop();
   }

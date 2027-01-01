@@ -18,6 +18,41 @@ import { del, get, post } from '../lib/api.ts';
 import { relativeTime } from '../lib/format.ts';
 import type { McpServer } from '../lib/types.ts';
 
+function ToolCall({ server, tool }: { server: McpServer; tool: McpServer['tools'][number] }) {
+  const [draft, setDraft] = useState('{}');
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState('');
+  const run = async () => {
+    let args: unknown;
+    try { args = JSON.parse(draft); }
+    catch { setResult('Enter a valid JSON object.'); return; }
+    if (!window.confirm('Send these arguments to ' + server.url + ' and run ' + tool.name +
+      '? This can change external data or incur charges.')) return;
+    setBusy(true);
+    setResult('');
+    try {
+      const answer = await post<{ text: string; structured?: unknown }>('/api/mcp/' + server.id + '/call', {
+        name: tool.name, arguments: args, checkedAt: server.checkedAt, confirmed: true,
+      });
+      setResult(JSON.stringify(answer, null, 2));
+    } catch (error) {
+      setResult(error instanceof Error ? error.message : 'Call failed. Check the remote server before retrying.');
+    } finally { setBusy(false); }
+  };
+  if (!tool.executable || !server.enabled || server.status !== 'connected')
+    return <p className="text-xs text-slate-500">Discovery only. Refresh or check schema support.</p>;
+  return (
+    <details className="mt-2 space-y-2 text-xs">
+      <summary className="cursor-pointer">Review and run</summary>
+      <pre className="max-h-48 overflow-auto">{JSON.stringify(tool.inputSchema, null, 2)}</pre>
+      <textarea className="block w-full rounded border border-line bg-sunken p-2 font-mono" rows={4}
+        aria-label={'JSON arguments for ' + tool.name} disabled={busy} value={draft} onChange={e => setDraft(e.target.value)} />
+      <Button size="sm" loading={busy} onClick={() => void run()}>Run tool</Button>
+      {result && <pre role="status" className="max-h-64 overflow-auto whitespace-pre-wrap">{result}</pre>}
+    </details>
+  );
+}
+
 export default function Mcp() {
   const [servers, setServers] = useState<McpServer[]>([]);
   const [loading, setLoading] = useState(true);
@@ -135,7 +170,7 @@ export default function Mcp() {
           <EmptyState
             icon={<Plug className="h-5 w-5" />}
             title="No MCP servers registered"
-            description="Add a remote MCP endpoint to inspect the tools it exposes. Discovery is read-only: the gateway lists capabilities but does not invoke tools yet."
+            description="Add a remote MCP endpoint to inspect the tools it exposes. Tools with supported schemas can run after you confirm their arguments."
             action={
               <Button variant="primary" onClick={() => setModalOpen(true)}>
                 <Plus className="h-4 w-4" />
@@ -194,6 +229,7 @@ export default function Mcp() {
                         <div key={tool.name} className="rounded-lg border border-line bg-panel-2/60 px-3 py-2.5">
                           <div className="font-mono text-[12px] text-ember-400">{tool.name}</div>
                           <div className="mt-0.5 text-[11.5px] leading-relaxed text-slate-500">{tool.description || 'No description provided.'}</div>
+                          <ToolCall server={server} tool={tool} />
                         </div>
                       ))}
                     </div>

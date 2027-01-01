@@ -2,10 +2,10 @@
  * Minimal, real MCP client for remote servers that speak the Streamable HTTP
  * transport (JSON-RPC 2.0 over POST, answering with JSON or an SSE stream).
  *
- * Scope: discovery (`initialize` + `tools/list`). We deliberately do not claim
- * tool execution against remote servers yet.
+ * Discovery and explicitly confirmed administrator calls. Never retry side effects.
  */
 
+import { z } from 'zod';
 import { config } from './env.ts';
 
 const PROTOCOL_VERSION = '2025-06-18';
@@ -16,6 +16,8 @@ export interface McpTool {
   name: string;
   description: string;
   inputSchema: unknown;
+  outputSchema?: unknown;
+  executable: boolean;
 }
 
 export interface McpDiscoveryResult {
@@ -29,14 +31,15 @@ interface RpcResponse {
   sessionId: string | null;
 }
 
-function parseSsePayload(body: string): any {
+function parseSsePayload(body: string, id: unknown): any {
   for (const block of body.split('\n\n')) {
     for (const line of block.split('\n')) {
       const trimmed = line.trim();
       if (trimmed.startsWith('data:')) {
         const data = trimmed.slice(5).trim();
         try {
-          return JSON.parse(data);
+          const message = JSON.parse(data);
+          if (message.id === id) return message;
         } catch {
           /* keep looking */
         }
@@ -60,34 +63,47 @@ async function rpc(
   };
   if (sessionId) requestHeaders['mcp-session-id'] = sessionId;
 
-  const res = await fetch(url, { method: 'POST', headers: requestHeaders, body: JSON.stringify(payload), signal });
+  if (payload.method !== 'initialize') requestHeaders['mcp-protocol-version'] = headers['mcp-protocol-version'] ?? PROTOCOL_VERSION;
+  const res = await fetch(url, { method: 'POST', redirect: 'error', headers: requestHeaders, body: JSON.stringify(payload), signal });
   const returnedSession = res.headers.get('mcp-session-id') ?? sessionId;
-
-  if (res.status === 202 || res.status === 204) return { json: null, sessionId: returnedSession };
-  if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    throw new Error(`MCP server responded ${res.status}${text ? `: ${text.slice(0, 200)}` : ''}`);
+  if (!res.ok || payload.id == null) {
+    await res.body?.cancel();
+    if (!res.ok) throw new Error('MCP HTTP status ' + res.status);
+    return { json: null, sessionId: returnedSession };
   }
-
-  const contentType = res.headers.get('content-type') ?? '';
-  if (contentType.includes('text/event-stream')) {
-    const text = await res.text();
-    return { json: parseSsePayload(text), sessionId: returnedSession };
-  }
-  const text = await res.text();
-  if (!text.trim()) return { json: null, sessionId: returnedSession };
+  if (!res.body) throw new Error('Empty MCP response');
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  const stream = res.headers.get('content-type')?.includes('text/event-stream');
+  let body = '';
+  let bytes = 0;
   try {
-    return { json: JSON.parse(text), sessionId: returnedSession };
-  } catch {
-    throw new Error('MCP server returned a response that was not JSON');
+    while (true) {
+      const { value, done } = await reader.read();
+      bytes += value?.byteLength ?? 0;
+      if (bytes > 1024 * 1024) throw new Error('MCP response exceeds 1 MiB');
+      body += decoder.decode(value, { stream: !done });
+      if (stream || done) {
+        const json: any = stream ? parseSsePayload(body.replace(/\r\n/g, '\n'), payload.id) : JSON.parse(body);
+        if (json && json.id === payload.id && json.jsonrpc === '2.0' && !json.error && json.result) {
+          const encoded = JSON.stringify(json);
+          if (Object.entries(headers).some(([k, v]) => k !== 'mcp-protocol-version' && v &&
+              encoded.includes(v.replace(/^Bearer /i, '')))) throw new Error('MCP echoed credentials');
+          return { json, sessionId: returnedSession };
+        }
+        if (json || done) throw new Error('MCP request failed or returned an invalid response');
+      }
+    }
+  } finally {
+    await reader.cancel();
   }
 }
 
-export async function discoverMcpServer(
+async function openSession(
   url: string,
   headers: Record<string, string>,
   signal: AbortSignal,
-): Promise<McpDiscoveryResult> {
+) {
   const init = await rpc(
     url,
     headers,
@@ -95,24 +111,95 @@ export async function discoverMcpServer(
     null,
     signal,
   );
-  if (init.json?.error) throw new Error(init.json.error.message ?? 'MCP initialize failed');
+  if (!['2024-11-05', '2025-03-26', PROTOCOL_VERSION, '2025-11-25'].includes(init.json?.result?.protocolVersion)) throw new Error('Unsupported MCP protocol version');
 
+  headers = { ...headers, 'mcp-protocol-version': init.json.result.protocolVersion };
   await rpc(url, headers, { jsonrpc: '2.0', method: 'notifications/initialized' }, init.sessionId, signal);
 
   const listed = await rpc(url, headers, { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }, init.sessionId, signal);
-  if (listed.json?.error) throw new Error(listed.json.error.message ?? 'MCP tools/list failed');
+  if (!Array.isArray(listed.json?.result?.tools)) throw new Error('Invalid tools list');
 
   const tools: McpTool[] = Array.isArray(listed.json?.result?.tools)
     ? listed.json.result.tools.map((tool: any) => ({
         name: String(tool?.name ?? ''),
         description: String(tool?.description ?? ''),
         inputSchema: tool?.inputSchema ?? null,
+        outputSchema: tool?.outputSchema,
+        executable: supported(tool),
       })).filter((tool: McpTool) => tool.name.length > 0)
     : [];
 
   return {
+    sessionId: listed.sessionId,
     serverInfo: init.json?.result?.serverInfo ?? null,
     protocolVersion: init.json?.result?.protocolVersion ?? null,
     tools,
   };
+}
+
+export async function discoverMcpServer(url: string, headers: Record<string, string>, signal: AbortSignal): Promise<McpDiscoveryResult> {
+  const { serverInfo, protocolVersion, tools } = await openSession(url, headers, signal);
+  return { serverInfo, protocolVersion, tools };
+}
+
+// Compile a bounded subset without executing server-provided code, references or regular expressions.
+function validator(schema: any, depth = 0): z.ZodTypeAny {
+  if (!schema || typeof schema !== 'object' || depth > 10) throw new Error('Invalid schema');
+  const allowed = ['type', 'description', 'title', 'default', '$schema'];
+  let result: z.ZodTypeAny;
+  switch (schema.type) {
+    case 'string': result = z.string(); break;
+    case 'integer': result = z.number().finite().int(); break;
+    case 'number': result = z.number().finite(); break;
+    case 'boolean': result = z.boolean(); break;
+    case 'array':
+      allowed.push('items');
+      result = z.array(validator(schema.items, depth + 1));
+      break;
+    case 'object': {
+      allowed.push('properties', 'required', 'additionalProperties');
+      const required = schema.required ?? [];
+      const properties = schema.properties ?? {};
+      if (typeof properties !== 'object' || Array.isArray(properties) ||
+          !Array.isArray(required) || required.some(k => typeof k !== 'string' || !Object.hasOwn(properties, k)) ||
+          (schema.additionalProperties !== undefined && typeof schema.additionalProperties !== 'boolean')) throw new Error('Invalid object schema');
+      const shape: Record<string, z.ZodTypeAny> = Object.create(null);
+      for (const [key, entry] of Object.entries(properties)) {
+        if (key in Object.prototype || key === 'prototype') throw new Error('Invalid field');
+        const item = validator(entry, depth + 1);
+        shape[key] = required.includes(key) ? item : item.optional();
+      }
+      result = z.object(shape).strict();
+      break;
+    }
+    default: throw new Error('Unsupported schema');
+  }
+  if (Object.keys(schema).some(key => !allowed.includes(key))) throw new Error('Unsupported constraint');
+  return result;
+}
+
+function supported(tool: any): boolean {
+  try {
+    if (tool?.inputSchema?.type !== 'object' || !tool.name) return false;
+    validator(tool.inputSchema);
+    if (tool.outputSchema !== undefined) validator(tool.outputSchema);
+    return true;
+  } catch { return false; }
+}
+
+export async function invokeTool(url: string, headers: Record<string, string>, tool: McpTool, args: unknown, signal: AbortSignal) {
+  const input = validator(tool.inputSchema).parse(args);
+  const session = await openSession(url, headers, signal);
+  const matches = session.tools.filter(item => item.name === tool.name);
+  if (matches.length !== 1 || !matches[0].executable || JSON.stringify(matches[0]) !== JSON.stringify(tool))
+    throw new Error('Tool changed. Refresh discovery.');
+  const called = await rpc(url, { ...headers, 'mcp-protocol-version': session.protocolVersion }, { jsonrpc: '2.0', id: 3, method: 'tools/call',
+    params: { name: tool.name, arguments: input } }, session.sessionId, signal);
+  const result = z.object({
+    content: z.array(z.object({ type: z.literal('text'), text: z.string() })),
+    isError: z.boolean().optional(), structuredContent: z.unknown().optional(),
+  }).parse(called.json.result);
+  if (result.isError) throw new Error('Tool reported failure');
+  const structured = tool.outputSchema ? validator(tool.outputSchema).parse(result.structuredContent) : undefined;
+  return { text: result.content.map(part => part.text).join('\n'), structured };
 }

@@ -7,6 +7,7 @@
  * as it stands at that moment.
  */
 
+import { randomUUID } from 'node:crypto';
 import { config } from '../env.ts';
 import { readUpdateAutoCheck } from '../settings.ts';
 import { UpdateManager } from './manager.ts';
@@ -29,9 +30,26 @@ export function desktopShellPresent(env: NodeJS.ProcessEnv = process.env): boole
 export function desktopInstallHandoff(installerPath: string): Promise<void> {
   return new Promise((resolve, reject) => {
     if (!process.connected || !process.send) return reject(new Error('Desktop connection lost. Restart Neverdark Gateway.'));
-    process.send({ type: 'install-update', path: installerPath }, (error: Error | null) => {
+    const id = randomUUID();
+    const finish = (error?: Error) => {
+      clearTimeout(timer);
+      process.off('message', acknowledge);
+      process.off('disconnect', disconnected);
       if (error) reject(error);
       else resolve();
+    };
+    const disconnected = () => finish(new Error('Desktop did not confirm installer startup.'));
+    const acknowledge = (message: unknown) => {
+      const result = message as { type?: string; id?: string; ok?: boolean } | null;
+      if (result?.type === 'installer-started' && result.id === id) {
+        finish(result.ok === true ? undefined : new Error('Desktop could not start the installer.'));
+      }
+    };
+    const timer = setTimeout(disconnected, 15000);
+    process.on('message', acknowledge);
+    process.once('disconnect', disconnected);
+    process.send({ type: 'install-update', id, path: installerPath }, (error: Error | null) => {
+      if (error) finish(error);
     });
   });
 }

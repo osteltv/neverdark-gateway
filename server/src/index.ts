@@ -15,6 +15,7 @@ import { registerUpdateRoutes } from './admin/updates.ts';
 import { getUpdateManager, startUpdateAutoCheck } from './updates/index.ts';
 import { reconcileClientRegistrations } from './clients/store.ts';
 import { registerCapabilitiesRoute } from './gateway/capabilities.ts';
+import { registerExtensions } from './gateway/extensions.ts';
 import { registerOpenAiRoutes } from './gateway/openai.ts';
 import { registerAnthropicRoutes } from './gateway/anthropic.ts';
 import { applyPendingRestore, scheduleTick } from './backups.ts';
@@ -70,6 +71,7 @@ export async function buildServer() {
   await registerUpdateRoutes(app);
   await registerCapabilitiesRoute(app);
   await registerOpenAiRoutes(app);
+  await registerExtensions(app);
   await registerAnthropicRoutes(app);
 
   if (existsSync(config.webDist)) {

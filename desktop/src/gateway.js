@@ -311,12 +311,18 @@ class Gateway {
       }
     };
     // Only private child IPC carries launch requests. Logs are data.
-    child.on('message', (message) => {
+    child.on('message', async (message) => {
       if (this.stopping || child !== this.child || message?.type !== 'install-update') return;
       if (typeof message.path !== 'string' || !path.isAbsolute(message.path)) return;
       this.updateInstallPath = message.path;
       this.note('NDG_UPDATE_INSTALL received over IPC');
-      this.onUpdateInstall?.(message.path);
+      let ok = false;
+      try {
+        ok = await this.onUpdateInstall?.(message.path) === true;
+      } catch {
+        this.note('Installer launch failed.');
+      }
+      if (child.connected) child.send({ type: 'installer-started', id: message.id, ok }, () => {});
     });
     child.stdout.setEncoding('utf8');
     child.stderr.setEncoding('utf8');

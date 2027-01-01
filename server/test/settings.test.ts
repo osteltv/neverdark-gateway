@@ -435,6 +435,40 @@ describe('operator settings', () => {
     expect(providers.json.providers[0].hasApiKey).toBe(true);
     expect(readFileSync(join(dataDir, 'master.key'), 'utf8').length).toBeGreaterThan(0);
   });
+  it('runs only authenticated, confirmed MCP calls with validated arguments and responses', async () => {
+    let calls = 0;
+    const fixture = http.createServer(async (req, res) => {
+      let raw = '';
+      for await (const chunk of req) raw += chunk;
+      const { method, id, params } = JSON.parse(raw);
+      if (method === 'notifications/initialized') { res.writeHead(202); res.end(); return; }
+      const inputSchema = { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] };
+      let result: unknown = { protocolVersion: '2025-06-18' };
+      if (method === 'tools/list') result = { tools: [{ name: 'echo', inputSchema }] };
+      if (method === 'tools/call') {
+        calls++;
+        result = { content: [{ type: 'text', text: params.arguments.text === 'bad' ? 42 : params.arguments.text }] };
+      }
+      res.end(JSON.stringify({ jsonrpc: '2.0', id, result }));
+    });
+    await new Promise<void>(resolve => fixture.listen(0, '127.0.0.1', resolve));
+    try {
+      const url = 'http://127.0.0.1:' + (fixture.address() as AddressInfo).port;
+      const created = await call(base, '/api/mcp', { jar, method: 'POST', body: { name: 'local', url } });
+      const path = '/api/mcp/' + created.json.server.id;
+      const refresh = await call(base, path + '/refresh', { jar, method: 'POST' });
+      const body = { checkedAt: refresh.json.server.checkedAt, name: 'echo', arguments: { text: 'hello' }, confirmed: true };
+      const invoke = (data: unknown) => call(base, path + '/call', { jar, method: 'POST', body: data });
+      expect((await call(base, path + '/call', { method: 'POST', body })).status).toBe(401);
+      expect((await invoke({ ...body, confirmed: false })).status).toBe(400);
+      expect((await invoke({ ...body, arguments: { text: 42 } })).status).toBe(502);
+      expect(calls).toBe(0);
+      expect((await invoke(body)).json.text).toBe('hello');
+      expect((await invoke({ ...body, arguments: { text: 'bad' } })).status).toBe(502);
+      expect(calls).toBe(2);
+    } finally { fixture.close(); }
+  });
+
   it('schedules private backups, rejects tampering and restores transactionally with a recovery copy', async () => {
     const { scheduleTick, listBackups, applyPendingRestore } = await import('../src/backups.ts');
     const { getSetting, setSetting, db } = await import('../src/db.ts');

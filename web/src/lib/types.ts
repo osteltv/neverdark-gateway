@@ -17,6 +17,7 @@ export interface Provider {
 }
 
 export interface Model {
+  endpoints?: string[];
   id: string;
   providerId: string;
   modelId: string;
@@ -107,6 +108,7 @@ export interface ApiKey {
 }
 
 export interface McpTool {
+  executable?: boolean;
   name: string;
   description: string;
   inputSchema: unknown;
@@ -137,6 +139,8 @@ export interface SeriesPoint {
 export interface Overview {
   range: string;
   totals: {
+    missingUsage: number;
+    unpriced: number;
     requests: number;
     errors: number;
     /** `null` when there is no request to measure: unknown, not 100%. */
