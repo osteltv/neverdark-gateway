@@ -80,7 +80,7 @@ export default function Overview() {
   return (
     <>
       <PageHeader
-        eyebrow="Control plane"
+        eyebrow={t('Control plane')}
         title="Gateway overview"
         description="Traffic, reliability and spend across every provider and route this gateway serves."
         actions={

@@ -235,7 +235,7 @@ export default function Playground() {
   return (
     <>
       <PageHeader
-        eyebrow="Test bench"
+        eyebrow={t('Test bench')}
         title={t('Playground')}
         description="Send a prompt through the real routing pipeline. Responses stream from whichever provider the router selected."
         actions={

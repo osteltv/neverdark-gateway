@@ -149,6 +149,15 @@ def exercise(browser, base):
     page.reload()
     expect(language).to_have_value("yo")
     expect(page.locator("main h1")).to_have_text("Ètò")
+    dialogs = []
+    def dismiss_clear(dialog):
+        dialogs.append(dialog.message)
+        dialog.dismiss()
+    page.goto("/settings?section=privacy")
+    page.once("dialog",dismiss_clear)
+    page.get_by_role("button",name=catalog["yo"]["messages"]["Clear log"],exact=True).click()
+    assert dialogs == [catalog["yo"]["messages"]["Delete all requests? Spending recorded against keys will be kept."]]
+    page.goto("/settings")
     # Restore persistent browser state into a separate session with no live React tree.
     reopened = browser.new_context(base_url=base,storage_state=context.storage_state(),service_workers="block")
     reopened.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/") else route.abort())

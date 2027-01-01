@@ -1,5 +1,5 @@
 import { locale } from '../i18n/index.ts';
-import { t } from '../i18n/index.ts';
+import { dialogText, t } from '../i18n/index.ts';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
@@ -176,7 +176,7 @@ export default function Providers() {
   };
 
   const remove = async (provider: Provider) => {
-    if (!window.confirm(`Delete ${provider.name}? Its models are removed too. If a route still uses it, you will be asked before anything is deleted.`)) return;
+    if (!window.confirm(dialogText('Delete',provider.name,'Models will also be removed. Routes in use require a second confirmation.','Provider'))) return;
     try {
       await del(`/api/providers/${provider.id}`);
       toast.push({subject:'Providers', message:'Deleted'}, 'success');
@@ -186,7 +186,7 @@ export default function Providers() {
       // names the routes, so the consequence is stated before it happens.
       if (error instanceof ApiRequestError && error.status === 409) {
         const proceed = window.confirm(
-          `${error.message}\n\nDelete ${provider.name} and remove it from those routes? A route left with no targets is disabled, not deleted.`,
+          dialogText('Delete',provider.name,'Remove from affected routes? Routes without targets will be disabled and kept.','Provider')+'\n\n'+error.message,
         );
         if (!proceed) {
           toast.push({subject:'Provider',message:'Deletion blocked by routes'}, 'info');
@@ -214,7 +214,7 @@ export default function Providers() {
   return (
     <>
       <PageHeader
-        eyebrow="Connections"
+        eyebrow={t('Connections')}
         title={t('Providers')}
         description="Upstream AI endpoints the gateway can call. Keys are encrypted at rest and never returned by the API."
         actions={

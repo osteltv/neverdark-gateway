@@ -118,7 +118,7 @@ export default function Keys() {
   return (
     <>
       <PageHeader
-        eyebrow="Access control"
+        eyebrow={t('Access control')}
         title={t('API keys')}
         description="Keys authenticate clients against the gateway's /v1 endpoints. Each key can carry a spend budget that blocks traffic when reached."
         actions={

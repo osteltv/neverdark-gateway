@@ -46,7 +46,7 @@ export function LimitsCard({
           <Input type="number" min={1} max={60000} value={rpm} onChange={(event) => setRpm(event.target.value)} />
         </Field>
         <Field
-          label="Default budget for a new key"
+          label={t('Default budget for a new key')}
           hint={<>{budgetHelp(locale,false)} {limits && <bdi>≤ {new Intl.NumberFormat(locale).format(limits.defaultKeyBudgetMaxUsd)} USD</bdi>}</>}
         >
           <div className="flex gap-2">

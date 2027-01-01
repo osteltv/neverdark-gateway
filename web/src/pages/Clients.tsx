@@ -413,7 +413,7 @@ export default function Clients() {
   return (
     <>
       <PageHeader
-        eyebrow="Integrations"
+        eyebrow={t('Integrations')}
         title={t('Clients')}
         description="Any application, agent, script or SDK that can send an authenticated request is a client. The presets below are optional templates; register your own and it is managed the same way."
         actions={

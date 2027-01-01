@@ -1,4 +1,4 @@
-import { t } from '../i18n/index.ts';
+import { dialogText, t } from '../i18n/index.ts';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, RefreshCw, Route as RouteIcon, Trash2, Waypoints } from 'lucide-react';
 import { PageHeader } from '../components/Shell.tsx';
@@ -125,7 +125,7 @@ export default function RoutesPage() {
   };
 
   const remove = async (route: GatewayRoute) => {
-    if (!window.confirm(`Delete the "${route.alias}" alias? Clients using it will start failing.`)) return;
+    if (!window.confirm(dialogText('Delete',route.alias,'Clients using this alias will fail.','Alias'))) return;
     try {
       await del(`/api/routes/${route.id}`);
       toast.push({subject:'Routes', message:'Deleted'}, 'success');
@@ -173,7 +173,7 @@ export default function RoutesPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Routing"
+        eyebrow={t('Routing')}
         title={t('Routes')}
         description="Aliases give clients one stable model name. Each alias resolves to an ordered set of provider models with its own selection strategy."
         actions={

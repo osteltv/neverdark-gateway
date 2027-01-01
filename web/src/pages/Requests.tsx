@@ -144,7 +144,7 @@ export default function Requests() {
   return (
     <>
       <PageHeader
-        eyebrow="Observability"
+        eyebrow={t('Observability')}
         title={t('Requests')}
         description="Every proxied call, with the routing decision that produced it, token usage and estimated cost."
         actions={

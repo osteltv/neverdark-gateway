@@ -1,4 +1,4 @@
-import { t } from '../i18n/index.ts';
+import { dialogText, t } from '../i18n/index.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
@@ -149,7 +149,7 @@ export default function Settings() {
   };
 
   const removeBackup = async (name: string) => {
-    if (!window.confirm(`Delete ${name}? The live database is not affected.`)) return;
+    if (!window.confirm(dialogText('Delete',name,'The live database will be unchanged.','Backups'))) return;
     setDeletingBackup(name);
     try {
       const result = await del<{ backups: BackupEntry[] }>(`/api/system/backups/${encodeURIComponent(name)}`);
@@ -168,7 +168,7 @@ export default function Settings() {
   return (
     <>
       <PageHeader
-        eyebrow="Configuration"
+        eyebrow={t('Configuration')}
         title={t('Settings')}
         description="Appearance, gateway runtime, security, privacy, usage limits, storage and diagnostics for this instance."
       />

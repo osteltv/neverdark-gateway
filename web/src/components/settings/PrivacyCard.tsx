@@ -1,4 +1,4 @@
-import { t } from '../../i18n/index.ts';
+import { t, requestCount as formatRequests } from '../../i18n/index.ts';
 import { useEffect, useState } from 'react';
 import { EyeOff, Trash2 } from 'lucide-react';
 import { Button, Card, CardHeader, Field, Input, Switch, useToast } from '../ui.tsx';
@@ -82,7 +82,7 @@ export function PrivacyCard({
         </div>
 
         <Field
-          label="Keep request history for"
+          label={t('Retention')}
           hint={`Days. 0 keeps everything.${limits ? ` Maximum ${limits.retentionMaxDays}.` : ''} Pruning runs hourly and never deletes providers, models, routes or keys.`}
         >
           <div className="flex gap-2">
@@ -97,9 +97,9 @@ export function PrivacyCard({
         <div className="flex flex-wrap items-center gap-2 border-t border-line/70 pt-4">
           <Button variant="danger" onClick={() => void clearLog()} loading={clearing}>
             <Trash2 className="h-3.5 w-3.5" />
-            Clear request log
+            {t('Clear log')}
           </Button>
-          <span className="text-[11.5px] text-slate-600">{requestCount} records stored</span>
+          <span className="text-[11.5px] text-slate-600">{formatRequests(requestCount)}</span>
         </div>
       </div>
     </Card>

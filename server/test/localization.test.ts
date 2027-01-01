@@ -47,6 +47,7 @@ it('flags unexpected English copies in shared and desktop translations', () => {
     "Streaming": "da de fil it nl",
     "Input": "da fil ms",
     "Output": "da fil ms",
+    "Configuration": "fr",
     "Budget": "fr de it nl sv da",
     "Alias": "cs da de es fr hr id it ms nb nl pl ro sv",
     "Description": "fr",
@@ -97,15 +98,35 @@ it('requires translated JSX for catalog labels and control descriptions', () => 
     if (!file.endsWith('.tsx')) continue;
     const source = ts.createSourceFile(file, readFileSync(join(root,file),'utf8'), ts.ScriptTarget.Latest, true);
     function visit(node: ts.Node) {
-      let expression:ts.Node=node;
-      while (expression.parent && ts.isConditionalExpression(expression.parent) && expression.parent.condition!==expression)
-        expression=expression.parent;
-      const inText=ts.isStringLiteral(node) && ts.isJsxExpression(expression.parent) &&
-        ts.isJsxElement(expression.parent.parent);
-      const visible = inText || ts.isJsxText(node) || (ts.isStringLiteral(node) && ts.isJsxAttribute(node.parent)
-        && ['label','placeholder','aria-label','title','alt','subtitle'].includes(node.parent.name.getText(source)));
-      if (visible) {
-        const text=node.text.trim().replace(/\s+/g,' ');
+      // Follow only the rendered arms of conditions, never their predicates or
+      // technical values like href, input names, CSS class names or field IDs.
+      let expr:ts.Node=node;
+      while(expr.parent && (
+        (ts.isConditionalExpression(expr.parent) && expr!==expr.parent.condition) ||
+        ts.isParenthesizedExpression(expr.parent) ||
+        (ts.isBinaryExpression(expr.parent) && (expr.parent.operatorToken.kind===ts.SyntaxKind.PlusToken ||
+          (expr===expr.parent.right && [ts.SyntaxKind.AmpersandAmpersandToken,ts.SyntaxKind.QuestionQuestionToken,
+            ts.SyntaxKind.BarBarToken].includes(expr.parent.operatorToken.kind))))
+      )) expr=expr.parent;
+      if (expr.parent && ts.isJsxExpression(expr.parent)) expr=expr.parent;
+      const owner=expr.parent;
+      const visible = ts.isJsxText(node) || (owner && (
+        ts.isJsxElement(owner) || ts.isJsxFragment(owner) ||
+        (ts.isJsxAttribute(owner) && ['label','placeholder','aria-label','aria-description','title','alt',
+          'subtitle','hint','description','eyebrow'].includes(owner.name.getText(source)))));
+      if (ts.isCallExpression(node) && /^(?:window\.)?(confirm|alert|prompt)$/.test(node.expression.getText(source))) {
+        function guard(part:ts.Node) {
+          if(ts.isCallExpression(part) && ['t','dialogText'].includes(part.expression.getText(source))) return;
+          if((ts.isStringLiteralLike(part) || ts.isTemplateLiteralToken(part)) && /\p{L}/u.test(part.text))
+            raw.push(file+' / dialog: '+part.text);
+          ts.forEachChild(part,guard);
+        }
+        node.arguments.forEach(guard);
+      }
+      if (visible && (ts.isJsxText(node) || ts.isStringLiteralLike(node) || ts.isTemplateExpression(node))) {
+        const literal=ts.isTemplateExpression(node)
+          ? [node.head.text,...node.templateSpans.map(span=>span.literal.text)].join('{}') : node.text;
+        const text=literal.trim().replace(/\s+/g,' ');
         if (Object.hasOwn(catalog.en.messages,text)) raw.push(file + ' / ' + text);
         else if (/\p{L}/u.test(text)) (remaining[file.replaceAll('\\','/')] ??= []).push(text);
       }

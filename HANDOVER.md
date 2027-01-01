@@ -1666,3 +1666,6 @@ Localized live model notices, session and setup counters, route controls and req
 
 ### 13.63 Sensitive confirmations
 Translated rotation, revocation, deletion, history clearing and spending reset prompts. Display names are directionally isolated. Web typecheck and nine localization tests passed.
+
+### 13.64 Dialogs and headings
+Localized remaining native confirmation warnings and page headings. Settings categories use localized topic lists. Extended static checks and added a Yoruba browser cancellation exercise. Nine tests, both typechecks and production build passed.

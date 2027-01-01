@@ -46,7 +46,7 @@ export function DiagnosticsCard({
   return (
     <Card>
       <CardHeader
-        title="Diagnostics"
+        title={t('Diagnostics')}
         subtitle="What this instance is doing right now, and the errors it has recorded."
         action={
           <div className="flex items-center gap-2">

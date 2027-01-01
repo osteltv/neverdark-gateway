@@ -1,4 +1,4 @@
-import { label as localLabel } from '../../i18n/index.ts';
+import { t, locale, type Message } from '../../i18n/index.ts';
 import type { ComponentType, ReactNode } from 'react';
 import { Activity, Database, Gauge, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import { cn } from '../ui.tsx';
@@ -13,11 +13,11 @@ export type SettingsCategoryId = 'general' | 'security' | 'privacy' | 'usage' | 
 
 export interface SettingsCategory {
   id: SettingsCategoryId;
-  label: string;
+  label: Message;
   /** Short line used in the navigation. */
-  blurb: string;
+  blurb: Message[];
   /** Full sentence printed above the category's controls. */
-  description: string;
+  description: Message[];
   icon: ComponentType<{ className?: string }>;
 }
 
@@ -25,36 +25,36 @@ export const SETTINGS_CATEGORIES: SettingsCategory[] = [
   {
     id: 'general',
     label: 'General',
-    blurb: 'Appearance and gateway runtime',
-    description: 'How the interface looks, where clients reach this instance, and how the gateway process is running.',
+    blurb: ['Appearance', 'Uptime'],
+    description: ['Appearance', 'Base URL', 'Connections', 'Uptime'],
     icon: SlidersHorizontal,
   },
   {
     id: 'security',
     label: 'Security and access',
-    blurb: 'Password and sessions',
-    description: 'The administrator password, how long a signed-in session lasts, and the sessions that are open right now.',
+    blurb: ['Password', 'Active sessions'],
+    description: ['Administrator', 'Password', 'Session duration', 'Active sessions'],
     icon: ShieldCheck,
   },
   {
     id: 'privacy',
     label: 'Privacy and data',
-    blurb: 'Logging, retention and backups',
-    description: 'What this instance records, how long it keeps it, and the copies of the local database you can take.',
+    blurb: ['Logs', 'Retention', 'Backups'],
+    description: ['Record requests', 'Retention', 'Scheduled backups', 'Restore on next start'],
     icon: Database,
   },
   {
     id: 'usage',
     label: 'Usage and limits',
-    blurb: 'Budgets for new keys',
-    description: 'The spend budget a newly created API key starts with. Per-key budgets live on the API keys screen.',
+    blurb: ['Default budget for a new key'],
+    description: ['API keys', 'Default budget for a new key', 'Usage and limits'],
     icon: Gauge,
   },
   {
     id: 'system',
     label: 'System and diagnostics',
-    blurb: 'Health, failures and version',
-    description: 'Live runtime information, circuit breakers, recent failures and what this build does and does not implement.',
+    blurb: ['Status', 'Errors', 'Version and updates'],
+    description: ['Uptime', 'Provider health', 'Errors', 'Diagnostics', 'Version and updates'],
     icon: Activity,
   },
 ];
@@ -102,8 +102,8 @@ export function SettingsNav({
                 className={cn('h-4 w-4 shrink-0 lg:mt-0.5', selected ? 'text-ember-400' : 'text-slate-600 group-hover:text-slate-500')}
               />
               <span className="min-w-0">
-                <span className="block whitespace-nowrap text-[12.5px] font-medium lg:whitespace-normal lg:text-[13px]">{localLabel(category.label)}</span>
-                <span className="mt-0.5 hidden text-[11.5px] leading-snug text-slate-600 lg:block">{category.blurb}</span>
+                <span className="block whitespace-nowrap text-[12.5px] font-medium lg:whitespace-normal lg:text-[13px]">{t(category.label)}</span>
+                <span className="mt-0.5 hidden text-[11.5px] leading-snug text-slate-600 lg:block">{category.blurb.map(t).join(' · ')}</span>
               </span>
             </button>
           );
@@ -138,9 +138,9 @@ export function SettingsSection({
     >
       <div>
         <h2 id={`settings-${category.id}-heading`} className="text-[15px] font-semibold tracking-tight text-ink">
-          {localLabel(category.label)}
+          {t(category.label)}
         </h2>
-        <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-slate-500">{category.description}</p>
+        <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-slate-500">{new Intl.ListFormat(locale).format(category.description.map(t))}</p>
       </div>
       {children}
     </section>
