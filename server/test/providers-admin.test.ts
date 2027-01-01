@@ -359,6 +359,15 @@ describe('provider administration over HTTP', () => {
   });
 
   describe('discovered prices', () => {
+    it('rejects stale discovery after a configuration change without inserting old models', async () => {
+      const created = await createProvider('stale-catalogue', {baseUrl:upstreamBase+'/good/v1'});
+      const {getProvider,updateProvider,syncProviderModels,listModels}=await import('../src/providers/index.ts');
+      const original=getProvider(created.id)!;
+      const pending=syncProviderModels(original);
+      updateProvider(created.id,{enabled:false});
+      await expect(pending).rejects.toThrow('changed during discovery');
+      expect(listModels(created.id)).toHaveLength(0);
+    });
     it('leaves a model with no published price unpriced instead of using a built-in table', async () => {
       const provider = await createProvider('catalogue', { baseUrl: `${upstreamBase}/good/v1` });
       const synced = await call(base, `/api/providers/${provider.id}/sync`, { method: 'POST', jar });

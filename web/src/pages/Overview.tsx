@@ -218,7 +218,7 @@ export default function Overview() {
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader
-            title="Provider health"
+            title={t('Provider health')}
             subtitle={openCircuits.length ? `${openCircuits.length} circuit${openCircuits.length === 1 ? '' : 's'} currently open` : 'All circuits closed'}
             action={
               <Link to="/providers" className="text-[12px] text-slate-500 transition-colors hover:text-ember-400">
@@ -234,22 +234,25 @@ export default function Overview() {
                 description="The provider list did not load, so this is not an empty installation. Use Retry above."
               />
             ) : providers.length === 0 ? (
-              <EmptyState icon={<Server className="h-5 w-5" />} title="No providers connected" description="Add a provider to start routing traffic." />
+              <EmptyState icon={<Server className="h-5 w-5" />} title={t('No providers connected')} description="Add a provider to start routing traffic." />
             ) : (
               providers.map((provider) => {
                 const circuit = openCircuits.find((item) => item.target.startsWith(`${provider.id}:`));
+                const health = !provider.enabled ? t('Disabled') : circuit ? t('Circuit open') :
+                  provider.lastTestOk == null ? t('Not tested') : provider.lastTestOk ? t('Last test passed') : t('Last test failed');
                 return (
                   <div key={provider.id} className="flex items-center justify-between gap-3 px-5 py-3">
                     <div className="flex min-w-0 items-center gap-3">
-                      <StatusDot tone={!provider.enabled ? 'neutral' : circuit ? 'danger' : 'success'} pulse={Boolean(circuit)} />
+                      <StatusDot tone={!provider.enabled ? 'neutral' : circuit || provider.lastTestOk === false ? 'danger' : provider.lastTestOk ? 'success' : 'neutral'} pulse={Boolean(circuit)} />
                       <div className="min-w-0">
                         <div className="truncate text-[13px] text-slate-200">{provider.name}</div>
-                        <div className="truncate font-mono text-[11px] text-slate-600">{provider.baseUrl}</div>
+                        <div className="text-xs text-slate-400">{health}</div>
+                        <div dir="ltr" className="truncate font-mono text-[11px] text-slate-600">{provider.baseUrl}</div>
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       <Badge tone="neutral">{provider.kind}</Badge>
-                      <span className="font-mono text-[11.5px] text-slate-500">{provider.modelCount} models</span>
+                      <span className="font-mono text-[11.5px] text-slate-500">{t('Models')} · {provider.modelCount}</span>
                     </div>
                   </div>
                 );

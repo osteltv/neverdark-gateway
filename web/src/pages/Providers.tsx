@@ -44,7 +44,7 @@ interface FormState {
   syncModels: boolean;
 }
 
-const EMPTY_FORM: FormState = { name: '', kind: 'openai', baseUrl: '', apiKey: '', notes: '', syncModels: true };
+const EMPTY_FORM: FormState = { name: '', kind: 'openai', baseUrl: '', apiKey: '', notes: '', syncModels: false };
 
 export default function Providers() {
   const [providers, setProviders] = useState<Provider[]>([]);
@@ -122,7 +122,9 @@ export default function Providers() {
         toast.push('Provider updated.', 'success');
       } else {
         const result = await post<{ modelsSynced: number; syncError: string | null }>('/api/providers', form);
-        if (result.syncError) {
+        if (!form.syncModels) {
+          toast.push('Provider saved without contacting the endpoint.', 'success');
+        } else if (result.syncError) {
           toast.push(`Provider saved, but model discovery failed: ${result.syncError}`, 'error');
         } else {
           toast.push(`Provider added with ${result.modelsSynced} models.`, 'success');
@@ -152,14 +154,17 @@ export default function Providers() {
     }
   };
 
+  const [changing,setChanging] = useState<string | null>(null);
   const toggle = async (provider: Provider, enabled: boolean) => {
-    setProviders((current) => current.map((item) => (item.id === provider.id ? { ...item, enabled } : item)));
+    if (changing) return;
+    setChanging(provider.id);
     try {
-      await patch(`/api/providers/${provider.id}`, { enabled });
+      const result = await patch<{provider:Provider}>('/api/providers/'+provider.id, { enabled });
+      setProviders(current=>current.map(item=>item.id===provider.id ? result.provider : item));
     } catch (error) {
       toast.push(error instanceof Error ? error.message : 'Could not update provider', 'error');
       await load();
-    }
+    } finally { setChanging(null); }
   };
 
   const remove = async (provider: Provider) => {
@@ -265,20 +270,20 @@ export default function Providers() {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <h3 className="truncate text-[14px] font-medium text-ink">{provider.name}</h3>
-                        <Badge tone={provider.enabled ? 'success' : 'neutral'}>
-                          <StatusDot tone={provider.enabled ? 'success' : 'neutral'} />
-                          {provider.enabled ? 'enabled' : 'disabled'}
+                        <Badge tone={provider.enabled && provider.lastTestOk ? 'success' : 'neutral'}>
+                          <StatusDot tone={provider.enabled && provider.lastTestOk ? 'success' : 'neutral'} />
+                          {provider.enabled ? t('Enabled') : t('Disabled')}
                         </Badge>
                       </div>
                       <div className="mt-0.5 truncate font-mono text-[11px] text-slate-600">{provider.baseUrl}</div>
-                      {provider.lastTestOk === null ? null : (
+                      {provider.lastTestOk === null ? <span className="text-xs text-slate-500">{t('Not tested')}</span> : (
                         <div className={cn('mt-0.5 text-[11px]', provider.lastTestOk ? 'text-mint-400' : 'text-rose-400')}>
-                          {provider.lastTestOk ? 'connection verified' : 'last test failed'} {relativeTime(provider.lastTestAt)}
+                          {provider.lastTestOk ? t('Last test passed') : t('Last test failed')} {relativeTime(provider.lastTestAt)}
                         </div>
                       )}
                     </div>
                   </div>
-                  <Switch checked={provider.enabled} onChange={(value) => void toggle(provider, value)} label={`Enable ${provider.name}`} />
+                  <Switch disabled={Boolean(changing)} checked={provider.enabled} onChange={(value) => void toggle(provider, value)} label={`Enable ${provider.name}`} />
                 </div>
 
                 <div className="mt-3 grid grid-cols-3 gap-px border-y border-line/70 bg-line/40 text-center">

@@ -1531,3 +1531,7 @@ Codex profile export requires an explicit model choice. Windows PowerShell sessi
 
 ### 13.19 Update consent
 Admin download and install POSTs require the reviewed version and sha256. Changed offers return 409. Verified downloads without a current install action require an explicit Install verified update click. A configured key alone is no longer described as a verified manifest. 105 web messages per locale. 70 updater/settings tests and Edge recovery checks passed with disposable fixtures.
+
+### 13.20 Provider state and tool results
+
+New provider forms leave discovery opt-in. Guided Add and test probes without syncing models. Provider changes invalidate old probes and discovery results. The dashboard distinguishes disabled, untested and failed providers. Ordered MCP blocks and structured data are shown as inert text with expandable JSON for metadata and binary payloads. Added 12 messages per locale pending language review. Provider and onboarding tests passed 26/26, both typechecks and the web build passed.

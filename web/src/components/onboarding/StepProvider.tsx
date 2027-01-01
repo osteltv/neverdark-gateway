@@ -29,7 +29,6 @@ export function StepProvider({ data, refresh }: StepProps) {
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState<string | null>(null);
   const [results, setResults] = useState<Record<string, TestResult>>({});
-  const [created, setCreated] = useState<{ modelsSynced: number; syncError: string | null } | null>(null);
   const toast = useToast();
 
   useEffect(() => {
@@ -56,15 +55,14 @@ export function StepProvider({ data, refresh }: StepProps) {
 
   const create = async () => {
     setSaving(true);
-    setCreated(null);
     try {
-      const result = await post<{ provider: Provider; modelsSynced: number; syncError: string | null }>('/api/providers', {
+      const result = await post<{ provider: Provider }>('/api/providers', {
         name: form.name.trim(),
+        syncModels: false,
         kind: form.kind,
         baseUrl: form.baseUrl.trim(),
         apiKey: form.apiKey.trim() || undefined,
       });
-      setCreated({ modelsSynced: result.modelsSynced, syncError: result.syncError });
       setForm(EMPTY_FORM);
       setAdding(false);
       await refresh();
@@ -97,7 +95,7 @@ export function StepProvider({ data, refresh }: StepProps) {
                       <div className="flex items-center gap-2">
                         <span className="truncate text-[13px] text-slate-200">{provider.name}</span>
                         <Badge tone="neutral">{provider.kind}</Badge>
-                        {lastOk === true ? <Badge tone="success">verified</Badge> : lastOk === false ? <Badge tone="danger">test failed</Badge> : <Badge tone="warning">not tested</Badge>}
+                        {lastOk === true ? <Badge tone="success">{t('Last test passed')}</Badge> : lastOk === false ? <Badge tone="danger">{t('Last test failed')}</Badge> : <Badge tone="warning">{t('Not tested')}</Badge>}
                       </div>
                       <div className="mt-0.5 truncate font-mono text-[11px] text-slate-600">{provider.baseUrl}</div>
                       <div className="mt-1 text-[11.5px] text-slate-500">
@@ -108,7 +106,7 @@ export function StepProvider({ data, refresh }: StepProps) {
                   </div>
                   <Button size="sm" variant="secondary" onClick={() => void test(provider)} loading={testing === provider.id}>
                     <PlugZap className="h-3.5 w-3.5" />
-                    Test connection
+                    {t('Test connection')}
                   </Button>
                 </div>
                 {result ? (
@@ -135,14 +133,6 @@ export function StepProvider({ data, refresh }: StepProps) {
         </div>
       ) : null}
 
-      {created ? (
-        <div className="mt-3 rounded-xl border border-line bg-panel-2/60 px-3.5 py-2.5 text-[11.5px] leading-relaxed text-slate-400">
-          Provider stored.{' '}
-          {created.syncError
-            ? `Model discovery failed: ${created.syncError}. You can retry it on the next screen.`
-            : `${created.modelsSynced} model${created.modelsSynced === 1 ? '' : 's'} discovered.`}
-        </div>
-      ) : null}
 
       {adding ? (
         <div className="mt-4 rounded-xl border border-line bg-sunken/40 px-4 py-4">
@@ -210,7 +200,7 @@ export function StepProvider({ data, refresh }: StepProps) {
           <div className="mt-3.5 flex items-center gap-2">
             <Button variant="primary" size="sm" onClick={() => void create()} loading={saving} disabled={!form.name.trim() || !form.baseUrl.trim()}>
               <PlugZap className="h-3.5 w-3.5" />
-              Add and test
+              {t('Add and test')}
             </Button>
             {providers.length > 0 ? (
               <Button variant="ghost" size="sm" onClick={() => setAdding(false)} disabled={saving}>

@@ -86,7 +86,7 @@ export function updateProvider(providerId: string, patch: Partial<CreateProvider
     patch.enabled === undefined ? existing.enabled : patch.enabled ? 1 : 0,
     patch.headers ? encryptSecret(JSON.stringify(patch.headers)) : existing.headers_enc,
     patch.notes === undefined ? existing.notes : patch.notes,
-    nowMs(),
+    Math.max(nowMs(),existing.updated_at+1),
     providerId,
   );
   const changedEndpoint = (patch.baseUrl ?? existing.base_url).replace(/\/+$/, '') !== existing.base_url ||
@@ -161,16 +161,21 @@ export async function syncProviderModels(provider: ProviderRow): Promise<ModelRo
   const timer = setTimeout(() => controller.abort(), 20_000);
   try {
     const discovered = await ADAPTERS[provider.kind].listModels(provider, controller.signal);
-    for (const model of discovered) {
-      upsertModel(provider.id, model.id, {
-        displayName: model.displayName,
-        contextWindow: model.contextWindow,
-        // Present only for providers that publish prices with their catalogue.
-        inputPrice: model.inputPrice,
-        outputPrice: model.outputPrice,
-      });
-    }
-    return listModels(provider.id);
+    return db.transaction(() => {
+      const current = getProvider(provider.id);
+      if (!current || current.updated_at !== provider.updated_at)
+        throw new Error('Provider changed during discovery. Refresh the current configuration.');
+      for (const model of discovered) {
+        upsertModel(provider.id, model.id, {
+          displayName: model.displayName,
+          contextWindow: model.contextWindow,
+          // Present only for providers that publish prices with their catalogue.
+          inputPrice: model.inputPrice,
+          outputPrice: model.outputPrice,
+        });
+      }
+      return listModels(provider.id);
+    }).immediate();
   } finally {
     clearTimeout(timer);
   }

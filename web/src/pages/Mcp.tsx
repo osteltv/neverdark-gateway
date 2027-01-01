@@ -19,24 +19,64 @@ import { del, get, post } from '../lib/api.ts';
 import { relativeTime } from '../lib/format.ts';
 import type { McpServer } from '../lib/types.ts';
 
+interface ToolResult {
+  isError: boolean;
+  content: Array<{
+    type: string;
+    text?: string;
+    name?: string;
+    uri?: string;
+    mimeType?: string;
+    resource?: { uri: string; text?: string; mimeType?: string };
+  }>;
+  structuredContent?: unknown;
+  _meta?: unknown;
+}
+
+function ResultView({ result }: { result: ToolResult }) {
+  return (
+    <div role="status" className="max-h-80 space-y-2 overflow-auto [overflow-wrap:anywhere]">
+      {result.isError && <p className="text-red-400">{t('Tool execution failed.')}</p>}
+      {result.content.map((part, index) => (
+        <div key={index} className="border-s-2 border-line ps-2">
+          <code dir="ltr">{part.type} {part.resource?.mimeType ?? part.mimeType}</code>
+          {part.name && <p dir="auto">{part.name}</p>}
+          {(part.uri || part.resource) && <p dir="ltr">{part.resource?.uri ?? part.uri}</p>}
+          <pre dir="auto" className="whitespace-pre-wrap">{part.resource?.text ?? part.text}</pre>
+        </div>
+      ))}
+      {result.structuredContent !== undefined && (
+        <pre dir="ltr" className="whitespace-pre-wrap">{JSON.stringify(result.structuredContent, null, 2)}</pre>
+      )}
+      <details>
+        <summary className="cursor-pointer">JSON</summary>
+        <pre dir="ltr" className="whitespace-pre-wrap">{JSON.stringify(result, null, 2)}</pre>
+      </details>
+    </div>
+  );
+}
+
 function ToolCall({ server, tool }: { server: McpServer; tool: McpServer['tools'][number] }) {
   const [draft, setDraft] = useState('{}');
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState('');
+  const [result, setResult] = useState<string | ToolResult>('');
   const run = async () => {
     let args: unknown;
-    try { args = JSON.parse(draft); }
-    catch { setResult('Enter a valid JSON object.'); return; }
+    try {
+      args = JSON.parse(draft);
+      if (!args || Array.isArray(args) || typeof args !== 'object') throw new TypeError();
+    }
+    catch { setResult(t('Enter a valid JSON object.')); return; }
     if (!window.confirm('Send these arguments to ' + server.url + ' and run ' + tool.name +
       '? This can change external data or incur charges.')) return;
     setBusy(true);
     setResult('');
     try {
-      const answer = await post<{ isError: boolean; content: unknown[]; structuredContent?: unknown; _meta?: unknown }>('/api/mcp/' + server.id + '/call', {
+      const answer = await post<ToolResult>('/api/mcp/' + server.id + '/call', {
         name: tool.name, arguments: args, checkedAt: server.checkedAt, confirmed: true,
       });
       const { isError, content, structuredContent, _meta } = answer;
-      setResult((isError ? 'Tool execution failed.\n' : '') + JSON.stringify({ content, structuredContent, _meta }, null, 2));
+      setResult({ isError, content, structuredContent, _meta });
     } catch (error) {
       setResult(error instanceof Error ? error.message : 'Call failed. Check the remote server before retrying.');
     } finally { setBusy(false); }
@@ -50,7 +90,7 @@ function ToolCall({ server, tool }: { server: McpServer; tool: McpServer['tools'
       <textarea className="block w-full rounded border border-line bg-sunken p-2 font-mono" rows={4}
         aria-label={'JSON arguments for ' + tool.name} disabled={busy} value={draft} onChange={e => setDraft(e.target.value)} />
       <Button size="sm" loading={busy} onClick={() => void run()}>Run tool</Button>
-      {result && <pre role="status" className="max-h-64 overflow-auto whitespace-pre-wrap">{result}</pre>}
+      {typeof result === 'object' ? <ResultView result={result} /> : result && <pre role="status" className="max-h-64 overflow-auto whitespace-pre-wrap">{result}</pre>}
     </details>
   );
 }
