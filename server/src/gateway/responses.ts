@@ -55,6 +55,8 @@ function content(parts:any,assistant=false) {
         Object.keys(part).every(key=>key==='type' || key==='refusal')) continue;
     if ((part?.type === 'input_text' || assistant && part?.type === 'output_text') && typeof part.text === 'string') continue;
     if (part?.file_id != null || part?.file_url != null) invalid('Remote file references are not supported.');
+    if (part?.type==='input_image' && part.detail!=null && !['low','high','auto','original'].includes(part.detail))
+      invalid('Invalid input image detail.');
     if (part?.type === 'input_image' && typeof part.image_url === 'string' &&
         /^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/]+=*$/i.test(part.image_url)) continue;
     if (part?.type === 'input_file' && typeof part.file_data === 'string' && /^data:application\/pdf;base64,[a-z0-9+/]+=*$/i.test(part.file_data)) continue;
@@ -101,6 +103,13 @@ function retainedOutput(owner:string,scope:string,id:unknown) {
 export function prepareResponse(body:Record<string,any>,owner:string,scope:string,remember:boolean) {
   if (Object.keys(body).some(k=>!fields.has(k))) invalid('Unsupported Responses parameter.');
   validateText(body.text);
+  if (body.metadata!=null) {
+    const metadata=body.metadata;
+    if (typeof metadata!=='object' || Array.isArray(metadata) || Object.keys(metadata).length>16 ||
+        Object.entries(metadata).some(([key,value])=>Array.from(key).length>64 ||
+          typeof value!=='string' || Array.from(value).length>512))
+      invalid('Metadata accepts up to 16 string pairs with 64-character keys and 512-character values.');
+  }
   if (body.top_logprobs!=null && (!Number.isInteger(body.top_logprobs) || body.top_logprobs<0 || body.top_logprobs>20))
     invalid('top_logprobs must be an integer from 0 to 20.');
   if (body.instructions != null && typeof body.instructions !== 'string') invalid('Expected instructions as text.');
@@ -131,6 +140,8 @@ export function prepareResponse(body:Record<string,any>,owner:string,scope:strin
   if (functions.some(t=>t?.type !== 'function' || typeof t.name !== 'string' ||
       !/^[a-z0-9_-]{1,64}$/i.test(t.name) || (t.parameters != null && (typeof t.parameters !== 'object' || Array.isArray(t.parameters)))))
     invalid('Only named function tools are supported.');
+  if (functions.some(t=>(t.strict!=null && typeof t.strict!=='boolean') ||
+      (t.description!=null && typeof t.description!=='string'))) invalid('Invalid function definition.');
   const names = new Set(tools.map(t=>t.name));
   if (names.size !== tools.length) invalid('Duplicate function name.');
   const standalone = new Set(tools.filter(t=>t.type==='function').map(t=>t.name));
@@ -140,6 +151,7 @@ export function prepareResponse(body:Record<string,any>,owner:string,scope:strin
   const choice = body.tool_choice ?? 'auto';
   if (choice.type==='allowed_tools') {
     if (!['auto','required'].includes(choice.mode) || !Array.isArray(choice.tools) || !choice.tools.length ||
+        new Set(choice.tools.map((tool:any)=>tool?.name)).size!==choice.tools.length ||
         choice.tools.some((tool:any)=>tool?.type!=='function' || !standalone.has(tool.name))) invalid('Choose only declared functions.');
   } else if (!['auto','none'].includes(choice) && !(choice==='required' && tools.length) &&
       !(choice.type==='function' && standalone.has(choice.name))) invalid('Choose a declared function or auto, required or none.');
@@ -179,6 +191,7 @@ export function prepareResponse(body:Record<string,any>,owner:string,scope:strin
       if (!calls.delete(item.call_id)) invalid('Function output must match a preceding call.');
       content(item.output);
     } else if (item?.type==='reasoning' && typeof item.encrypted_content==='string') continue;
+    else if (calls.size) invalid('Return every pending function result before continuing the conversation.');
     else if (item && (!item.type || item.type==='message') && ['user','developer','system','assistant'].includes(item.role))
       content(item.content,item.role==='assistant');
     else invalid('Unsupported Responses input item.');

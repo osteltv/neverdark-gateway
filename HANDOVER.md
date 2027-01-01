@@ -1636,3 +1636,6 @@ Nine strings translated including model errors shared with Providers. Six locali
 
 ### 13.53 History and discovery
 Translated eight additional messages and guarded conditional JSX literals. Six tests, both typechecks and web build passed. The expanded snapshot includes untranslated existing conditions.
+
+### 13.54 Responses inputs
+Added Unicode metadata bounds and checks for tool definitions, image detail and pending parallel calls. Server typecheck and 23 simulated gateway tests passed.

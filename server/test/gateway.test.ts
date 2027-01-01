@@ -80,7 +80,7 @@ function startUpstream(): Promise<{ server: http.Server; port: number }> {
         const tool = parsed.tool_choice?.name;
         const output = tool ? [{id:'fc_retained',type:'function_call',name:tool,arguments:'{}',call_id:'call1'}] : [];
         return res.end(JSON.stringify({ object:'response', id:tool?'resp_call':'resp_next',status:'completed',store:parsed.store,output,
-          metadata:{text:parsed.text,top_logprobs:parsed.top_logprobs,input:parsed.input,previous:parsed.previous_response_id,instructions:parsed.instructions} }));
+          metadata:{tags:parsed.metadata,text:parsed.text,top_logprobs:parsed.top_logprobs,input:parsed.input,previous:parsed.previous_response_id,instructions:parsed.instructions} }));
       }
       if (url.pathname === '/v1/images/generations') return res.end(JSON.stringify({ data: [{ b64_json: 'dGVzdA==' }] }));
       return res.end(JSON.stringify({ data: [{ embedding: [1, 2] }], usage: { prompt_tokens: 3, total_tokens: 3 } }));
@@ -509,6 +509,18 @@ describe('gateway end to end', () => {
       expect(referenced.json.metadata.input[0].type).toBe('function_call');
       for (const bad of [{top_logprobs:21},{top_logprobs:1.5},{text:{format:{type:'json_schema'}}},{text:{unsupported:true}}])
         expect((await send('responses',{input:'test',...bad})).status).toBe(400);
+      const tags={label:'Èdè Yorùbá',note:'🌐'.repeat(512)};
+      expect((await send('responses',{input:'test',metadata:tags})).json.metadata.tags).toEqual(tags);
+      for (const metadata of [[],{bad:false},{note:'🌐'.repeat(513)},{['x'.repeat(65)]:'a'},
+        Object.fromEntries(Array.from({length:17},(_,i)=>[String(i),'x']))])
+        expect((await send('responses',{input:'test',metadata})).status).toBe(400);
+      const callItem=(call_id:string)=>({type:'function_call',name:'lookup',arguments:'{}',call_id});
+      const outputItem=(call_id:string)=>({type:'function_call_output',call_id,output:[{type:'input_text',text:'ok'}]});
+      const parallel=[callItem('left'),callItem('right'),outputItem('right'),outputItem('left')];
+      expect((await send('responses',{input:parallel})).json.metadata.input).toEqual(parallel);
+      expect((await send('responses',{input:[...parallel.slice(0,3),{role:'user',content:'continue'},parallel[3]]})).status).toBe(400);
+      expect((await send('responses',{input:'test',tools:[{type:'function',name:'lookup',strict:'yes'}]})).status).toBe(400);
+      expect((await send('responses',{input:[{role:'user',content:[{type:'input_image',detail:'bad',image_url:'data:image/png;base64,AA=='}]}]})).status).toBe(400);
       const caps=async (bearer:string)=>(await call(base,'/v1/gateway/capabilities',{bearer})).json;
       expect((await caps(apiKey)).capabilities.responses).toBe(true);
       expect((await caps(limited.json.key)).capabilities.responses).toBe(false);
