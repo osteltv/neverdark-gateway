@@ -1702,3 +1702,6 @@ Localize update stages and About, require explicit switch labels, and check tech
 
 ### 13.75 Usage and safe error feedback
 Translated provider and traffic summaries, route failure details and validation feedback. Added cross-locale validation tests. Local suite 10/10, both typechecks and production build passed.
+
+### 13.76 Key disclosure and usage
+Translated one-time key and unsettled spend warnings, budget controls and missing usage. Ten localization tests, typechecks and web build passed.

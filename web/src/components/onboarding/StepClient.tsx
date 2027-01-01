@@ -76,7 +76,7 @@ export function StepClient({ data, refresh }: StepProps) {
                   {client.key?.prefix}… · {requestCount(client.key?.requestCount ?? 0)}
                 </div>
               </div>
-              <Badge tone="success">key issued</Badge>
+              <Badge tone="success">{t('Key already issued')}</Badge>
             </div>
           ))}
         </div>
@@ -84,9 +84,9 @@ export function StepClient({ data, refresh }: StepProps) {
 
       {revealed ? (
         <div className="mt-3 rounded-xl border border-mint-500/30 bg-mint-500/[0.06] px-3.5 py-3">
-          <div className="text-[12px] font-medium text-mint-400">Key for {revealed.name}</div>
+          <div className="text-[12px] font-medium text-mint-400">{t('API key')} · <bdi>{revealed.name}</bdi></div>
           <p className="mt-1 text-[11.5px] leading-relaxed text-slate-400">
-            Copy it now. Only a hash is stored, so this value cannot be shown again — rotate the key on the Clients screen if you lose it.
+            {t('Copy the key now. Only its hash is stored. If lost, rotate it.')}
           </p>
           <div className="mt-2 flex items-center gap-2 rounded-lg border border-line bg-sunken px-3 py-2">
             <code className="min-w-0 flex-1 break-all font-mono text-[11.5px] text-slate-200">{revealed.key}</code>
@@ -110,7 +110,7 @@ export function StepClient({ data, refresh }: StepProps) {
               {clients.map((client) => (
                 <option key={client.id} value={client.id}>
                   {client.name}
-                  {client.key ? ' — key issued' : ''}
+                  {client.key ? ' · ' + t('Key already issued') : ''}
                 </option>
               ))}
             </Select>
@@ -184,7 +184,7 @@ export function StepClient({ data, refresh }: StepProps) {
             {isCustom ? 'Register and issue key' : selected?.key ? t('Rotate key') : t('Issue key')}
           </Button>
           {selected?.key ? (
-            <span className="text-[11.5px] text-amber-400">This client already has a key — issuing again replaces it.</span>
+            <span className="text-[11.5px] text-amber-400">{t('Key already issued')} · {t('The current key will stop working immediately.')}</span>
           ) : null}
         </div>
       </div>

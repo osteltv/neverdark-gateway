@@ -314,7 +314,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Off by default. Checks at startup and daily. Never downloads or installs automatically.",
       "Updates preserve data and keys.": "Updates preserve data and keys.",
       "Installation closes the desktop app.": "Installation closes the desktop app.",
-      "Test feed": "Test feed"
+      "Test feed": "Test feed",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Copy the key now. Only its hash is stored. If lost, rotate it.",
+      "Usage pending or missing. Check charges before resetting.": "Usage pending or missing. Check charges before resetting.",
+      "For a key linked to a client, use Clients.": "For a key linked to a client, use Clients."
     },
     "requests": {
       "one": "{count} request",
@@ -636,7 +639,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Ó wà ní pípa láti ìbẹ̀rẹ̀. Ó ń ṣàyẹ̀wò nígbà ìbẹ̀rẹ̀ àti lójoojúmọ́. Kì í ṣe ìgbàsílẹ̀ tàbí ìfisẹ́rọ láìfọwọ́sí.",
       "Updates preserve data and keys.": "Àwọn àtúnṣe pa dátà àti kọ́kọ́rọ́ mọ́.",
       "Installation closes the desktop app.": "Ìfisẹ́rọ yóò ti ìṣàfilọ́lẹ̀ kọ̀ǹpútà.",
-      "Test feed": "Orísun ìdánwò"
+      "Test feed": "Orísun ìdánwò",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Da kọ́kọ́rọ́ náà kọ báyìí. Àmì hàṣì rẹ̀ nìkan ni a fi pamọ́. Tí ó bá sọnù, rọ́pò rẹ̀.",
+      "Usage pending or missing. Check charges before resetting.": "Ìlò ṣì ń dúró tàbí kò sí. Ṣàyẹ̀wò ìnáwó kí o tó tún un bẹ̀rẹ̀.",
+      "For a key linked to a client, use Clients.": "Fún kọ́kọ́rọ́ tí a so mọ́ oníbàárà, lo ojú ìwé àwọn oníbàárà."
     },
     "requests": {
       "one": "Ìbéèrè {count}",
@@ -958,7 +964,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "По умолчанию отключено. Проверка при запуске и ежедневно. Автоматической загрузки и установки нет.",
       "Updates preserve data and keys.": "Обновления сохраняют данные и ключи.",
       "Installation closes the desktop app.": "Установка закроет настольное приложение.",
-      "Test feed": "Тестовый канал"
+      "Test feed": "Тестовый канал",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Скопируйте ключ сейчас. Хранится только его хеш. При потере перевыпустите ключ.",
+      "Usage pending or missing. Check charges before resetting.": "Данные об использовании ещё не получены или отсутствуют. Перед сбросом проверьте списания.",
+      "For a key linked to a client, use Clients.": "Для привязки ключа к клиенту используйте раздел «Клиенты»."
     },
     "requests": {
       "one": "{count} запрос",
@@ -1282,7 +1291,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Désactivé par défaut. Vérification au démarrage et chaque jour. Aucun téléchargement ni installation automatique.",
       "Updates preserve data and keys.": "Les mises à jour préservent les données et les clés.",
       "Installation closes the desktop app.": "L’installation ferme l’application de bureau.",
-      "Test feed": "Flux de test"
+      "Test feed": "Flux de test",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Copiez la clé maintenant. Seule son empreinte est conservée. En cas de perte, renouvelez-la.",
+      "Usage pending or missing. Check charges before resetting.": "Utilisation en attente ou inconnue. Vérifiez les frais avant réinitialisation.",
+      "For a key linked to a client, use Clients.": "Pour lier une clé à un client, utilisez Clients."
     },
     "requests": {
       "one": "{count} requête",
@@ -1604,7 +1616,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Desactivado inicialmente. Comprueba al iniciar y a diario. Nunca descarga ni instala automáticamente.",
       "Updates preserve data and keys.": "Las actualizaciones conservan datos y claves.",
       "Installation closes the desktop app.": "La instalación cierra la aplicación de escritorio.",
-      "Test feed": "Canal de prueba"
+      "Test feed": "Canal de prueba",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Copia la clave ahora. Solo se guarda su hash. Si la pierdes, renuévala.",
+      "Usage pending or missing. Check charges before resetting.": "Uso pendiente o desconocido. Comprueba los cargos antes de restablecer.",
+      "For a key linked to a client, use Clients.": "Para vincular una clave a un cliente, usa Clientes."
     },
     "requests": {
       "one": "{count} solicitud",
@@ -1926,7 +1941,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Desativado por padrão. Verifica ao iniciar e diariamente. Nunca baixa ou instala automaticamente.",
       "Updates preserve data and keys.": "As atualizações preservam dados e chaves.",
       "Installation closes the desktop app.": "A instalação fecha o aplicativo de desktop.",
-      "Test feed": "Canal de teste"
+      "Test feed": "Canal de teste",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Copie a chave agora. Só o hash é salvo. Se a perder, substitua-a.",
+      "Usage pending or missing. Check charges before resetting.": "Uso pendente ou ausente. Verifique as cobranças antes de redefinir.",
+      "For a key linked to a client, use Clients.": "Para vincular uma chave a um cliente, use Clientes."
     },
     "requests": {
       "one": "{count} pedido",
@@ -2248,7 +2266,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Standardmäßig aus. Prüfung beim Start und täglich. Keine automatischen Downloads oder Installationen.",
       "Updates preserve data and keys.": "Daten und Schlüssel bleiben bei Updates erhalten.",
       "Installation closes the desktop app.": "Die Installation schließt die Desktop-App.",
-      "Test feed": "Testkanal"
+      "Test feed": "Testkanal",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Schlüssel jetzt kopieren. Nur der Hash wird gespeichert. Bei Verlust ersetzen.",
+      "Usage pending or missing. Check charges before resetting.": "Nutzungsdaten stehen aus oder fehlen. Vor dem Zurücksetzen Gebühren prüfen.",
+      "For a key linked to a client, use Clients.": "Schlüssel unter „Clients“ einem Client zuordnen."
     },
     "requests": {
       "one": "{count} Anfrage",
@@ -2570,7 +2591,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Disattivato per impostazione predefinita. Verifica all’avvio e ogni giorno. Nessun download o installazione automatica.",
       "Updates preserve data and keys.": "Gli aggiornamenti mantengono dati e chiavi.",
       "Installation closes the desktop app.": "L’installazione chiude l’app desktop.",
-      "Test feed": "Canale di prova"
+      "Test feed": "Canale di prova",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Copia ora la chiave. Viene salvato solo l’hash. Se la perdi, sostituiscila.",
+      "Usage pending or missing. Check charges before resetting.": "Utilizzo in sospeso o assente. Verifica gli addebiti prima di azzerare.",
+      "For a key linked to a client, use Clients.": "Per associare la chiave a un client, usa Client."
     },
     "requests": {
       "one": "{count} richiesta",
@@ -2892,7 +2916,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Standaard uit. Controle bij opstarten en dagelijks. Geen automatische downloads of installaties.",
       "Updates preserve data and keys.": "Updates behouden gegevens en sleutels.",
       "Installation closes the desktop app.": "De installatie sluit de desktopapp.",
-      "Test feed": "Testkanaal"
+      "Test feed": "Testkanaal",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Kopieer de sleutel nu. Alleen de hash wordt bewaard. Vervang bij verlies.",
+      "Usage pending or missing. Check charges before resetting.": "Gebruik nog onbekend of ontbrekend. Controleer kosten vóór het resetten.",
+      "For a key linked to a client, use Clients.": "Gebruik Clients om een sleutel aan een client te koppelen."
     },
     "requests": {
       "one": "{count} verzoek",
@@ -3214,7 +3241,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Domyślnie wyłączone. Sprawdza przy starcie i codziennie. Bez automatycznego pobierania i instalacji.",
       "Updates preserve data and keys.": "Aktualizacje zachowują dane i klucze.",
       "Installation closes the desktop app.": "Instalacja zamyka aplikację komputerową.",
-      "Test feed": "Kanał testowy"
+      "Test feed": "Kanał testowy",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Skopiuj klucz teraz. Zapisywany jest tylko skrót. W razie utraty wymień klucz.",
+      "Usage pending or missing. Check charges before resetting.": "Brak danych użycia lub nadal oczekują. Sprawdź opłaty przed zerowaniem.",
+      "For a key linked to a client, use Clients.": "Aby powiązać klucz z klientem, użyj sekcji Klienci."
     },
     "requests": {
       "one": "{count} żądanie",
@@ -3538,7 +3568,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Типово вимкнено. Перевірка під час запуску та щодня. Автоматичного завантаження чи встановлення немає.",
       "Updates preserve data and keys.": "Оновлення зберігають дані та ключі.",
       "Installation closes the desktop app.": "Встановлення закриває настільну програму.",
-      "Test feed": "Тестовий канал"
+      "Test feed": "Тестовий канал",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Скопіюйте ключ зараз. Зберігається лише хеш. У разі втрати замініть ключ.",
+      "Usage pending or missing. Check charges before resetting.": "Дані використання очікуються або відсутні. Перевірте витрати перед скиданням.",
+      "For a key linked to a client, use Clients.": "Щоб прив’язати ключ до клієнта, відкрийте «Клієнти»."
     },
     "requests": {
       "one": "{count} запит",
@@ -3862,7 +3895,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Varsayılan olarak kapalı. Başlangıçta ve her gün denetler. Otomatik indirme veya kurulum yapmaz.",
       "Updates preserve data and keys.": "Güncellemeler verileri ve anahtarları korur.",
       "Installation closes the desktop app.": "Kurulum masaüstü uygulamasını kapatır.",
-      "Test feed": "Test akışı"
+      "Test feed": "Test akışı",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Anahtarı şimdi kopyalayın. Yalnızca özeti saklanır. Kaybolursa yenileyin.",
+      "Usage pending or missing. Check charges before resetting.": "Kullanım beklemede veya eksik. Sıfırlamadan önce ücretleri kontrol edin.",
+      "For a key linked to a client, use Clients.": "Anahtarı istemciye bağlamak için İstemciler bölümünü kullanın."
     },
     "requests": {
       "one": "{count} istek",
@@ -4184,7 +4220,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "معطّل افتراضيًا. يتحقق عند بدء التشغيل ويوميًا. لا ينزّل أو يثبّت تلقائيًا.",
       "Updates preserve data and keys.": "تحافظ التحديثات على البيانات والمفاتيح.",
       "Installation closes the desktop app.": "يُغلق التثبيت تطبيق سطح المكتب.",
-      "Test feed": "قناة اختبار"
+      "Test feed": "قناة اختبار",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "انسخ المفتاح الآن. لا تُحفظ سوى تجزئته. استبدله إذا فُقد.",
+      "Usage pending or missing. Check charges before resetting.": "بيانات الاستخدام معلقة أو مفقودة. تحقق من الرسوم قبل التصفير.",
+      "For a key linked to a client, use Clients.": "لربط مفتاح بعميل استخدم قسم العملاء."
     },
     "requests": {
       "one": "طلب واحد",
@@ -4510,7 +4549,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "כבוי כברירת מחדל. בדיקה בהפעלה ובכל יום. אין הורדה או התקנה אוטומטית.",
       "Updates preserve data and keys.": "עדכונים שומרים על הנתונים והמפתחות.",
       "Installation closes the desktop app.": "ההתקנה סוגרת את יישום שולחן העבודה.",
-      "Test feed": "ערוץ בדיקה"
+      "Test feed": "ערוץ בדיקה",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "יש להעתיק את המפתח כעת. רק הגיבוב נשמר. אם אבד, יש להחליפו.",
+      "Usage pending or missing. Check charges before resetting.": "נתוני שימוש ממתינים או חסרים. יש לבדוק חיובים לפני איפוס.",
+      "For a key linked to a client, use Clients.": "לקישור מפתח ללקוח יש להשתמש במסך הלקוחות."
     },
     "requests": {
       "one": "בקשה אחת",
@@ -4833,7 +4875,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "डिफ़ॉल्ट रूप से बंद। शुरू होते समय और रोज़ जाँच होती है। अपने आप डाउनलोड या इंस्टॉल नहीं होता।",
       "Updates preserve data and keys.": "अपडेट से डेटा और कुंजियाँ सुरक्षित रहती हैं।",
       "Installation closes the desktop app.": "इंस्टॉल करने पर डेस्कटॉप ऐप बंद होगा।",
-      "Test feed": "परीक्षण फ़ीड"
+      "Test feed": "परीक्षण फ़ीड",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "अभी कुंजी कॉपी करें। केवल हैश सहेजा जाता है। खोने पर कुंजी बदलें।",
+      "Usage pending or missing. Check charges before resetting.": "उपयोग लंबित या अनुपलब्ध है। रीसेट से पहले शुल्क जाँचें।",
+      "For a key linked to a client, use Clients.": "क्लाइंट से जुड़ी कुंजी के लिए क्लाइंट पृष्ठ का उपयोग करें।"
     },
     "requests": {
       "one": "{count} अनुरोध",
@@ -5155,7 +5200,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "ডিফল্টে বন্ধ। চালুর সময় ও প্রতিদিন পরীক্ষা করে। কখনও স্বয়ংক্রিয়ভাবে ডাউনলোড বা ইনস্টল করে না।",
       "Updates preserve data and keys.": "আপডেটে ডেটা ও কী অক্ষুণ্ণ থাকে।",
       "Installation closes the desktop app.": "ইনস্টলের সময় ডেস্কটপ অ্যাপ বন্ধ হয়।",
-      "Test feed": "পরীক্ষামূলক ফিড"
+      "Test feed": "পরীক্ষামূলক ফিড",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "এখনই কী কপি করুন। শুধু হ্যাশ রাখা হয়। হারালে কী বদলান।",
+      "Usage pending or missing. Check charges before resetting.": "ব্যবহার অপেক্ষমাণ বা অনুপস্থিত। রিসেটের আগে খরচ দেখুন।",
+      "For a key linked to a client, use Clients.": "ক্লায়েন্টের সঙ্গে কী যুক্ত করতে ক্লায়েন্ট পৃষ্ঠা ব্যবহার করুন।"
     },
     "requests": {
       "one": "{count}টি অনুরোধ",
@@ -5477,7 +5525,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "ابتدا میں بند۔ آغاز پر اور روزانہ جانچ ہوتی ہے۔ خودکار ڈاؤن لوڈ یا تنصیب نہیں ہوتی۔",
       "Updates preserve data and keys.": "تازہ کاری ڈیٹا اور کلیدیں محفوظ رکھتی ہے۔",
       "Installation closes the desktop app.": "تنصیب ڈیسک ٹاپ ایپ بند کر دیتی ہے۔",
-      "Test feed": "آزمائشی فیڈ"
+      "Test feed": "آزمائشی فیڈ",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "کلید ابھی نقل کریں۔ صرف ہیش محفوظ ہوتا ہے۔ گم ہونے پر کلید بدلیں۔",
+      "Usage pending or missing. Check charges before resetting.": "استعمال زیر التوا یا غائب ہے۔ ری سیٹ سے پہلے اخراجات دیکھیں۔",
+      "For a key linked to a client, use Clients.": "کلید کو کلائنٹ سے جوڑنے کے لیے کلائنٹس کا صفحہ استعمال کریں۔"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -5799,7 +5850,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "默认关闭。启动时和每天检查。不会自动下载或安装。",
       "Updates preserve data and keys.": "更新会保留数据和密钥。",
       "Installation closes the desktop app.": "安装将关闭桌面应用。",
-      "Test feed": "测试源"
+      "Test feed": "测试源",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "请立即复制密钥。仅保存哈希值。丢失后请轮换密钥。",
+      "Usage pending or missing. Check charges before resetting.": "用量待定或缺失。重置前请核对费用。",
+      "For a key linked to a client, use Clients.": "如需绑定客户端的密钥，请前往“客户端”。"
     },
     "requests": {
       "one": "{count} 个请求",
@@ -6121,7 +6175,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "預設關閉。啟動時及每天檢查。不會自動下載或安裝。",
       "Updates preserve data and keys.": "更新會保留資料和金鑰。",
       "Installation closes the desktop app.": "安裝將關閉桌面應用程式。",
-      "Test feed": "測試來源"
+      "Test feed": "測試來源",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "請立即複製金鑰。僅儲存雜湊值。遺失時請輪替金鑰。",
+      "Usage pending or missing. Check charges before resetting.": "用量待定或遺漏。重設前請核對費用。",
+      "For a key linked to a client, use Clients.": "若需綁定用戶端的金鑰，請前往「用戶端」。"
     },
     "requests": {
       "one": "{count} 個請求",
@@ -6443,7 +6500,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "初期設定ではオフです。起動時と毎日確認します。自動ダウンロードや自動インストールは行いません。",
       "Updates preserve data and keys.": "更新時にデータとキーは保持されます。",
       "Installation closes the desktop app.": "インストール時にデスクトップアプリが終了します。",
-      "Test feed": "テスト用フィード"
+      "Test feed": "テスト用フィード",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "今すぐキーをコピーしてください。ハッシュのみ保存されます。紛失した場合は再発行してください。",
+      "Usage pending or missing. Check charges before resetting.": "使用量が未確定または不明です。リセット前に料金を確認してください。",
+      "For a key linked to a client, use Clients.": "クライアントに紐付けるキーはクライアント画面で作成してください。"
     },
     "requests": {
       "one": "リクエスト {count} 件",
@@ -6765,7 +6825,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "기본적으로 꺼져 있습니다. 시작 시와 매일 확인합니다. 자동으로 다운로드하거나 설치하지 않습니다.",
       "Updates preserve data and keys.": "업데이트 시 데이터와 키가 유지됩니다.",
       "Installation closes the desktop app.": "설치 시 데스크톱 앱이 닫힙니다.",
-      "Test feed": "테스트 피드"
+      "Test feed": "테스트 피드",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "지금 키를 복사하세요. 해시만 저장됩니다. 분실하면 키를 교체하세요.",
+      "Usage pending or missing. Check charges before resetting.": "사용량이 대기 중이거나 누락되었습니다. 초기화 전에 요금을 확인하세요.",
+      "For a key linked to a client, use Clients.": "클라이언트에 연결된 키는 클라이언트 화면에서 만드세요."
     },
     "requests": {
       "one": "요청 {count}건",
@@ -7087,7 +7150,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Secara bawaan nonaktif. Memeriksa saat mulai dan setiap hari. Tidak pernah mengunduh atau memasang otomatis.",
       "Updates preserve data and keys.": "Pembaruan mempertahankan data dan kunci.",
       "Installation closes the desktop app.": "Pemasangan menutup aplikasi desktop.",
-      "Test feed": "Sumber uji"
+      "Test feed": "Sumber uji",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Salin kunci sekarang. Hanya hash yang disimpan. Ganti jika hilang.",
+      "Usage pending or missing. Check charges before resetting.": "Penggunaan tertunda atau hilang. Periksa biaya sebelum mengatur ulang.",
+      "For a key linked to a client, use Clients.": "Gunakan halaman Klien untuk mengaitkan kunci dengan klien."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -7409,7 +7475,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Dimatikan secara lalai. Semakan semasa mula dan setiap hari. Tiada muat turun atau pemasangan automatik.",
       "Updates preserve data and keys.": "Kemas kini mengekalkan data dan kunci.",
       "Installation closes the desktop app.": "Pemasangan menutup aplikasi desktop.",
-      "Test feed": "Suapan ujian"
+      "Test feed": "Suapan ujian",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Salin kunci sekarang. Hanya cincangan disimpan. Ganti jika hilang.",
+      "Usage pending or missing. Check charges before resetting.": "Penggunaan belum selesai atau tiada. Semak caj sebelum menetapkan semula.",
+      "For a key linked to a client, use Clients.": "Gunakan halaman Klien untuk memautkan kunci kepada klien."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -7731,7 +7800,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Huzimwa kwa chaguo-msingi. Hukagua wakati wa kuanza na kila siku. Haipakui wala kusakinisha kiotomatiki.",
       "Updates preserve data and keys.": "Masasisho huhifadhi data na funguo.",
       "Installation closes the desktop app.": "Usakinishaji hufunga programu ya kompyuta.",
-      "Test feed": "Chanzo cha majaribio"
+      "Test feed": "Chanzo cha majaribio",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Nakili ufunguo sasa. Hashi pekee huhifadhiwa. Ukipotea, ubadilishe.",
+      "Usage pending or missing. Check charges before resetting.": "Matumizi yanasubiri au hayapo. Kagua gharama kabla ya kuweka upya.",
+      "For a key linked to a client, use Clients.": "Tumia ukurasa wa viteja kuunganisha ufunguo na kiteja."
     },
     "requests": {
       "one": "Ombi {count}",
@@ -8053,7 +8125,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Mặc định tắt. Kiểm tra khi khởi động và hằng ngày. Không tự tải hay cài đặt.",
       "Updates preserve data and keys.": "Bản cập nhật giữ lại dữ liệu và khóa.",
       "Installation closes the desktop app.": "Cài đặt sẽ đóng ứng dụng máy tính.",
-      "Test feed": "Nguồn thử nghiệm"
+      "Test feed": "Nguồn thử nghiệm",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Sao chép khóa ngay. Chỉ lưu giá trị băm. Nếu mất, hãy thay khóa.",
+      "Usage pending or missing. Check charges before resetting.": "Thiếu hoặc đang chờ số liệu sử dụng. Kiểm tra phí trước khi đặt lại.",
+      "For a key linked to a client, use Clients.": "Dùng trang Máy khách để liên kết khóa với máy khách."
     },
     "requests": {
       "one": "{count} yêu cầu",
@@ -8375,7 +8450,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Ọ na-amalite na ngbanyụ. Ọ na-enyocha mgbe mmalite na kwa ụbọchị. Ọ naghị ebudata ma ọ bụ wụnye n’onwe ya.",
       "Updates preserve data and keys.": "Mmelite na-echekwa data na igodo.",
       "Installation closes the desktop app.": "Nwụnye na-emechi ngwa kọmputa.",
-      "Test feed": "Isi iyi ule"
+      "Test feed": "Isi iyi ule",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Detuo igodo ugbu a. Naanị hash ya ka a na-echekwa. Ọ bụrụ na ọ fụọ, gbanwee ya.",
+      "Usage pending or missing. Check charges before resetting.": "Ozi ojiji ka na-eche ma ọ bụ adịghị. Lelee ụgwọ tupu ịmaliteghachi.",
+      "For a key linked to a client, use Clients.": "Jiri ibe ndị ahịa jikọta igodo na ngwa ahịa."
     },
     "requests": {
       "one": "Arịrịọ {count}",
@@ -8697,7 +8775,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "A kashe yake tun farko. Ana dubawa a farawa da kullum. Ba a saukewa ko girkawa kai tsaye.",
       "Updates preserve data and keys.": "Sabuntawa yana kiyaye bayanai da maɓallai.",
       "Installation closes the desktop app.": "Girkawa yana rufe manhajar kwamfuta.",
-      "Test feed": "Tushen gwaji"
+      "Test feed": "Tushen gwaji",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Kwafi maɓalli yanzu. Ana adana hash ɗinsa kawai. Idan ya ɓace, sauya shi.",
+      "Usage pending or missing. Check charges before resetting.": "Ana jiran bayanan amfani ko sun ɓace. Duba kuɗi kafin sake saitawa.",
+      "For a key linked to a client, use Clients.": "Yi amfani da shafin abokan ciniki don haɗa maɓalli da manhaja."
     },
     "requests": {
       "one": "Buƙata {count}",
@@ -9019,7 +9100,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Kuvaliwe ngokuzenzakalela. Kuhlola ekuqaleni nansuku zonke. Akulandi noma kufake ngokuzenzakalela.",
       "Updates preserve data and keys.": "Izibuyekezo zigcina idatha nokhiye.",
       "Installation closes the desktop app.": "Ukufaka kuvala uhlelo lwekhompyutha.",
-      "Test feed": "Umthombo wokuhlola"
+      "Test feed": "Umthombo wokuhlola",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Kopisha ukhiye manje. Kugcinwa i-hash kuphela. Uma ulahleka, shintsha ukhiye.",
+      "Usage pending or missing. Check charges before resetting.": "Ukusetshenziswa kulindile noma akukho. Hlola izindleko ngaphambi kokusetha kabusha.",
+      "For a key linked to a client, use Clients.": "Sebenzisa ikhasi lamaklayenti ukuxhumanisa ukhiye neklayenti."
     },
     "requests": {
       "one": "Isicelo esisodwa",
@@ -9341,7 +9425,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Kucinyiwe ngokwendalo. Kujongwa ekuqaleni nasemihleni. Akukhutshelwa okanye kufakwe ngokuzenzekelayo.",
       "Updates preserve data and keys.": "Uhlaziyo lugcina idatha nezitshixo.",
       "Installation closes the desktop app.": "Ukufaka kuvala usetyenziso lwekhompyutha.",
-      "Test feed": "Umthombo wovavanyo"
+      "Test feed": "Umthombo wovavanyo",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Khuphela isitshixo ngoku. Kugcinwa i-hash kuphela. Ukuba silahlekile, sitshintshe.",
+      "Usage pending or missing. Check charges before resetting.": "Ukusetyenziswa kulindile okanye akukho. Jonga iindleko phambi kokuseta kwakhona.",
+      "For a key linked to a client, use Clients.": "Sebenzisa iphepha labaxhasi ukudibanisa isitshixo nomxhasi."
     },
     "requests": {
       "one": "Isicelo esinye",
@@ -9663,7 +9750,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "By verstek af. Kontroleer by aanskakeling en daagliks. Geen outomatiese aflaai of installasie nie.",
       "Updates preserve data and keys.": "Opdaterings behou data en sleutels.",
       "Installation closes the desktop app.": "Installasie sluit die rekenaartoepassing.",
-      "Test feed": "Toetsvoer"
+      "Test feed": "Toetsvoer",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Kopieer die sleutel nou. Net die hutswaarde word gestoor. Vervang by verlies.",
+      "Usage pending or missing. Check charges before resetting.": "Gebruik hang af of ontbreek. Kontroleer koste voor terugstelling.",
+      "For a key linked to a client, use Clients.": "Gebruik die kliënteblad om ’n sleutel aan ’n kliënt te koppel."
     },
     "requests": {
       "one": "{count} versoek",
@@ -9985,7 +10075,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "በነባሪ ጠፍቷል። ሲጀምርና በየቀኑ ይፈትሻል። በራሱ አያወርድም ወይም አይጭንም።",
       "Updates preserve data and keys.": "ዝማኔዎች ውሂብና ቁልፎችን ያቆያሉ።",
       "Installation closes the desktop app.": "መጫን የዴስክቶፕ መተግበሪያውን ይዘጋል።",
-      "Test feed": "የሙከራ ምንጭ"
+      "Test feed": "የሙከራ ምንጭ",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "ቁልፉን አሁን ይቅዱ። ሃሹ ብቻ ይቀመጣል። ከጠፋ ይቀይሩት።",
+      "Usage pending or missing. Check charges before resetting.": "አጠቃቀም በመጠባበቅ ላይ ነው ወይም የለም። ዳግም ከማስጀመር በፊት ወጪ ያረጋግጡ።",
+      "For a key linked to a client, use Clients.": "ቁልፍን ከደንበኛ ጋር ለማገናኘት የደንበኞችን ገጽ ይጠቀሙ።"
     },
     "requests": {
       "one": "{count} ጥያቄ",
@@ -10307,7 +10400,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "پیش‌فرض خاموش است. هنگام شروع و هر روز بررسی می‌کند. دریافت و نصب خودکار انجام نمی‌شود.",
       "Updates preserve data and keys.": "به‌روزرسانی داده‌ها و کلیدها را حفظ می‌کند.",
       "Installation closes the desktop app.": "نصب، برنامهٔ دسکتاپ را می‌بندد.",
-      "Test feed": "خوراک آزمایشی"
+      "Test feed": "خوراک آزمایشی",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "اکنون کلید را کپی کنید. فقط هش ذخیره می‌شود. اگر گم شد آن را عوض کنید.",
+      "Usage pending or missing. Check charges before resetting.": "مصرف نامشخص یا در انتظار است. پیش از بازنشانی هزینه‌ها را بررسی کنید.",
+      "For a key linked to a client, use Clients.": "برای پیوند کلید به کارخواه از صفحهٔ کارخواه‌ها استفاده کنید."
     },
     "requests": {
       "one": "{count} درخواست",
@@ -10629,7 +10725,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "ปิดไว้ตามค่าเริ่มต้น ตรวจเมื่อเริ่มและทุกวัน ไม่ดาวน์โหลดหรือติดตั้งอัตโนมัติ",
       "Updates preserve data and keys.": "การอัปเดตเก็บข้อมูลและคีย์ไว้",
       "Installation closes the desktop app.": "การติดตั้งจะปิดแอปเดสก์ท็อป",
-      "Test feed": "ฟีดทดสอบ"
+      "Test feed": "ฟีดทดสอบ",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "คัดลอกคีย์ตอนนี้ ระบบเก็บเฉพาะค่าแฮช หากสูญหายให้เปลี่ยนคีย์",
+      "Usage pending or missing. Check charges before resetting.": "ข้อมูลการใช้งานยังไม่มาหรือขาดหาย ตรวจค่าบริการก่อนรีเซ็ต",
+      "For a key linked to a client, use Clients.": "ใช้หน้าไคลเอนต์เพื่อเชื่อมคีย์กับไคลเอนต์"
     },
     "requests": {
       "one": "{count} คำขอ",
@@ -10951,7 +11050,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Αρχικά ανενεργό. Έλεγχος στην εκκίνηση και καθημερινά. Καμία αυτόματη λήψη ή εγκατάσταση.",
       "Updates preserve data and keys.": "Οι ενημερώσεις διατηρούν δεδομένα και κλειδιά.",
       "Installation closes the desktop app.": "Η εγκατάσταση κλείνει την εφαρμογή υπολογιστή.",
-      "Test feed": "Δοκιμαστική ροή"
+      "Test feed": "Δοκιμαστική ροή",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Αντιγράψτε το κλειδί τώρα. Αποθηκεύεται μόνο το αποτύπωμα. Αν χαθεί, αντικαταστήστε το.",
+      "Usage pending or missing. Check charges before resetting.": "Η χρήση εκκρεμεί ή λείπει. Ελέγξτε τις χρεώσεις πριν από τον μηδενισμό.",
+      "For a key linked to a client, use Clients.": "Για σύνδεση κλειδιού με πελάτη χρησιμοποιήστε τη σελίδα πελατών."
     },
     "requests": {
       "one": "{count} αίτημα",
@@ -11273,7 +11375,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Dezactivat implicit. Verifică la pornire și zilnic. Nu descarcă sau instalează automat.",
       "Updates preserve data and keys.": "Actualizările păstrează datele și cheile.",
       "Installation closes the desktop app.": "Instalarea închide aplicația desktop.",
-      "Test feed": "Flux de test"
+      "Test feed": "Flux de test",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Copiază cheia acum. Se păstrează doar hashul. Dacă o pierzi, înlocuiește-o.",
+      "Usage pending or missing. Check charges before resetting.": "Utilizare în așteptare sau lipsă. Verifică taxele înainte de resetare.",
+      "For a key linked to a client, use Clients.": "Folosește pagina Clienți pentru a lega cheia de un client."
     },
     "requests": {
       "one": "{count} cerere",
@@ -11596,7 +11701,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Ve výchozím stavu vypnuto. Kontrola při spuštění a denně. Bez automatického stažení či instalace.",
       "Updates preserve data and keys.": "Aktualizace zachovají data a klíče.",
       "Installation closes the desktop app.": "Instalace zavře desktopovou aplikaci.",
-      "Test feed": "Testovací zdroj"
+      "Test feed": "Testovací zdroj",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Zkopírujte klíč nyní. Ukládá se pouze otisk. Při ztrátě klíč vyměňte.",
+      "Usage pending or missing. Check charges before resetting.": "Údaje o využití se čekají nebo chybí. Před resetem ověřte poplatky.",
+      "For a key linked to a client, use Clients.": "Klíč pro klienta vytvořte v části Klienti."
     },
     "requests": {
       "one": "{count} požadavek",
@@ -11919,7 +12027,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Av som standard. Kontrollerar vid start och dagligen. Ingen automatisk hämtning eller installation.",
       "Updates preserve data and keys.": "Uppdateringar behåller data och nycklar.",
       "Installation closes the desktop app.": "Installationen stänger skrivbordsappen.",
-      "Test feed": "Testflöde"
+      "Test feed": "Testflöde",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Kopiera nyckeln nu. Bara hashvärdet sparas. Byt nyckel om den förloras.",
+      "Usage pending or missing. Check charges before resetting.": "Användningsdata väntas eller saknas. Kontrollera avgifterna före nollställning.",
+      "For a key linked to a client, use Clients.": "Använd Klienter för att koppla en nyckel till en klient."
     },
     "requests": {
       "one": "{count} förfrågan",
@@ -12241,7 +12352,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Som standard slået fra. Kontrol ved start og dagligt. Ingen automatisk download eller installation.",
       "Updates preserve data and keys.": "Opdateringer bevarer data og nøgler.",
       "Installation closes the desktop app.": "Installationen lukker skrivebordsappen.",
-      "Test feed": "Testkilde"
+      "Test feed": "Testkilde",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Kopiér nøglen nu. Kun hashværdien gemmes. Udskift nøglen ved tab.",
+      "Usage pending or missing. Check charges before resetting.": "Brugsdata afventes eller mangler. Kontrollér gebyrer før nulstilling.",
+      "For a key linked to a client, use Clients.": "Brug Klienter til at knytte en nøgle til en klient."
     },
     "requests": {
       "one": "{count} anmodning",
@@ -12563,7 +12677,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Oletuksena pois. Tarkistus käynnistettäessä ja päivittäin. Ei automaattista latausta tai asennusta.",
       "Updates preserve data and keys.": "Päivitys säilyttää tiedot ja avaimet.",
       "Installation closes the desktop app.": "Asennus sulkee työpöytäsovelluksen.",
-      "Test feed": "Testisyöte"
+      "Test feed": "Testisyöte",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Kopioi avain nyt. Vain tiiviste tallennetaan. Vaihda kadonnut avain.",
+      "Usage pending or missing. Check charges before resetting.": "Käyttötietoja odotetaan tai ne puuttuvat. Tarkista kulut ennen nollausta.",
+      "For a key linked to a client, use Clients.": "Liitä avain asiakkaaseen Asiakkaat-sivulla."
     },
     "requests": {
       "one": "{count} pyyntö",
@@ -12885,7 +13002,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Av som standard. Sjekker ved oppstart og daglig. Ingen automatisk nedlasting eller installasjon.",
       "Updates preserve data and keys.": "Oppdateringer beholder data og nøkler.",
       "Installation closes the desktop app.": "Installasjon lukker skrivebordsappen.",
-      "Test feed": "Testkilde"
+      "Test feed": "Testkilde",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Kopier nøkkelen nå. Bare hashverdien lagres. Bytt nøkkel hvis den går tapt.",
+      "Usage pending or missing. Check charges before resetting.": "Bruksdata ventes eller mangler. Sjekk kostnader før nullstilling.",
+      "For a key linked to a client, use Clients.": "Bruk Klienter for å knytte en nøkkel til en klient."
     },
     "requests": {
       "one": "{count} forespørsel",
@@ -13207,7 +13327,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Подразумевано искључено. Провера при покретању и сваког дана. Без аутоматског преузимања или инсталације.",
       "Updates preserve data and keys.": "Ажурирања чувају податке и кључеве.",
       "Installation closes the desktop app.": "Инсталација затвара рачунарску апликацију.",
-      "Test feed": "Пробни канал"
+      "Test feed": "Пробни канал",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Копирајте кључ одмах. Чува се само хеш. Ако га изгубите, замените га.",
+      "Usage pending or missing. Check charges before resetting.": "Подаци о употреби се чекају или недостају. Проверите трошкове пре ресетовања.",
+      "For a key linked to a client, use Clients.": "За повезивање кључа са клијентом отворите Клијенте."
     },
     "requests": {
       "one": "{count} захтев",
@@ -13530,7 +13653,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Zadano isključeno. Provjera pri pokretanju i svakodnevno. Nema automatskog preuzimanja ni instalacije.",
       "Updates preserve data and keys.": "Ažuriranja čuvaju podatke i ključeve.",
       "Installation closes the desktop app.": "Instalacija zatvara računalnu aplikaciju.",
-      "Test feed": "Probni kanal"
+      "Test feed": "Probni kanal",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Kopirajte ključ sada. Sprema se samo sažetak. Ako ga izgubite, zamijenite ga.",
+      "Usage pending or missing. Check charges before resetting.": "Podaci o korištenju čekaju se ili nedostaju. Provjerite troškove prije poništavanja.",
+      "For a key linked to a client, use Clients.": "Za povezivanje ključa s klijentom otvorite Klijente."
     },
     "requests": {
       "one": "{count} zahtjev",
@@ -13853,7 +13979,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Alapból kikapcsolva. Induláskor és naponta ellenőriz. Nincs automatikus letöltés vagy telepítés.",
       "Updates preserve data and keys.": "A frissítések megőrzik az adatokat és kulcsokat.",
       "Installation closes the desktop app.": "A telepítés bezárja az asztali alkalmazást.",
-      "Test feed": "Tesztcsatorna"
+      "Test feed": "Tesztcsatorna",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Másolja le a kulcsot most. Csak a kivonat tárolódik. Elvesztés esetén cserélje le.",
+      "Usage pending or missing. Check charges before resetting.": "A használati adatok függőben vannak vagy hiányoznak. Nullázás előtt ellenőrizze a díjakat.",
+      "For a key linked to a client, use Clients.": "Az ügyfélhez kapcsolt kulcsot az Ügyfelek oldalon hozza létre."
     },
     "requests": {
       "one": "{count} kérés",
@@ -14175,7 +14304,10 @@
       "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Naka-off bilang default. Nagsusuri sa pagsisimula at araw-araw. Walang awtomatikong pag-download o pag-install.",
       "Updates preserve data and keys.": "Nananatili ang datos at mga key sa pag-update.",
       "Installation closes the desktop app.": "Isinasara ng pag-install ang desktop app.",
-      "Test feed": "Pansubok na feed"
+      "Test feed": "Pansubok na feed",
+      "Copy the key now. Only its hash is stored. If lost, rotate it.": "Kopyahin ang key ngayon. Hash lang ang nakaimbak. Palitan kung mawala.",
+      "Usage pending or missing. Check charges before resetting.": "Wala pa o kulang ang datos ng paggamit. Suriin ang mga singil bago i-reset.",
+      "For a key linked to a client, use Clients.": "Gamitin ang pahina ng mga kliyente para iugnay ang key sa kliyente."
     },
     "requests": {
       "one": "{count} kahilingan",

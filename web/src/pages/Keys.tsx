@@ -42,7 +42,7 @@ export default function Keys() {
     } catch (loadError) {
       // Kept as visible state: "No API keys yet" must never stand in for a
       // request that failed.
-      setError(loadError instanceof Error ? loadError.message : 'Could not load keys');
+      setError('failed');
       toast.push({subject:'API keys', message:'Loading failed', cause:loadError}, 'error');
     } finally {
       setLoading(false);
@@ -120,11 +120,11 @@ export default function Keys() {
       <PageHeader
         eyebrow={t('Access control')}
         title={t('API keys')}
-        description="Keys authenticate clients against the gateway's /v1 endpoints. Each key can carry a spend budget that blocks traffic when reached."
+        description={'/v1 · ' + t("Issue a separate key to track each client's usage.")}
         actions={
           <Button size="sm" variant="primary" onClick={() => setCreateOpen(true)}>
             <Plus className="h-3.5 w-3.5" />
-            Create key
+            {t('Issue key')}
           </Button>
         }
       />
@@ -137,8 +137,8 @@ export default function Keys() {
         <Card>
           <EmptyState
             icon={<KeyRound className="h-5 w-5" />}
-            title="Keys unavailable"
-            description={`The key list did not load, so this is not an empty installation: ${error}`}
+            title={t('API keys') + ' · ' + t('Unavailable')}
+            description={t('Loading failed') + ' · ' + t('Retry')}
             action={
               <Button variant="secondary" onClick={() => void load()}>
                 <RefreshCw className="h-3.5 w-3.5" />
@@ -151,12 +151,12 @@ export default function Keys() {
         <Card>
           <EmptyState
             icon={<KeyRound className="h-5 w-5" />}
-            title="No API keys yet"
-            description="Create a key for each client, agent or machine that should reach the gateway. Keys are shown once and stored only as a hash."
+            title={t('API keys') + ' · 0'}
+            description={t('Copy the key now. Only its hash is stored. If lost, rotate it.')}
             action={
               <Button variant="primary" onClick={() => setCreateOpen(true)}>
                 <Plus className="h-4 w-4" />
-                Create key
+                {t('Issue key')}
               </Button>
             }
           />
@@ -172,22 +172,22 @@ export default function Keys() {
                     <div className="flex items-center gap-2">
                       <h3 className="text-[14px] font-medium text-ink">{key.name}</h3>
                       <Badge tone={key.enabled ? 'success' : 'neutral'}>{key.enabled ? t('Enabled') : t('Disabled')}</Badge>
-                      {key.unsettled && <Badge tone="danger">In progress or missing usage. Check charges before resetting.</Badge>}
+                      {key.unsettled && <Badge tone="danger">{t('Usage pending or missing. Check charges before resetting.')}</Badge>}
                       {key.budgetUsd !== 'unlimited' && usage >= 1 ? <Badge tone="danger">{t('Budget reached')}</Badge> : null}
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-slate-500">
                       <span className="font-mono text-slate-400">{key.prefix}…</span>
-                      {key.client ? <span>bound to <span className="text-slate-400">{key.client}</span></span> : null}
+                      {key.client ? <span>{t('Client')} · <span className="text-slate-400">{key.client}</span></span> : null}
                       <span>{requestCount(key.requestCount)}</span>
-                      <span>last used {relativeTime(key.lastUsedAt)}</span>
+                      <span>{t('Last request')} · {relativeTime(key.lastUsedAt)}</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Button size="sm" variant="secondary" disabled={saving} onClick={() => void rotate(key)}>Rotate</Button>
+                    <Button size="sm" variant="secondary" disabled={saving} onClick={() => void rotate(key)}>{t('Rotate key')}</Button>
                     <Switch label={t('Enabled') + ' · ' + key.name} checked={key.enabled} onChange={(value) => void update(key, { enabled: value })} />
                     <Button size="sm" variant="ghost" onClick={() => void resetSpend(key)}>
                       <RotateCcw className="h-3.5 w-3.5" />
-                      Reset spend
+                      {t('Reset spending')}
                     </Button>
                     <Button size="sm" variant="ghost" className="text-slate-500 hover:text-rose-400" onClick={() => void remove(key)}>
                       <Trash2 className="h-3.5 w-3.5" />
@@ -198,7 +198,7 @@ export default function Keys() {
                 <div className="mt-3 grid gap-4 sm:grid-cols-[1fr_220px]">
                   <div>
                     <div className="mb-1.5 flex items-center justify-between text-[11.5px]">
-                      <span className="text-slate-500">Spend</span>
+                      <span className="text-slate-500">{t('Estimated spend')}</span>
                       <span className="font-mono text-slate-400">
                         {formatUsd(key.spendUsd)} {key.budgetUsd !== 'unlimited' ? `/ ${formatUsd(key.budgetUsd)}` : '· '+t('Unlimited')}
                       </span>
@@ -235,11 +235,11 @@ export default function Keys() {
           setCreateOpen(false);
           setCreated(null);
         }}
-        title={created ? 'Key created' : 'Create an API key'}
+        title={created ? t('API key') + ' · ' + t('Created') : t('Issue key')}
         description={
           created
-            ? 'Copy this key now. It is stored only as a SHA-256 hash and cannot be shown again.'
-            : 'Give the key a recognisable name so you can revoke it later without guessing.'
+            ? t('Copy the key now. Only its hash is stored. If lost, rotate it.')
+            : t('Name') + ' · ' + t('Revoke key')
         }
         footer={
           created ? (
@@ -252,7 +252,7 @@ export default function Keys() {
                 {t('Cancel')}
               </Button>
               <Button variant="primary" onClick={() => void create()} loading={saving} disabled={name.trim().length < 2}>
-                Create key
+                {t('Issue key')}
               </Button>
             </>
           )
@@ -266,25 +266,24 @@ export default function Keys() {
             </div>
             <div className="flex items-start gap-2 rounded-lg border border-amber-400/25 bg-amber-400/5 px-3 py-2.5 text-[11.5px] leading-relaxed text-amber-400">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              This is the only time the key is displayed. Store it in your client's configuration now.
+              {t('Copy the key now. Only its hash is stored. If lost, rotate it.')}
             </div>
           </div>
         ) : (
           <div className="space-y-4">
-            <Field label={t('Name')} hint="For example: laptop, ci-runner, claude-code.">
-              <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="claude-code" autoFocus />
+            <Field label={t('Name')} hint={t('API key') + ' · ' + t('Name')}>
+              <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="ci-runner" autoFocus />
             </Field>
             <div className="flex items-start gap-2 rounded-lg border border-line bg-panel-2/60 px-3 py-2.5 text-[11.5px] leading-relaxed text-slate-500">
               <KeyRound className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-600" />
-              A key created here is unattached. To give a key to a known client — with its own budget and usage — provision it from
-              Clients instead.
+              {t('For a key linked to a client, use Clients.')}
             </div>
             <Field label={t('Budget')+' (USD)'} hint={budgetHelp(locale,true)}>
               <Input type="text" value={budget} onChange={(event) => setBudget(event.target.value)} placeholder="25" />
             </Field>
             <div className="flex items-start gap-2 rounded-lg border border-line bg-panel-2/60 px-3 py-2.5 text-[11.5px] leading-relaxed text-slate-500">
               <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-600" />
-              Keys are generated with 24 random bytes and compared by hash, so the gateway never stores the secret itself.
+              {t('API key')} · 24 B → SHA-256 · {t('Copy the key now. Only its hash is stored. If lost, rotate it.')}
             </div>
           </div>
         )}

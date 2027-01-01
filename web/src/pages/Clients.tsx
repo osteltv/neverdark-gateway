@@ -48,7 +48,7 @@ function UsageRow({ client }: { client: GatewayClient }) {
   if (!client.usage || client.usage.requests === 0) {
     return (
       <p className="text-[12px] leading-relaxed text-slate-500">
-        No traffic through this client yet. Requests made with its key appear here, and in Requests.
+        {t('No requests yet')} · {t('Client')}
       </p>
     );
   }
@@ -69,12 +69,12 @@ function UsageRow({ client }: { client: GatewayClient }) {
         ))}
       </div>
       <p className="mt-2 text-[11.5px] text-slate-600">
-        {client.usage.missingUsage > 0 && <>Usage unavailable for {requestCount(client.usage.missingUsage)}. </>}
-        {client.usage.missingPrice > 0 && <>Price unavailable for {requestCount(client.usage.missingPrice)}. </>}
-        {client.usage.lastSuccessAt && <>Last recorded success for this registration {relativeTime(client.usage.lastSuccessAt)}. </>}
+        {client.usage.missingUsage > 0 && <>{t('Tokens')} · {t('Unavailable')} · {requestCount(client.usage.missingUsage)}. </>}
+        {client.usage.missingPrice > 0 && <>{t('Price unknown')} · {requestCount(client.usage.missingPrice)}. </>}
+        {client.usage.lastSuccessAt && <>{t('Succeeded')} · {relativeTime(client.usage.lastSuccessAt)}. </>}
         {t('Last request')} · {relativeTime(client.usage.lastRequestAt)}.{' '}
         <Link to={`/requests?client=${encodeURIComponent(client.id)}`} className="text-slate-400 underline decoration-line hover:text-ember-400">
-          View this client's requests
+          {t('Client')} → {t('Requests')}
         </Link>
       </p>
     </div>
@@ -177,8 +177,8 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="text-[12px] text-slate-500">
               {t('Budget')}{' '}
-              <span className="font-mono text-slate-300">{client.key.budgetUsd !== 'unlimited' ? `${formatUsd(client.key.budgetUsd)} est.` : t('Unlimited')}</span>
-              {' · '}spent <span className="font-mono text-slate-300">{formatUsd(client.key.spendUsd)}</span>
+              <span className="font-mono text-slate-300">{client.key.budgetUsd !== 'unlimited' ? formatUsd(client.key.budgetUsd) : t('Unlimited')}</span>
+              {' · '}{t('Estimated spend')} <span className="font-mono text-slate-300">{formatUsd(client.key.spendUsd)}</span>
               {' · '}
               <span className="font-mono text-slate-300">{requestCount(client.key.requestCount)}</span>
             </div>
@@ -186,12 +186,12 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
               <Input
                 className="h-8 w-28 text-[12.5px]"
                 inputMode="decimal"
-                placeholder="USD / unlimited"
+                placeholder={'USD / ' + '\u2066unlimited\u2069'}
                 value={budget}
                 onChange={(event) => setBudget(event.target.value)}
               />
               <Button size="sm" variant="secondary" onClick={() => void provision(false)} loading={busy === 'provision'}>
-                Save budget
+                {t('Save')} · {t('Budget')}
               </Button>
               <Button size="sm" variant="secondary" onClick={() => void provision(true)} loading={busy === 'rotate'}>
                 <RefreshCw className="h-3.5 w-3.5" />
@@ -329,7 +329,7 @@ export default function Clients() {
       setError(null);
     } catch (loadError) {
       // A failed request must not look like a gateway with no clients.
-      setError(loadError instanceof Error ? loadError.message : 'Could not load clients');
+      setError('failed');
       toast.push({subject:'Clients', message:'Loading failed', cause:loadError}, 'error');
     } finally {
       setLoading(false);
@@ -460,8 +460,8 @@ export default function Clients() {
         <Card>
           <EmptyState
             icon={<TriangleAlert className="h-5 w-5" />}
-            title="Clients unavailable"
-            description={`The client list did not load, so this is not a gateway with no clients: ${error}`}
+            title={t('Clients') + ' · ' + t('Unavailable')}
+            description={t('Loading failed') + ' · ' + t('Retry')}
             action={
               <Button variant="secondary" onClick={() => void load()}>
                 <RefreshCw className="h-3.5 w-3.5" />
@@ -566,8 +566,7 @@ export default function Clients() {
           </Field>
 
           <div className="rounded-lg border border-line bg-panel-2/60 px-3 py-2.5 text-[11.5px] leading-relaxed text-slate-500">
-            The key is generated with 24 random bytes and stored only as a hash. Traffic made with it is attributed to this client
-            because the key is bound to it — never because a request says so.
+            {t("Issue a separate key to track each client's usage.")} · 24 B → SHA-256
           </div>
         </div>
       </Modal>
@@ -575,8 +574,8 @@ export default function Clients() {
       <Modal
         open={revealed !== null}
         onClose={() => setRevealed(null)}
-        title={`Key for ${revealed?.name ?? ''}`}
-        description="Copy it now. Only a hash is stored, so this value cannot be shown again — rotate the key if you lose it."
+        title={`${t('API key')} · ${revealed?.name ?? ''}`}
+        description={t('Copy the key now. Only its hash is stored. If lost, rotate it.')}
       >
         <div className="flex items-center gap-2 rounded-xl border border-line bg-sunken px-3 py-2.5">
           <code className="min-w-0 flex-1 break-all font-mono text-[12px] text-slate-200">{revealed?.key}</code>
