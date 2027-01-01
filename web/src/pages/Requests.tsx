@@ -265,11 +265,11 @@ export default function Requests() {
                     </td>
                     <td className="hidden px-3 py-2.5 text-slate-500 xl:table-cell">{request.keyName ?? 'dashboard'}</td>
                     <td className="hidden px-3 py-2.5 text-right font-mono text-slate-500 md:table-cell">
-                      {formatNumber(request.promptTokens)}/{formatNumber(request.completionTokens)}
+                      {request.usageReported ? <>{formatNumber(request.promptTokens)}/{formatNumber(request.completionTokens)}</> : '—'}
                     </td>
                     <td className="px-3 py-2.5 text-right font-mono text-slate-400">{formatMs(request.latencyMs)}</td>
                     <td className="px-3 py-2.5 text-right font-mono text-slate-400">
-                      {request.unpriced ? <span className="text-amber-400/80">unpriced</span> : formatUsd(request.costUsd)}
+                      {!request.usageReported ? '—' : request.unpriced ? <span className="text-amber-400/80">unpriced</span> : formatUsd(request.costUsd)}
                     </td>
                     <td className="px-4 py-2.5 text-right">
                       <span
@@ -322,11 +322,11 @@ export default function Requests() {
                 { label: 'Strategy', value: selected.strategy ?? '—' },
                 { label: 'Client', value: selected.clientName ?? 'no client bound' },
                 { label: 'Observed client', value: selected.clientLabel ?? '—' },
-                { label: 'Prompt tokens', value: formatNumber(selected.promptTokens) },
-                { label: 'Completion tokens', value: formatNumber(selected.completionTokens) },
+                { label: 'Prompt tokens', value: selected.usageReported ? formatNumber(selected.promptTokens) : 'Unavailable' },
+                { label: 'Completion tokens', value: selected.usageReported ? formatNumber(selected.completionTokens) : 'Unavailable' },
                 { label: 'Latency', value: formatMs(selected.latencyMs) },
                 { label: 'Time to first token', value: selected.ttftMs ? formatMs(selected.ttftMs) : '—' },
-                { label: 'Estimated cost', value: selected.unpriced ? 'unpriced — no price set' : formatUsd(selected.costUsd) },
+                { label: 'Estimated cost', value: !selected.usageReported ? 'Unavailable' : selected.unpriced ? 'unpriced — no price set' : formatUsd(selected.costUsd) },
                 { label: 'API key', value: selected.keyName ?? 'dashboard' },
               ].map((item) => (
                 <div key={item.label} className="rounded-lg border border-line bg-panel-2/60 px-3 py-2">

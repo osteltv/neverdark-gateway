@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import type { FastifyInstance } from 'fastify';
 import { config } from '../env.ts';
-import { db, nowMs } from '../db.ts';
+import { verifyPassword } from '../crypto.ts';
+import { db, nowMs, setSetting } from '../db.ts';
 import { requireAdmin, getAdmin, adminExists } from './auth.ts';
 import { listProviders, listModels } from '../providers/index.ts';
 import { listCircuits } from '../routing.ts';
@@ -16,7 +17,7 @@ import {
   DEFAULT_KEY_BUDGET_MAX_USD,
 } from '../settings.ts';
 import { pruneRequests } from '../retention.ts';
-import { backupPath, createBackup, databaseSize, deleteBackup, listBackups } from '../backups.ts';
+import { validatedBackup, backupPath, createBackup, databaseSize, deleteBackup, listBackups } from '../backups.ts';
 
 export { gatewayBaseUrl };
 
@@ -299,6 +300,23 @@ export async function registerSystemRoutes(app: FastifyInstance): Promise<void> 
       .header('content-type', 'application/vnd.sqlite3')
       .header('content-disposition', `attachment; filename="${name}"`)
       .send(readFileSync(path));
+  });
+
+  app.post('/api/system/restore', async (request, reply) => {
+    if (!requireAdmin(request, reply)) return;
+    const admin = getAdmin(request);
+    const body = request.body as { name?: string; password?: string; confirm?: string } | undefined;
+    if (!admin || typeof body?.password !== 'string' || !verifyPassword(body.password, admin.password_hash))
+      return reply.code(403).send({ error: { message: 'Confirm your current administrator password.' } });
+    if (typeof body.name !== 'string' || body.confirm !== body.name)
+      return reply.code(400).send({ error: { message: 'The backup name must match.' } });
+    if (body.name) {
+      try { await validatedBackup(body.name); }
+      catch { return reply.code(400).send({ error: { message: 'Choose an intact local backup made with this version and master key.' } }); }
+    }
+    setSetting('pendingRestore', body.name);
+    setSetting('restoreStatus', body.name ? 'Restore scheduled for next gateway start.' : 'Restore cancelled.');
+    return reply.send({ settings: readSettings() });
   });
 
   app.delete('/api/system/backups/:name', async (request, reply) => {

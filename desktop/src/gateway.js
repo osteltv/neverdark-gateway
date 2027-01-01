@@ -180,7 +180,8 @@ class Gateway {
   async stop() {
     this.stopping = true;
     const child = this.child;
-    if (!child) {
+    if (!child || child.exitCode !== null || child.signalCode !== null) {
+      this.child = null;
       this.closeLog();
       return;
     }
@@ -202,7 +203,9 @@ class Gateway {
       /* the pipe is already gone */
     }
 
-    await Promise.race([exited, sleep(STOP_TIMEOUT_MS + 2_000)]);
+    let timeout;
+    await Promise.race([exited, new Promise((resolve) => { timeout = setTimeout(resolve, STOP_TIMEOUT_MS + 2_000); })]);
+    clearTimeout(timeout);
     clearTimeout(forceTimer);
     if (child.exitCode === null && child.signalCode === null) terminateTree(child.pid);
 

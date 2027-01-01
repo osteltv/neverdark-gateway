@@ -17,6 +17,7 @@ import { reconcileClientRegistrations } from './clients/store.ts';
 import { registerCapabilitiesRoute } from './gateway/capabilities.ts';
 import { registerOpenAiRoutes } from './gateway/openai.ts';
 import { registerAnthropicRoutes } from './gateway/anthropic.ts';
+import { applyPendingRestore, scheduleTick } from './backups.ts';
 import { pruneRequests, startRetentionSweep } from './retention.ts';
 
 function originAllowed(origin: string): boolean {
@@ -92,7 +93,11 @@ export async function buildServer() {
 
 const isMain = process.argv[1] && import.meta.url === `file://${process.argv[1]}`;
 if (isMain || process.env.NDG_START === '1') {
+  await applyPendingRestore();
   const app = await buildServer();
+  const backupTimer = setInterval(() => void scheduleTick().catch(() => app.log.error('Scheduled backup failed')), 60000);
+  backupTimer.unref();
+  app.addHook('onClose', async () => { clearInterval(backupTimer); });
   try {
     await app.listen({ port: config.port, host: config.host });
     app.log.info(`Neverdark Gateway listening on http://${config.host}:${config.port}`);

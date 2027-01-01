@@ -277,6 +277,7 @@ export async function registerAnthropicRoutes(app: FastifyInstance): Promise<voi
     const toolBlocks = new Map<number, number>();
     let nextIndex = 0;
     let firstTokenAt: number | null = null;
+    let reported = false;
     let usage = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
     let finishReason: FinishReason = 'stop';
 
@@ -311,6 +312,7 @@ export async function registerAnthropicRoutes(app: FastifyInstance): Promise<voi
           break;
         }
         case 'usage':
+          reported = true;
           usage = event.usage;
           break;
         case 'finish':
@@ -343,7 +345,7 @@ export async function registerAnthropicRoutes(app: FastifyInstance): Promise<voi
         endpoint: '/v1/messages',
         status: 'success',
         httpStatus: 200,
-        usage,
+        usage: reported ? usage : undefined,
         latencyMs: Date.now() - started,
         ttftMs: firstTokenAt ? firstTokenAt - started : null,
         stream: true,
@@ -369,7 +371,7 @@ export async function registerAnthropicRoutes(app: FastifyInstance): Promise<voi
         status: 'error',
         httpStatus: trace.httpStatus ?? 502,
         error: message,
-        usage,
+        usage: reported ? usage : undefined,
         latencyMs: Date.now() - started,
         stream: true,
         attempts: trace.attempts,

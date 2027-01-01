@@ -1450,3 +1450,15 @@ The banner refreshes local status without requesting a feed check. Guided setup 
 Native Windows passed 8/8 lifecycle tests. After npm run build, python scripts/test-desktop-ui.py passed
 both Edge regressions with an isolated profile (requires existing Python Playwright and Edge).
 The Windows CI job runs the unpacked build without publishing. Installed Windows acceptance remains separate.
+
+### 13.3 Gateway controls and recovery
+Client rotation keeps existing budgets when omitted. Explicit zero still means unlimited. Settings > Usage
+sets a shared per-key fixed minute limit (default 120). Missing stream usage is distinguished from zero.
+Disabled aliases no longer fall through to matching models. Credentialed compatible provider probes require
+anonymous rejection or OpenRouter's authenticated key endpoint. Launcher detection only checks host PATH.
+Settings > Storage offers optional scheduled copies (seven retained) and password-confirmed restore at startup.
+Only authenticated local snapshots with matching schema are accepted. Current credentials for the administrator,
+key hashes, budgets and spend are retained. Sessions end. Keep the master key and adjacent .mac files safe.
+The Windows hosted runner launched and closed the unpacked desktop twice at 5fd6e8c. The Linux test fixture
+now waits for its listener to exit before reusing its port. Native desktop 8/8, server 154/154,
+acceptance 19/19, both typechecks and web build passed.

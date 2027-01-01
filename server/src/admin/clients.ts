@@ -15,6 +15,8 @@ import {
   listCustomClients,
   validateClientName,
 } from '../clients/store.ts';
+import { readDefaultKeyBudgetUsd } from '../settings.ts';
+import { detectedLauncher } from '../clients/detection.ts';
 import { gatewayBaseUrl } from './system.ts';
 
 interface ClientKeyRow {
@@ -80,7 +82,7 @@ function publicKey(row: ClientKeyRow) {
 
 function withUsage<T extends { id: string }>(definition: T) {
   const key = keyForClient(definition.id);
-  return { ...definition, key: key ? publicKey(key) : null, usage: usageForClient(definition.id) };
+  return { ...definition, detected: detectedLauncher(definition.id), key: key ? publicKey(key) : null, usage: usageForClient(definition.id) };
 }
 
 /**
@@ -143,13 +145,13 @@ export async function registerClientRoutes(app: FastifyInstance): Promise<void> 
 
     let budget: number;
     if (body.budgetUsd === undefined) {
-      budget = 0;
+      budget = readDefaultKeyBudgetUsd();
     } else if (typeof body.budgetUsd === 'number' && Number.isFinite(body.budgetUsd) && body.budgetUsd >= 0) {
       budget = body.budgetUsd;
     } else {
       // Validated before anything is written, so a bad budget creates nothing.
       return reply.code(400).send({
-        error: { message: 'Budget must be a number of US dollars, zero or more. Omit it to issue a key with no budget.' },
+        error: { message: 'Budget must be a number of US dollars, zero or more. Omit it to use the default.' },
       });
     }
 
@@ -170,9 +172,11 @@ export async function registerClientRoutes(app: FastifyInstance): Promise<void> 
     }
 
     const body = (request.body ?? {}) as { budgetUsd?: number; rotate?: boolean };
-    const budget = typeof body.budgetUsd === 'number' && body.budgetUsd > 0 ? body.budgetUsd : 0;
-
     const existing = keyForClient(clientId);
+    if (body.budgetUsd !== undefined && (!Number.isFinite(body.budgetUsd) || body.budgetUsd < 0)) {
+      return reply.code(400).send({ error: { message: 'Enter a non-negative numeric budget.' } });
+    }
+    const budget = body.budgetUsd ?? existing?.budget_usd ?? readDefaultKeyBudgetUsd();
     if (existing) {
       db.prepare('UPDATE api_keys SET budget_usd = ?, enabled = 1 WHERE id = ?').run(budget, existing.id);
       if (body.rotate !== true) {

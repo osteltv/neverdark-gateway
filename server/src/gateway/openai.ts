@@ -199,6 +199,7 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
     const write = (payload: unknown) => reply.raw.write(`data: ${JSON.stringify(payload)}\n\n`);
     const modelLabel = trace.model ?? body.model;
     let firstTokenAt: number | null = null;
+    let reported = false;
     let usage = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
     let finishReason: FinishReason = 'stop';
     const toolCalls = new Map<number, ToolCall>();
@@ -240,6 +241,7 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
           break;
         }
         case 'usage':
+          reported = true;
           usage = event.usage;
           break;
         case 'finish':
@@ -270,7 +272,7 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
         endpoint: '/v1/chat/completions',
         status: 'success',
         httpStatus: 200,
-        usage,
+        usage: reported ? usage : undefined,
         latencyMs: Date.now() - started,
         ttftMs: firstTokenAt ? firstTokenAt - started : null,
         stream: true,
@@ -296,7 +298,7 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
         status: 'error',
         httpStatus: trace.httpStatus ?? 502,
         error: message,
-        usage,
+        usage: reported ? usage : undefined,
         latencyMs: Date.now() - started,
         stream: true,
         attempts: trace.attempts,

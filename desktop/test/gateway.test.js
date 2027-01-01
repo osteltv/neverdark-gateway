@@ -140,7 +140,11 @@ test('packaged startup ignores an unrelated listener and a stale PID record', as
     assert.ok(pidAlive(other.pid));
   } finally {
     await gateway.stop();
-    other.kill();
+    if (other.exitCode === null && other.signalCode === null) {
+      const exited = new Promise((resolve) => other.once('exit', resolve));
+      other.kill();
+      await exited;
+    }
   }
 });
 

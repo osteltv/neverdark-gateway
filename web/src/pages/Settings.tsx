@@ -235,6 +235,9 @@ export default function Settings() {
                 }}
               />
               <StorageCard
+                settings={settings}
+                onSave={saveSettings}
+                onRestore={setSettings}
                 info={info}
                 backups={backups}
                 creating={creatingBackup}

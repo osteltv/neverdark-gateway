@@ -79,6 +79,7 @@ export interface GatewayRequest {
   completionTokens: number;
   costUsd: number;
   /** True when the model had no configured price, so costUsd is unknown, not zero. */
+  usageReported: boolean;
   unpriced: boolean;
   latencyMs: number;
   ttftMs: number | null;
@@ -190,6 +191,7 @@ export interface ClientUsage {
 }
 
 export interface GatewayClient {
+  detected?: boolean | null;
   id: string;
   name: string;
   category: 'coding-agent' | 'sdk' | 'editor' | 'custom';
@@ -212,6 +214,12 @@ export interface SettingsValues {
   retentionDays: number;
   sessionTtlHours: number;
   defaultKeyBudgetUsd: number;
+  requestsPerMinute: number;
+  backupIntervalHours: number;
+  pendingRestore: string | null;
+  restoreStatus: string | null;
+  lastScheduledBackup: number | null;
+  scheduledBackupError: string | null;
   onboardingDismissed: boolean;
   /** Whether the gateway checks the release feed for a newer version by itself. */
   updateAutoCheck: boolean;

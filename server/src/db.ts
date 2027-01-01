@@ -73,6 +73,12 @@ CREATE TABLE IF NOT EXISTS api_keys (
   request_count INTEGER NOT NULL DEFAULT 0
 );
 
+CREATE TABLE IF NOT EXISTS key_rate_windows (
+  key_id TEXT PRIMARY KEY REFERENCES api_keys(id) ON DELETE CASCADE,
+  minute INTEGER NOT NULL,
+  hits INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS requests (
   id TEXT PRIMARY KEY,
   ts INTEGER NOT NULL,
@@ -155,6 +161,7 @@ addColumnIfMissing('models', 'priced', 'INTEGER NOT NULL DEFAULT 1');
 
 // Marks a request whose model had no configured price, so its cost is unknown
 // rather than a fabricated $0.
+addColumnIfMissing('requests', 'usage_reported', 'INTEGER');
 addColumnIfMissing('requests', 'unpriced', 'INTEGER NOT NULL DEFAULT 0');
 
 // Result of the last explicit connection test, so "is this provider reachable?"

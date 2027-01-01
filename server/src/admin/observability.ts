@@ -38,6 +38,7 @@ interface RequestRow {
   prompt_tokens: number;
   completion_tokens: number;
   cost_usd: number;
+  usage_reported: number | null;
   unpriced: number;
   latency_ms: number;
   ttft_ms: number | null;
@@ -72,6 +73,7 @@ function publicRequest(row: RequestRow, clientNames: Map<string, string> = clien
     completionTokens: row.completion_tokens,
     costUsd: row.cost_usd,
     // True when the model had no configured price, so costUsd is unknown, not zero.
+    usageReported: row.usage_reported == null ? row.prompt_tokens + row.completion_tokens > 0 : Boolean(row.usage_reported),
     unpriced: Boolean(row.unpriced),
     latencyMs: row.latency_ms,
     ttftMs: row.ttft_ms,
@@ -169,6 +171,9 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
     const existing = db.prepare('SELECT * FROM api_keys WHERE id = ?').get(keyId) as any;
     if (!existing) return reply.code(404).send({ error: { message: 'Key not found.' } });
     const body = (request.body ?? {}) as { name?: string; budgetUsd?: number; enabled?: boolean };
+    if (body.budgetUsd !== undefined && (!Number.isFinite(body.budgetUsd) || body.budgetUsd < 0)) {
+      return reply.code(400).send({ error: { message: 'Enter a non-negative numeric budget.' } });
+    }
     db.prepare('UPDATE api_keys SET name = ?, budget_usd = ?, enabled = ? WHERE id = ?').run(
       typeof body.name === 'string' && body.name.trim() ? body.name.trim() : existing.name,
       typeof body.budgetUsd === 'number' ? Math.max(0, body.budgetUsd) : existing.budget_usd,
@@ -176,6 +181,16 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
       keyId,
     );
     return reply.send({ ok: true });
+  });
+
+  app.post('/api/keys/:id/rotate', async (request, reply) => {
+    if (!requireAdmin(request, reply)) return;
+    const { id } = request.params as { id: string };
+    const replacement = newGatewayKey();
+    const result = db.prepare('UPDATE api_keys SET key_hash = ?, key_prefix = ? WHERE id = ?')
+      .run(replacement.hash, replacement.prefix, id);
+    if (!result.changes) return reply.code(404).send({ error: { message: 'Key not found.' } });
+    return reply.header('Cache-Control', 'no-store').send({ key: replacement.key });
   });
 
   app.post('/api/keys/:id/reset-spend', async (request, reply) => {

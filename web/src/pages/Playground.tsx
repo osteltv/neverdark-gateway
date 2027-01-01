@@ -16,8 +16,8 @@ interface Message {
     model: string | null;
     latencyMs: number;
     ttftMs: number | null;
-    promptTokens: number;
-    completionTokens: number;
+    promptTokens: number | null;
+    completionTokens: number | null;
     /** `null` when no price is configured: unknown, not zero. */
     costUsd: number | null;
     unpriced: boolean;
@@ -178,8 +178,8 @@ export default function Playground() {
                   model: payload.model ?? null,
                   latencyMs: payload.latencyMs ?? 0,
                   ttftMs: payload.ttftMs ?? null,
-                  promptTokens: payload.promptTokens ?? 0,
-                  completionTokens: payload.completionTokens ?? 0,
+                  promptTokens: payload.promptTokens ?? null,
+                  completionTokens: payload.completionTokens ?? null,
                   costUsd: payload.costUsd ?? null,
                   unpriced: payload.unpriced ?? payload.costUsd == null,
                   attempts: payload.attempts ?? [],
@@ -355,10 +355,11 @@ export default function Playground() {
                         <span>{formatMs(message.meta.latencyMs)}</span>
                         {message.meta.ttftMs ? <span>{formatMs(message.meta.ttftMs)} to first token</span> : null}
                         <span>
-                          {formatNumber(message.meta.promptTokens)} in / {formatNumber(message.meta.completionTokens)} out
+                          {message.meta.promptTokens == null || message.meta.completionTokens == null ? 'Usage unavailable' :
+                            <>{formatNumber(message.meta.promptTokens)} in / {formatNumber(message.meta.completionTokens)} out</>}
                         </span>
                         <span>
-                          {message.meta.unpriced
+                          {message.meta.promptTokens == null ? "Cost unavailable" : message.meta.unpriced
                             ? 'unpriced — no price set'
                             : `${formatUsd(message.meta.costUsd ?? 0)} est.`}
                         </span>

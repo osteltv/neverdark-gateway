@@ -88,8 +88,9 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
     setBusy(rotate ? 'rotate' : 'provision');
     try {
       const parsed = Number(budget);
+      if (!Number.isFinite(parsed) || parsed < 0) throw new Error('Enter a non-negative budget in USD.');
       const result = await post<{ key?: string }>(`/api/clients/${encodeURIComponent(client.id)}/provision`, {
-        budgetUsd: Number.isFinite(parsed) && parsed > 0 ? parsed : 0,
+        budgetUsd: budget.trim() ? parsed : undefined,
         rotate,
       });
       if (result.key) onKey(client.name, result.key);
@@ -137,6 +138,8 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-[14px] font-medium text-ink">{client.name}</h3>
             <StatusBadge status={client.status} />
+            {client.detected != null && <Badge tone="neutral">{client.detected ? 'Launcher detected on gateway host' : 'Not found on host PATH'}</Badge>}
+            {client.key && <Badge tone="neutral">{client.key.enabled ? 'Key configured' : 'Key disabled'}</Badge>}
           </div>
           <p className="mt-1.5 max-w-2xl text-[12.5px] leading-relaxed text-slate-500">{client.summary}</p>
         </div>
@@ -170,7 +173,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
               <Input
                 className="h-8 w-28 text-[12.5px]"
                 inputMode="decimal"
-                placeholder="Budget USD"
+                placeholder="0 = unlimited"
                 value={budget}
                 onChange={(event) => setBudget(event.target.value)}
               />
@@ -318,7 +321,8 @@ export default function Clients() {
     setRegistering(true);
     try {
       const parsed = Number(budget);
-      const budgetUsd = Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+      if (!Number.isFinite(parsed) || parsed < 0) throw new Error('Enter a non-negative budget in USD.');
+      const budgetUsd = budget.trim() ? parsed : undefined;
 
       if (pick === CUSTOM_OPTION) {
         // One request: the registration and its first key are written together,
@@ -506,7 +510,7 @@ export default function Clients() {
             </Field>
           ) : null}
 
-          <Field label="Spend budget (USD)" hint="Leave empty for unlimited. Requests are rejected with 402 once the estimate reaches the budget.">
+          <Field label="Spend budget (USD)" hint="Leave empty for the configured default or enter 0 for unlimited. Requests are rejected with 402 once the estimate reaches the budget.">
             <Input type="number" min="0" step="1" value={budget} onChange={(event) => setBudget(event.target.value)} placeholder="25" />
           </Field>
 

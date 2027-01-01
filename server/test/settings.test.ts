@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import http from 'node:http';
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { AddressInfo } from 'node:net';
@@ -16,6 +16,7 @@ function startUpstream(): Promise<{ server: http.Server; port: number }> {
     for await (const chunk of req) body += chunk;
     const url = new URL(req.url ?? '/', 'http://localhost');
     if (url.pathname === '/v1/models') {
+      if (req.headers.authorization !== 'Bearer sk-test') { res.writeHead(401); return res.end(); }
       res.writeHead(200, { 'content-type': 'application/json' });
       return res.end(JSON.stringify({ data: [{ id: 'alpha' }] }));
     }
@@ -377,6 +378,33 @@ describe('operator settings', () => {
     await call(base, '/api/system/settings', { method: 'PATCH', jar, body: { defaultKeyBudgetUsd: 0 } });
   });
 
+  it('rotates standalone keys without changing budget or disclosing them again', async () => {
+    const created = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'rotate-check', budgetUsd: 3 } });
+    const list = async () => (await call(base, '/api/keys', { jar })).json.keys;
+    const key = (await list()).find((item: any) => item.name === 'rotate-check');
+    const rotated = await call(base, '/api/keys/' + key.id + '/rotate', { method: 'POST', jar });
+    expect((await call(base, '/v1/models', { bearer: created.json.key })).status).toBe(401);
+    expect((await call(base, '/v1/models', { bearer: rotated.json.key })).status).toBe(200);
+    const keys = await list();
+    expect(JSON.stringify(keys)).not.toContain(rotated.json.key);
+    expect(keys.find((item: any) => item.id === key.id).budgetUsd).toBe(3);
+  });
+
+  it('enforces the configured limit per key across authenticated requests', async () => {
+    const change = (requestsPerMinute: number) => call(base, '/api/system/settings', { method: 'PATCH', jar, body: { requestsPerMinute } });
+    expect((await change(0)).status).toBe(400);
+    expect((await change(1)).status).toBe(200);
+    try {
+      const issue = async (name: string) => (await call(base, '/api/keys', { method: 'POST', jar, body: { name } })).json.key;
+      const bearer = await issue('limited');
+      expect((await call(base, '/v1/models', { bearer })).status).toBe(200);
+      expect((await call(base, '/v1/models', { bearer })).status).toBe(429);
+      expect((await call(base, '/v1/models', { bearer: await issue('independent') })).status).toBe(200);
+    } finally {
+      await change(120);
+    }
+  });
+
   it('persists the settings across a restart', async () => {
     await call(base, '/api/system/settings', { method: 'PATCH', jar, body: { onboardingDismissed: true, retentionDays: 30 } });
     await app.close();
@@ -406,5 +434,34 @@ describe('operator settings', () => {
     expect(providers.json.providers).toHaveLength(1);
     expect(providers.json.providers[0].hasApiKey).toBe(true);
     expect(readFileSync(join(dataDir, 'master.key'), 'utf8').length).toBeGreaterThan(0);
+  });
+  it('schedules private backups, rejects tampering and restores transactionally with a recovery copy', async () => {
+    const { scheduleTick, listBackups, applyPendingRestore } = await import('../src/backups.ts');
+    const { getSetting, setSetting, db } = await import('../src/db.ts');
+    const patch = (backupIntervalHours: number) =>
+      call(base, '/api/system/settings', { method: 'PATCH', jar, body: { backupIntervalHours } });
+    expect((await patch(2)).status).toBe(400);
+    expect((await patch(6)).status).toBe(200);
+    await scheduleTick();
+    await scheduleTick();
+    const entries = listBackups().filter(entry => entry.name.startsWith('neverdark-scheduled-'));
+    expect(entries).toHaveLength(1);
+    const request = (name: string, password = 'integration-passphrase') =>
+      call(base, '/api/system/restore', { method: 'POST', jar, body: { name, confirm: name, password } });
+    expect((await request(entries[0].name, 'incorrect')).status).toBe(403);
+    expect((await request(entries[0].name)).status).toBe(200);
+    appendFileSync(join(dataDir, 'backups', entries[0].name), 'tampered');
+    await applyPendingRestore();
+    expect(getSetting('restoreStatus')).toContain('failed');
+    const created = await call(base, '/api/system/backups', { method: 'POST', jar });
+    expect((await request(created.json.backup.name)).status).toBe(200);
+    setSetting('backupIntervalHours', '24');
+    const keys = db.prepare('SELECT id, spend_usd FROM api_keys ORDER BY id').all();
+    await applyPendingRestore();
+    expect(getSetting('restoreStatus')).toContain('Restored');
+    expect(getSetting('backupIntervalHours')).toBe('6');
+    expect(listBackups().some(entry => entry.name.includes('-recovery-'))).toBe(true);
+    expect(db.prepare('SELECT id, spend_usd FROM api_keys ORDER BY id').all()).toEqual(keys);
+    expect(db.prepare('SELECT * FROM sessions').all()).toHaveLength(0);
   });
 });

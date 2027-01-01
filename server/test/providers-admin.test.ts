@@ -85,13 +85,13 @@ describe('OpenRouter credential verification', () => {
     };
   }
 
-  async function withFetch<T>(handler: (url: string) => Response | Promise<Response>, run: (calls: string[]) => Promise<T>) {
+  async function withFetch<T>(handler: (url: string, options?: RequestInit) => Response | Promise<Response>, run: (calls: string[]) => Promise<T>) {
     const calls: string[] = [];
     const original = globalThis.fetch;
-    globalThis.fetch = (async (input: any) => {
+    globalThis.fetch = (async (input: any, options?: RequestInit) => {
       const url = String(input);
       calls.push(url);
-      return handler(url);
+      return handler(url, options);
     }) as typeof fetch;
     try {
       return await run(calls);
@@ -158,14 +158,23 @@ describe('OpenRouter credential verification', () => {
     );
   });
 
+  it('does not verify credentials from an anonymous catalogue', async () => {
+    const { openaiAdapter } = await import('../src/providers/openai.ts');
+    const row = { ...(await providerRow()), base_url: 'https://api.example.com/v1' };
+    await withFetch(() => Response.json({ data: [] }), async () => {
+      await expect(openaiAdapter.probe(row, new AbortController().signal)).rejects.toThrow(/credential validity/);
+    });
+  });
+
   it('keeps using the authenticated model list for other OpenAI-compatible hosts', async () => {
     const { openaiAdapter } = await import('../src/providers/openai.ts');
     const row = { ...(await providerRow()), base_url: 'https://api.example.com/v1' };
     await withFetch(
-      () => new Response(JSON.stringify({ data: [{ id: 'some-model' }] }), { status: 200 }),
+      (_, options) => new Headers(options?.headers).get('authorization') === 'Bearer ' + secret
+        ? Response.json({ data: [{ id: 'some-model' }] }) : new Response(null, { status: 401 }),
       async (calls) => {
         await expect(openaiAdapter.probe(row, new AbortController().signal)).resolves.toBeUndefined();
-        expect(calls).toEqual(['https://api.example.com/v1/models']);
+        expect(calls).toEqual(['https://api.example.com/v1/models', 'https://api.example.com/v1/models']);
       },
     );
   });
@@ -205,7 +214,7 @@ describe('provider administration over HTTP', () => {
     // under /good/ where it answers the model list as a valid key would.
     upstream = createServer((req, res) => {
       const url = req.url ?? '';
-      if (url.includes('/good/')) {
+      if (url.includes('/good/') && req.headers.authorization === 'Bearer sk-test-key') {
         res.writeHead(200, { 'content-type': 'application/json' });
         // `gpt-4o` used to carry a price from the application's own table; the
         // catalogue below publishes no prices, so it must arrive unpriced.

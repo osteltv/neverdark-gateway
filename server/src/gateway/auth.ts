@@ -5,7 +5,7 @@ import { ApiError } from '../errors.ts';
 import type { AttemptRecord, RouteTarget, Usage } from '../types.ts';
 import { estimateCostUsd } from '../pricing.ts';
 import { findModel } from '../providers/index.ts';
-import { readRequestLogging } from '../settings.ts';
+import { readRateLimit, readRequestLogging } from '../settings.ts';
 
 export interface GatewayIdentity {
   id: string;
@@ -58,6 +58,16 @@ export function authenticateGateway(request: FastifyRequest): GatewayIdentity {
       `Budget of ${format(row.budget_usd)} reached for key "${row.name}". Raise the budget to continue.`,
     );
   }
+  // One atomic counter per key, shared across dialects, processes and restarts.
+  const limit = readRateLimit();
+  const minute = Math.floor(nowMs() / 60000);
+  const counted = db.prepare(
+    'INSERT INTO key_rate_windows (key_id, minute, hits) VALUES (?, ?, 1) ' +
+    'ON CONFLICT(key_id) DO UPDATE SET minute = excluded.minute, ' +
+    'hits = CASE WHEN minute = excluded.minute THEN hits + 1 ELSE 1 END ' +
+    'WHERE minute != excluded.minute OR hits < ?',
+  ).run(row.id, minute, limit);
+  if (!counted.changes) throw new ApiError(429, 'rate_limit_exceeded', 'Key request limit reached. Retry next minute.');
   return {
     id: row.id,
     name: row.name,
@@ -153,8 +163,8 @@ export function recordRequest(request: FastifyRequest, log: RequestLog): { costU
 
   db.prepare(
     `INSERT INTO requests (id, ts, key_id, key_name, client_id, alias, strategy, provider_id, provider_name, model, endpoint, status, http_status,
-      error, prompt_tokens, completion_tokens, cost_usd, unpriced, latency_ms, ttft_ms, stream, attempts, client)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      error, prompt_tokens, completion_tokens, cost_usd, unpriced, latency_ms, ttft_ms, stream, attempts, client, usage_reported)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).run(
     requestId,
     nowMs(),
@@ -181,6 +191,7 @@ export function recordRequest(request: FastifyRequest, log: RequestLog): { costU
     log.stream ? 1 : 0,
     JSON.stringify(log.attempts),
     log.client ?? clientLabel(request),
+    log.usage ? 1 : 0,
   );
 
   if (log.key) {

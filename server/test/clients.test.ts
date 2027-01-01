@@ -67,6 +67,15 @@ async function call(base: string, path: string, options: { method?: string; body
   return { status: res.status, json, text, setCookie };
 }
 
+it('detects known launchers only and never treats a preset as an installed program', async () => {
+  const { detectedLauncher } = await import('../src/clients/detection.ts');
+  const { writeFileSync } = await import('node:fs');
+  expect(detectedLauncher('codex-cli', dataDir)).toBe(false);
+  writeFileSync(join(dataDir, process.platform === 'win32' ? 'codex.cmd' : 'codex'), '', { mode: 0o700 });
+  expect(detectedLauncher('codex-cli', dataDir)).toBe(true);
+  expect(detectedLauncher('jael', dataDir)).toBeNull();
+});
+
 describe('first-class clients', () => {
   let app: Awaited<ReturnType<typeof import('../src/index.ts').buildServer>>;
   let base = '';
@@ -140,6 +149,13 @@ describe('first-class clients', () => {
     expect(jael.key.budgetUsd).toBe(5);
     // The list never returns the plaintext key.
     expect(JSON.stringify(listed.json)).not.toContain(provisioned.json.key);
+  });
+
+  it('preserves limits on rotation and rejects invalid budget changes', async () => {
+    const path = '/api/clients/jael/provision';
+    expect((await call(base, path, { method: 'POST', jar, body: { budgetUsd: -1 } })).status).toBe(400);
+    const rotated = await call(base, path, { method: 'POST', jar, body: { rotate: true } });
+    expect(rotated.json).toMatchObject({ rotated: true, budgetUsd: 5 });
   });
 
   it('keeps the same key when only the budget changes', async () => {

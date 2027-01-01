@@ -193,13 +193,14 @@ export const openaiAdapter: Adapter = {
   },
 
   async listModels(provider, signal) {
-    const res = await fetch(joinUrl(provider.base_url, 'models'), { headers: headers(provider), signal });
+    const res = await fetch(joinUrl(provider.base_url, 'models'), { headers: headers(provider), redirect: 'error', signal });
     if (!res.ok) {
       const text = await readErrorBody(res);
       throw new UpstreamError(describeUpstreamError(res.status, text), res.status, isRetryableStatus(res.status));
     }
     const json = (await res.json()) as any;
-    const items = Array.isArray(json?.data) ? json.data : Array.isArray(json?.models) ? json.models : [];
+    const items = Array.isArray(json?.data) ? json.data : Array.isArray(json?.models) ? json.models : null;
+    if (!items) throw new UpstreamError('The provider did not return a model catalogue.', 502, false);
     // OpenRouter publishes per-token prices in its catalogue; they are the only
     // prices the gateway can take from a provider rather than from an operator.
     const withPrices = isOpenRouter(provider.base_url);
@@ -220,11 +221,21 @@ export const openaiAdapter: Adapter = {
 
   async probe(provider, signal) {
     // OpenRouter serves its model catalogue publicly, so a successful list is
-    // not evidence of a valid key. Every other OpenAI-compatible host is probed
-    // through the model list, which those providers do authenticate.
+    // not evidence of a valid key.
     if (isOpenRouter(provider.base_url)) {
       await verifyOpenRouterKey(provider, signal);
       return;
+    }
+    // A compatible endpoint may list models publicly. Require evidence that
+    // the same resource rejects unauthenticated access before verifying a key.
+    if (provider.api_key_enc || provider.headers_enc) {
+      const anonymous = await fetch(joinUrl(provider.base_url, 'models'), {
+        headers: { accept: 'application/json' }, redirect: 'error', signal,
+      });
+      await anonymous.body?.cancel();
+      if (![401, 403].includes(anonymous.status)) {
+        throw new UpstreamError('The model catalogue does not establish credential validity. No paid test was sent.', 502, false);
+      }
     }
     await this.listModels(provider, signal);
   },

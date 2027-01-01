@@ -3,15 +3,13 @@ import { Button, Card, CardHeader, EmptyState } from '../ui.tsx';
 import { formatBytes, relativeTime } from '../../lib/format.ts';
 import type { BackupEntry, SystemInfo } from '../../lib/types.ts';
 
-/**
- * Storage and backups.
- *
- * Backups are real copies of the SQLite file taken through the database's online
- * backup API. Restoration is deliberately not a button: it means stopping the
- * gateway and replacing the file, which is documented here instead of being
- * simulated by a control that could lose writes.
- */
+import { useState } from 'react';
+import { post } from '../../lib/api.ts';
+import type { SettingsValues } from '../../lib/types.ts';
+import { Input, Select } from '../ui.tsx';
+
 export function StorageCard({
+  settings, onSave, onRestore,
   info,
   backups,
   creating,
@@ -19,6 +17,9 @@ export function StorageCard({
   onCreate,
   onDelete,
 }: {
+  settings: SettingsValues;
+  onSave: (patch: Partial<SettingsValues>) => Promise<boolean>;
+  onRestore: (settings: SettingsValues) => void;
   info: SystemInfo | null;
   backups: BackupEntry[];
   creating: boolean;
@@ -26,6 +27,28 @@ export function StorageCard({
   onCreate: () => Promise<void>;
   onDelete: (name: string) => Promise<void>;
 }) {
+  const [target, setTarget] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const restore = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      const result = await post<{ settings: SettingsValues }>('/api/system/restore', {
+        name: settings.pendingRestore ? '' : target, confirm: settings.pendingRestore ? '' : confirm, password,
+      });
+      onRestore(result.settings);
+      setTarget('');
+      setConfirm('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Restore request failed');
+    } finally {
+      setPassword('');
+      setBusy(false);
+    }
+  };
   const runtime = info?.runtime;
   const totalBackups = backups.reduce((sum, entry) => sum + entry.bytes, 0);
 
@@ -37,6 +60,17 @@ export function StorageCard({
         action={<HardDrive className="h-4 w-4 text-slate-600" />}
       />
       <div className="space-y-4 px-5 py-4">
+        <div className="space-y-2 text-sm">
+          <label>Scheduled backups
+            <Select value={settings.backupIntervalHours} onChange={e => void onSave({ backupIntervalHours: Number(e.target.value) })}>
+              <option value={0}>Off</option><option value={6}>Every 6 hours</option>
+              <option value={24}>Daily</option><option value={168}>Weekly</option>
+            </Select>
+          </label>
+          <p>Runs while the gateway is open. Keeps seven scheduled copies. Manual and recovery copies stay until deleted.</p>
+          <p>Last scheduled copy: {settings.lastScheduledBackup ? new Date(settings.lastScheduledBackup).toLocaleString() : 'None'}</p>
+          {settings.scheduledBackupError && <p role="alert">{settings.scheduledBackupError}</p>}
+        </div>
         <div className="divide-y divide-line/60 rounded-xl border border-line">
           <div className="flex items-start gap-3 px-4 py-3">
             <Database className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-600" />
@@ -100,10 +134,28 @@ export function StorageCard({
               </div>
             </div>
           )}
-          <p className="mt-2 text-[11.5px] leading-relaxed text-slate-600">
-            To restore: stop the gateway, copy a backup over the database file, and start it again. Restoring from here is not
-            offered because replacing a live database could discard writes made in the meantime.
-          </p>
+          <div className="mt-4 space-y-2 text-sm">
+            <h3>Restore on next start</h3>
+            <p>Restores providers, routes, client registrations, MCP servers, settings and history.
+              Your current administrator, API keys and spend stay in place. All sessions end.
+              Restoring can re-enable earlier connections. A recovery copy is made first.</p>
+            <p>Keep the local database and its authentication file together. Downloaded database files alone cannot be restored here.</p>
+            {settings.restoreStatus && <p role="status">{settings.restoreStatus}</p>}
+            {settings.pendingRestore ? <p>Pending: {settings.pendingRestore}</p> : (
+              <Select aria-label="Backup to restore" value={target} onChange={e => { setTarget(e.target.value); setConfirm(''); }}>
+                <option value="">Choose local backup</option>
+                {backups.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}
+              </Select>
+            )}
+            {target && !settings.pendingRestore && <Input placeholder="Type the exact filename to confirm" value={confirm} onChange={e => setConfirm(e.target.value)} />}
+            {(target || settings.pendingRestore) && <>
+              <Input type="password" autoComplete="current-password" placeholder="Current administrator password" value={password} onChange={e => setPassword(e.target.value)} />
+              <Button loading={busy} disabled={!password || (!settings.pendingRestore && target !== confirm)} onClick={() => void restore()}>
+                {settings.pendingRestore ? 'Cancel pending restore' : 'Restore on next start'}
+              </Button>
+            </>}
+            {error && <p role="alert">{error}</p>}
+          </div>
         </div>
       </div>
     </Card>

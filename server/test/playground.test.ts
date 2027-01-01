@@ -127,6 +127,16 @@ describe('playground stop and restart', () => {
     await new Promise<void>((resolve) => upstream.close(() => resolve()));
   });
 
+  it('keeps missing stream usage and cost unknown', async () => {
+    const response = await fetch(base + '/api/playground/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', cookie: jar.cookie, 'x-csrf-token': jar.csrf },
+      body: JSON.stringify({ model: 'slow', messages: [{ role: 'user', content: 'hello' }] }),
+    });
+    const events = (await response.text()).split('\n').filter(line => line.startsWith('data: ')).map(line => JSON.parse(line.slice(6)));
+    expect(events.at(-1)).toMatchObject({ type: 'done', promptTokens: null, completionTokens: null, costUsd: null });
+  });
+
   /** Start a playground request, read the first delta, then stop it. */
   async function startThenStop(): Promise<void> {
     const controller = new AbortController();

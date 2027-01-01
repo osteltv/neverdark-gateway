@@ -49,6 +49,7 @@ export async function registerPlaygroundRoutes(app: FastifyInstance): Promise<vo
 
     const { signal, cleanup } = clientAbort(reply);
     const trace: ExecutionTrace = { alias: resolution.alias, strategy: resolution.strategy, attempts: [] };
+    const started = Date.now();
     const iterator = executeStream(chatRequest, resolution, signal, config.upstreamTimeoutMs, trace);
     let first: IteratorResult<StreamEvent>;
     try {
@@ -66,7 +67,7 @@ export async function registerPlaygroundRoutes(app: FastifyInstance): Promise<vo
         status: 'error',
         httpStatus: status,
         error: message,
-        latencyMs: 0,
+        latencyMs: Date.now() - started,
         stream: true,
         attempts: trace.attempts,
       });
@@ -81,8 +82,8 @@ export async function registerPlaygroundRoutes(app: FastifyInstance): Promise<vo
       'x-accel-buffering': 'no',
     });
 
-    const started = Date.now();
     const send = (payload: unknown) => reply.raw.write(`data: ${JSON.stringify(payload)}\n\n`);
+    let reported = false;
     let usage = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
     let finishReason: FinishReason = 'stop';
     let firstTokenAt: number | null = null;
@@ -97,6 +98,7 @@ export async function registerPlaygroundRoutes(app: FastifyInstance): Promise<vo
           send({ type: 'tool', name: event.name });
           break;
         case 'usage':
+          reported = true;
           usage = event.usage;
           break;
         case 'finish':
@@ -117,7 +119,7 @@ export async function registerPlaygroundRoutes(app: FastifyInstance): Promise<vo
       // An unknown price is not a zero price. Without a configured price the cost
       // is reported as unknown so the playground cannot claim a measured $0.
       const unpriced = !modelRow || !modelRow.priced;
-      const costUsd = modelRow && modelRow.priced
+      const costUsd = reported && modelRow && modelRow.priced
         ? estimateCostUsd({ input: modelRow.input_price, output: modelRow.output_price }, usage.prompt_tokens, usage.completion_tokens)
         : null;
       send({
@@ -127,8 +129,8 @@ export async function registerPlaygroundRoutes(app: FastifyInstance): Promise<vo
         alias: trace.alias,
         latencyMs,
         ttftMs: firstTokenAt ? firstTokenAt - started : null,
-        promptTokens: usage.prompt_tokens,
-        completionTokens: usage.completion_tokens,
+        promptTokens: reported ? usage.prompt_tokens : null,
+        completionTokens: reported ? usage.completion_tokens : null,
         costUsd,
         unpriced,
         finishReason,
@@ -146,7 +148,7 @@ export async function registerPlaygroundRoutes(app: FastifyInstance): Promise<vo
         endpoint: '/api/playground/chat',
         status: 'success',
         httpStatus: 200,
-        usage,
+        usage: reported ? usage : undefined,
         latencyMs,
         ttftMs: firstTokenAt ? firstTokenAt - started : null,
         stream: true,
@@ -175,7 +177,7 @@ export async function registerPlaygroundRoutes(app: FastifyInstance): Promise<vo
         status: 'error',
         httpStatus: stopped ? 499 : (trace.httpStatus ?? 502),
         error: message,
-        usage,
+        usage: reported ? usage : undefined,
         latencyMs: Date.now() - started,
         stream: true,
         attempts: trace.attempts,

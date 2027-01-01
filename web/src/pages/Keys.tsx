@@ -53,7 +53,7 @@ export default function Keys() {
   const create = async () => {
     setSaving(true);
     try {
-      const result = await post<{ key: string }>('/api/keys', { name, budgetUsd: budget ? Number(budget) : 0 });
+      const result = await post<{ key: string }>('/api/keys', { name, budgetUsd: budget.trim() ? Number(budget) : undefined });
       setCreated(result.key);
       setName('');
       setBudget('');
@@ -72,6 +72,21 @@ export default function Keys() {
     } catch (error) {
       toast.push(error instanceof Error ? error.message : 'Could not update key', 'error');
       await load();
+    }
+  };
+
+  const rotate = async (key: ApiKey) => {
+    if (!window.confirm('Replace ' + key.name + '? The previous key will stop working immediately.')) return;
+    setSaving(true);
+    try {
+      const result = await post<{ key: string }>('/api/keys/' + key.id + '/rotate');
+      setCreated(result.key);
+      setCreateOpen(true);
+      await load();
+    } catch (error) {
+      toast.push(error instanceof Error ? error.message : 'Could not rotate key', 'error');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -163,6 +178,7 @@ export default function Keys() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
+                    <Button size="sm" variant="secondary" disabled={saving} onClick={() => void rotate(key)}>Rotate</Button>
                     <Switch checked={key.enabled} onChange={(value) => void update(key, { enabled: value })} />
                     <Button size="sm" variant="ghost" onClick={() => void resetSpend(key)}>
                       <RotateCcw className="h-3.5 w-3.5" />
@@ -190,8 +206,13 @@ export default function Keys() {
                       type="number"
                       min="0"
                       step="1"
-                      value={key.budgetUsd}
-                      onChange={(event) => void update(key, { budgetUsd: Number(event.target.value) })}
+                      key={key.budgetUsd}
+                      defaultValue={key.budgetUsd}
+                      onBlur={({ currentTarget }) => {
+                        const amount = currentTarget.valueAsNumber;
+                        if (!Number.isFinite(amount) || amount < 0) currentTarget.value = String(key.budgetUsd);
+                        else if (amount !== key.budgetUsd) void update(key, { budgetUsd: amount });
+                      }}
                       className="w-full bg-transparent font-mono text-[12px] text-slate-200 outline-none"
                     />
                   </label>
@@ -252,7 +273,7 @@ export default function Keys() {
               A key created here is unattached. To give a key to a known client — with its own budget and usage — provision it from
               Clients instead.
             </div>
-            <Field label="Spend budget (USD)" hint="Leave empty for unlimited. Requests are rejected with 402 once the estimate reaches the budget.">
+            <Field label="Spend budget (USD)" hint="Leave empty to use the default, or enter 0 for unlimited. Requests are rejected with 402 once the estimate reaches the budget.">
               <Input type="number" min="0" step="1" value={budget} onChange={(event) => setBudget(event.target.value)} placeholder="25" />
             </Field>
             <div className="flex items-start gap-2 rounded-lg border border-line bg-panel-2/60 px-3 py-2.5 text-[11.5px] leading-relaxed text-slate-500">

@@ -4,14 +4,6 @@ import { Gauge } from 'lucide-react';
 import { Button, Card, CardHeader, Field, Input } from '../ui.tsx';
 import type { SettingsLimits, SettingsValues } from '../../lib/types.ts';
 
-/**
- * Usage and limits.
- *
- * The only global limit the gateway can enforce is the budget a new key starts
- * with; per-key budgets, spend and quota refusals live on the API keys screen.
- * Nothing here pretends to throttle requests, because the gateway has no rate
- * limiter to configure.
- */
 export function LimitsCard({
   settings,
   limits,
@@ -22,19 +14,21 @@ export function LimitsCard({
   onSave: (patch: Partial<SettingsValues>) => Promise<boolean>;
 }) {
   const [budget, setBudget] = useState(String(settings.defaultKeyBudgetUsd));
+  const [rpm, setRpm] = useState(String(settings.requestsPerMinute));
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
+    setRpm(String(settings.requestsPerMinute));
     setBudget(String(settings.defaultKeyBudgetUsd));
-  }, [settings.defaultKeyBudgetUsd]);
+  }, [settings.defaultKeyBudgetUsd, settings.requestsPerMinute]);
 
-  const dirty = Number(budget) !== settings.defaultKeyBudgetUsd;
+  const dirty = Number(rpm) !== settings.requestsPerMinute || Number(budget) !== settings.defaultKeyBudgetUsd;
 
   const save = async () => {
     setSaving(true);
     // A failed save keeps the typed value: the page reports the error, the field
     // still reads as unsaved, and the operator can correct and retry it.
-    await onSave({ defaultKeyBudgetUsd: Number(budget) });
+    await onSave({ requestsPerMinute: Number(rpm), defaultKeyBudgetUsd: Number(budget) });
     setSaving(false);
   };
 
@@ -46,6 +40,9 @@ export function LimitsCard({
         action={<Gauge className="h-4 w-4 text-slate-600" />}
       />
       <div className="space-y-3 px-5 py-4">
+        <Field label="Requests per minute per key" hint="1–60,000. All gateway endpoints share the same limit per key. Counters reset at each minute boundary.">
+          <Input type="number" min={1} max={60000} value={rpm} onChange={(event) => setRpm(event.target.value)} />
+        </Field>
         <Field
           label="Default budget for a new key"
           hint={`USD. 0 means no budget, which is the previous behaviour.${limits ? ` Maximum ${limits.defaultKeyBudgetMaxUsd}.` : ''} A key with a budget refuses models whose price is unknown, so spend is never unmeasured.`}

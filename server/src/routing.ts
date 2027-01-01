@@ -155,7 +155,9 @@ export function orderTargets(targets: RouteTarget[], strategy: Strategy): RouteT
 
 /** Resolve a requested model name to an ordered list of concrete provider targets. */
 export function resolveRoute(requestedModel: string): Resolution {
-  const route = db.prepare('SELECT * FROM routes WHERE alias = ? AND enabled = 1').get(requestedModel) as RouteRow | undefined;
+  const route = db.prepare('SELECT * FROM routes WHERE alias = ?').get(requestedModel) as RouteRow | undefined;
+  // A disabled alias still reserves its name. Never fall through to a paid model.
+  if (route && !route.enabled) return { requestedModel, alias: route.alias, strategy: 'priority', targets: [] };
   if (route) {
     let targets: RouteTarget[] = [];
     try {
@@ -165,7 +167,7 @@ export function resolveRoute(requestedModel: string): Resolution {
     }
     const usable = targets.filter((target) => {
       const provider = getProvider(target.providerId);
-      return Boolean(provider && provider.enabled);
+      return Boolean(provider?.enabled && findModel(target.providerId, target.model)?.enabled !== 0);
     });
     return {
       requestedModel,
@@ -179,6 +181,9 @@ export function resolveRoute(requestedModel: string): Resolution {
     const [prefix, ...rest] = requestedModel.split('/');
     const model = rest.join('/');
     const provider = getProviderByName(prefix);
+    if (provider && (!provider.enabled || !model || findModel(provider.id, model)?.enabled === 0)) {
+      return { requestedModel, alias: null, strategy: 'priority', targets: [] };
+    }
     if (provider && provider.enabled && model) {
       return { requestedModel, alias: null, strategy: 'priority', targets: [{ providerId: provider.id, model }] };
     }

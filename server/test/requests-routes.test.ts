@@ -217,6 +217,19 @@ describe('request metrics, history and route toggling', () => {
     expect(provider.successRate).toBe(1);
   });
 
+  it('does not fall through from a disabled alias to an identically named model', async () => {
+    const { resolveRoute } = await import('../src/routing.ts');
+    expect(resolveRoute('mock-model').targets.length).toBeGreaterThan(0);
+    const result = await call(base, '/api/routes', {
+      method: 'POST', jar, body: { alias: 'mock-model', strategy: 'priority', targets: [{ providerId, model: 'mock-model' }] },
+    });
+    expect(result.status).toBe(201);
+    const row = (await routes()).find(item => item.alias === 'mock-model')!;
+    await call(base, '/api/routes/' + row.id, { method: 'PATCH', jar, body: { enabled: false } });
+    expect(resolveRoute('mock-model').targets).toEqual([]);
+    await call(base, '/api/routes/' + row.id, { method: 'DELETE', jar });
+  });
+
   // ---- J: enable/disable keeps the server's state and explains a refusal -----
   it('applies a route enable and disable and reports the resulting state', async () => {
     const created = await call(base, '/api/routes', {

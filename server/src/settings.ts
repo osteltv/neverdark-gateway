@@ -21,6 +21,12 @@ export interface SettingsValues {
   sessionTtlHours: number;
   /** Budget applied to a new gateway key when none is given, in USD. 0 = none. */
   defaultKeyBudgetUsd: number;
+  requestsPerMinute: number;
+  backupIntervalHours: number;
+  pendingRestore: string | null;
+  restoreStatus: string | null;
+  lastScheduledBackup: number | null;
+  scheduledBackupError: string | null;
   /** Whether the first-run checklist has been dismissed. */
   onboardingDismissed: boolean;
   /**
@@ -134,8 +140,18 @@ export function readOnboardingWizard(): OnboardingWizardProgress {
   }
 }
 
+export function readRateLimit(): number {
+  return Math.floor(clamp(readNumber('requestsPerMinute', 120), 1, 60000));
+}
+
 export function readSettings(): SettingsValues {
   return {
+    requestsPerMinute: readRateLimit(),
+    backupIntervalHours: readNumber('backupIntervalHours', 0),
+    pendingRestore: getSetting('pendingRestore') || null,
+    restoreStatus: getSetting('restoreStatus') || null,
+    lastScheduledBackup: readNumber('lastScheduledBackup', 0) || null,
+    scheduledBackupError: getSetting('scheduledBackupError') || null,
     baseUrl: gatewayBaseUrl(),
     requestLogging: readRequestLogging(),
     retentionDays: readRetentionDays(),
@@ -155,6 +171,18 @@ export function validateSettingsPatch(body: unknown): { values: Partial<Settings
   const input = (body ?? {}) as Record<string, unknown>;
   const values: Partial<SettingsValues> = {};
 
+  if (input.requestsPerMinute !== undefined) {
+    const rpm = input.requestsPerMinute;
+    if (typeof rpm !== 'number' || !Number.isInteger(rpm) || rpm < 1 || rpm > 60000)
+      return { values, error: 'Enter 1 to 60000 requests per minute.' };
+    values.requestsPerMinute = rpm;
+  }
+  if (input.backupIntervalHours !== undefined) {
+    const hours = input.backupIntervalHours;
+    if (typeof hours !== 'number' || ![0, 6, 24, 168].includes(hours))
+      return { values, error: 'Choose off, 6 hours, daily or weekly.' };
+    values.backupIntervalHours = hours;
+  }
   if (input.baseUrl !== undefined) {
     if (typeof input.baseUrl !== 'string') return { values, error: 'Base URL must be a string.' };
     const value = input.baseUrl.trim().replace(/\/+$/, '');
@@ -246,6 +274,8 @@ export function writeSettings(values: Partial<SettingsValues>): void {
   if (values.requestLogging !== undefined) setSetting('requestLogging', values.requestLogging ? '1' : '0');
   if (values.retentionDays !== undefined) setSetting('retentionDays', String(values.retentionDays));
   if (values.sessionTtlHours !== undefined) setSetting('sessionTtlHours', String(values.sessionTtlHours));
+  if (values.requestsPerMinute !== undefined) setSetting('requestsPerMinute', String(values.requestsPerMinute));
+  if (values.backupIntervalHours !== undefined) setSetting('backupIntervalHours', String(values.backupIntervalHours));
   if (values.defaultKeyBudgetUsd !== undefined) setSetting('defaultKeyBudgetUsd', String(values.defaultKeyBudgetUsd));
   if (values.onboardingDismissed !== undefined) setSetting('onboardingDismissed', values.onboardingDismissed ? '1' : '0');
   if (values.updateAutoCheck !== undefined) setSetting('updateAutoCheck', values.updateAutoCheck ? '1' : '0');
