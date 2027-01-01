@@ -58,6 +58,10 @@ function startUpstream(): Promise<{ server: http.Server; port: number }> {
       }
       if (url.pathname === '/v1/responses' && parsed.stream) {
         res.writeHead(200, {'content-type':'text/event-stream'});
+        if (parsed.input==='fragment') {
+          res.write(': ping\r\nevent: response.output_text.delta\rdata: {"type":"response.output_text.delta",\r');
+          return res.end('\ndata: "delta":"Èdè"}\r\rdata: {"type":"response.completed"}');
+        }
         if (['incomplete','failed','cancelled','unordered'].includes(parsed.input)) {
           res.write('data: {"type":"response.created","sequence_number":0,"response":{"id":"resp_status"}}\n\n');
           return res.end('data: '+JSON.stringify({type:'response.'+parsed.input,sequence_number:parsed.input==='unordered'?0:1,
@@ -534,6 +538,14 @@ describe('gateway end to end', () => {
         expect(events).not.toContain('response.completed');
         expect(events).not.toContain('total_tokens');
       }
+      for (const invalid of [{temperature:-1},{top_p:2},{stream_options:false},
+        {input:[{role:'user',content:[{type:'input_file',file_id:'other',file_data:'data:application/pdf;base64,YQ=='}]}]}])
+        expect((await turn({input:'test',...invalid})).status).toBe(400);
+      const fragment = await send('responses',{stream:true,input:'fragment'});
+      expect(fragment.text).toContain('"delta":"Èdè"');
+      expect(fragment.text).not.toContain('response.completed');
+      expect(fragment.text).toContain('event: error');
+      expect(fragment.text).toContain('"sequence_number":1');
       const streamed = await send('responses',{stream:true,input:[{role:'user',content:'test'}]});
       expect(streamed.text).toContain('response.output_text.delta');
       expect(streamed.text).toContain('response.completed');

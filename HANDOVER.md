@@ -1570,3 +1570,6 @@ The bundled recover.mjs requires an interactive local terminal, an existing Wind
 
 ### 13.31 Guided setup language changes
 Setup exposes the same language preference as Settings. The Edge regression changes language with a provider draft, then tests failed writes and retry. Web typecheck, build and four browser groups passed.
+
+### 13.32 Responses stream interoperability
+Complete multiline frames support CR, LF or CRLF. Reject invalid stream options, remote file references, invalid sampling bounds and oversize continuation inputs. The focused test passed with an installed Codex executable using a temporary home and isolated local upstream.

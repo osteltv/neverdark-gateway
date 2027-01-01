@@ -52,6 +52,7 @@ function content(parts:any,assistant=false) {
   if (!Array.isArray(parts) || !parts.length) invalid('Expected a nonempty content list.');
   for (const part of parts) {
     if ((part?.type === 'input_text' || assistant && part?.type === 'output_text') && typeof part.text === 'string') continue;
+    if (part?.file_id != null || part?.file_url != null) invalid('Remote file references are not supported.');
     if (part?.type === 'input_image' && typeof part.image_url === 'string' &&
         /^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/]+=*$/i.test(part.image_url)) continue;
     if (part?.type === 'input_file' && typeof part.file_data === 'string' && /^data:application\/pdf;base64,[a-z0-9+/]+=*$/i.test(part.file_data)) continue;
@@ -64,7 +65,17 @@ export function prepareResponse(body:Record<string,any>,owner:string,scope:strin
   if (body.instructions != null && typeof body.instructions !== 'string') invalid('Expected instructions as text.');
   if (body.include != null && (!Array.isArray(body.include) || body.include.some((k:unknown)=>k!=='reasoning.encrypted_content' && k!=='message.output_text.logprobs')))
     invalid('Unsupported include field.');
-  if (body.stream_options && !body.stream) invalid('Stream options require streaming.');
+  if (body.stream_options != null) {
+    const options=body.stream_options;
+    if (!body.stream || typeof options!=='object' || Array.isArray(options) ||
+        Object.keys(options).some(key=>key!=='include_obfuscation') ||
+        (options.include_obfuscation!=null && typeof options.include_obfuscation!=='boolean'))
+      invalid('Only include_obfuscation is supported for streaming.');
+  }
+  for (const [name,max] of [['temperature',2],['top_p',1]] as const) {
+    const value=body[name];
+    if (value!=null && (!Number.isFinite(value) || value<0 || value>max)) invalid('Invalid '+name+'.');
+  }
   if (body.parallel_tool_calls != null && typeof body.parallel_tool_calls !== 'boolean') invalid('Invalid parallel_tool_calls.');
   if (body.max_output_tokens != null && (!Number.isSafeInteger(body.max_output_tokens) || body.max_output_tokens < 1)) invalid('Invalid output token limit.');
   if (body.truncation != null && !['auto','disabled'].includes(body.truncation)) invalid('Unknown truncation mode.');
@@ -121,6 +132,8 @@ export function prepareResponse(body:Record<string,any>,owner:string,scope:strin
     else invalid('Unsupported Responses input item.');
   }
   if (calls.size) invalid('A function call is missing its output.');
+  if (remember && Buffer.byteLength(JSON.stringify(items))>=1024*1024)
+    invalid('Local continuation exceeds 1 MiB. Shorten the input before sending.');
   const payload = {...body, input:previous ? items : body.input, store:false};
   delete (payload as Record<string,unknown>).previous_response_id;
   function finish(result:any) {
@@ -147,5 +160,5 @@ export function prepareResponse(body:Record<string,any>,owner:string,scope:strin
     }
     return result.status==='failed' || result.status==='cancelled' ? 502 : 200;
   }
-  return {payload,finish};
+  return {payload,finish,previous};
 }

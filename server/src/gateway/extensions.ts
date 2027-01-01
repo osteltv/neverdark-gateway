@@ -41,6 +41,37 @@ function owner(request:FastifyRequest,id:string) {
   return sha256(JSON.stringify([id,credential.trim()]));
 }
 
+// Retain only the current SSE frame. CRLF may span two reads. Incomplete
+// frames at EOF must not commit a response or a continuation.
+function responseFrames() {
+  let cr=false, declared='', size=0;
+  let partial:string[]=[];
+  let data:string[]=[];
+  return function* decode(chunk:string) {
+    let start=0;
+    for (let i=0;i<chunk.length;i++) {
+      const char=chunk[i];
+      const skip=cr && char==='\n';
+      cr=char==='\r';
+      if (skip) { start=i+1; continue; }
+      if (++size>4*1024*1024) throw new Error('Event too large');
+      if (!cr && char!=='\n') continue;
+      partial.push(chunk.slice(start,i));
+      start=i+1;
+      const line=partial.join('');
+      partial=[];
+      if (!line) {
+        if (data.length) yield {json:data.join('\n'),declared};
+        data=[];
+        declared='';
+        size=0;
+      } else if (line.startsWith('data:') || line==='data') data.push(line.slice(5).replace(/^ /,''));
+      else if (line.startsWith('event:')) declared=line.slice(6).trim();
+    }
+    if (start<chunk.length) partial.push(chunk.slice(start));
+  };
+}
+
 export async function registerExtensions(app: FastifyInstance) {
   app.get<{Params:{id:string}, Querystring:Record<string,unknown>}>('/v1/responses/:id/input_items',async (request,reply)=>{
     reply.header('Cache-Control','no-store');
@@ -141,36 +172,29 @@ export async function registerExtensions(app: FastifyInstance) {
             throw new ApiError(status, 'upstream_error', 'Provider rejected ' + endpoint + ' (HTTP ' + status + ').');
           }
           if (streaming) {
-            if (response.headers.get('content-type')?.split(';')[0] !== 'text/event-stream' || !response.body)
+            if (response.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'text/event-stream' || !response.body)
               throw new Error('Expected event stream');
             const secrets = Object.entries(upstreamHeaders).filter(([k,v]) => v && !['accept','content-type'].includes(k.toLowerCase()))
               .map(([,v]) => v.replace(/^Bearer /i,''));
-            let pending = '';
+            const frames = responseFrames();
             let sequence = -1;
             let responseId: string | undefined;
             reply.hijack();
             reply.raw.writeHead(200, {'content-type':'text/event-stream', 'cache-control':'no-store'});
             try {
-              for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
-                pending += chunk;
-                if (pending.length > 4 * 1024 * 1024) throw new Error('Event too large');
-                const frames = pending.split(/\r?\n\r?\n/);
-                pending = frames.pop()!;
-                for (const frame of frames) {
-                  const json = frame.split(/\r?\n/).filter(line => line.startsWith('data:')).map(line => line.slice(5)).join('\n');
-                  if (!json) continue;
+              for await (const chunk of response.body.pipeThrough(new TextDecoderStream('utf-8',{fatal:true}))) {
+                for (const {json,declared} of frames(chunk)) {
                   const event = JSON.parse(json);
-                  const declared = frame.split(/\r?\n/).find(line=>line.startsWith('event:'))?.slice(6).trim();
                   if (declared && declared!==event.type) throw new Error('Event name mismatch');
                   if (!/^(response\.[a-z0-9_.]+|error)$/.test(event.type) ||
                       secrets.some(secret => JSON.stringify(event).includes(secret))) throw new Error('Invalid stream');
-                  if (event.sequence_number != null) {
-                    if (!Number.isSafeInteger(event.sequence_number) || event.sequence_number <= sequence) throw new Error('Out of order');
-                    sequence = event.sequence_number;
-                  }
+                  event.sequence_number ??= sequence+1;
+                  if (!Number.isSafeInteger(event.sequence_number) || event.sequence_number <= sequence) throw new Error('Out of order');
+                  sequence = event.sequence_number;
                   if (event.response?.id) {
                     if (responseId && responseId !== event.response.id) throw new Error('Changed response');
                     responseId = event.response.id;
+                    if (lifecycle!.previous) event.response.previous_response_id=lifecycle!.previous;
                   }
                   const terminal = ['response.completed','response.incomplete','response.failed','response.cancelled'].includes(event.type);
                   if (terminal) {
@@ -188,7 +212,10 @@ export async function registerExtensions(app: FastifyInstance) {
               throw new Error('Incomplete stream');
             } catch {
               status = client.signal.aborted ? 499 : timeout.aborted ? 504 : 502;
-              if (!reply.raw.destroyed) reply.raw.write('event: error\ndata: {"type":"error","code":"upstream_error","message":"Response stream interrupted."}\n\n');
+              if (!reply.raw.destroyed) reply.raw.write('event: error\ndata: '+JSON.stringify({
+                type:'error',sequence_number:sequence+1,code:timeout.aborted?'upstream_timeout':'upstream_error',
+                message:'Response stream interrupted. Check for charges before retrying.',
+              })+'\n\n');
             } finally { reply.raw.end(); }
             return;
           }
