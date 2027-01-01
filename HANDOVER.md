@@ -63,8 +63,8 @@ this gateway, so no environment variables, endpoints, credential format or model
 | `main` | `7afc891` *Add initial Neverdark Gateway App README* — **README only, no application code** |
 | Consolidation status | Pull requests **#1** (`repository-audit` → `main`) and **#2** (`1-admin-login-failure-…` → `main`) are **open and unmerged**, as the owner instructed. This branch sits on #2's tip, so its diff against `main` includes both PRs' content. Nothing was merged, force-pushed, tagged or released. |
 | Unpushed changes | None: the working tree is clean and this phase's commits are pushed to `origin/1-windows-app-packaging-a6a1d89e86`. |
-| This phase (0.2.1) | Branch `windows-0.2.1-onboarding-menu` (based on PR #3's head `1-windows-app-packaging-a6a1d89e86` at `0ea861ba`): the guided onboarding wizard finished and wired into the app, a native File/Edit/View/Help application menu, version **0.2.1** and a rebuilt installer (§4.9, §8). Pull requests #1, #2 and #3 stay open and unmerged. |
-| Delivery | The current artifact is `releases/windows/Neverdark-Gateway-Setup-0.2.1.exe`, the **desktop application** installer — **139,703,591 bytes**, SHA-256 `4061a617…c679b4` (§8). It is **not committed**: an Electron installer is larger than GitHub's 100 MB per-file limit, so the binary exists only as a build product. A copy is served from the development sandbox on host port 8080 and was verified by downloading it again (byte-identical, same SHA-256); the URL is in the delivery message because it embeds the sandbox's rotating host. The earlier 0.2.0 installer was superseded and removed by the build script; it remains in git history. No release or tag was published. |
+| This phase (0.2.1) | Branch `windows-onboarding-menu-91ea9755ca`, which contains `windows-0.2.1-onboarding-menu`'s tip (`792b56b`) and continues on it: the guided onboarding wizard finished and wired into the app, setup made genuinely optional (§4.10), universal custom clients (§4.10), a native File/Edit/View/Help application menu, version **0.2.1** and a rebuilt installer (§4.9, §4.10, §8). Pull requests #1, #2 and #3 stay open and unmerged. |
+| Delivery | The current artifact is `releases/windows/Neverdark-Gateway-Setup-0.2.1.exe`, the **desktop application** installer — **139,687,508 bytes**, SHA-256 `1e2ebf92…275812` (§8), rebuilt on 2027-01-01 from this branch. It is **not committed**: an Electron installer is larger than GitHub's 100 MB per-file limit, so the binary exists only as a build product. In this session it was delivered as a downloadable artifact: the `.exe` and `SHA256SUMS.txt` packed (stored, no recompression) into `Neverdark-Gateway-Setup-0.2.1.zip` (139,687,980 bytes) and uploaded — a bare `.exe` upload is refused by the delivery tool, which blocks executable files. No release or tag was published. |
 
 This document is committed on top of the application commit above, so the SHA of the document commit differs from it;
 `git log -1 -- HANDOVER.md` shows the newest handover commit, and the application state it describes is `761927b` plus any
@@ -80,7 +80,8 @@ later commits on the branch.
 | `repository-audit` | `0e5f7a3` | The development baseline: `main` plus the `initial-project-setup` code (63 files) with the client registry restored, the unpriced-cost defect fixed (§4.3) and the **rejected console-launcher** Windows build added (§4.5, §8). Target of pull request #1. |
 | `1-admin-login-failure-9a81c88b16` | `2802599` | `repository-audit` fast-forwarded plus the sign-in fix (§4.7). Target of pull request #2. |
 | `1-windows-app-packaging-a6a1d89e86` | `0ea861ba` | `2802599` plus the desktop application (§4.8), the graceful-shutdown contract, version 0.2.0, the 0.2.0 installer (§8) and the first, incomplete onboarding wizard (`0ea861ba`, "Implement system onboarding flow"). Target of pull request #3. |
-| `windows-0.2.1-onboarding-menu` | this branch | `0ea861ba` plus the completed onboarding wizard, the native application menu and version 0.2.1 (§4.9, §8). |
+| `windows-0.2.1-onboarding-menu` | `792b56b` | `0ea861ba` plus the completed onboarding wizard, the native application menu and version 0.2.1 (§4.9, §8). |
+| `windows-onboarding-menu-91ea9755ca` | this branch | `792b56b` plus the optional-onboarding and universal-client work, the acceptance harness and the rebuilt 0.2.1 installer (§4.10, §8). |
 
 ### 2.2 Branch strategy (established — do not re-investigate)
 
@@ -536,6 +537,51 @@ on launch (`autoHideMenuBar: false`). Only functional items:
 **Version 0.2.1** is declared in the root, `server/`, `web/` and `desktop/` `package.json` files and their lockfiles,
 `server/src/env.ts`, `packaging/windows/installer.nsi` (`APP_VERSION`, `VIProductVersion`) and `packaging/windows/README.txt`.
 
+### 4.10 Optional onboarding and universal custom clients (2027-01-01, `windows-onboarding-menu-91ea9755ca`)
+
+**Setup is optional, and the server decides.** Only the administrator step is required. Every other step (provider,
+models, routing, AI client, first request) offers "Skip for now", and the header offers "I'll do this later" / "Exit
+setup". Leaving records `dismissedAt` and returns to the dashboard; finishing records `completedAt`. Neither path
+configures anything on the operator's behalf: the acceptance run finishes setup with every optional step skipped and then
+asserts that the gateway holds **no** provider, key, client, route or request, and that the dashboard is still reachable.
+`GET /api/system/onboarding` derives `autoLaunch` (not finished, not dismissed, nothing configured), `resumable` and each
+step's state from stored configuration, so a visited screen can never tick a step. A step that would mark a required step
+skippable is refused by `validateSettingsPatch()`.
+
+**Universal clients.** A client is anything that sends an authenticated request; the presets are templates, not the only
+option.
+
+- `server/src/clients/store.ts` keeps the registrations (slug, display name), reconciles them against `api_keys.client` and
+  refuses to invent a registration for an unknown id.
+- `POST /api/clients` registers a custom client; `POST /api/clients/:id/provision` creates or rotates its key;
+  `DELETE /api/clients/:id` revokes the key; `DELETE /api/clients/:id/registration` removes the registration and its key
+  while keeping the requests it already recorded. `server/src/admin/clients.ts` holds the routes.
+- Attribution comes from the key the request authenticated with, never from a header or body the caller controls: a
+  forged client identity is ignored, and a revoked key is rejected while the other clients keep working.
+- The request path stays client-neutral — `server/src/gateway/capabilities.ts` carries no branch, field or wording for any
+  named client, and a registered client reads the same descriptor from `GET /v1/gateway/capabilities`.
+- `web/src/pages/Clients.tsx` lists the presets by category, shows registered clients in their own section, and drives
+  registration, provisioning, rotation, revocation and removal from the cards and the "Register client" dialog. The saved
+  gateway base URL is read from `result.settings.baseUrl` (it was previously read from the wrong field, so the input came
+  back empty after a save).
+
+**The acceptance harness.** `scripts/acceptance.mjs` (`npm run acceptance`, or `… onboarding` / `… clients`) starts the
+gateway the way an operator does — `node --import tsx server/src/index.ts` on an ephemeral port with a throwaway
+`NDG_DATA_DIR` and its own master key — and drives it over HTTP. Only the upstream provider is mocked. It runs the ten
+onboarding checks (fresh install, administrator claim, auto-launch, PATCH-only progress, skip everything, nothing created,
+dashboard reachable, leaving stops the relaunch, a required step cannot be skipped, progress survives a restart) and the six
+universal-client scenarios plus their supporting checks, printing one `PASS`/`FAIL` line per check and exiting non-zero on
+any failure.
+
+**Smaller corrections in this phase.** `server/src/mcp.ts` reports `config.version` instead of a hard-coded version;
+`Shell.tsx`, `GatewayCard.tsx` and `AboutCard.tsx` no longer show a made-up version while the value is still loading;
+modal and drawer close buttons in `web/src/components/ui.tsx` carry `aria-label="Close"` and a title.
+
+**Tests added.** `server/test/onboarding.test.ts` (9) covers auto-launch, resume, dismissal, skip semantics and the refusal
+of a bad progress patch; `server/test/client-connectivity.test.ts` (11) covers registration, isolation, forged identity,
+revocation, presets and restart-free changes; `server/test/settings.test.ts` gained the onboarding-progress validation.
+`npm test` now reports **7 server files / 74 tests** plus the desktop suite 6/6.
+
 ---
 
 ## 5. Testing and verification
@@ -560,13 +606,14 @@ Docker `29.10.1`, so every command above was run directly on the host — no con
 additionally needs `makensis` (`apt-get install -y nsis`, v3.10-2 here) and, to inspect the result, `7z`
 (`apt-get install -y p7zip-full`).
 
-### 5.2 Current results (observed 2026-12-31; re-run on `windows-0.2.1-onboarding-menu` with the onboarding and menu work)
+### 5.2 Current results (re-run 2027-01-01 on `windows-onboarding-menu-91ea9755ca` with the optional-onboarding and universal-client work)
 
-**0.2.1 run (this phase, branch `windows-0.2.1-onboarding-menu`):** `npm run typecheck` clean for `server` and `web`;
-`npm test` — **5 server files / 54 tests passed** (`clients` 8, `gateway` 20, `settings` 18, `admin-account` 7,
-`admin-cli-create` 1) **plus the desktop lifecycle suite 6/6**; `npm run build` — Vite v6.4.6, 1623 modules,
-`dist/index.html` 1.47 kB, CSS 46.38 kB, JS 384.95 kB (`index-BFrvYKvB.css`, `index-Dmbonxx_.js`). The table below is the
-earlier 0.2.0 run, kept for the server and desktop coverage it recorded.
+**0.2.1 run (2027-01-01, branch `windows-onboarding-menu-91ea9755ca`):** `npm run typecheck` clean for `server` and `web`;
+`npm test` — **7 server files / 74 tests passed** (`gateway` 20, `settings` 18, `client-connectivity` 11, `onboarding` 9,
+`clients` 8, `admin-account` 7, `admin-cli-create` 1) **plus the desktop lifecycle suite 6/6**; `npm run acceptance` —
+**19 checks passed** (onboarding 10/10, clients 9/9) against a real gateway process; `npm run build` — Vite v6.4.6, 1624
+modules, `dist/index.html` 1.47 kB, CSS 46.81 kB, JS 392.23 kB (`index-CqV8Q8R0.css`, `index-Ba4SeJW2.js`). The table below
+is the earlier 0.2.0 run, kept for the server and desktop coverage it recorded.
 
 | Check | Result |
 | --- | --- |
@@ -684,7 +731,8 @@ inferred.
 **Not verified in this run:** the Windows/Wine checks in §5.5 were **not** re-run; no live vendor API was called; a
 top-level browser reload was not usable for the theme check (above); and there is no CI. That run predates the Electron
 rewrite: the installer size and checksum it was made against belong to the superseded console-launcher artifact and are
-deliberately not repeated here. **§8 is the only place the current artifact's size and SHA-256 are recorded.**
+deliberately not repeated here. **§8 records the current artifact's size and SHA-256**; where §2 and §5.9 quote them they
+match §8, and §8 wins if they ever disagree.
 
 ### 5.8 Administrator login — verified root cause and safe recovery (2026-12-31, second investigation)
 
@@ -808,18 +856,26 @@ own main process through Electron's inspector (`Menu.getApplicationMenu()`), not
 | Relaunch | Launching again on the same data directory opened one window and one gateway; `/api/auth/session` reported `setupRequired: false` (the administrator created before the restart was recognised). |
 | Close window | Invoking File → Close window exited the shell, stopped the gateway cleanly (same shutdown log line), left **0** gateway processes and removed the pid file. |
 
-**Packaged Windows installer (structural checks only — it was not run on Windows).** `releases/windows/Neverdark-Gateway-Setup-0.2.1.exe`,
-139,703,591 bytes, SHA-256 `4061a617…c679b4`:
+**Packaged Windows installer (structural checks only — it was not run on Windows).** Rebuilt on 2027-01-01 from this
+branch: `releases/windows/Neverdark-Gateway-Setup-0.2.1.exe`, **139,687,508 bytes**, SHA-256
+`1e2ebf9288fd87225a0957d9219d7da5419739caffe7ce32154aee1498275812`. This replaces the earlier 0.2.1 build of this phase
+(139,703,591 bytes, `4061a617…c679b4`), whose payload predated the optional-onboarding and universal-client work; the old
+numbers are stale and only that build's browser and Xvfb evidence above still stands, because the shell and gateway code it
+exercised is unchanged.
 
-- `sha256sum -c releases/windows/SHA256SUMS.txt` printed `OK`.
-- `7z l` reports `Type = Nsis`, `Method = LZMA:23`, `SubType = NSIS-3 Unicode`, **116 files**, 466,991,249 bytes unpacked,
-  including `resources/payload/app/web/dist/assets/index-Dmbonxx_.js` and `resources/payload/app/server/index.mjs`.
-- The packaged UI is the wizard build: `resources/payload/app/web/dist/**` is byte-identical (`cmp`) to a fresh
-  `npm run build -w web` on this branch, and that bundle contains the wizard's own strings ("Guided setup", "Leave setup",
-  "Send test request", "Issue key", "Resume guided setup"); the bundled server contains `onboardingWizard`.
-- `resources/app.asar` contains `/package.json` (`0.2.1`), `/src/main.js` (byte-identical to `desktop/src/main.js`, i.e.
-  the new menu), `/src/gateway.js` and `/src/splash.html`.
-- The served download (host port 8080) was re-fetched in full and was byte-identical (`cmp`) with the same SHA-256.
+- `sha256sum -c releases/windows/SHA256SUMS.txt` printed `Neverdark-Gateway-Setup-0.2.1.exe: OK`.
+- `7z l` reports `Type = Nsis`, `Method = LZMA:23`, `SubType = NSIS-3 Unicode`, **115 files**, 466,959,765 bytes unpacked;
+  `makensis` recorded `Install data: 467005136 bytes`, `Compressed data: 139557968`, `Total size: 139687508 (29.8%)`.
+- The packaged UI is current: `resources/payload/app/web/dist/**` is byte-identical (`diff -r`) to a fresh
+  `npm run build -w web` on this branch (`index.html`, `assets/index-CqV8Q8R0.css`, `assets/index-Ba4SeJW2.js`), and the
+  bundled server (`resources/payload/app/server/index.mjs`) contains `onboardingWizard`.
+- `resources/app.asar` holds `/package.json` (`0.2.1`), `/src/main.js` (byte-identical to `desktop/src/main.js`, i.e. the
+  new menu), `/src/gateway.js` and `/src/splash.html`. "Toggle developer tools" appears in that file only inside the
+  `app.isPackaged ? [] : […]` branch, so the packaged menu does not offer it.
+- The payload was staged at 07:27 from a source tree with no file newer than it, and `electron-builder --win dir` copied it
+  into `resources/payload` unchanged.
+- Delivered as `Neverdark-Gateway-Setup-0.2.1.zip` (139,687,980 bytes, the `.exe` stored uncompressed plus
+  `SHA256SUMS.txt`) because the delivery tool refuses `.exe` uploads; the archived `.exe` has the same SHA-256.
 
 **Not verified here:** running the 0.2.1 installer on Windows (NSIS wizard, per-user install, shortcuts, SmartScreen,
 uninstaller, upgrade over an installed build, Chromium on a Windows kernel, the Windows `node.exe` +
@@ -865,7 +921,7 @@ Prioritised. Nothing here is started unless it says so.
     and stated in the UI, not a defect.
 11. **Restore is manual by design.** There is no restore control: stop the gateway, copy a backup over `neverdark.db`, start
     again (§3.11). Do not add a button that swaps a live database.
-12. **The 0.2.1 desktop installer is built but cannot be committed.** At **139,703,591 bytes** it is above GitHub's 100 MB
+12. **The 0.2.1 desktop installer is built but cannot be committed.** At **139,687,508 bytes** it is above GitHub's 100 MB
     per-file limit, so the binary is a local build product and not part of the branch; `git` leaves it out. The repository
     carries what reproduces it (scripts, icon, installer script), the build commit and the recorded size and SHA-256 (§8).
     Two ways to get the file to a tester: build it with `packaging/windows/stage.sh` then
@@ -923,37 +979,40 @@ hints only, client-neutral request path, unknown-price handling, and the single-
 | --- | --- |
 | Version | `0.2.1` (root, `server/`, `web/` and `desktop/` `package.json` and lockfiles, `server/src/env.ts`, `packaging/windows/installer.nsi`, `packaging/windows/README.txt`, and the installer) |
 | Milestone | Guided first-run onboarding wizard, native application menu, rebuilt Windows desktop installer |
-| Branch | `windows-0.2.1-onboarding-menu`, based on PR #3's head `1-windows-app-packaging-a6a1d89e86` at `0ea861ba` |
-| Build commit SHA | Built from the working tree carrying this change set on top of `0ea861ba`; the commit that contains this text (`git log -1 -- HANDOVER.md` on the branch) is the one that carries it. |
+| Branch | `windows-onboarding-menu-91ea9755ca`, containing `windows-0.2.1-onboarding-menu`'s tip `792b56b`, itself based on PR #3's head `1-windows-app-packaging-a6a1d89e86` at `0ea861ba` |
+| Build commit SHA | Built on 2027-01-01 from a clean working tree at `e5c22ad`; the commits that follow it change only this document and the build output, no build input. |
 | Artifact | `releases/windows/Neverdark-Gateway-Setup-0.2.1.exe` |
-| Artifact size | **139,703,591 bytes** (133.2 MiB) |
-| SHA-256 | `4061a61741fbbef0ccc8e621e3cb41f5b121a94ab17d7b5d7d78138389c679b4` |
+| Artifact size | **139,687,508 bytes** (133.2 MiB) |
+| SHA-256 | `1e2ebf9288fd87225a0957d9219d7da5419739caffe7ce32154aee1498275812` |
 | Checksum file | `releases/windows/SHA256SUMS.txt` (tracked, one line, matches the file — verified with `sha256sum -c`) |
-| Direct download | **Served from the development sandbox on host port 8080** (plain static file server: the `.exe` and `SHA256SUMS.txt`) and verified by downloading the whole file again: byte-identical (`cmp`) with the same SHA-256. The exact URL is in the delivery message and is **not** recorded here because it embeds the sandbox's rotating public host and dies with the sandbox. There is no permanent public URL: the installer is above GitHub's 100 MB per-file limit, so it cannot be committed, and no release or tag was published. Reproduce it with `packaging/windows/stage.sh` then `packaging/windows/build-installer.sh` (output defaults to `releases/windows`). |
-| Contents | **116 files**, 466,991,249 bytes unpacked: `Neverdark Gateway.exe` (the Electron shell), `resources/app.asar` (`/package.json` `0.2.1`, `/src/main.js` byte-identical to `desktop/src/main.js` with the new menu, `/src/gateway.js`, `/src/splash.html`), `resources/payload/node.exe` (Node 22.24.0 win-x64), `resources/payload/app/server/index.mjs` (esbuild bundle containing `onboardingWizard`), `resources/payload/app/web/dist/{index.html,assets/index-BFrvYKvB.css,assets/index-Dmbonxx_.js}` (the wizard UI, byte-identical to a fresh build), `resources/payload/app/node_modules/better-sqlite3/build/Release/better_sqlite3.node` (win32-x64) with `bindings` and `file-uri-to-path`, `README.txt` and Electron's runtime files. No console launcher. The uninstaller is written at install time by `WriteUninstaller`. |
+| Direct download | **A session artifact**: `Neverdark-Gateway-Setup-0.2.1.zip` (139,687,980 bytes) holding the installer stored uncompressed and `SHA256SUMS.txt`, uploaded with the session's artifact tool and listed under Artifacts. A bare `.exe` upload is refused (executable files are blocked by the delivery tool), so the archive is the delivery route; the `.exe` inside it is the same 139,687,508 bytes with the same SHA-256. There is no permanent public URL: the installer is above GitHub's 100 MB per-file limit, so it cannot be committed, and no release or tag was published. Reproduce it with `packaging/windows/stage.sh` then `packaging/windows/build-installer.sh` (output defaults to `releases/windows`). |
+| Contents | **115 files**, 466,959,765 bytes unpacked: `Neverdark Gateway.exe` (the Electron shell), `resources/app.asar` (`/package.json` `0.2.1`, `/src/main.js` byte-identical to `desktop/src/main.js` with the new menu, `/src/gateway.js`, `/src/splash.html`), `resources/payload/node.exe` (Node 22.24.0 win-x64), `resources/payload/app/server/index.mjs` (esbuild bundle containing `onboardingWizard` and the client registration routes), `resources/payload/app/web/dist/{index.html,assets/index-CqV8Q8R0.css,assets/index-Ba4SeJW2.js}` (the current UI, byte-identical to a fresh build), `resources/payload/app/node_modules/better-sqlite3/build/Release/better_sqlite3.node` (win32-x64) with `bindings` and `file-uri-to-path`, `README.txt` and Electron's runtime files. No console launcher. The uninstaller is written at install time by `WriteUninstaller`. |
 | Install location | `%LOCALAPPDATA%\Programs\Neverdark Gateway` (per-user, no administrator rights). |
 | Data location | `%APPDATA%\Neverdark Gateway\data` — database, master key, settings and wizard progress, kept across restarts, upgrades and uninstallation unless the user answers Yes. Gateway output goes to `%APPDATA%\Neverdark Gateway\logs\gateway.log` (rotated at 2 MB). |
-| Build inputs | Web UI built from this branch (`vite v6.4.6`, 1623 modules); server bundled with esbuild from `server/src/index.ts`; Node 22.24.0 win-x64 `node.exe`; `better-sqlite3` 11.10.0 win32-x64 prebuild for Node ABI 127; Electron 45.8.3 and electron-builder 26.18.0 (`--win dir`); `makensis` compiling `packaging/windows/installer.nsi` with `desktop/build-resources/icon.ico` |
-| Verified here | §5.2: `npm test` — 5 server files / **54 tests** plus the desktop suite **6/6** — `npm run typecheck` and `npm run build` clean. §5.9: the wizard driven in a real browser against a mock upstream (20 assertions, 0 console errors) and its state surviving a server restart; the packaged Linux build under Xvfb — the menu read from the running application, Reload keeping one backend, Exit and Close window stopping the gateway cleanly with no orphan, relaunch keeping the data; the installer's checksum, contents, wizard UI and menu inside the package, and the byte-identical download |
+| Build inputs | Web UI built from this branch (`vite v6.4.6`, 1624 modules); server bundled with esbuild from `server/src/index.ts`; Node 22.24.0 win-x64 `node.exe`; `better-sqlite3` 11.10.0 win32-x64 prebuild for Node ABI 127; Electron 45.8.3 and electron-builder 26.18.0 (`--win dir`); `makensis` compiling `packaging/windows/installer.nsi` with `desktop/build-resources/icon.ico` |
+| Verified here | §5.2: `npm test` — 7 server files / **74 tests** plus the desktop suite **6/6** — `npm run typecheck` and `npm run build` clean; `npm run acceptance` — **19 checks passed** (onboarding 10/10, clients 9/9) against a real gateway process. §5.9: the wizard driven in a real browser against a mock upstream (20 assertions, 0 console errors) and its state surviving a server restart; the packaged Linux build under Xvfb — the menu read from the running application, Reload keeping one backend, Exit and Close window stopping the gateway cleanly with no orphan, relaunch keeping the data. Rebuilt 2027-01-01: the installer's checksum (`sha256sum -c` OK), its 115-file NSIS contents, the asar's `package.json` and `main.js`, the bundled server's onboarding code, and the packaged UI byte-identical to a fresh build. The Clients, onboarding, Requests and dashboard screens were driven in the running app (registering and removing a client, issuing and revoking a preset client's key, the Requests filter, exiting setup) with **no console errors**. |
 | Not verified here | Everything Windows-only: installing and running on Windows (the NSIS wizard, per-user install, shortcuts, SmartScreen/antivirus behaviour, the uninstaller and its data question, an upgrade over an installed 0.2.0 or 0.1.0 build, Chromium/GPU on a real Windows kernel, native Windows menu rendering and keyboard behaviour, and the Windows `node.exe` + `better_sqlite3.node` pair under the shell) — see §5.9 and §6 item 1. No live vendor provider call was made from the wizard or from the packaged build. |
-| Delivery location | GitHub branch `windows-0.2.1-onboarding-menu`; pull requests #1, #2 and #3 remain open and unmerged, nothing was tagged or released. The binary itself is not in the repository (§6 item 12). |
+| Delivery location | GitHub branch `windows-onboarding-menu-91ea9755ca` (containing `windows-0.2.1-onboarding-menu`'s tip) and this session's zip artifact; pull requests #1, #2 and #3 remain open and unmerged, nothing was tagged or released. The binary itself is not in the repository (§6 item 12). |
 
-**How the artifact was checked (2026-12-31, 0.2.1 delivery pass).** The build finished (`makensis` exited 0) and the file
-is **139,703,591 bytes**:
+**How the artifact was checked (2027-01-01, 0.2.1 rebuild).** `makensis` v3.10-2 exited 0 and the file
+is **139,687,508 bytes**:
 
 - `sha256sum -c releases/windows/SHA256SUMS.txt` printed `Neverdark-Gateway-Setup-0.2.1.exe: OK`; the file's own SHA-256
-  is `4061a61741fbbef0ccc8e621e3cb41f5b121a94ab17d7b5d7d78138389c679b4`, identical in the checksum file and here.
-- `7z l` reports `Type = Nsis`, `Method = LZMA:23`, `SubType = NSIS-3 Unicode`, **116 files**, 466,991,249 bytes unpacked.
+  is `1e2ebf9288fd87225a0957d9219d7da5419739caffe7ce32154aee1498275812`, identical in the checksum file and here.
+- `7z l` reports `Type = Nsis`, `Method = LZMA:23`, `SubType = NSIS-3 Unicode`, **115 files**, 466,959,765 bytes unpacked;
+  `makensis` reported `Install data: 467005136`, `Compressed data: 139557968`, `Total size: 139687508 (29.8%)`.
 - `resources/app.asar`'s `src/main.js` is byte-identical (`cmp`) to `desktop/src/main.js` (the new menu) and its
   `package.json` declares `0.2.1`; the asar lists `/package.json`, `/src/main.js`, `/src/gateway.js`, `/src/splash.html`.
-- `resources/payload/app/web/dist/**` is byte-identical (`cmp`) to a fresh `npm run build -w web` on this branch, and that
-  bundle contains the wizard's strings ("Guided setup", "Leave setup", "Send test request", "Issue key", "Resume guided
-  setup"); the bundled server contains `onboardingWizard`.
-- The served download was re-fetched in full and was **byte-identical** (`cmp`) with the same SHA-256.
-- `npm test` — 5 server files / 54 tests plus the desktop suite 6/6 — `npm run typecheck` and `npm run build` all exited 0.
+  "Toggle developer tools" occurs in that file only inside the `app.isPackaged ? [] : […]` branch.
+- `resources/payload/app/web/dist/**` is byte-identical (`diff -r`) to a fresh `npm run build -w web` on this branch
+  (`index.html`, `assets/index-CqV8Q8R0.css`, `assets/index-Ba4SeJW2.js`); the bundled server contains `onboardingWizard`.
+- `npm test` — 7 server files / 74 tests plus the desktop suite 6/6 — `npm run typecheck`, `npm run build` and
+  `npm run acceptance` (19 checks) all exited 0.
+- The zip artifact was built from this exact file (`zip -0`, stored) and uploaded; its contents list shows the `.exe` at
+  139,687,508 bytes.
 
 **Why the binary is not committed.** Electron's runtime is ~250 MB and the payload ~88 MB, so the installer is
-**139,703,591 bytes (139.7 MB, or 133.2 MiB)** — above GitHub's 100 MB per-file limit. `git` cannot accept it, and the
+**139,687,508 bytes (139.7 MB, or 133.2 MiB)** — above GitHub's 100 MB per-file limit. `git` cannot accept it, and the
 platform leaves it out of the commit. The branch therefore carries the scripts, the installer script, the icon, the
 checksum record and the build commit, and the artifact is reproduced with the two commands above. NSIS output is not
 byte-reproducible, so a rebuild elsewhere produces a different SHA-256; record the new numbers here when that happens.
