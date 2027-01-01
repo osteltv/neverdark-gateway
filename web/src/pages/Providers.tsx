@@ -331,7 +331,7 @@ export default function Providers() {
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editing ? `Edit ${editing.name}` : 'Add a provider'}
+        title={editing ? `Edit ${editing.name}` : t('Add a provider')}
         description={
           editing
             ? 'Leave the API key blank to keep the stored credential.'
@@ -386,7 +386,7 @@ export default function Providers() {
           </div>
 
           <Field
-            label="Base URL"
+            label={t('Base URL')}
             hint={
               form.kind === 'openai'
                 ? 'Include the version path, e.g. https://api.openai.com/v1'
@@ -398,7 +398,7 @@ export default function Providers() {
             <Input value={form.baseUrl} onChange={(event) => setForm({ ...form, baseUrl: event.target.value })} placeholder="https://api.openai.com/v1" />
           </Field>
 
-          <Field label="API key" hint="Stored encrypted with AES-256-GCM. It is never returned to the browser.">
+          <Field label={t('API key')} hint="Stored encrypted with AES-256-GCM. It is never returned to the browser.">
             <Input
               type="password"
               value={form.apiKey}
@@ -408,7 +408,7 @@ export default function Providers() {
             />
           </Field>
 
-          <Field label="Notes" hint="Optional. Shown only in this dashboard.">
+          <Field label={t('Notes')} hint="Optional. Shown only in this dashboard.">
             <Textarea value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} className="min-h-[64px]" />
           </Field>
 
@@ -580,7 +580,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
                 }}>
                 <Input name="input" aria-label="Input USD per million" placeholder="Input USD / 1M" type="number" min="0" step="any" required defaultValue={model.priced ? model.inputPrice : ''} />
                 <Input name="output" aria-label="Output USD per million" placeholder="Output USD / 1M" type="number" min="0" step="any" required defaultValue={model.priced ? model.outputPrice : ''} />
-                <Button type="submit" size="sm">Save prices</Button>
+                <Button type="submit" size="sm">{t('Save prices')}</Button>
               </form>
               {provider.kind === 'openai' && <details className="mt-2 text-xs text-slate-500">
                 <summary className="cursor-pointer">Additional API permissions</summary>

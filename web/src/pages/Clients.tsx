@@ -494,7 +494,7 @@ export default function Clients() {
         }
       >
         <div className="space-y-4">
-          <Field label="Client" hint="Custom app / Other is for anything the presets do not name.">
+          <Field label={t('Client')} hint="Custom app / Other is for anything the presets do not name.">
             <Select value={pick} onChange={(event) => setPick(event.target.value)} autoFocus>
               <option value={CUSTOM_OPTION}>Custom app / Other</option>
               {clients.map((client) => (

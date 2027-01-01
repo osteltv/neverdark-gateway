@@ -292,12 +292,12 @@ export default function Overview() {
             <table className="w-full text-left text-[12.5px]">
               <thead>
                 <tr className="border-b border-line/60 text-[11px] uppercase tracking-[0.12em] text-slate-600">
-                  <th className="px-5 py-2.5 font-medium">Time</th>
-                  <th className="px-3 py-2.5 font-medium">Model</th>
-                  <th className="px-3 py-2.5 font-medium">Provider</th>
+                  <th className="px-5 py-2.5 font-medium">{t('Time')}</th>
+                  <th className="px-3 py-2.5 font-medium">{t('Model')}</th>
+                  <th className="px-3 py-2.5 font-medium">{t('Provider')}</th>
                   <th className="px-3 py-2.5 font-medium">{t('Status')}</th>
-                  <th className="px-3 py-2.5 text-right font-medium">Latency</th>
-                  <th className="px-5 py-2.5 text-right font-medium">Cost</th>
+                  <th className="px-3 py-2.5 text-right font-medium">{t('Latency')}</th>
+                  <th className="px-5 py-2.5 text-right font-medium">{t('Cost')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line/50">

@@ -146,7 +146,7 @@ export function StepProvider({ data, refresh }: StepProps) {
 
       {adding ? (
         <div className="mt-4 rounded-xl border border-line bg-sunken/40 px-4 py-4">
-          <div className="text-[12px] font-medium text-slate-300">Add a provider</div>
+          <div className="text-[12px] font-medium text-slate-300">{t('Add a provider')}</div>
           <p className="mt-1 text-[11.5px] leading-relaxed text-slate-500">
             Pick a provider below, or enter any OpenAI-compatible endpoint — including a local server such as Ollama at{' '}
             <span className="font-mono text-slate-400">http://127.0.0.1:11434/v1</span> or LM Studio at{' '}
@@ -185,7 +185,7 @@ export function StepProvider({ data, refresh }: StepProps) {
             </Field>
           </div>
           <div className="mt-3">
-            <Field label="Base URL" hint="The endpoint the gateway calls. Nothing is sent anywhere until you test it.">
+            <Field label={t('Base URL')} hint="The endpoint the gateway calls. Nothing is sent anywhere until you test it.">
               <Input
                 value={form.baseUrl}
                 onChange={(event) => setForm({ ...form, baseUrl: event.target.value })}
@@ -196,7 +196,7 @@ export function StepProvider({ data, refresh }: StepProps) {
             </Field>
           </div>
           <div className="mt-3">
-            <Field label="API key" hint="Optional for a local endpoint. It is encrypted at rest and only ever shown as a masked hint.">
+            <Field label={t('API key')} hint="Optional for a local endpoint. It is encrypted at rest and only ever shown as a masked hint.">
               <Input
                 type="password"
                 value={form.apiKey}

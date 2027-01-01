@@ -96,10 +96,10 @@ export function StepRoute({ data, refresh }: StepProps) {
         <div className="mt-4 rounded-xl border border-line bg-sunken/40 px-4 py-4">
           <div className="text-[12px] font-medium text-slate-300">Create the first route</div>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <Field label="Alias" hint="The model name clients send, e.g. “default” or “fast”.">
+            <Field label={t('Alias')} hint="The model name clients send, e.g. “default” or “fast”.">
               <Input value={alias} onChange={(event) => setAlias(event.target.value)} placeholder="default" autoComplete="off" spellCheck={false} />
             </Field>
-            <Field label="Strategy">
+            <Field label={t('Strategy')}>
               <Select value={strategy} onChange={(event) => setStrategy(event.target.value as Strategy)}>
                 {STRATEGIES.map((item) => (
                   <option key={item.id} value={item.id}>
@@ -112,7 +112,7 @@ export function StepRoute({ data, refresh }: StepProps) {
           <p className="mt-1.5 text-[11.5px] leading-relaxed text-slate-500">{STRATEGIES.find((item) => item.id === strategy)?.hint}</p>
 
           <div className="mt-3">
-            <div className="mb-1.5 text-[12.5px] font-medium text-slate-300">Targets</div>
+            <div className="mb-1.5 text-[12.5px] font-medium text-slate-300">{t('Targets')}</div>
             <div className="flex gap-2">
               <Select value={pick} onChange={(event) => setPick(event.target.value)} className="min-w-0 flex-1">
                 <option value="">Choose a discovered model…</option>

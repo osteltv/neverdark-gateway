@@ -103,7 +103,7 @@ export function StepClient({ data, refresh }: StepProps) {
         </p>
 
         <div className="mt-3">
-          <Field label="Client" hint="Anything the presets do not name is a custom app. You can add more clients later.">
+          <Field label={t('Client')} hint="Anything the presets do not name is a custom app. You can add more clients later.">
             <Select value={pick} onChange={(event) => setPick(event.target.value)}>
               <option value="">Choose a client…</option>
               <option value={CUSTOM_OPTION}>Custom app / Other</option>

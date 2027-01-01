@@ -242,7 +242,7 @@ export default function Playground() {
           <>
             <Button size="sm" variant="secondary" onClick={() => setShowSettings((value) => !value)}>
               <Gauge className="h-3.5 w-3.5" />
-              Parameters
+              {t('Parameters')}
             </Button>
             <Button size="sm" variant="ghost" onClick={reset} disabled={messages.length === 0}>
               <Eraser className="h-3.5 w-3.5" />
@@ -285,7 +285,7 @@ export default function Playground() {
               Connect a provider so the playground has something to route to. Models and route aliases appear here automatically.
             </p>
             <Link to="/providers" className="mt-4">
-              <Button variant="primary">Add a provider</Button>
+              <Button variant="primary">{t('Add a provider')}</Button>
             </Link>
           </div>
         </Card>
@@ -409,7 +409,7 @@ export default function Playground() {
           <div className="space-y-3">
             {showSettings ? (
               <Card className="p-4">
-                <div className="mb-3 text-[12px] font-semibold uppercase tracking-[0.14em] text-slate-500">Parameters</div>
+                <div className="mb-3 text-[12px] font-semibold uppercase tracking-[0.14em] text-slate-500">{t('Parameters')}</div>
                 <div className="space-y-4">
                   <label className="block">
                     <span className="mb-1.5 flex items-center justify-between text-[12px] text-slate-400">
@@ -427,7 +427,7 @@ export default function Playground() {
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block text-[12px] text-slate-400">Max tokens</span>
+                    <span className="mb-1.5 block text-[12px] text-slate-400">{t('Max tokens')}</span>
                     <Input
                       type="number"
                       min="1"
@@ -441,7 +441,7 @@ export default function Playground() {
             ) : null}
 
             <Card className="p-4">
-              <div className="mb-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-slate-500">System prompt</div>
+              <div className="mb-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-slate-500">{t('System prompt')}</div>
               <Textarea
                 value={system}
                 onChange={(event) => setSystem(event.target.value)}

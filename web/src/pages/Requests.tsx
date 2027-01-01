@@ -231,14 +231,14 @@ export default function Requests() {
             <table className="w-full text-left text-[12.5px]">
               <thead>
                 <tr className="border-b border-line/70 text-[10.5px] uppercase tracking-[0.12em] text-slate-600">
-                  <th className="px-4 py-2.5 font-medium">Time</th>
-                  <th className="px-3 py-2.5 font-medium">Model</th>
-                  <th className="px-3 py-2.5 font-medium">Provider</th>
-                  <th className="hidden px-3 py-2.5 font-medium lg:table-cell">Client</th>
-                  <th className="hidden px-3 py-2.5 font-medium xl:table-cell">Key</th>
-                  <th className="hidden px-3 py-2.5 text-right font-medium md:table-cell">Tokens</th>
-                  <th className="px-3 py-2.5 text-right font-medium">Latency</th>
-                  <th className="px-3 py-2.5 text-right font-medium">Cost</th>
+                  <th className="px-4 py-2.5 font-medium">{t('Time')}</th>
+                  <th className="px-3 py-2.5 font-medium">{t('Model')}</th>
+                  <th className="px-3 py-2.5 font-medium">{t('Provider')}</th>
+                  <th className="hidden px-3 py-2.5 font-medium lg:table-cell">{t('Client')}</th>
+                  <th className="hidden px-3 py-2.5 font-medium xl:table-cell">{t('Key')}</th>
+                  <th className="hidden px-3 py-2.5 text-right font-medium md:table-cell">{t('Tokens')}</th>
+                  <th className="px-3 py-2.5 text-right font-medium">{t('Latency')}</th>
+                  <th className="px-3 py-2.5 text-right font-medium">{t('Cost')}</th>
                   <th className="px-4 py-2.5 text-right font-medium">{t('Status')}</th>
                 </tr>
               </thead>
@@ -370,7 +370,7 @@ export default function Requests() {
 
             {selected.error ? (
               <div>
-                <div className="mb-2 text-[12.5px] font-medium text-slate-300">Error</div>
+                <div className="mb-2 text-[12.5px] font-medium text-slate-300">{t('Error')}</div>
                 <pre className="overflow-x-auto rounded-lg border border-rose-500/25 bg-rose-500/5 px-3 py-2.5 font-mono text-[11.5px] leading-relaxed text-rose-400">
                   {selected.error}
                 </pre>

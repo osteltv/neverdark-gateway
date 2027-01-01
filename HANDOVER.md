@@ -1504,3 +1504,6 @@ web/src/i18n/catalog.json contains 47 shared labels plus request count forms for
 
 ### 13.10 Language selection before sign-in and native menus
 61 web messages plus count forms and 21 packaged menu labels per locale. The same language preference drives Electron menus without renderer privileges. All non-English translations await native review. Windows Edge preserved a username draft across Russian and Arabic, tested all 44 choices, and restored Yoruba in a fresh browser context. Native menu switching and upgrade persistence still need packaged acceptance. Page-specific text remains incomplete.
+
+### 13.11 Request and model terminology
+81 web messages per locale plus plural request counts. Added request table columns, provider and route fields and Playground parameters. Form values and provider identifiers remain unchanged. Typechecks, production build and three localization tests passed. Catalog parity does not establish full UI coverage.

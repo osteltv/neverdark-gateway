@@ -321,10 +321,10 @@ export default function RoutesPage() {
       >
         <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Alias" hint="Letters, digits, dot, colon, hyphen or underscore.">
+            <Field label={t('Alias')} hint="Letters, digits, dot, colon, hyphen or underscore.">
               <Input value={alias} onChange={(event) => setAlias(event.target.value)} placeholder="fast" disabled={Boolean(editing)} />
             </Field>
-            <Field label="Strategy">
+            <Field label={t('Strategy')}>
               <Select value={strategy} onChange={(event) => setStrategy(event.target.value as Strategy)}>
                 {STRATEGIES.map((item) => (
                   <option key={item.id} value={item.id}>
@@ -336,13 +336,13 @@ export default function RoutesPage() {
           </div>
           <p className="text-[12px] leading-relaxed text-slate-500">{STRATEGIES.find((item) => item.id === strategy)?.hint}</p>
 
-          <Field label="Description" hint="Optional. Explains what the alias is for.">
+          <Field label={t('Description')} hint="Optional. Explains what the alias is for.">
             <Textarea value={description} onChange={(event) => setDescription(event.target.value)} className="min-h-[56px]" />
           </Field>
 
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-[12.5px] font-medium text-slate-300">Targets</span>
+              <span className="text-[12.5px] font-medium text-slate-300">{t('Targets')}</span>
               <Button
                 size="sm"
                 variant="subtle"
