@@ -1,4 +1,4 @@
-import { t, metric } from '../../i18n/index.ts';
+import { t, locale, metric } from '../../i18n/index.ts';
 import { useState } from 'react';
 import { KeyRound, ShieldCheck } from 'lucide-react';
 import { Button, Card, CardHeader, Field, Input, useToast } from '../ui.tsx';
@@ -72,34 +72,34 @@ export function SecurityCard({
   return (
     <Card>
       <CardHeader
-        title="Security"
-        subtitle="Administrator credentials and how long a signed-in session lasts."
+        title={t('Security and access')}
+        subtitle={[t('Administrator'),t('Password'),t('Session duration')].join(' · ')}
         action={<ShieldCheck className="h-4 w-4 text-slate-600" />}
       />
       <div className="space-y-4 px-5 py-4">
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-[12px] font-medium uppercase tracking-[0.1em] text-slate-500">
             <KeyRound className="h-3.5 w-3.5" />
-            Administrator password
+            {t('Administrator')} · {t('Password')}
           </div>
-          <Field label="Current password">
+          <Field label={t('Current password')}>
             <Input type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} autoComplete="current-password" />
           </Field>
-          <Field label="New password" hint="At least 10 characters. Changing it signs out every session.">
+          <Field label={t('New password')} hint={t('At least 10 characters.')+' '+t('Resetting signs out everyone.')}>
             <Input type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} autoComplete="new-password" />
           </Field>
-          <Field label="Confirm new password">
+          <Field label={t('Confirm password')}>
             <Input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" />
           </Field>
           <Button variant="secondary" onClick={() => void changePassword()} loading={saving} disabled={!currentPassword || newPassword.length < 10}>
-            Update password
+            {t('Update password')}
           </Button>
         </div>
 
         <div className="space-y-3 border-t border-line/70 pt-4">
           <Field
-            label="Session lifetime"
-            hint={`Applies to sessions created from now on; existing sessions keep their expiry. ${limits ? `${limits.sessionTtlMinHours}–${limits.sessionTtlMaxHours} hours.` : ''}`}
+            label={t('Session duration')}
+            hint={<>{t('Only new sessions use this duration.')} {limits && <bdi>{new Intl.NumberFormat(locale).format(limits.sessionTtlMinHours)}–{new Intl.NumberFormat(locale).format(limits.sessionTtlMaxHours)} {t('Hours')}</bdi>}</>}
           >
             <div className="flex gap-2">
               <Input
@@ -110,7 +110,7 @@ export function SecurityCard({
                 onChange={(event) => setTtl(event.target.value)}
                 className="max-w-[120px]"
               />
-              <span className="self-center text-[12.5px] text-slate-500">hours</span>
+              <span className="self-center text-[12.5px] text-slate-500">{t('Hours')}</span>
               <Button variant="secondary" onClick={() => void saveTtl()} loading={savingTtl} disabled={!ttlDirty}>
                 {t('Save')}
               </Button>
@@ -119,10 +119,9 @@ export function SecurityCard({
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line px-4 py-3">
             <div>
               <div className="text-[12.5px] text-slate-300">{metric('Active sessions',sessions)}</div>
-              <div className="text-[11.5px] text-slate-600">Sign out every session except this one.</div>
             </div>
             <Button variant="secondary" size="sm" onClick={() => void revokeOthers()} loading={revoking} disabled={sessions <= 1}>
-              Sign out others
+              {t('Sign out other sessions')}
             </Button>
           </div>
         </div>

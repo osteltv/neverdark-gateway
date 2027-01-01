@@ -151,7 +151,7 @@ export function StorageCard({
             )}
             {target && !settings.pendingRestore && <Input placeholder="Type the exact filename to confirm" value={confirm} onChange={e => setConfirm(e.target.value)} />}
             {(target || settings.pendingRestore) && <>
-              <Input type="password" autoComplete="current-password" placeholder="Current administrator password" value={password} onChange={e => setPassword(e.target.value)} />
+              <Input type="password" autoComplete="current-password" placeholder={t('Administrator')+' · '+t('Current password')} aria-label={t('Administrator')+' · '+t('Current password')} value={password} onChange={e => setPassword(e.target.value)} />
               <Button loading={busy} disabled={!password || (!settings.pendingRestore && target !== confirm)} onClick={() => void restore()}>
                 {settings.pendingRestore ? t('Cancel pending restore') : t('Restore on next start')}
               </Button>

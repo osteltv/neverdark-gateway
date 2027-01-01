@@ -1669,3 +1669,6 @@ Translated rotation, revocation, deletion, history clearing and spending reset p
 
 ### 13.64 Dialogs and headings
 Localized remaining native confirmation warnings and page headings. Settings categories use localized topic lists. Extended static checks and added a Yoruba browser cancellation exercise. Nine tests, both typechecks and production build passed.
+
+### 13.65 Settings forms
+Localized password and session controls, retention rules and restore password input. Nine localization tests and web typecheck passed.

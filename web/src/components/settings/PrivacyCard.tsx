@@ -1,4 +1,4 @@
-import { t, requestCount as formatRequests } from '../../i18n/index.ts';
+import { t, locale, requestCount as formatRequests } from '../../i18n/index.ts';
 import { useEffect, useState } from 'react';
 import { EyeOff, Trash2 } from 'lucide-react';
 import { Button, Card, CardHeader, Field, Input, Switch, useToast } from '../ui.tsx';
@@ -65,8 +65,8 @@ export function PrivacyCard({
   return (
     <Card>
       <CardHeader
-        title="Privacy and retention"
-        subtitle="Everything stays on this machine. These controls decide how much of it is kept."
+        title={t('Privacy and data')}
+        subtitle={t('Record requests')+' · '+t('Retention')}
         action={<EyeOff className="h-4 w-4 text-slate-600" />}
       />
       <div className="space-y-4 px-5 py-4">
@@ -83,11 +83,11 @@ export function PrivacyCard({
 
         <Field
           label={t('Retention')}
-          hint={`Days. 0 keeps everything.${limits ? ` Maximum ${limits.retentionMaxDays}.` : ''} Pruning runs hourly and never deletes providers, models, routes or keys.`}
+          hint={<>{t('0 keeps all history. Hourly cleanup removes only expired request records.')} {limits && <bdi>≤ {new Intl.NumberFormat(locale).format(limits.retentionMaxDays)} {t('Days')}</bdi>}</>}
         >
           <div className="flex gap-2">
             <Input type="number" min={0} max={limits?.retentionMaxDays ?? 3650} value={days} onChange={(event) => setDays(event.target.value)} className="max-w-[120px]" />
-            <span className="self-center text-[12.5px] text-slate-500">days</span>
+            <span className="self-center text-[12.5px] text-slate-500">{t('Days')}</span>
             <Button variant="secondary" onClick={() => void saveDays()} loading={savingDays} disabled={!daysDirty}>
               {t('Save')}
             </Button>

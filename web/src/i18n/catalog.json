@@ -268,7 +268,14 @@
       "Retention": "Retention",
       "Session duration": "Session duration",
       "Default budget for a new key": "Default budget for a new key",
-      "Diagnostics": "Diagnostics"
+      "Diagnostics": "Diagnostics",
+      "Current password": "Current password",
+      "New password": "New password",
+      "Update password": "Update password",
+      "Only new sessions use this duration.": "Only new sessions use this duration.",
+      "Hours": "Hours",
+      "Days": "Days",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 keeps all history. Hourly cleanup removes only expired request records."
     },
     "requests": {
       "one": "{count} request",
@@ -544,7 +551,14 @@
       "Retention": "Àkókò ìpamọ́",
       "Session duration": "Àkókò ìwọlé",
       "Default budget for a new key": "Ìnáwó àkọ́kọ́ fún kọ́kọ́rọ́ tuntun",
-      "Diagnostics": "Àyẹ̀wò ìṣòro"
+      "Diagnostics": "Àyẹ̀wò ìṣòro",
+      "Current password": "Ọ̀rọ̀ aṣínà lọ́wọ́lọ́wọ́",
+      "New password": "Ọ̀rọ̀ aṣínà tuntun",
+      "Update password": "Yí ọ̀rọ̀ aṣínà padà",
+      "Only new sessions use this duration.": "Àwọn ìwọlé tuntun nìkan ló ń lo àkókò yìí.",
+      "Hours": "Wákàtí",
+      "Days": "Ọjọ́",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 pa gbogbo àkọsílẹ̀ mọ́. Ní gbogbo wákàtí, àwọn àkọsílẹ̀ ìbéèrè tó ti kọjá àkókò nìkan ni a ó parẹ́."
     },
     "requests": {
       "one": "Ìbéèrè {count}",
@@ -820,7 +834,14 @@
       "Retention": "Срок хранения",
       "Session duration": "Длительность сеанса",
       "Default budget for a new key": "Бюджет нового ключа по умолчанию",
-      "Diagnostics": "Диагностика"
+      "Diagnostics": "Диагностика",
+      "Current password": "Текущий пароль",
+      "New password": "Новый пароль",
+      "Update password": "Изменить пароль",
+      "Only new sessions use this duration.": "Срок действует только для новых сеансов.",
+      "Hours": "Часы",
+      "Days": "Дни",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 сохраняет всю историю. Каждый час удаляются только записи запросов с истёкшим сроком хранения."
     },
     "requests": {
       "one": "{count} запрос",
@@ -1098,7 +1119,14 @@
       "Retention": "Durée de conservation",
       "Session duration": "Durée de session",
       "Default budget for a new key": "Budget par défaut des nouvelles clés",
-      "Diagnostics": "Diagnostic"
+      "Diagnostics": "Diagnostic",
+      "Current password": "Mot de passe actuel",
+      "New password": "Nouveau mot de passe",
+      "Update password": "Modifier le mot de passe",
+      "Only new sessions use this duration.": "Cette durée ne concerne que les nouvelles sessions.",
+      "Hours": "Heures",
+      "Days": "Jours",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 conserve tout l’historique. Le nettoyage horaire supprime uniquement les requêtes dont la durée de conservation est dépassée."
     },
     "requests": {
       "one": "{count} requête",
@@ -1374,7 +1402,14 @@
       "Retention": "Conservación",
       "Session duration": "Duración de sesión",
       "Default budget for a new key": "Presupuesto predeterminado de claves nuevas",
-      "Diagnostics": "Diagnóstico"
+      "Diagnostics": "Diagnóstico",
+      "Current password": "Contraseña actual",
+      "New password": "Nueva contraseña",
+      "Update password": "Cambiar contraseña",
+      "Only new sessions use this duration.": "Esta duración solo se aplica a las sesiones nuevas.",
+      "Hours": "Horas",
+      "Days": "Días",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 conserva todo el historial. Cada hora se eliminan solo los registros de solicitudes caducados."
     },
     "requests": {
       "one": "{count} solicitud",
@@ -1650,7 +1685,14 @@
       "Retention": "Retenção",
       "Session duration": "Duração da sessão",
       "Default budget for a new key": "Orçamento padrão para novas chaves",
-      "Diagnostics": "Diagnóstico"
+      "Diagnostics": "Diagnóstico",
+      "Current password": "Senha atual",
+      "New password": "Nova senha",
+      "Update password": "Alterar senha",
+      "Only new sessions use this duration.": "Esta duração só vale para novas sessões.",
+      "Hours": "Horas",
+      "Days": "Dias",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 mantém todo o histórico. A limpeza a cada hora remove apenas registros de solicitações expirados."
     },
     "requests": {
       "one": "{count} pedido",
@@ -1926,7 +1968,14 @@
       "Retention": "Aufbewahrung",
       "Session duration": "Sitzungsdauer",
       "Default budget for a new key": "Standardbudget für neue Schlüssel",
-      "Diagnostics": "Diagnose"
+      "Diagnostics": "Diagnose",
+      "Current password": "Aktuelles Passwort",
+      "New password": "Neues Passwort",
+      "Update password": "Passwort ändern",
+      "Only new sessions use this duration.": "Diese Dauer gilt nur für neue Sitzungen.",
+      "Hours": "Stunden",
+      "Days": "Tage",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 behält den gesamten Verlauf. Stündlich werden nur abgelaufene Anfrageeinträge gelöscht."
     },
     "requests": {
       "one": "{count} Anfrage",
@@ -2202,7 +2251,14 @@
       "Retention": "Conservazione",
       "Session duration": "Durata sessione",
       "Default budget for a new key": "Budget predefinito per nuove chiavi",
-      "Diagnostics": "Diagnostica"
+      "Diagnostics": "Diagnostica",
+      "Current password": "Password attuale",
+      "New password": "Nuova password",
+      "Update password": "Cambia password",
+      "Only new sessions use this duration.": "Questa durata vale solo per le nuove sessioni.",
+      "Hours": "Ore",
+      "Days": "Giorni",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 conserva tutta la cronologia. Ogni ora vengono eliminati solo i record delle richieste scaduti."
     },
     "requests": {
       "one": "{count} richiesta",
@@ -2478,7 +2534,14 @@
       "Retention": "Bewaartermijn",
       "Session duration": "Sessieduur",
       "Default budget for a new key": "Standaardbudget voor nieuwe sleutels",
-      "Diagnostics": "Diagnose"
+      "Diagnostics": "Diagnose",
+      "Current password": "Huidig wachtwoord",
+      "New password": "Nieuw wachtwoord",
+      "Update password": "Wachtwoord wijzigen",
+      "Only new sessions use this duration.": "Deze duur geldt alleen voor nieuwe sessies.",
+      "Hours": "Uren",
+      "Days": "Dagen",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 bewaart de hele geschiedenis. Elk uur worden alleen verlopen verzoekgegevens verwijderd."
     },
     "requests": {
       "one": "{count} verzoek",
@@ -2754,7 +2817,14 @@
       "Retention": "Okres przechowywania",
       "Session duration": "Czas sesji",
       "Default budget for a new key": "Domyślny budżet nowego klucza",
-      "Diagnostics": "Diagnostyka"
+      "Diagnostics": "Diagnostyka",
+      "Current password": "Obecne hasło",
+      "New password": "Nowe hasło",
+      "Update password": "Zmień hasło",
+      "Only new sessions use this duration.": "Czas dotyczy tylko nowych sesji.",
+      "Hours": "Godziny",
+      "Days": "Dni",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 zachowuje całą historię. Co godzinę usuwane są tylko przeterminowane wpisy żądań."
     },
     "requests": {
       "one": "{count} żądanie",
@@ -3032,7 +3102,14 @@
       "Retention": "Строк зберігання",
       "Session duration": "Тривалість сеансу",
       "Default budget for a new key": "Типовий бюджет нового ключа",
-      "Diagnostics": "Діагностика"
+      "Diagnostics": "Діагностика",
+      "Current password": "Поточний пароль",
+      "New password": "Новий пароль",
+      "Update password": "Змінити пароль",
+      "Only new sessions use this duration.": "Тривалість діє лише для нових сеансів.",
+      "Hours": "Години",
+      "Days": "Дні",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 зберігає всю історію. Щогодини видаляються лише записи запитів, строк зберігання яких минув."
     },
     "requests": {
       "one": "{count} запит",
@@ -3310,7 +3387,14 @@
       "Retention": "Saklama süresi",
       "Session duration": "Oturum süresi",
       "Default budget for a new key": "Yeni anahtarın varsayılan bütçesi",
-      "Diagnostics": "Tanılama"
+      "Diagnostics": "Tanılama",
+      "Current password": "Geçerli parola",
+      "New password": "Yeni parola",
+      "Update password": "Parolayı değiştir",
+      "Only new sessions use this duration.": "Bu süre yalnızca yeni oturumlara uygulanır.",
+      "Hours": "Saat",
+      "Days": "Gün",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 tüm geçmişi saklar. Saatlik temizlik yalnızca süresi dolan istek kayıtlarını siler."
     },
     "requests": {
       "one": "{count} istek",
@@ -3586,7 +3670,14 @@
       "Retention": "مدة الاحتفاظ",
       "Session duration": "مدة الجلسة",
       "Default budget for a new key": "الميزانية الافتراضية للمفتاح الجديد",
-      "Diagnostics": "التشخيص"
+      "Diagnostics": "التشخيص",
+      "Current password": "كلمة المرور الحالية",
+      "New password": "كلمة مرور جديدة",
+      "Update password": "تغيير كلمة المرور",
+      "Only new sessions use this duration.": "تسري المدة على الجلسات الجديدة فقط.",
+      "Hours": "ساعات",
+      "Days": "أيام",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 يحتفظ بكامل السجل. كل ساعة تُحذف فقط سجلات الطلبات المنتهية مدة حفظها."
     },
     "requests": {
       "one": "طلب واحد",
@@ -3866,7 +3957,14 @@
       "Retention": "תקופת שמירה",
       "Session duration": "משך ההפעלה",
       "Default budget for a new key": "תקציב ברירת מחדל למפתח חדש",
-      "Diagnostics": "אבחון"
+      "Diagnostics": "אבחון",
+      "Current password": "סיסמה נוכחית",
+      "New password": "סיסמה חדשה",
+      "Update password": "שינוי סיסמה",
+      "Only new sessions use this duration.": "המשך חל רק על הפעלות חדשות.",
+      "Hours": "שעות",
+      "Days": "ימים",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 שומר את כל ההיסטוריה. מדי שעה נמחקות רק רשומות בקשות שתוקפן פג."
     },
     "requests": {
       "one": "בקשה אחת",
@@ -4143,7 +4241,14 @@
       "Retention": "रखने की अवधि",
       "Session duration": "सत्र की अवधि",
       "Default budget for a new key": "नई कुंजी का डिफ़ॉल्ट बजट",
-      "Diagnostics": "निदान"
+      "Diagnostics": "निदान",
+      "Current password": "वर्तमान पासवर्ड",
+      "New password": "नया पासवर्ड",
+      "Update password": "पासवर्ड बदलें",
+      "Only new sessions use this duration.": "यह अवधि केवल नए सत्रों पर लागू होती है।",
+      "Hours": "घंटे",
+      "Days": "दिन",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 पूरा इतिहास रखता है। हर घंटे केवल वे अनुरोध रिकॉर्ड हटते हैं जिनकी अवधि समाप्त हो गई है।"
     },
     "requests": {
       "one": "{count} अनुरोध",
@@ -4419,7 +4524,14 @@
       "Retention": "সংরক্ষণের মেয়াদ",
       "Session duration": "সেশনের মেয়াদ",
       "Default budget for a new key": "নতুন কীর ডিফল্ট বাজেট",
-      "Diagnostics": "সমস্যা নির্ণয়"
+      "Diagnostics": "সমস্যা নির্ণয়",
+      "Current password": "বর্তমান পাসওয়ার্ড",
+      "New password": "নতুন পাসওয়ার্ড",
+      "Update password": "পাসওয়ার্ড বদলান",
+      "Only new sessions use this duration.": "এই মেয়াদ শুধু নতুন সেশনে প্রযোজ্য।",
+      "Hours": "ঘণ্টা",
+      "Days": "দিন",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 পুরো ইতিহাস রাখে। প্রতি ঘণ্টায় শুধু মেয়াদোত্তীর্ণ অনুরোধের রেকর্ড মুছে যায়।"
     },
     "requests": {
       "one": "{count}টি অনুরোধ",
@@ -4695,7 +4807,14 @@
       "Retention": "محفوظ رکھنے کی مدت",
       "Session duration": "نشست کا دورانیہ",
       "Default budget for a new key": "نئی کلید کا طے شدہ بجٹ",
-      "Diagnostics": "تشخیص"
+      "Diagnostics": "تشخیص",
+      "Current password": "موجودہ پاس ورڈ",
+      "New password": "نیا پاس ورڈ",
+      "Update password": "پاس ورڈ بدلیں",
+      "Only new sessions use this duration.": "یہ دورانیہ صرف نئی نشستوں پر لاگو ہوتا ہے۔",
+      "Hours": "گھنٹے",
+      "Days": "دن",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 تمام تاریخ محفوظ رکھتا ہے۔ ہر گھنٹے صرف میعاد ختم ہونے والی درخواستوں کے ریکارڈ حذف ہوتے ہیں۔"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -4971,7 +5090,14 @@
       "Retention": "保留期限",
       "Session duration": "会话时长",
       "Default budget for a new key": "新密钥的默认预算",
-      "Diagnostics": "诊断"
+      "Diagnostics": "诊断",
+      "Current password": "当前密码",
+      "New password": "新密码",
+      "Update password": "更改密码",
+      "Only new sessions use this duration.": "此时长仅适用于新会话。",
+      "Hours": "小时",
+      "Days": "天",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 保留全部历史。每小时仅清理已过期的请求记录。"
     },
     "requests": {
       "one": "{count} 个请求",
@@ -5247,7 +5373,14 @@
       "Retention": "保留期限",
       "Session duration": "工作階段長度",
       "Default budget for a new key": "新金鑰的預設預算",
-      "Diagnostics": "診斷"
+      "Diagnostics": "診斷",
+      "Current password": "目前密碼",
+      "New password": "新密碼",
+      "Update password": "變更密碼",
+      "Only new sessions use this duration.": "此期限僅適用於新的工作階段。",
+      "Hours": "小時",
+      "Days": "天",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 保留所有歷程。每小時僅清除已過期的請求記錄。"
     },
     "requests": {
       "one": "{count} 個請求",
@@ -5523,7 +5656,14 @@
       "Retention": "保存期間",
       "Session duration": "セッション時間",
       "Default budget for a new key": "新しいキーの既定予算",
-      "Diagnostics": "診断"
+      "Diagnostics": "診断",
+      "Current password": "現在のパスワード",
+      "New password": "新しいパスワード",
+      "Update password": "パスワードを変更",
+      "Only new sessions use this duration.": "この期間は新しいセッションにのみ適用されます。",
+      "Hours": "時間",
+      "Days": "日",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 ではすべての履歴を保持します。毎時、保存期限を過ぎたリクエストの記録だけを削除します。"
     },
     "requests": {
       "one": "リクエスト {count} 件",
@@ -5799,7 +5939,14 @@
       "Retention": "보관 기간",
       "Session duration": "세션 시간",
       "Default budget for a new key": "새 키의 기본 예산",
-      "Diagnostics": "진단"
+      "Diagnostics": "진단",
+      "Current password": "현재 비밀번호",
+      "New password": "새 비밀번호",
+      "Update password": "비밀번호 변경",
+      "Only new sessions use this duration.": "이 기간은 새 세션에만 적용됩니다.",
+      "Hours": "시간",
+      "Days": "일",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0은 모든 기록을 유지합니다. 매시간 보관 기간이 지난 요청 기록만 삭제합니다."
     },
     "requests": {
       "one": "요청 {count}건",
@@ -6075,7 +6222,14 @@
       "Retention": "Masa penyimpanan",
       "Session duration": "Durasi sesi",
       "Default budget for a new key": "Anggaran bawaan kunci baru",
-      "Diagnostics": "Diagnostik"
+      "Diagnostics": "Diagnostik",
+      "Current password": "Kata sandi saat ini",
+      "New password": "Kata sandi baru",
+      "Update password": "Ubah kata sandi",
+      "Only new sessions use this duration.": "Durasi ini hanya berlaku untuk sesi baru.",
+      "Hours": "Jam",
+      "Days": "Hari",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 menyimpan seluruh riwayat. Setiap jam hanya catatan permintaan kedaluwarsa yang dihapus."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -6351,7 +6505,14 @@
       "Retention": "Tempoh penyimpanan",
       "Session duration": "Tempoh sesi",
       "Default budget for a new key": "Bajet lalai kunci baharu",
-      "Diagnostics": "Diagnostik"
+      "Diagnostics": "Diagnostik",
+      "Current password": "Kata laluan semasa",
+      "New password": "Kata laluan baharu",
+      "Update password": "Tukar kata laluan",
+      "Only new sessions use this duration.": "Tempoh ini hanya untuk sesi baharu.",
+      "Hours": "Jam",
+      "Days": "Hari",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 menyimpan seluruh sejarah. Hanya rekod permintaan tamat tempoh dipadam setiap jam."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -6627,7 +6788,14 @@
       "Retention": "Muda wa kuhifadhi",
       "Session duration": "Muda wa kipindi",
       "Default budget for a new key": "Bajeti chaguo-msingi ya ufunguo mpya",
-      "Diagnostics": "Uchunguzi"
+      "Diagnostics": "Uchunguzi",
+      "Current password": "Nenosiri la sasa",
+      "New password": "Nenosiri jipya",
+      "Update password": "Badilisha nenosiri",
+      "Only new sessions use this duration.": "Muda huu unatumika kwa vipindi vipya pekee.",
+      "Hours": "Saa",
+      "Days": "Siku",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 huhifadhi historia yote. Kila saa ni rekodi za maombi zilizopitwa na muda pekee zinazofutwa."
     },
     "requests": {
       "one": "Ombi {count}",
@@ -6903,7 +7071,14 @@
       "Retention": "Thời hạn lưu",
       "Session duration": "Thời lượng phiên",
       "Default budget for a new key": "Ngân sách mặc định của khóa mới",
-      "Diagnostics": "Chẩn đoán"
+      "Diagnostics": "Chẩn đoán",
+      "Current password": "Mật khẩu hiện tại",
+      "New password": "Mật khẩu mới",
+      "Update password": "Đổi mật khẩu",
+      "Only new sessions use this duration.": "Thời lượng này chỉ áp dụng cho phiên mới.",
+      "Hours": "Giờ",
+      "Days": "Ngày",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 giữ toàn bộ lịch sử. Mỗi giờ chỉ xóa bản ghi yêu cầu đã hết hạn."
     },
     "requests": {
       "one": "{count} yêu cầu",
@@ -7179,7 +7354,14 @@
       "Retention": "Oge nchekwa",
       "Session duration": "Ogologo nnọkọ",
       "Default budget for a new key": "Ego ndabara maka igodo ọhụrụ",
-      "Diagnostics": "Nchọpụta nsogbu"
+      "Diagnostics": "Nchọpụta nsogbu",
+      "Current password": "Okwuntụghe ugbu a",
+      "New password": "Okwuntụghe ọhụrụ",
+      "Update password": "Gbanwee okwuntụghe",
+      "Only new sessions use this duration.": "Oge a metụtara naanị nnọkọ ọhụrụ.",
+      "Hours": "Awa",
+      "Days": "Ụbọchị",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 na-edobe akụkọ niile. Kwa awa, naanị ndekọ arịrịọ oge ha gwụrụ ka a na-ehichapụ."
     },
     "requests": {
       "one": "Arịrịọ {count}",
@@ -7455,7 +7637,14 @@
       "Retention": "Tsawon ajiya",
       "Session duration": "Tsawon zaman shiga",
       "Default budget for a new key": "Kasafin asali na sabon maɓalli",
-      "Diagnostics": "Binciken matsala"
+      "Diagnostics": "Binciken matsala",
+      "Current password": "Kalmar sirri ta yanzu",
+      "New password": "Sabuwar kalmar sirri",
+      "Update password": "Canza kalmar sirri",
+      "Only new sessions use this duration.": "Wannan lokaci ya shafi sabon zaman shiga kawai.",
+      "Hours": "Awanni",
+      "Days": "Kwanaki",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 yana adana duk tarihi. Kowace awa ana share bayanan buƙatun da wa’adinsu ya ƙare kawai."
     },
     "requests": {
       "one": "Buƙata {count}",
@@ -7731,7 +7920,14 @@
       "Retention": "Isikhathi sokugcina",
       "Session duration": "Ubude beseshini",
       "Default budget for a new key": "Isabelomali esizenzakalelayo sokhiye omusha",
-      "Diagnostics": "Ukuxilonga"
+      "Diagnostics": "Ukuxilonga",
+      "Current password": "Iphasiwedi yamanje",
+      "New password": "Iphasiwedi entsha",
+      "Update password": "Shintsha iphasiwedi",
+      "Only new sessions use this duration.": "Lesi sikhathi sisebenza kumaseshini amasha kuphela.",
+      "Hours": "Amahora",
+      "Days": "Izinsuku",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 igcina wonke umlando. Njalo ngehora kususwa amarekhodi ezicelo aphelelwe isikhathi kuphela."
     },
     "requests": {
       "one": "Isicelo esisodwa",
@@ -8007,7 +8203,14 @@
       "Retention": "Ixesha lokugcina",
       "Session duration": "Ubude beseshoni",
       "Default budget for a new key": "Uhlahlo lwabiwo-mali olumiselweyo lwesitshixo esitsha",
-      "Diagnostics": "Uxilongo"
+      "Diagnostics": "Uxilongo",
+      "Current password": "Igama lokugqitha langoku",
+      "New password": "Igama lokugqitha elitsha",
+      "Update password": "Tshintsha igama lokugqitha",
+      "Only new sessions use this duration.": "Eli xesha lisebenza kwiiseshoni ezintsha kuphela.",
+      "Hours": "Iiyure",
+      "Days": "Iintsuku",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 igcina yonke imbali. Rhoqo ngeyure kucinywa kuphela iirekhodi zezicelo eziphelelwe lixesha."
     },
     "requests": {
       "one": "Isicelo esinye",
@@ -8283,7 +8486,14 @@
       "Retention": "Bewaartermyn",
       "Session duration": "Sessieduur",
       "Default budget for a new key": "Verstekbegroting vir ’n nuwe sleutel",
-      "Diagnostics": "Diagnostiek"
+      "Diagnostics": "Diagnostiek",
+      "Current password": "Huidige wagwoord",
+      "New password": "Nuwe wagwoord",
+      "Update password": "Verander wagwoord",
+      "Only new sessions use this duration.": "Hierdie tydsduur geld net vir nuwe sessies.",
+      "Hours": "Ure",
+      "Days": "Dae",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 behou alle geskiedenis. Slegs verstreke versoekrekords word elke uur uitgevee."
     },
     "requests": {
       "one": "{count} versoek",
@@ -8559,7 +8769,14 @@
       "Retention": "የማቆያ ጊዜ",
       "Session duration": "የክፍለ ጊዜ ርዝመት",
       "Default budget for a new key": "የአዲስ ቁልፍ ነባሪ በጀት",
-      "Diagnostics": "ምርመራ"
+      "Diagnostics": "ምርመራ",
+      "Current password": "የአሁኑ የይለፍ ቃል",
+      "New password": "አዲስ የይለፍ ቃል",
+      "Update password": "የይለፍ ቃል ቀይር",
+      "Only new sessions use this duration.": "ይህ ቆይታ ለአዳዲስ ክፍለ ጊዜዎች ብቻ ነው።",
+      "Hours": "ሰዓታት",
+      "Days": "ቀናት",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 ሙሉውን ታሪክ ይይዛል። በየሰዓቱ ጊዜያቸው ያለፈ የጥያቄ መዝገቦች ብቻ ይሰረዛሉ።"
     },
     "requests": {
       "one": "{count} ጥያቄ",
@@ -8835,7 +9052,14 @@
       "Retention": "مدت نگهداری",
       "Session duration": "مدت نشست",
       "Default budget for a new key": "بودجه پیش‌فرض کلید جدید",
-      "Diagnostics": "عیب‌یابی"
+      "Diagnostics": "عیب‌یابی",
+      "Current password": "گذرواژه کنونی",
+      "New password": "گذرواژه جدید",
+      "Update password": "تغییر گذرواژه",
+      "Only new sessions use this duration.": "این مدت فقط برای نشست‌های جدید است.",
+      "Hours": "ساعت",
+      "Days": "روز",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 همهٔ سابقه را نگه می‌دارد. هر ساعت فقط سوابق درخواست‌های منقضی حذف می‌شوند."
     },
     "requests": {
       "one": "{count} درخواست",
@@ -9111,7 +9335,14 @@
       "Retention": "ระยะเวลาเก็บข้อมูล",
       "Session duration": "ระยะเวลาเซสชัน",
       "Default budget for a new key": "งบประมาณเริ่มต้นสำหรับคีย์ใหม่",
-      "Diagnostics": "การวินิจฉัย"
+      "Diagnostics": "การวินิจฉัย",
+      "Current password": "รหัสผ่านปัจจุบัน",
+      "New password": "รหัสผ่านใหม่",
+      "Update password": "เปลี่ยนรหัสผ่าน",
+      "Only new sessions use this duration.": "ระยะเวลานี้ใช้กับเซสชันใหม่เท่านั้น",
+      "Hours": "ชั่วโมง",
+      "Days": "วัน",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 เก็บประวัติทั้งหมด ระบบจะลบเฉพาะบันทึกคำขอที่หมดอายุทุกชั่วโมง"
     },
     "requests": {
       "one": "{count} คำขอ",
@@ -9387,7 +9618,14 @@
       "Retention": "Διατήρηση",
       "Session duration": "Διάρκεια συνεδρίας",
       "Default budget for a new key": "Προεπιλεγμένος προϋπολογισμός νέου κλειδιού",
-      "Diagnostics": "Διαγνωστικά"
+      "Diagnostics": "Διαγνωστικά",
+      "Current password": "Τρέχων κωδικός",
+      "New password": "Νέος κωδικός",
+      "Update password": "Αλλαγή κωδικού",
+      "Only new sessions use this duration.": "Η διάρκεια ισχύει μόνο για νέες συνεδρίες.",
+      "Hours": "Ώρες",
+      "Days": "Ημέρες",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "Το 0 διατηρεί όλο το ιστορικό. Κάθε ώρα διαγράφονται μόνο οι εγγραφές αιτημάτων που έχουν λήξει."
     },
     "requests": {
       "one": "{count} αίτημα",
@@ -9663,7 +9901,14 @@
       "Retention": "Perioada de păstrare",
       "Session duration": "Durata sesiunii",
       "Default budget for a new key": "Buget implicit pentru cheia nouă",
-      "Diagnostics": "Diagnostic"
+      "Diagnostics": "Diagnostic",
+      "Current password": "Parola actuală",
+      "New password": "Parolă nouă",
+      "Update password": "Schimbă parola",
+      "Only new sessions use this duration.": "Durata se aplică doar sesiunilor noi.",
+      "Hours": "Ore",
+      "Days": "Zile",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 păstrează tot istoricul. La fiecare oră se șterg doar înregistrările cererilor expirate."
     },
     "requests": {
       "one": "{count} cerere",
@@ -9940,7 +10185,14 @@
       "Retention": "Doba uchování",
       "Session duration": "Délka relace",
       "Default budget for a new key": "Výchozí rozpočet nového klíče",
-      "Diagnostics": "Diagnostika"
+      "Diagnostics": "Diagnostika",
+      "Current password": "Aktuální heslo",
+      "New password": "Nové heslo",
+      "Update password": "Změnit heslo",
+      "Only new sessions use this duration.": "Tato doba platí pouze pro nové relace.",
+      "Hours": "Hodiny",
+      "Days": "Dny",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 zachová celou historii. Každou hodinu se odstraní pouze záznamy požadavků po lhůtě uchování."
     },
     "requests": {
       "one": "{count} požadavek",
@@ -10217,7 +10469,14 @@
       "Retention": "Lagringstid",
       "Session duration": "Sessionslängd",
       "Default budget for a new key": "Standardbudget för ny nyckel",
-      "Diagnostics": "Diagnostik"
+      "Diagnostics": "Diagnostik",
+      "Current password": "Nuvarande lösenord",
+      "New password": "Nytt lösenord",
+      "Update password": "Ändra lösenord",
+      "Only new sessions use this duration.": "Tiden gäller endast nya sessioner.",
+      "Hours": "Timmar",
+      "Days": "Dagar",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 sparar all historik. Varje timme tas bara förfrågningsposter vars lagringstid gått ut bort."
     },
     "requests": {
       "one": "{count} förfrågan",
@@ -10493,7 +10752,14 @@
       "Retention": "Opbevaringstid",
       "Session duration": "Sessionsvarighed",
       "Default budget for a new key": "Standardbudget for ny nøgle",
-      "Diagnostics": "Diagnostik"
+      "Diagnostics": "Diagnostik",
+      "Current password": "Nuværende adgangskode",
+      "New password": "Ny adgangskode",
+      "Update password": "Skift adgangskode",
+      "Only new sessions use this duration.": "Varigheden gælder kun nye sessioner.",
+      "Hours": "Timer",
+      "Days": "Dage",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 gemmer hele historikken. Hver time slettes kun udløbne anmodningsposter."
     },
     "requests": {
       "one": "{count} anmodning",
@@ -10769,7 +11035,14 @@
       "Retention": "Säilytysaika",
       "Session duration": "Istunnon kesto",
       "Default budget for a new key": "Uuden avaimen oletusbudjetti",
-      "Diagnostics": "Diagnostiikka"
+      "Diagnostics": "Diagnostiikka",
+      "Current password": "Nykyinen salasana",
+      "New password": "Uusi salasana",
+      "Update password": "Vaihda salasana",
+      "Only new sessions use this duration.": "Kesto koskee vain uusia istuntoja.",
+      "Hours": "Tuntia",
+      "Days": "Päivää",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 säilyttää koko historian. Tunnin välein poistetaan vain vanhentuneet pyyntötietueet."
     },
     "requests": {
       "one": "{count} pyyntö",
@@ -11045,7 +11318,14 @@
       "Retention": "Oppbevaringstid",
       "Session duration": "Øktvarighet",
       "Default budget for a new key": "Standardbudsjett for ny nøkkel",
-      "Diagnostics": "Diagnostikk"
+      "Diagnostics": "Diagnostikk",
+      "Current password": "Nåværende passord",
+      "New password": "Nytt passord",
+      "Update password": "Endre passord",
+      "Only new sessions use this duration.": "Varigheten gjelder bare nye økter.",
+      "Hours": "Timer",
+      "Days": "Dager",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 beholder hele historikken. Bare utløpte forespørselsposter slettes hver time."
     },
     "requests": {
       "one": "{count} forespørsel",
@@ -11321,7 +11601,14 @@
       "Retention": "Рок чувања",
       "Session duration": "Трајање сесије",
       "Default budget for a new key": "Подразумевани буџет новог кључа",
-      "Diagnostics": "Дијагностика"
+      "Diagnostics": "Дијагностика",
+      "Current password": "Тренутна лозинка",
+      "New password": "Нова лозинка",
+      "Update password": "Промени лозинку",
+      "Only new sessions use this duration.": "Трајање важи само за нове сесије.",
+      "Hours": "Сати",
+      "Days": "Дани",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 чува целу историју. Сваког сата бришу се само записи захтева којима је истекао рок чувања."
     },
     "requests": {
       "one": "{count} захтев",
@@ -11598,7 +11885,14 @@
       "Retention": "Rok čuvanja",
       "Session duration": "Trajanje sesije",
       "Default budget for a new key": "Zadani proračun novog ključa",
-      "Diagnostics": "Dijagnostika"
+      "Diagnostics": "Dijagnostika",
+      "Current password": "Trenutačna lozinka",
+      "New password": "Nova lozinka",
+      "Update password": "Promijeni lozinku",
+      "Only new sessions use this duration.": "Trajanje vrijedi samo za nove sesije.",
+      "Hours": "Sati",
+      "Days": "Dani",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 zadržava cijelu povijest. Svaki sat brišu se samo zapisi zahtjeva kojima je istekao rok čuvanja."
     },
     "requests": {
       "one": "{count} zahtjev",
@@ -11875,7 +12169,14 @@
       "Retention": "Megőrzési idő",
       "Session duration": "Munkamenet hossza",
       "Default budget for a new key": "Új kulcs alapértelmezett kerete",
-      "Diagnostics": "Diagnosztika"
+      "Diagnostics": "Diagnosztika",
+      "Current password": "Jelenlegi jelszó",
+      "New password": "Új jelszó",
+      "Update password": "Jelszó módosítása",
+      "Only new sessions use this duration.": "Ez az időtartam csak az új munkamenetekre vonatkozik.",
+      "Hours": "Óra",
+      "Days": "Nap",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "0 esetén az összes előzmény megmarad. Óránként csak a lejárt kérésbejegyzések törlődnek."
     },
     "requests": {
       "one": "{count} kérés",
@@ -12151,7 +12452,14 @@
       "Retention": "Tagal ng pag-iingat",
       "Session duration": "Tagal ng session",
       "Default budget for a new key": "Default na badyet ng bagong key",
-      "Diagnostics": "Pagsusuri ng problema"
+      "Diagnostics": "Pagsusuri ng problema",
+      "Current password": "Kasalukuyang password",
+      "New password": "Bagong password",
+      "Update password": "Palitan ang password",
+      "Only new sessions use this duration.": "Para lang sa mga bagong session ang tagal na ito.",
+      "Hours": "Mga oras",
+      "Days": "Mga araw",
+      "0 keeps all history. Hourly cleanup removes only expired request records.": "Pinapanatili ng 0 ang buong kasaysayan. Kada oras, mga lumang tala lang na lampas na sa takdang panahon ang burado."
     },
     "requests": {
       "one": "{count} kahilingan",
