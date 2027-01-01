@@ -1594,3 +1594,6 @@ GET /v1/gateway/agent and POST /v1/gateway/agent/chat/completions share gateway 
 
 ### 13.39 Agent cancellation
 The loopback contract consumes complete multiline events and fails on truncated streams. A real HTTP disconnect terminated the isolated upstream. Three selected gateway and agent tests passed including the native Responses path.
+
+### 13.40 Localized recovery
+The sign-in command passes only the selected locale. Passwords stay in hidden terminal prompts. Shared and native message checks flag unexpected copies of English. Both typechecks and five focused tests passed. Native language review remains pending.

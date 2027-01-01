@@ -191,7 +191,7 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
               <div className="mt-2.5 space-y-2 text-[11.5px] leading-relaxed text-slate-500">
                 <p>Windows · {t('Close the app and open PowerShell in its installation folder. Resetting signs out everyone.')}</p>
                 <code dir="ltr" className="block select-all overflow-x-auto rounded-lg border border-line bg-void px-2.5 py-2 font-mono text-[11px] text-ember-300">
-                  &amp; ".\resources\payload\node.exe" ".\resources\payload\app\server\recover.mjs"
+                  &amp; ".\resources\payload\node.exe" ".\resources\payload\app\server\recover.mjs" --language {locale}
                 </code>
                 <p>
                   {t('Source installations only. Resetting signs out everyone.')}</p>

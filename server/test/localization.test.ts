@@ -21,7 +21,7 @@ it('has complete shared message sets and native names for all requested locales'
 it('falls back to English when a localized message is missing', () => {
   const saved = catalog.yo.messages.Settings;
   try {
-    catalog.yo.messages.Settings = '';
+    catalog.yo.messages.Settings = '  ';
     expect(translate('yo','Settings')).toBe('Settings');
   } finally { catalog.yo.messages.Settings = saved; }
   expect(translate('yo','Settings')).toBe('Ètò');
@@ -31,4 +31,51 @@ it('selects plural forms and interpolates localized counts', () => {
   expect([1,2,5,21].map(n => countRequests('ru',n))).toEqual(['1 запрос','2 запроса','5 запросов','21 запрос']);
   expect(countRequests('ar',2)).toBe('طلبان');
   expect(countRequests('zh-Hant',15)).toBe('15 個請求');
+});
+
+it('flags unexpected English copies in shared and desktop translations', () => {
+  // Technical loanwords and identical spellings allowed only in the listed locales.
+  const shared: Record<string, string> = {
+    "Routes": "fr nl",
+    "Clients": "de fr nl",
+    "Client": "de fr it nl ro",
+    "Alias": "cs da de es fr hr id it ms nb nl pl ro sv",
+    "Description": "fr",
+    "Notes": "fr",
+    "General": "es ro",
+    "Tokens": "af da es nl pt",
+    "Error": "es fil",
+    "System": "da de nb sv",
+    "Status": "af da de id ms nb nl sv",
+    "Name": "de",
+    "Administrator": "da de hr id nb pl ro",
+    "Routing": "da de",
+    "optional": "de",
+    "Password": "fil it",
+    "Model": "af cs da hr id ms nl pl ro tr",
+    "Parameters": "af nl",
+    "Edit": "id",
+    "Data": "af cs da id ig ms nb sv sw",
+    "Filter": "id",
+    "Stop": "af da",
+    "Cost": "ro",
+    "Send": "da nb",
+    "Start": "da nb",
+    "AI client": "fil",
+    "Key": "fil",
+    "API key": "fil",
+    "Checklist": "fil",
+    "File": "fil it",
+    "Help": "nl"
+  };
+  const unexpected: string[] = [];
+  for (const [locale, resource] of Object.entries(catalog)) {
+    if (locale === 'en') continue;
+    for (const messages of [resource.messages, menus[locale as keyof typeof menus]]) {
+      for (const [key, value] of Object.entries(messages)) {
+        if (value.trim() === key && !shared[key]?.split(' ').includes(locale)) unexpected.push(locale + '/' + key);
+      }
+    }
+  }
+  expect(unexpected).toEqual([]);
 });
