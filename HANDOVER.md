@@ -1624,3 +1624,6 @@ Recognized streaming error codes survive without upstream diagnostics. Duplicate
 
 ### 13.49 Agent stream preferences
 Clients can suppress the usage chunk. Accounting remains independent of that preference. All 14 client tests passed against local fixtures.
+
+### 13.50 Windows registration checks
+The inert fixture now reads the Start menu shortcut target and registered uninstaller after each recovery step. Separate Windows 10 and 11 acceptance is pending.

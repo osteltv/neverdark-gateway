@@ -20,6 +20,9 @@ New-Item -ItemType Directory -Force -Path $data | Out-Null
 $marker = Join-Path $data 'acceptance-marker.txt'
 Set-Content $marker 'keep'
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+$registration = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Neverdark Gateway'
+$shortcutPath = Join-Path ([Environment]::GetFolderPath('Programs')) 'Neverdark Gateway\Neverdark Gateway.lnk'
+$shell = New-Object -ComObject WScript.Shell
 foreach ($pass in 0,1,2,3,4,5,6,7,8) {
   if ($pass -eq 7) {
     # Power loss between the two renames. A bad retry must still restore version 3.
@@ -53,6 +56,7 @@ foreach ($pass in 0,1,2,3,4,5,6,7,8) {
   $proc = Start-Process -FilePath $out -ArgumentList '/S' -PassThru -Wait
   if (($proc.ExitCode -eq 0) -eq ($pass -in 0,2,4,5,6,7)) { throw "Unexpected setup result $pass ($($proc.ExitCode))" }
   if ($pass -eq 0) {
+    if ((Test-Path $registration) -or (Test-Path $shortcutPath)) { throw 'Failed fresh install registered a broken application' }
     if ((Test-Path $target) -or (Test-Path 'HKCU:\Software\Neverdark Gateway') -or (Get-Content $marker) -ne 'keep') { throw 'Broken fresh setup' }
     continue
   }
@@ -73,13 +77,20 @@ foreach ($pass in 0,1,2,3,4,5,6,7,8) {
     if ((Get-Content (Join-Path $target $file)) -ne "fixture-$expected") { throw "Mixed application files on pass $pass" }
   }
   if ((Get-ItemProperty 'HKCU:\Software\Neverdark Gateway').Version -ne "0.0.$expected") { throw 'Wrong registered version' }
+  $entry = Get-ItemProperty -LiteralPath $registration
+  $uninstaller = Join-Path $target 'Uninstall.exe'
+  if ($entry.DisplayVersion -ne "0.0.$expected" -or $entry.DisplayName -ne 'Neverdark Gateway' -or
+      $entry.InstallLocation -ne $target -or $entry.UninstallString -ne ('"' + $uninstaller + '"') -or
+      !(Test-Path -LiteralPath $uninstaller -PathType Leaf)) { throw "Stale uninstall registration on pass $pass" }
+  if (!(Test-Path -LiteralPath $shortcutPath) -or
+      $shell.CreateShortcut($shortcutPath).TargetPath -ne (Join-Path $target 'Neverdark Gateway.exe')) {
+    throw "Broken Start menu target on pass $pass"
+  }
   if ((Get-Content $marker) -ne 'keep') { throw 'Profile was changed' }
 }
-$shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Neverdark Gateway\Neverdark Gateway.lnk'
-if (!(Test-Path $shortcut)) { throw 'Missing Start menu entry' }
 $uninstall = Join-Path $target 'Uninstall.exe'
 $proc = Start-Process -FilePath $uninstall -ArgumentList '/S' -PassThru -Wait
-if ($proc.ExitCode -or (Test-Path $shortcut) -or (Test-Path $target) -or (Test-Path 'HKCU:\Software\Neverdark Gateway') -or (Get-Content $marker) -ne 'keep') {
+if ($proc.ExitCode -or (Test-Path $shortcutPath) -or (Test-Path $registration) -or (Test-Path $target) -or (Test-Path 'HKCU:\Software\Neverdark Gateway') -or (Get-Content $marker) -ne 'keep') {
   throw 'Removal or retention failed'
 }
 Write-Output 'NSIS fixture passed fresh setup, failed staging, upgrade, rollback, interrupted swap retry, removal and data retention.'
