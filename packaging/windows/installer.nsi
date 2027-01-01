@@ -85,22 +85,112 @@ VIAddVersionKey "LegalCopyright" "Neverdark Gateway"
   LockFree:
 !macroend
 
+; Leave unrecognised top-level files alone, including in custom locations.
+!macro RemoveProgram directory
+  Delete "${directory}\Neverdark Gateway.exe"
+  Delete "${directory}\neverdark-gateway.exe"
+  Delete "${directory}\node.exe"
+  Delete "${directory}\icon.ico"
+  Delete "${directory}\Uninstall.exe"
+  Delete "${directory}\README.txt"
+  Delete "${directory}\chrome_100_percent.pak"
+  Delete "${directory}\chrome_200_percent.pak"
+  Delete "${directory}\d3dcompiler_47.dll"
+  Delete "${directory}\dxcompiler.dll"
+  Delete "${directory}\dxil.dll"
+  Delete "${directory}\ffmpeg.dll"
+  Delete "${directory}\icudtl.dat"
+  Delete "${directory}\libEGL.dll"
+  Delete "${directory}\libGLESv2.dll"
+  Delete "${directory}\LICENSE.electron.txt"
+  Delete "${directory}\LICENSES.chromium.html"
+  Delete "${directory}\resources.pak"
+  Delete "${directory}\snapshot_blob.bin"
+  Delete "${directory}\v8_context_snapshot.bin"
+  Delete "${directory}\vk_swiftshader.dll"
+  Delete "${directory}\vk_swiftshader_icd.json"
+  Delete "${directory}\vulkan-1.dll"
+  RMDir /r "${directory}\locales"
+  RMDir /r "${directory}\resources"
+  RMDir /r "${directory}\app"
+  RMDir "${directory}"
+!macroend
+
 Section "Neverdark Gateway" SEC_APP
   SectionIn RO
-  SetOutPath "$INSTDIR"
-
+  ; Extract beside the destination. A failed extraction never touches the
+  ; previous executable. Keep both rename operations on the same volume.
+  ${GetParent} "$INSTDIR" $R0
+  StrCmp $R0 "" UnsafeFolder
+  StrCmp $INSTDIR "$APPDATA\Neverdark Gateway" UnsafeFolder
+  StrCmp $INSTDIR "$APPDATA\Neverdark Gateway\data" UnsafeFolder
+  CreateDirectory "$R0"
+  SetOutPath "$R0"
+  ; Recover a previous interrupted swap before starting another one.
+  IfFileExists "$INSTDIR\*.*" InspectExisting
+  IfFileExists "$INSTDIR.ndg-previous\Uninstall.exe" 0 InspectExisting
+  ClearErrors
+  Rename "$INSTDIR.ndg-previous" "$INSTDIR"
+  IfErrors RecoveryFailed
+  InspectExisting:
+  IfFileExists "$INSTDIR.ndg-previous\*.*" RecoveryFailed
+  IfFileExists "$INSTDIR\${APP_EXE}" Existing
+  IfFileExists "$INSTDIR\neverdark-gateway.exe" Existing
+  ; Only a new or empty directory is safe for a fresh installation.
+  RMDir "$INSTDIR"
+  IfFileExists "$INSTDIR\*.*" UnsafeFolder Stage
+  Existing:
+  ReadRegStr $R3 HKCU "${APP_REGKEY}" "InstallDir"
+  StrCmp $R3 "$INSTDIR" 0 UnsafeFolder
   !insertmacro WaitForClose
-
-  ; Files left by the 0.1.0 console launcher, which installed into this same
-  ; directory and started the gateway in a terminal. User data is not here.
-  Delete "$INSTDIR\node.exe"
-  Delete "$INSTDIR\neverdark-gateway.exe"
-  Delete "$INSTDIR\icon.ico"
-  RMDir /r "$INSTDIR\app"
-
+  Stage:
+  StrCpy $R4 0
+  ClearErrors
+  GetTempFileName $R1 "$R0"
+  IfErrors StageFailed
+  Delete "$R1"
+  CreateDirectory "$R1"
+  IfErrors StageFailed
+  SetOutPath "$R1"
+  IfErrors StageFailed
+  SetOverwrite on
   File /r "${STAGE}\*.*"
-
-  WriteUninstaller "$INSTDIR\Uninstall.exe"
+  WriteUninstaller "$R1\Uninstall.exe"
+  IfErrors StageFailed
+  IfFileExists "$R1\${APP_EXE}" 0 StageFailed
+  IfFileExists "$R1\resources\app.asar" 0 StageFailed
+  IfFileExists "$R1\resources\payload\node.exe" 0 StageFailed
+  IfFileExists "$R1\resources\payload\app\server\index.mjs" 0 StageFailed
+  IfFileExists "$R1\resources\payload\app\web\dist\index.html" 0 StageFailed
+  IfFileExists "$R1\resources\payload\update-public-key.txt" 0 StageFailed
+  SetOutPath "$R0"
+  IfFileExists "$INSTDIR\*.*" 0 Activate
+  ClearErrors
+  Rename "$INSTDIR" "$INSTDIR.ndg-previous"
+  IfErrors StageFailed
+  StrCpy $R4 1
+  Activate:
+  ClearErrors
+  Rename "$R1" "$INSTDIR"
+  IfErrors 0 Activated
+  IfFileExists "$INSTDIR.ndg-previous\*.*" 0 StageFailed
+  ClearErrors
+  Rename "$INSTDIR.ndg-previous" "$INSTDIR"
+  IfErrors RecoveryFailed
+  StageFailed:
+  SetErrorLevel 1
+  MessageBox MB_OK|MB_ICONSTOP "Setup could not stage the required files. Check free space and folder permissions, then retry. Existing program files were not replaced." /SD IDOK
+  Abort
+  UnsafeFolder:
+  SetErrorLevel 1
+  MessageBox MB_OK|MB_ICONSTOP "Choose an empty application folder or the registered Neverdark Gateway installation directory." /SD IDOK
+  Abort
+  RecoveryFailed:
+  SetErrorLevel 1
+  MessageBox MB_OK|MB_ICONSTOP "Close Neverdark Gateway. Check $INSTDIR.ndg-previous before retrying. If the installation folder is missing, rename that previous folder back to $INSTDIR." /SD IDOK
+  Abort
+  Activated:
+  SetOutPath "$INSTDIR"
 
   CreateDirectory "$SMPROGRAMS\Neverdark Gateway"
   CreateShortcut "$SMPROGRAMS\Neverdark Gateway\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\${APP_EXE}" 0
@@ -119,6 +209,9 @@ Section "Neverdark Gateway" SEC_APP
   WriteRegDWORD HKCU "${UNINST_KEY}" "NoRepair" 1
 
   ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2
+  StrCmp $R4 1 0 AfterCleanup
+  !insertmacro RemoveProgram "$INSTDIR.ndg-previous"
+  AfterCleanup:
   IntFmt $0 "0x%08X" $0
   WriteRegDWORD HKCU "${UNINST_KEY}" "EstimatedSize" "$0"
 SectionEnd
@@ -133,6 +226,11 @@ SectionEnd
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 
 Section "Uninstall"
+  ReadRegStr $R3 HKCU "${APP_REGKEY}" "InstallDir"
+  StrCmp $R3 "$INSTDIR" Registered
+  SetErrorLevel 1
+  Abort
+  Registered:
   !insertmacro WaitForClose
 
   Delete "$DESKTOP\${APP_NAME}.lnk"
@@ -140,7 +238,8 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\Neverdark Gateway\Uninstall ${APP_NAME}.lnk"
   RMDir "$SMPROGRAMS\Neverdark Gateway"
 
-  RMDir /r "$INSTDIR"
+  SetOutPath "$TEMP"
+  !insertmacro RemoveProgram "$INSTDIR"
 
   DeleteRegKey HKCU "${UNINST_KEY}"
   DeleteRegKey HKCU "${APP_REGKEY}"

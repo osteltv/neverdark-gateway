@@ -1474,3 +1474,10 @@ The desktop now acknowledges installer launch over IPC. Failure keeps the gatewa
 Local tests passed on Node 22.23.2 (156 server, 9 Windows lifecycle, 19 acceptance). Both typechecks,
 web build and Edge regressions passed. Hosted Windows checks exercise the unpacked executable separately.
 No installed upgrade or live-provider acceptance is implied.
+
+### 13.5 Windows setup recovery
+Setup extracts to a sibling directory and checks the shell, gateway, web UI and public trust file before activation.
+The previous directory is restored on a failed activation rename. If interrupted between renames, rerun setup
+with the same destination. A conflict with an existing .ndg-previous directory requires manual inspection.
+Uninstall checks its registered location. The CI installer test uses inert fixture files only, distinct from
+the unpacked desktop test. Actual Windows 10/11 installation, live updates and old-version migrations remain pending.

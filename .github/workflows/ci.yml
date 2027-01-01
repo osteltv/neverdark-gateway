@@ -77,3 +77,5 @@ jobs:
           npm run dist
       - name: Exercise packaged launch and shutdown on the isolated runner
         run: ./scripts/test-packaged.ps1
+      - name: Check NSIS upgrade and removal using inert fixtures
+        run: ./scripts/test-installer.ps1
