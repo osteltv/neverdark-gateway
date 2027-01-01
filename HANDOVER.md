@@ -1693,3 +1693,6 @@ Localized metadata and quota guidance. Diagnostic copies omit raw exception stri
 
 ### 13.72 Guided provider and model setup
 The test greeting follows locale until edited. Localized pricing and connection feedback, stopped requests and failed updates. Focused suite 9/9, typechecks and web build passed.
+
+### 13.73 Backup and restore
+Translated retention, file confirmation and recovery warnings. The restore view recognizes persisted server outcomes and validates displayed backup names. Local suite 9/9, typechecks and build passed.

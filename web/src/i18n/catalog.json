@@ -304,7 +304,13 @@
       "All endpoints share one limit per key. Resets every minute.": "All endpoints share one limit per key. Resets every minute.",
       "For client setup only. Does not change the listening address.": "For client setup only. Does not change the listening address.",
       "Reply with a short greeting.": "Reply with a short greeting.",
-      "Stopped": "Stopped"
+      "Stopped": "Stopped",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Keep the master key to decrypt credentials. Restore requires both local files.",
+      "Enter the exact filename.": "Enter the exact filename.",
+      "Download": "Download",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "While running, keeps seven scheduled copies. Other copies stay until deleted.",
+      "Cancelled": "Cancelled"
     },
     "requests": {
       "one": "{count} request",
@@ -616,7 +622,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Gbogbo ojú àbáwọlé pín ààlà kan fún kọ́kọ́rọ́ kọ̀ọ̀kan. Ó bẹ̀rẹ̀ sí í ka láti òdo ní ìṣẹ́jú kọ̀ọ̀kan.",
       "For client setup only. Does not change the listening address.": "Fún ètò oníbàárà nìkan. Kò yí àdírẹ́sì ìtẹ́tísí padà.",
       "Reply with a short greeting.": "Dáhùn pẹ̀lú ìkíni ṣókí.",
-      "Stopped": "A dá a dúró"
+      "Stopped": "A dá a dúró",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Ìmúpadàbọ̀ pa alábòójútó, kọ́kọ́rọ́ API àti ìnáwó òní mọ́. A kọ́kọ́ ṣe ẹ̀dà ìgbàlà. Gbogbo ìpàdé yóò parí, àwọn ìsopọ̀ àtijọ́ sì lè padà.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Pa kọ́kọ́rọ́ àkọ́kọ́ mọ́ láti tú àṣírí ìwífún ìwọlé. Ìmúpadàbọ̀ nílò fáìlì méjèèjì lórí ẹ̀rọ.",
+      "Enter the exact filename.": "Tẹ orúkọ fáìlì náà gẹ́gẹ́ bí ó ṣe rí.",
+      "Download": "Ṣàgbàsílẹ̀",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Nígbà tí ó ń ṣiṣẹ́, ó pa ẹ̀dà méje tí a ṣètò mọ́. Àwọn mìíràn dúró títí a ó fi pa wọ́n rẹ́.",
+      "Cancelled": "A fagilé"
     },
     "requests": {
       "one": "Ìbéèrè {count}",
@@ -928,7 +940,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Общий лимит для всех методов каждого ключа сбрасывается каждую минуту.",
       "For client setup only. Does not change the listening address.": "Только для настройки клиентов. Адрес прослушивания не меняется.",
       "Reply with a short greeting.": "Ответьте коротким приветствием.",
-      "Stopped": "Остановлено"
+      "Stopped": "Остановлено",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "При восстановлении сохраняются текущий администратор, ключи API и расходы. Сначала создаётся резервная копия для отката. Все сеансы завершаются, старые подключения могут возобновиться.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Сохраните главный ключ для расшифровки учётных данных. Для восстановления нужны оба локальных файла.",
+      "Enter the exact filename.": "Введите точное имя файла.",
+      "Download": "Скачать",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Во время работы сохраняются семь плановых копий. Остальные хранятся до удаления.",
+      "Cancelled": "Отменено"
     },
     "requests": {
       "one": "{count} запрос",
@@ -1242,7 +1260,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Limite commune à tous les points de terminaison par clé, réinitialisée chaque minute.",
       "For client setup only. Does not change the listening address.": "Configuration des clients uniquement. Ne modifie pas l’adresse d’écoute.",
       "Reply with a short greeting.": "Répondez par une courte salutation.",
-      "Stopped": "Arrêté"
+      "Stopped": "Arrêté",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "La restauration conserve l’administrateur actuel, les clés API et les dépenses. Une copie de secours est d’abord créée. Les sessions prennent fin et d’anciennes connexions peuvent revenir.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Conservez la clé principale pour déchiffrer les identifiants. Les deux fichiers locaux sont requis pour restaurer.",
+      "Enter the exact filename.": "Saisissez le nom exact du fichier.",
+      "Download": "Télécharger",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "En fonctionnement, conserve sept copies planifiées. Les autres restent jusqu’à suppression.",
+      "Cancelled": "Annulé"
     },
     "requests": {
       "one": "{count} requête",
@@ -1554,7 +1578,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Todos los endpoints comparten un límite por clave. Se reinicia cada minuto.",
       "For client setup only. Does not change the listening address.": "Solo para configurar clientes. No cambia la dirección de escucha.",
       "Reply with a short greeting.": "Responde con un saludo breve.",
-      "Stopped": "Detenido"
+      "Stopped": "Detenido",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "La restauración conserva el administrador, las claves API y el gasto actuales. Primero se crea una copia de recuperación. Todas las sesiones se cierran y pueden volver conexiones anteriores.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Conserva la clave maestra para descifrar credenciales. La restauración requiere ambos archivos locales.",
+      "Enter the exact filename.": "Escribe el nombre exacto del archivo.",
+      "Download": "Descargar",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "En ejecución conserva siete copias programadas. Las demás se guardan hasta que se eliminen.",
+      "Cancelled": "Cancelado"
     },
     "requests": {
       "one": "{count} solicitud",
@@ -1866,7 +1896,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Todos os endpoints compartilham um limite por chave. Reinicia a cada minuto.",
       "For client setup only. Does not change the listening address.": "Apenas para configurar clientes. Não altera o endereço de escuta.",
       "Reply with a short greeting.": "Responda com uma saudação breve.",
-      "Stopped": "Interrompido"
+      "Stopped": "Interrompido",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "A restauração mantém o administrador, as chaves API e os gastos atuais. Primeiro cria uma cópia de recuperação. Todas as sessões terminam e conexões antigas podem voltar.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Guarde a chave mestra para decifrar credenciais. A restauração requer os dois arquivos locais.",
+      "Enter the exact filename.": "Digite o nome exato do arquivo.",
+      "Download": "Baixar",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Em execução mantém sete cópias agendadas. As demais ficam até serem excluídas.",
+      "Cancelled": "Cancelado"
     },
     "requests": {
       "one": "{count} pedido",
@@ -2178,7 +2214,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Ein Limit je Schlüssel für alle Endpunkte. Wird jede Minute zurückgesetzt.",
       "For client setup only. Does not change the listening address.": "Nur zur Clientkonfiguration. Die Empfangsadresse bleibt unverändert.",
       "Reply with a short greeting.": "Antworte mit einer kurzen Begrüßung.",
-      "Stopped": "Gestoppt"
+      "Stopped": "Gestoppt",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Administrator, API-Schlüssel und Ausgaben bleiben erhalten. Zuerst entsteht eine Sicherung zur Wiederherstellung. Alle Sitzungen enden, alte Verbindungen können zurückkehren.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Hauptschlüssel zum Entschlüsseln der Zugangsdaten aufbewahren. Zum Wiederherstellen sind beide lokalen Dateien nötig.",
+      "Enter the exact filename.": "Exakten Dateinamen eingeben.",
+      "Download": "Herunterladen",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Im Betrieb bleiben sieben geplante Kopien erhalten. Andere bleiben bis zum Löschen.",
+      "Cancelled": "Abgebrochen"
     },
     "requests": {
       "one": "{count} Anfrage",
@@ -2490,7 +2532,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Un limite per chiave condiviso da tutti gli endpoint. Si azzera ogni minuto.",
       "For client setup only. Does not change the listening address.": "Solo per configurare i client. Non cambia l’indirizzo di ascolto.",
       "Reply with a short greeting.": "Rispondi con un breve saluto.",
-      "Stopped": "Interrotto"
+      "Stopped": "Interrotto",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Il ripristino mantiene amministratore, chiavi API e spese attuali. Prima viene creata una copia di recupero. Tutte le sessioni terminano e le vecchie connessioni possono tornare.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Conserva la chiave principale per decifrare le credenziali. Servono entrambi i file locali per il ripristino.",
+      "Enter the exact filename.": "Inserisci il nome esatto del file.",
+      "Download": "Scarica",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Durante l’esecuzione conserva sette copie pianificate. Le altre restano fino all’eliminazione.",
+      "Cancelled": "Annullato"
     },
     "requests": {
       "one": "{count} richiesta",
@@ -2802,7 +2850,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Alle eindpunten delen één limiet per sleutel. Elke minuut wordt de teller gewist.",
       "For client setup only. Does not change the listening address.": "Alleen voor clientconfiguratie. Het luisteradres blijft gelijk.",
       "Reply with a short greeting.": "Antwoord met een korte begroeting.",
-      "Stopped": "Gestopt"
+      "Stopped": "Gestopt",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Herstel behoudt de huidige beheerder, API-sleutels en uitgaven. Eerst wordt een herstelkopie gemaakt. Alle sessies eindigen en oude verbindingen kunnen terugkeren.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Bewaar de hoofdsleutel om inloggegevens te ontsleutelen. Beide lokale bestanden zijn nodig voor herstel.",
+      "Enter the exact filename.": "Voer de exacte bestandsnaam in.",
+      "Download": "Downloaden",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Tijdens gebruik blijven zeven geplande kopieën bewaard. Andere blijven tot verwijdering.",
+      "Cancelled": "Geannuleerd"
     },
     "requests": {
       "one": "{count} verzoek",
@@ -3114,7 +3168,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Wszystkie punkty końcowe mają wspólny limit na klucz. Zerowanie co minutę.",
       "For client setup only. Does not change the listening address.": "Tylko do konfiguracji klientów. Nie zmienia adresu nasłuchiwania.",
       "Reply with a short greeting.": "Odpowiedz krótkim powitaniem.",
-      "Stopped": "Zatrzymano"
+      "Stopped": "Zatrzymano",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Przywracanie zachowuje administratora, klucze API i wydatki. Najpierw powstaje kopia ratunkowa. Wszystkie sesje wygasną, a stare połączenia mogą powrócić.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Zachowaj klucz główny do odszyfrowania danych logowania. Potrzebne są oba pliki lokalne.",
+      "Enter the exact filename.": "Wpisz dokładną nazwę pliku.",
+      "Download": "Pobierz",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Podczas działania zachowuje siedem zaplanowanych kopii. Pozostałe zostają do usunięcia.",
+      "Cancelled": "Anulowano"
     },
     "requests": {
       "one": "{count} żądanie",
@@ -3428,7 +3488,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Спільний ліміт усіх кінцевих точок для кожного ключа скидається щохвилини.",
       "For client setup only. Does not change the listening address.": "Лише для налаштування клієнтів. Адреса прослуховування не змінюється.",
       "Reply with a short greeting.": "Відповідайте коротким привітанням.",
-      "Stopped": "Зупинено"
+      "Stopped": "Зупинено",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Відновлення зберігає поточного адміністратора, ключі API й витрати. Спершу створюється копія для відкату. Усі сеанси завершаться, старі підключення можуть повернутися.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Збережіть головний ключ для розшифрування облікових даних. Потрібні обидва локальні файли.",
+      "Enter the exact filename.": "Введіть точну назву файлу.",
+      "Download": "Завантажити",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Під час роботи зберігаються сім планових копій. Решта зберігається до видалення.",
+      "Cancelled": "Скасовано"
     },
     "requests": {
       "one": "{count} запит",
@@ -3742,7 +3808,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Tüm uç noktalar anahtar başına tek sınırı paylaşır. Her dakika sıfırlanır.",
       "For client setup only. Does not change the listening address.": "Yalnızca istemci ayarı içindir. Dinleme adresini değiştirmez.",
       "Reply with a short greeting.": "Kısa bir selamla yanıt ver.",
-      "Stopped": "Durduruldu"
+      "Stopped": "Durduruldu",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Geri yükleme mevcut yöneticiyi, API anahtarlarını ve harcamaları korur. Önce kurtarma kopyası oluşturulur. Tüm oturumlar kapanır ve eski bağlantılar geri gelebilir.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Kimlik bilgilerini çözmek için ana anahtarı saklayın. Geri yükleme iki yerel dosyayı da gerektirir.",
+      "Enter the exact filename.": "Dosya adını aynen girin.",
+      "Download": "İndir",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Çalışırken yedi zamanlanmış kopya tutulur. Diğerleri silinene kadar kalır.",
+      "Cancelled": "İptal edildi"
     },
     "requests": {
       "one": "{count} istek",
@@ -4054,7 +4126,13 @@
       "All endpoints share one limit per key. Resets every minute.": "تشترك كل نقاط النهاية في حد لكل مفتاح يُصفّر كل دقيقة.",
       "For client setup only. Does not change the listening address.": "لإعداد العملاء فقط. لا يغيّر عنوان الاستماع.",
       "Reply with a short greeting.": "ردّ بتحية قصيرة.",
-      "Stopped": "تم الإيقاف"
+      "Stopped": "تم الإيقاف",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "تحتفظ الاستعادة بالمسؤول الحالي ومفاتيح API والإنفاق. تُنشأ نسخة إنقاذ أولًا. تنتهي كل الجلسات وقد تعود اتصالات سابقة.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "احتفظ بالمفتاح الرئيسي لفك تشفير بيانات الاعتماد. تتطلب الاستعادة كلا الملفين المحليين.",
+      "Enter the exact filename.": "أدخل اسم الملف بدقة.",
+      "Download": "تنزيل",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "أثناء التشغيل تُحفظ سبع نسخ مجدولة. تبقى النسخ الأخرى حتى حذفها.",
+      "Cancelled": "أُلغي"
     },
     "requests": {
       "one": "طلب واحد",
@@ -4370,7 +4448,13 @@
       "All endpoints share one limit per key. Resets every minute.": "לכל מפתח מגבלה משותפת לכל נקודות הקצה. מתאפסת מדי דקה.",
       "For client setup only. Does not change the listening address.": "להגדרת לקוחות בלבד. כתובת ההאזנה לא משתנה.",
       "Reply with a short greeting.": "נא להשיב בברכה קצרה.",
-      "Stopped": "נעצר"
+      "Stopped": "נעצר",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "השחזור שומר על המנהל הנוכחי, מפתחות API וההוצאות. תחילה נוצר עותק התאוששות. כל ההפעלות מסתיימות וחיבורים קודמים עשויים לחזור.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "יש לשמור את המפתח הראשי לפענוח פרטי הגישה. לשחזור נחוצים שני הקבצים המקומיים.",
+      "Enter the exact filename.": "יש להזין את שם הקובץ המדויק.",
+      "Download": "הורדה",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "בזמן הפעולה נשמרים שבעה עותקים מתוזמנים. האחרים נשמרים עד למחיקה.",
+      "Cancelled": "בוטל"
     },
     "requests": {
       "one": "בקשה אחת",
@@ -4683,7 +4767,13 @@
       "All endpoints share one limit per key. Resets every minute.": "सभी एंडपॉइंट की प्रति कुंजी एक सीमा है। हर मिनट रीसेट होती है।",
       "For client setup only. Does not change the listening address.": "केवल क्लाइंट सेटअप के लिए। सुनने का पता नहीं बदलता।",
       "Reply with a short greeting.": "छोटे से अभिवादन के साथ जवाब दें।",
-      "Stopped": "रोका गया"
+      "Stopped": "रोका गया",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "बहाली में वर्तमान प्रशासक, API कुंजियाँ और खर्च सुरक्षित रहते हैं। पहले पुनर्प्राप्ति प्रति बनती है। सभी सत्र समाप्त होंगे और पुराने कनेक्शन लौट सकते हैं।",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "प्रवेश विवरण खोलने के लिए मुख्य कुंजी रखें। बहाली के लिए दोनों स्थानीय फ़ाइलें चाहिए।",
+      "Enter the exact filename.": "फ़ाइल का सटीक नाम लिखें।",
+      "Download": "डाउनलोड",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "चलते समय सात निर्धारित प्रतियाँ रखी जाती हैं। बाकी हटाए जाने तक रहती हैं।",
+      "Cancelled": "रद्द हुआ"
     },
     "requests": {
       "one": "{count} अनुरोध",
@@ -4995,7 +5085,13 @@
       "All endpoints share one limit per key. Resets every minute.": "প্রতি কীতে সব এন্ডপয়েন্টের এক সীমা। প্রতি মিনিটে শূন্য হয়।",
       "For client setup only. Does not change the listening address.": "শুধু ক্লায়েন্ট সেটআপের জন্য। শোনার ঠিকানা বদলায় না।",
       "Reply with a short greeting.": "সংক্ষিপ্ত শুভেচ্ছা দিয়ে উত্তর দিন।",
-      "Stopped": "থামানো হয়েছে"
+      "Stopped": "থামানো হয়েছে",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "পুনরুদ্ধারে বর্তমান প্রশাসক, API কী ও খরচ বজায় থাকে। আগে একটি সুরক্ষা কপি তৈরি হয়। সব সেশন শেষ হয় এবং পুরোনো সংযোগ ফিরতে পারে।",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "পরিচয়তথ্য ডিক্রিপ্ট করতে মূল কী রাখুন। পুনরুদ্ধারে স্থানীয় দুটি ফাইলই প্রয়োজন।",
+      "Enter the exact filename.": "ফাইলের সঠিক নাম লিখুন।",
+      "Download": "ডাউনলোড",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "চালু থাকলে সাতটি নির্ধারিত কপি রাখা হয়। অন্যগুলো মোছা পর্যন্ত থাকে।",
+      "Cancelled": "বাতিল হয়েছে"
     },
     "requests": {
       "one": "{count}টি অনুরোধ",
@@ -5307,7 +5403,13 @@
       "All endpoints share one limit per key. Resets every minute.": "ہر کلید کے تمام اینڈ پوائنٹس کی مشترکہ حد ہر منٹ دوبارہ شروع ہوتی ہے۔",
       "For client setup only. Does not change the listening address.": "صرف کلائنٹ کی ترتیب کے لیے۔ سننے کا پتہ نہیں بدلتا۔",
       "Reply with a short greeting.": "مختصر سلام کے ساتھ جواب دیں۔",
-      "Stopped": "روک دیا گیا"
+      "Stopped": "روک دیا گیا",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "بحالی میں موجودہ منتظم، API کلیدیں اور خرچ برقرار رہتے ہیں۔ پہلے حفاظتی نقل بنتی ہے۔ تمام سیشن ختم ہوں گے اور پرانے رابطے واپس آ سکتے ہیں۔",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "اسناد کی رمز کشائی کے لیے مرکزی کلید رکھیں۔ بحالی کے لیے دونوں مقامی فائلیں درکار ہیں۔",
+      "Enter the exact filename.": "فائل کا عین نام درج کریں۔",
+      "Download": "ڈاؤن لوڈ",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "چلتے وقت سات طے شدہ نقول رکھی جاتی ہیں۔ باقی حذف ہونے تک رہتی ہیں۔",
+      "Cancelled": "منسوخ ہوا"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -5619,7 +5721,13 @@
       "All endpoints share one limit per key. Resets every minute.": "每个密钥的所有端点共享一个限额。每分钟重置。",
       "For client setup only. Does not change the listening address.": "仅用于客户端配置。不会更改监听地址。",
       "Reply with a short greeting.": "请用简短的问候语回复。",
-      "Stopped": "已停止"
+      "Stopped": "已停止",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "恢复会保留当前管理员、API 密钥和支出。先创建回滚副本。所有会话将结束，旧连接可能重新启用。",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "请保留主密钥以解密凭据。恢复需要两个本地文件。",
+      "Enter the exact filename.": "请输入准确的文件名。",
+      "Download": "下载",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "运行时保留七份定时备份。其他备份会保留到手动删除。",
+      "Cancelled": "已取消"
     },
     "requests": {
       "one": "{count} 个请求",
@@ -5931,7 +6039,13 @@
       "All endpoints share one limit per key. Resets every minute.": "每個金鑰的所有端點共用同一限額。每分鐘重設。",
       "For client setup only. Does not change the listening address.": "僅供用戶端設定。不會變更監聽位址。",
       "Reply with a short greeting.": "請用簡短的問候語回覆。",
-      "Stopped": "已停止"
+      "Stopped": "已停止",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "還原會保留目前的管理員、API 金鑰和支出。會先建立復原副本。所有工作階段將結束，舊連線可能重新啟用。",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "請保留主金鑰以解密認證資料。還原需要兩個本機檔案。",
+      "Enter the exact filename.": "請輸入完整正確的檔名。",
+      "Download": "下載",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "執行時保留七份排程備份。其他備份保留至刪除為止。",
+      "Cancelled": "已取消"
     },
     "requests": {
       "one": "{count} 個請求",
@@ -6243,7 +6357,13 @@
       "All endpoints share one limit per key. Resets every minute.": "全エンドポイントでキーごとの上限を共有し、毎分リセットします。",
       "For client setup only. Does not change the listening address.": "クライアント設定専用です。待受アドレスは変わりません。",
       "Reply with a short greeting.": "短い挨拶で返信してください。",
-      "Stopped": "停止しました"
+      "Stopped": "停止しました",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "復元時も現在の管理者、API キー、支出額は保持されます。最初に復旧用コピーを作成します。全セッションが終了し、以前の接続が復活する場合があります。",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "認証情報の復号に必要なマスターキーを保管してください。復元には両方のローカルファイルが必要です。",
+      "Enter the exact filename.": "正確なファイル名を入力してください。",
+      "Download": "ダウンロード",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "実行中に定期バックアップを7件保持します。他のコピーは削除するまで残ります。",
+      "Cancelled": "キャンセル済み"
     },
     "requests": {
       "one": "リクエスト {count} 件",
@@ -6555,7 +6675,13 @@
       "All endpoints share one limit per key. Resets every minute.": "모든 엔드포인트가 키별 한도를 공유합니다. 매분 초기화됩니다.",
       "For client setup only. Does not change the listening address.": "클라이언트 설정 전용입니다. 수신 주소는 변경되지 않습니다.",
       "Reply with a short greeting.": "짧은 인사로 답해 주세요.",
-      "Stopped": "중지됨"
+      "Stopped": "중지됨",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "복원 시 현재 관리자, API 키, 지출 내역이 유지됩니다. 먼저 복구용 사본을 만듭니다. 모든 세션이 종료되며 이전 연결이 다시 활성화될 수 있습니다.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "인증 정보 복호화를 위해 마스터 키를 보관하세요. 복원하려면 로컬 파일 두 개가 모두 필요합니다.",
+      "Enter the exact filename.": "정확한 파일 이름을 입력하세요.",
+      "Download": "다운로드",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "실행 중 예약 사본 7개를 보관합니다. 나머지는 삭제할 때까지 유지됩니다.",
+      "Cancelled": "취소됨"
     },
     "requests": {
       "one": "요청 {count}건",
@@ -6867,7 +6993,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Semua endpoint berbagi batas per kunci. Direset tiap menit.",
       "For client setup only. Does not change the listening address.": "Hanya untuk konfigurasi klien. Alamat dengar tidak berubah.",
       "Reply with a short greeting.": "Balas dengan salam singkat.",
-      "Stopped": "Dihentikan"
+      "Stopped": "Dihentikan",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Pemulihan mempertahankan administrator, kunci API, dan pengeluaran saat ini. Salinan pemulihan dibuat dahulu. Semua sesi berakhir dan koneksi lama dapat kembali.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Simpan kunci utama untuk mendekripsi kredensial. Pemulihan memerlukan kedua berkas lokal.",
+      "Enter the exact filename.": "Masukkan nama berkas persis.",
+      "Download": "Unduh",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Saat berjalan menyimpan tujuh salinan terjadwal. Salinan lain tetap ada sampai dihapus.",
+      "Cancelled": "Dibatalkan"
     },
     "requests": {
       "one": "{count} permintaan",
@@ -7179,7 +7311,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Semua titik akhir berkongsi had setiap kunci. Ditetapkan semula setiap minit.",
       "For client setup only. Does not change the listening address.": "Untuk tetapan klien sahaja. Alamat mendengar tidak berubah.",
       "Reply with a short greeting.": "Balas dengan salam ringkas.",
-      "Stopped": "Dihentikan"
+      "Stopped": "Dihentikan",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Pemulihan mengekalkan pentadbir, kunci API dan perbelanjaan semasa. Salinan pemulihan dibuat dahulu. Semua sesi tamat dan sambungan lama mungkin kembali.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Simpan kunci induk untuk menyahsulit kelayakan. Pemulihan memerlukan kedua-dua fail setempat.",
+      "Enter the exact filename.": "Masukkan nama fail yang tepat.",
+      "Download": "Muat turun",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Semasa berjalan tujuh salinan berjadual disimpan. Yang lain kekal sehingga dipadam.",
+      "Cancelled": "Dibatalkan"
     },
     "requests": {
       "one": "{count} permintaan",
@@ -7491,7 +7629,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Vituo vyote hushiriki kikomo kwa kila ufunguo. Hesabu huanza upya kila dakika.",
       "For client setup only. Does not change the listening address.": "Kwa kusanidi viteja tu. Anwani ya kusikiliza haibadiliki.",
       "Reply with a short greeting.": "Jibu kwa salamu fupi.",
-      "Stopped": "Imesimamishwa"
+      "Stopped": "Imesimamishwa",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Urejeshaji huhifadhi msimamizi, funguo za API na matumizi ya sasa. Nakala ya uokoaji hutengenezwa kwanza. Vipindi vyote huisha na miunganisho ya zamani inaweza kurudi.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Hifadhi ufunguo mkuu ili kusimbua vitambulisho. Urejeshaji huhitaji faili zote mbili za ndani.",
+      "Enter the exact filename.": "Andika jina kamili la faili.",
+      "Download": "Pakua",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Inapofanya kazi huhifadhi nakala saba zilizoratibiwa. Nyingine hubaki hadi zifutwe.",
+      "Cancelled": "Imeghairiwa"
     },
     "requests": {
       "one": "Ombi {count}",
@@ -7803,7 +7947,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Mỗi khóa có một giới hạn chung cho mọi điểm cuối. Đặt lại mỗi phút.",
       "For client setup only. Does not change the listening address.": "Chỉ để cấu hình máy khách. Không thay đổi địa chỉ lắng nghe.",
       "Reply with a short greeting.": "Hãy trả lời bằng một lời chào ngắn.",
-      "Stopped": "Đã dừng"
+      "Stopped": "Đã dừng",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Khôi phục giữ nguyên quản trị viên, khóa API và chi phí hiện tại. Bản sao cứu hộ được tạo trước. Mọi phiên kết thúc và kết nối cũ có thể hoạt động lại.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Giữ khóa chính để giải mã thông tin xác thực. Khôi phục cần cả hai tệp cục bộ.",
+      "Enter the exact filename.": "Nhập chính xác tên tệp.",
+      "Download": "Tải xuống",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Khi chạy, giữ bảy bản sao theo lịch. Các bản khác được giữ đến khi xóa.",
+      "Cancelled": "Đã hủy"
     },
     "requests": {
       "one": "{count} yêu cầu",
@@ -8115,7 +8265,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Ebe njikọ niile nwere otu oke maka igodo ọ bụla. Ọ na-amalite ọzọ kwa nkeji.",
       "For client setup only. Does not change the listening address.": "Naanị maka nhazi ngwa ahịa. Ọ naghị agbanwe adreesị nnabata.",
       "Reply with a short greeting.": "Jiri obere ekele zaa.",
-      "Stopped": "A kwụsịrị ya"
+      "Stopped": "A kwụsịrị ya",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Mweghachi na-echekwa onye nchịkwa, igodo API na mmefu ugbu a. A na-ebu ụzọ mepụta oyiri mgbake. Oge ọrụ niile ga-akwụsị, njikọ ochie nwekwara ike ịlọghachi.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Chekwaa isi igodo iji meghee ozi nbanye. Mweghachi chọrọ faịlụ abụọ dị na ngwaọrụ a.",
+      "Enter the exact filename.": "Tinye aha faịlụ ahụ kpọmkwem.",
+      "Download": "Budata",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Mgbe ọ na-arụ ọrụ ọ na-edobe oyiri asaa e mere n’oge a kara aka. Ndị ọzọ na-adị ruo mgbe ehichara ha.",
+      "Cancelled": "Akagbuola"
     },
     "requests": {
       "one": "Arịrịọ {count}",
@@ -8427,7 +8583,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Duk wuraren haɗi suna da iyaka ɗaya ga kowane maɓalli. Ana sake farawa kowane minti.",
       "For client setup only. Does not change the listening address.": "Don saita manhajar abokin ciniki kawai. Ba ya canza adireshin karɓa.",
       "Reply with a short greeting.": "Amsa da gajeriyar gaisuwa.",
-      "Stopped": "An dakatar"
+      "Stopped": "An dakatar",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Maidowa yana riƙe mai gudanarwa, maɓallan API da kuɗin da aka kashe yanzu. Ana fara yin kwafin ceto. Duk zaman aiki zai ƙare kuma tsoffin haɗi na iya dawowa.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Riƙe babban maɓalli don buɗe bayanan shiga. Ana buƙatar fayilolin gida biyu don maidowa.",
+      "Enter the exact filename.": "Shigar da ainihin sunan fayil.",
+      "Download": "Sauke",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Yayin aiki ana adana kwafi bakwai na jadawali. Sauran suna nan sai an goge su.",
+      "Cancelled": "An soke"
     },
     "requests": {
       "one": "Buƙata {count}",
@@ -8739,7 +8901,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Zonke izindawo zokuxhuma zabelana ngomkhawulo wokhiye ngamunye. Uqala kabusha njalo ngomzuzu.",
       "For client setup only. Does not change the listening address.": "Okokusetha iklayenti kuphela. Ikheli lokwamukela alishintshi.",
       "Reply with a short greeting.": "Phendula ngokubingelela okufushane.",
-      "Stopped": "Kumisiwe"
+      "Stopped": "Kumisiwe",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Ukubuyisela kugcina umlawuli, okhiye be-API nezindleko zamanje. Ikhophi yokutakula yenziwa kuqala. Zonke izikhathi ziyaphela futhi ukuxhumana okudala kungabuya.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Gcina ukhiye oyinhloko ukuze uvule imininingwane yokungena. Ukubuyisela kudinga womabili amafayela akule divayisi.",
+      "Enter the exact filename.": "Faka igama lefayela ngqo.",
+      "Download": "Landa",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Uma isebenza igcina amakhophi ayisikhombisa ahleliwe. Amanye ahlala aze asuswe.",
+      "Cancelled": "Kukhanseliwe"
     },
     "requests": {
       "one": "Isicelo esisodwa",
@@ -9051,7 +9219,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Zonke iindawo zoqhagamshelo zabelana ngomda wesitshixo ngasinye. Uqala kwakhona ngomzuzu ngamnye.",
       "For client setup only. Does not change the listening address.": "Yokuseta umxhasi kuphela. Idilesi yokwamkela ayitshintshi.",
       "Reply with a short greeting.": "Phendula ngombuliso omfutshane.",
-      "Stopped": "Kumisiwe"
+      "Stopped": "Kumisiwe",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Ukubuyisela kugcina umlawuli, izitshixo ze-API neendleko zangoku. Kuqala kwenziwa ikopi yokubuyisa. Zonke iiseshoni ziyaphela kwaye uqhagamshelo oludala lungabuya.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Gcina isitshixo esiyintloko ukuze uvule iinkcukacha zokungena. Kufuneka zombini iifayile zasekuhlaleni.",
+      "Enter the exact filename.": "Faka igama lefayile kanye.",
+      "Download": "Khuphela",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Xa isebenza igcina iikopi ezisixhenxe ezicwangcisiweyo. Ezinye zihlala de zicinywe.",
+      "Cancelled": "Irhoxisiwe"
     },
     "requests": {
       "one": "Isicelo esinye",
@@ -9363,7 +9537,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Alle eindpunte deel een limiet per sleutel. Dit herstel elke minuut.",
       "For client setup only. Does not change the listening address.": "Net vir kliëntopstelling. Die luisteradres bly dieselfde.",
       "Reply with a short greeting.": "Antwoord met ’n kort groet.",
-      "Stopped": "Gestop"
+      "Stopped": "Gestop",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Herstel behou die huidige administrateur, API-sleutels en uitgawes. ’n Herstelkopie word eers gemaak. Alle sessies eindig en ou verbindings kan terugkeer.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Bewaar die hoofsleutel om aanmeldbesonderhede te ontsluit. Herstel vereis albei plaaslike lêers.",
+      "Enter the exact filename.": "Voer die presiese lêernaam in.",
+      "Download": "Laai af",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Terwyl dit loop word sewe geskeduleerde kopieë gehou. Ander bly tot uitvee.",
+      "Cancelled": "Gekanselleer"
     },
     "requests": {
       "one": "{count} versoek",
@@ -9675,7 +9855,13 @@
       "All endpoints share one limit per key. Resets every minute.": "ሁሉም መገናኛዎች በየቁልፉ አንድ ገደብ ይጋራሉ። በየደቂቃው ይጀምራል።",
       "For client setup only. Does not change the listening address.": "ለደንበኛ ማዋቀር ብቻ። የመቀበያ አድራሻ አይቀየርም።",
       "Reply with a short greeting.": "በአጭር ሰላምታ ይመልሱ።",
-      "Stopped": "ቆሟል"
+      "Stopped": "ቆሟል",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "መመለስ የአሁኑን አስተዳዳሪ፣ የAPI ቁልፎችና ወጪ ይጠብቃል። መጀመሪያ የማዳኛ ቅጂ ይዘጋጃል። ሁሉም ክፍለ ጊዜዎች ያበቃሉ፣ የቆዩ ግንኙነቶችም ሊመለሱ ይችላሉ።",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "የመግቢያ መረጃን ለመፍታት ዋናውን ቁልፍ ያስቀምጡ። ለመመለስ ሁለቱም የአካባቢ ፋይሎች ያስፈልጋሉ።",
+      "Enter the exact filename.": "ትክክለኛውን የፋይል ስም ያስገቡ።",
+      "Download": "አውርድ",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "ሲሠራ ሰባት የታቀዱ ቅጂዎችን ያቆያል። ሌሎች እስኪሰረዙ ይቆያሉ።",
+      "Cancelled": "ተሰርዟል"
     },
     "requests": {
       "one": "{count} ጥያቄ",
@@ -9987,7 +10173,13 @@
       "All endpoints share one limit per key. Resets every minute.": "همهٔ نقاط پایانی برای هر کلید یک سقف مشترک دارند که هر دقیقه بازنشانی می‌شود.",
       "For client setup only. Does not change the listening address.": "فقط برای تنظیم کارخواه است. نشانی شنود تغییر نمی‌کند.",
       "Reply with a short greeting.": "با یک سلام کوتاه پاسخ بده.",
-      "Stopped": "متوقف شد"
+      "Stopped": "متوقف شد",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "بازیابی مدیر کنونی، کلیدهای API و هزینه‌ها را حفظ می‌کند. ابتدا نسخهٔ نجات ساخته می‌شود. همهٔ نشست‌ها پایان می‌یابند و اتصال‌های قدیمی ممکن است برگردند.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "کلید اصلی را برای رمزگشایی اطلاعات ورود نگه دارید. بازیابی به هر دو پروندهٔ محلی نیاز دارد.",
+      "Enter the exact filename.": "نام دقیق پرونده را وارد کنید.",
+      "Download": "دریافت",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "هنگام اجرا هفت نسخهٔ زمان‌بندی‌شده نگه داشته می‌شود. بقیه تا حذف باقی می‌مانند.",
+      "Cancelled": "لغو شد"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -10299,7 +10491,13 @@
       "All endpoints share one limit per key. Resets every minute.": "ทุกปลายทางใช้ขีดจำกัดร่วมกันต่อคีย์ รีเซ็ตทุกนาที",
       "For client setup only. Does not change the listening address.": "สำหรับตั้งค่าไคลเอนต์เท่านั้น ไม่เปลี่ยนที่อยู่รับฟัง",
       "Reply with a short greeting.": "ตอบด้วยคำทักทายสั้น ๆ",
-      "Stopped": "หยุดแล้ว"
+      "Stopped": "หยุดแล้ว",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "การกู้คืนจะคงผู้ดูแลระบบ คีย์ API และยอดใช้จ่ายปัจจุบัน ระบบจะสร้างสำเนาสำรองก่อน ทุกเซสชันจะสิ้นสุดและการเชื่อมต่อเดิมอาจกลับมา",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "เก็บคีย์หลักไว้ถอดรหัสข้อมูลรับรอง การกู้คืนต้องใช้ไฟล์ในเครื่องทั้งสองไฟล์",
+      "Enter the exact filename.": "ป้อนชื่อไฟล์ให้ตรงทุกตัว",
+      "Download": "ดาวน์โหลด",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "เก็บสำเนาตามกำหนดเจ็ดชุดขณะทำงาน ชุดอื่นอยู่จนกว่าจะลบ",
+      "Cancelled": "ยกเลิกแล้ว"
     },
     "requests": {
       "one": "{count} คำขอ",
@@ -10611,7 +10809,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Όλα τα σημεία πρόσβασης μοιράζονται ένα όριο ανά κλειδί. Μηδενίζεται κάθε λεπτό.",
       "For client setup only. Does not change the listening address.": "Μόνο για ρύθμιση πελάτη. Η διεύθυνση ακρόασης δεν αλλάζει.",
       "Reply with a short greeting.": "Απάντησε με έναν σύντομο χαιρετισμό.",
-      "Stopped": "Διακόπηκε"
+      "Stopped": "Διακόπηκε",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Η επαναφορά διατηρεί διαχειριστή, κλειδιά API και δαπάνες. Δημιουργείται πρώτα αντίγραφο ανάκτησης. Όλες οι συνεδρίες λήγουν και παλιές συνδέσεις μπορεί να επανέλθουν.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Φυλάξτε το κύριο κλειδί για αποκρυπτογράφηση διαπιστευτηρίων. Απαιτούνται και τα δύο τοπικά αρχεία.",
+      "Enter the exact filename.": "Εισαγάγετε το ακριβές όνομα αρχείου.",
+      "Download": "Λήψη",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Κατά τη λειτουργία διατηρούνται επτά προγραμματισμένα αντίγραφα. Τα υπόλοιπα μένουν μέχρι τη διαγραφή.",
+      "Cancelled": "Ακυρώθηκε"
     },
     "requests": {
       "one": "{count} αίτημα",
@@ -10923,7 +11127,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Toate punctele finale au o limită comună pe cheie. Se resetează în fiecare minut.",
       "For client setup only. Does not change the listening address.": "Doar pentru configurarea clientului. Adresa de ascultare nu se schimbă.",
       "Reply with a short greeting.": "Răspunde cu un salut scurt.",
-      "Stopped": "Oprit"
+      "Stopped": "Oprit",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Restaurarea păstrează administratorul, cheile API și cheltuielile curente. Se creează întâi o copie de recuperare. Toate sesiunile se încheie și conexiunile vechi pot reveni.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Păstrează cheia principală pentru decriptarea datelor de acces. Sunt necesare ambele fișiere locale.",
+      "Enter the exact filename.": "Introdu numele exact al fișierului.",
+      "Download": "Descarcă",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "În timpul funcționării păstrează șapte copii programate. Celelalte rămân până la ștergere.",
+      "Cancelled": "Anulat"
     },
     "requests": {
       "one": "{count} cerere",
@@ -11236,7 +11446,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Všechny koncové body sdílejí limit pro každý klíč. Nuluje se každou minutu.",
       "For client setup only. Does not change the listening address.": "Pouze pro nastavení klienta. Adresa naslouchání se nemění.",
       "Reply with a short greeting.": "Odpovězte krátkým pozdravem.",
-      "Stopped": "Zastaveno"
+      "Stopped": "Zastaveno",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Obnovení zachová správce, klíče API a výdaje. Nejprve vznikne záchranná kopie. Všechny relace skončí a stará připojení se mohou vrátit.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Uchovejte hlavní klíč pro dešifrování přihlašovacích údajů. Obnovení vyžaduje oba místní soubory.",
+      "Enter the exact filename.": "Zadejte přesný název souboru.",
+      "Download": "Stáhnout",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Za běhu uchovává sedm plánovaných kopií. Ostatní zůstanou až do smazání.",
+      "Cancelled": "Zrušeno"
     },
     "requests": {
       "one": "{count} požadavek",
@@ -11549,7 +11765,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Alla slutpunkter delar en gräns per nyckel. Nollställs varje minut.",
       "For client setup only. Does not change the listening address.": "Endast för klientinställningar. Lyssningsadressen ändras inte.",
       "Reply with a short greeting.": "Svara med en kort hälsning.",
-      "Stopped": "Stoppad"
+      "Stopped": "Stoppad",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Återställning behåller administratören, API-nycklar och utgifter. En återställningskopia skapas först. Alla sessioner avslutas och gamla anslutningar kan återkomma.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Behåll huvudnyckeln för att dekryptera inloggningsuppgifter. Båda lokala filerna krävs.",
+      "Enter the exact filename.": "Ange exakt filnamn.",
+      "Download": "Hämta",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Under drift sparas sju schemalagda kopior. Övriga finns kvar tills de raderas.",
+      "Cancelled": "Avbruten"
     },
     "requests": {
       "one": "{count} förfrågan",
@@ -11861,7 +12083,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Alle slutpunkter deler én grænse pr. nøgle. Nulstilles hvert minut.",
       "For client setup only. Does not change the listening address.": "Kun til klientopsætning. Lytteadressen ændres ikke.",
       "Reply with a short greeting.": "Svar med en kort hilsen.",
-      "Stopped": "Stoppet"
+      "Stopped": "Stoppet",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Gendannelse bevarer administrator, API-nøgler og udgifter. Først oprettes en sikkerhedskopi. Alle sessioner afsluttes og tidligere forbindelser kan vende tilbage.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Behold hovednøglen til dekryptering af loginoplysninger. Begge lokale filer kræves.",
+      "Enter the exact filename.": "Angiv det nøjagtige filnavn.",
+      "Download": "Hent",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Under drift gemmes syv planlagte kopier. Andre beholdes, indtil de slettes.",
+      "Cancelled": "Annulleret"
     },
     "requests": {
       "one": "{count} anmodning",
@@ -12173,7 +12401,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Kaikilla päätepisteillä on yhteinen avainkohtainen raja. Se nollataan minuutin välein.",
       "For client setup only. Does not change the listening address.": "Vain asiakkaan asetuksiin. Kuunteluosoite ei muutu.",
       "Reply with a short greeting.": "Vastaa lyhyellä tervehdyksellä.",
-      "Stopped": "Pysäytetty"
+      "Stopped": "Pysäytetty",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Palautus säilyttää ylläpitäjän, API-avaimet ja kulut. Ensin luodaan palautuskopio. Kaikki istunnot päättyvät ja vanhat yhteydet voivat palata.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Säilytä pääavain tunnistetietojen salauksen purkuun. Palautus vaatii molemmat paikalliset tiedostot.",
+      "Enter the exact filename.": "Anna tarkka tiedostonimi.",
+      "Download": "Lataa",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Käytön aikana säilytetään seitsemän ajastettua kopiota. Muut säilyvät poistoon asti.",
+      "Cancelled": "Peruttu"
     },
     "requests": {
       "one": "{count} pyyntö",
@@ -12485,7 +12719,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Alle endepunkter deler én grense per nøkkel. Nullstilles hvert minutt.",
       "For client setup only. Does not change the listening address.": "Kun for klientoppsett. Lytteadressen endres ikke.",
       "Reply with a short greeting.": "Svar med en kort hilsen.",
-      "Stopped": "Stoppet"
+      "Stopped": "Stoppet",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Gjenoppretting beholder administrator, API-nøkler og utgifter. Det opprettes først en sikkerhetskopi. Alle økter avsluttes og gamle tilkoblinger kan komme tilbake.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Behold hovednøkkelen for å dekryptere påloggingsdata. Begge lokale filer kreves.",
+      "Enter the exact filename.": "Skriv inn det nøyaktige filnavnet.",
+      "Download": "Last ned",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Under drift lagres sju planlagte kopier. Andre beholdes til de slettes.",
+      "Cancelled": "Avbrutt"
     },
     "requests": {
       "one": "{count} forespørsel",
@@ -12797,7 +13037,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Све крајње тачке деле ограничење по кључу. Бројач се ресетује сваког минута.",
       "For client setup only. Does not change the listening address.": "Само за подешавање клијента. Адреса слушања се не мења.",
       "Reply with a short greeting.": "Одговорите кратким поздравом.",
-      "Stopped": "Заустављено"
+      "Stopped": "Заустављено",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Враћање чува администратора, API кључеве и трошкове. Прво се прави копија за опоравак. Све сесије се завршавају и старе везе се могу вратити.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Сачувајте главни кључ за дешифровање података за пријаву. Потребне су обе локалне датотеке.",
+      "Enter the exact filename.": "Унесите тачан назив датотеке.",
+      "Download": "Преузми",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Током рада чува се седам заказаних копија. Остале остају до брисања.",
+      "Cancelled": "Отказано"
     },
     "requests": {
       "one": "{count} захтев",
@@ -13110,7 +13356,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Sve krajnje točke dijele ograničenje po ključu. Brojač se poništava svake minute.",
       "For client setup only. Does not change the listening address.": "Samo za postavljanje klijenta. Adresa slušanja se ne mijenja.",
       "Reply with a short greeting.": "Odgovorite kratkim pozdravom.",
-      "Stopped": "Zaustavljeno"
+      "Stopped": "Zaustavljeno",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Vraćanje čuva administratora, API ključeve i troškove. Najprije se izrađuje kopija za oporavak. Sve sesije završavaju i stare veze mogu se vratiti.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Sačuvajte glavni ključ za dešifriranje vjerodajnica. Potrebne su obje lokalne datoteke.",
+      "Enter the exact filename.": "Unesite točan naziv datoteke.",
+      "Download": "Preuzmi",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Tijekom rada čuva se sedam zakazanih kopija. Ostale ostaju do brisanja.",
+      "Cancelled": "Otkazano"
     },
     "requests": {
       "one": "{count} zahtjev",
@@ -13423,7 +13675,13 @@
       "All endpoints share one limit per key. Resets every minute.": "A végpontok kulcsonként közös korlátot használnak. Percenként nullázódik.",
       "For client setup only. Does not change the listening address.": "Csak az ügyfél beállításához. A figyelési cím nem változik.",
       "Reply with a short greeting.": "Válaszolj rövid üdvözléssel.",
-      "Stopped": "Leállítva"
+      "Stopped": "Leállítva",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "A visszaállítás megőrzi a rendszergazdát, az API-kulcsokat és a kiadásokat. Előbb helyreállítási másolat készül. Minden munkamenet lezárul, régi kapcsolatok visszatérhetnek.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Őrizze meg a főkulcsot a hitelesítő adatok visszafejtéséhez. Mindkét helyi fájl szükséges.",
+      "Enter the exact filename.": "Adja meg a pontos fájlnevet.",
+      "Download": "Letöltés",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Futás közben hét ütemezett másolat marad meg. A többi törlésig megmarad.",
+      "Cancelled": "Megszakítva"
     },
     "requests": {
       "one": "{count} kérés",
@@ -13735,7 +13993,13 @@
       "All endpoints share one limit per key. Resets every minute.": "Iisa ang limitasyon ng lahat ng endpoint bawat key. Nire-reset bawat minuto.",
       "For client setup only. Does not change the listening address.": "Para sa pag-set up ng kliyente lang. Hindi nagbabago ang address na pinakikinggan.",
       "Reply with a short greeting.": "Sumagot ng maikling pagbati.",
-      "Stopped": "Itinigil"
+      "Stopped": "Itinigil",
+      "Restore keeps the current administrator, API keys and spending. A recovery copy is made first. All sessions end and old connections may return.": "Mananatili ang administrador, mga API key at gastos sa pagpapanumbalik. Gumagawa muna ng kopya para sa pagbawi. Matatapos ang lahat ng session at maaaring bumalik ang mga lumang koneksyon.",
+      "Keep the master key to decrypt credentials. Restore requires both local files.": "Itago ang pangunahing key para mabasa ang naka-encrypt na kredensyal. Kailangan ang dalawang lokal na file para maibalik.",
+      "Enter the exact filename.": "Ilagay ang eksaktong pangalan ng file.",
+      "Download": "I-download",
+      "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Habang tumatakbo, pitong nakaiskedyul na kopya ang itinatago. Ang iba ay nananatili hanggang burahin.",
+      "Cancelled": "Kinansela"
     },
     "requests": {
       "one": "{count} kahilingan",
