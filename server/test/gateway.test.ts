@@ -498,12 +498,27 @@ describe('gateway end to end', () => {
       expect(next.previous_response_id).toBe(result.id);
       const other = await call(base,'/api/keys',{method:'POST',jar,body:{name:'separate',budgetUsd:'unlimited'}});
       expect((await turn(follow,other.json.key)).status).toBe(404);
+      const list=(query:string,token=apiKey,id=next.id)=>fetch(base+'/v1/responses/'+id+'/input_items?'+query,
+        {headers:{authorization:'Bearer '+token}});
+      expect((await list('',other.json.key)).status).toBe(404);
+      const page=await list('limit=2');
+      expect(page.headers.get('cache-control')).toBe('no-store');
+      const batch=await page.json() as any;
+      expect(batch.data.map((item:any)=>item.type)).toEqual(['function_call_output','function_call']);
+      expect(batch.has_more).toBe(true);
+      const tail=await (await list('after='+batch.last_id)).json() as any;
+      expect(tail.has_more).toBe(false);
+      expect(tail.data[0].content).toEqual([{type:'input_text',text:'lookup'}]);
+      expect(await (await list('order=asc&limit=1')).json()).toMatchObject({first_id:tail.last_id});
+      for (const bad of ['after=unknown','limit=101','order=random','include=unknown'])
+        expect((await list(bad)).status).toBe(400);
       const lookup=(token:string,method='GET')=>fetch(base+'/v1/responses/'+result.id,{method,headers:{authorization:'Bearer '+token}});
       expect((await lookup(other.json.key)).status).toBe(404);
       expect((await lookup(other.json.key,'DELETE')).status).toBe(404);
       expect(await (await lookup(apiKey)).json()).toEqual(result);
       expect(await (await lookup(apiKey,'DELETE')).json()).toEqual({object:'response.deleted',id:result.id,deleted:true});
       expect((await lookup(apiKey)).status).toBe(404);
+      expect((await list('',apiKey,result.id)).status).toBe(404);
       expect((await turn(follow)).status).toBe(404);
       const selection={type:'allowed_tools',mode:'required',tools:[{type:'function',name:'lookup'}]};
       expect((await send('responses',{input:'test',tool_choice:selection})).status).toBe(400);

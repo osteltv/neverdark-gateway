@@ -1,5 +1,5 @@
 import { sha256 } from '../crypto.ts';
-import { localResponse, prepareResponse } from './responses.ts';
+import { localInputs, localResponse, prepareResponse } from './responses.ts';
 import { once } from 'node:events';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { config } from '../env.ts';
@@ -42,6 +42,16 @@ function owner(request:FastifyRequest,id:string) {
 }
 
 export async function registerExtensions(app: FastifyInstance) {
+  app.get<{Params:{id:string}, Querystring:Record<string,unknown>}>('/v1/responses/:id/input_items',async (request,reply)=>{
+    reply.header('Cache-Control','no-store');
+    try {
+      const key=authenticateGateway(request);
+      return localInputs(owner(request,key.id),request.params.id,request.query);
+    } catch (error) {
+      const failure=openaiErrorPayload(error as Error);
+      return reply.code(failure.status).send(failure.body);
+    }
+  });
   app.route<{Params:{id:string}}>({
     method:['GET','DELETE'],url:'/v1/responses/:id',
     async handler(request,reply) {

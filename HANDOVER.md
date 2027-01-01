@@ -1549,3 +1549,6 @@ Setup prompts follow the Windows UI language. Run node packaging/windows/generat
 
 ### 13.24 Sign-in and setup
 Localized session duration, account guidance, security and source recovery instructions. Web typecheck, build and four Edge groups passed. Fixed NSIS section reference after compilation failed in Windows CI.
+
+### 13.25 Responses input items
+GET /v1/responses/:id/input_items supports order, after and limit within the same local credential scope. No additional storage or upstream calls. Server typecheck and focused gateway test passed.

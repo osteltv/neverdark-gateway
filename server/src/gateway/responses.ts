@@ -1,9 +1,10 @@
+import { randomUUID } from 'node:crypto';
 import { ApiError } from '../errors.ts';
 
 const fields = new Set(('model input instructions tools tool_choice parallel_tool_calls max_output_tokens temperature top_p '+
   'client_metadata metadata text reasoning truncation stream store background previous_response_id include stream_options prompt_cache_key safety_identifier').split(' '));
 const terminal = new Set(['completed','incomplete','failed','cancelled']);
-const history = new Map<string,{expires:number,items:any[],scope:string,result:any}>();
+const history = new Map<string,{expires:number,items:any[],inputIds:string[],scope:string,result:any}>();
 setInterval(() => {
   for (const [id, entry] of history) if (entry.expires <= Date.now()) history.delete(id);
 }, 30000).unref();
@@ -15,6 +16,34 @@ export function localResponse(owner:string,id:string,remove:boolean) {
   if (!remove) return entry.result;
   history.delete(key);
   return {object:'response.deleted',id,deleted:true};
+}
+
+// Local item IDs are pagination cursors only. Never send them to a provider.
+export function localInputs(owner:string, id:string, query:Record<string,unknown>) {
+  const entry=history.get(JSON.stringify([owner,id]));
+  if (!entry || entry.expires<=Date.now()) throw new ApiError(404,'response_not_found','Local response missing or expired.');
+  const { after, order='desc', limit='20' } = query;
+  if (Object.keys(query).some(k=>!['order','limit','after'].includes(k)) ||
+      (order!=='asc' && order!=='desc') || typeof limit!=='string' || !/^(?:[1-9][0-9]?|100)$/.test(limit))
+    invalid('Use order asc or desc, limit 1–100 and an optional after cursor.');
+  const ids=entry.inputIds;
+  const step=order==='asc'?1:-1;
+  let pos=step===1?0:ids.length-1;
+  if (after!==undefined) {
+    if (typeof after!=='string' || !ids.includes(after)) invalid('Invalid input item cursor.');
+    pos=ids.indexOf(after)+step;
+  }
+  const data=[];
+  while (pos>=0 && pos<ids.length && data.length<Number(limit)) {
+    const item=entry.items[pos];
+    const view={...item, id:ids[pos], type:item.type ?? 'message'};
+    if (view.type==='message' && typeof view.content==='string')
+      view.content=[{type:'input_text',text:view.content}];
+    data.push(view);
+    pos+=step;
+  }
+  return {object:'list',data,first_id:data[0]?.id ?? null,last_id:data.at(-1)?.id ?? null,
+    has_more:pos>=0 && pos<ids.length};
 }
 
 function invalid(message:string):never { throw new ApiError(400,'invalid_request_error',message); }
@@ -64,11 +93,13 @@ export function prepareResponse(body:Record<string,any>,owner:string,scope:strin
       !(choice.type==='function' && standalone.has(choice.name))) invalid('Choose a declared function or auto, required or none.');
   const previous = body.previous_response_id;
   let prior:any[] = [];
+  let priorIds:string[] = [];
   const cacheKey = (id:string)=>JSON.stringify([owner,id]);
   if (previous != null) {
     const saved = typeof previous==='string' && history.get(cacheKey(previous));
     if (!saved || saved.scope!==scope || !['completed','incomplete'].includes(saved.result.status) || saved.expires<=Date.now()) throw new ApiError(404,'response_not_found','No local continuation for this key and target.');
     prior = saved.items;
+    priorIds = saved.inputIds;
   }
   const input = typeof body.input==='string' ? [{role:'user',content:body.input}] : body.input;
   if (!Array.isArray(input) || !input.length) invalid('Supply text or input items.');
@@ -101,7 +132,15 @@ export function prepareResponse(body:Record<string,any>,owner:string,scope:strin
       if (Buffer.byteLength(JSON.stringify([items,result]))>1024*1024) throw new Error('Continuation too large');
       const key=cacheKey(result.id);
       if (history.has(key)) throw new Error('Provider reused response id');
-      const entry={expires:Date.now()+900000,items:next,scope,result};
+      const used=new Set<string>();
+      const inputIds=items.map((item,index)=>{
+        let id=priorIds[index] ?? item.id;
+        if (typeof id!=='string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(id) || used.has(id))
+          id='item_'+randomUUID();
+        used.add(id);
+        return id;
+      });
+      const entry={expires:Date.now()+900000,items:next,inputIds,scope,result};
       if (history.size>=32) history.delete(history.keys().next().value!);
       history.set(key,entry);
 
