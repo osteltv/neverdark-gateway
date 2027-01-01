@@ -287,8 +287,10 @@ export default function Clients() {
   const saveBaseUrl = async () => {
     setSaving(true);
     try {
-      const result = await patch<{ baseUrl: string }>('/api/system/settings', { baseUrl: draftBaseUrl });
-      setBaseUrl(result.baseUrl);
+      // The settings endpoint answers with the whole stored settings object, not
+      // the field that was sent, so read the base URL back from it.
+      const result = await patch<{ settings: { baseUrl: string } }>('/api/system/settings', { baseUrl: draftBaseUrl });
+      setBaseUrl(result.settings.baseUrl);
       toast.push('Base URL updated. Configurations now use it.', 'success');
       await load();
     } catch (error) {

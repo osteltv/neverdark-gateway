@@ -17,7 +17,7 @@ export function AboutCard({ info }: { info: SystemInfo | null }) {
         subtitle="What this build is, and how to move to another one."
         action={
           <div className="flex items-center gap-2">
-            <Badge tone="neutral">v{info?.version ?? '0.1.0'}</Badge>
+            <Badge tone="neutral">{info ? `v${info.version}` : '—'}</Badge>
             <RefreshCw className="h-4 w-4 text-slate-600" />
           </div>
         }

@@ -138,7 +138,7 @@ export function Shell({ children, username, onSignOut }: { children: React.React
         <div className="flex items-center justify-between text-[11px] text-slate-500">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-mint-400" />
-            v{info?.version ?? '0.1.0'}
+            {info ? `v${info.version}` : '—'}
           </span>
           <span>{info ? formatDuration(info.uptimeMs) : '—'} up</span>
         </div>

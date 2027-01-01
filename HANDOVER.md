@@ -543,14 +543,22 @@ on launch (`autoHideMenuBar: false`). Only functional items:
 ### 5.1 Commands
 
 ```bash
-npm install
-npm test           # vitest: unit + full end-to-end suite against a mock upstream
-npm run typecheck  # tsc --noEmit for server and web
-npm run dev        # API :8787, UI :3000
+npm ci                 # or npm install
+npm test               # vitest: unit + full end-to-end suite against a mock upstream, then the desktop suite
+npm run typecheck      # tsc --noEmit for server and web
+npm run acceptance     # scripts/acceptance.mjs — both end-to-end suites against a real gateway process
+npm run acceptance onboarding   # or `clients` for one suite
+npm run dev            # API :8787, UI :3000
 ```
 
-Run them from the repository root. In the Base44 sandbox the host has no language runtimes — run them inside the app's
-container (`docker compose ... exec -T <service> …`, or the running dev container).
+Run them from the repository root. `npm run acceptance` starts the gateway itself
+(`node --import tsx server/src/index.ts`) on an ephemeral port with a throwaway `NDG_DATA_DIR`, drives it over HTTP, and
+exits non-zero if any check fails; it prints one `PASS`/`FAIL` line per check. Only the upstream provider is mocked.
+
+**Runtime available in this sandbox (observed 2027-01-01):** the host itself has Node `v22.23.5`, npm `10.9.9` and
+Docker `29.10.1`, so every command above was run directly on the host — no container was needed. `packaging/windows/`
+additionally needs `makensis` (`apt-get install -y nsis`, v3.10-2 here) and, to inspect the result, `7z`
+(`apt-get install -y p7zip-full`).
 
 ### 5.2 Current results (observed 2026-12-31; re-run on `windows-0.2.1-onboarding-menu` with the onboarding and menu work)
 

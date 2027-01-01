@@ -16,6 +16,7 @@
     "start": "node --import tsx server/src/index.ts",
     "admin:reset": "npm run admin:reset -w server --",
     "test": "npm run test -w server && npm run test:desktop",
+    "acceptance": "node scripts/acceptance.mjs",
     "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
     "test:desktop": "node --test desktop/test/gateway.test.js"
   },

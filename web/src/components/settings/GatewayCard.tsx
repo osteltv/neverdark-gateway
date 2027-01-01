@@ -95,7 +95,7 @@ export function GatewayCard({
         <div className="rounded-xl border border-line">
           <div className="flex items-center justify-between border-b border-line/70 px-4 py-2.5">
             <span className="text-[11px] uppercase tracking-[0.1em] text-slate-600">Endpoints</span>
-            <Badge tone="neutral">v{info?.version ?? '0.1.0'}</Badge>
+            <Badge tone="neutral">{info ? `v${info.version}` : '—'}</Badge>
           </div>
           <div className="divide-y divide-line/60">
             {[

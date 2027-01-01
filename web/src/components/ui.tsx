@@ -252,7 +252,12 @@ export function Modal({
             <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
             {description ? <p className="mt-1 text-[13px] leading-relaxed text-slate-500">{description}</p> : null}
           </div>
-          <button onClick={onClose} className="rounded-lg p-1 text-slate-500 transition-colors hover:bg-ink/5 hover:text-ink">
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            title="Close"
+            className="rounded-lg p-1 text-slate-500 transition-colors hover:bg-ink/5 hover:text-ink"
+          >
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -292,7 +297,7 @@ export function Drawer({
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-panel/95 px-5 py-4 backdrop-blur">
           <div className="text-[15px] font-semibold text-ink">{title}</div>
-          <button onClick={onClose} className="rounded-lg p-1 text-slate-500 hover:bg-ink/5 hover:text-ink">
+          <button onClick={onClose} aria-label="Close" title="Close" className="rounded-lg p-1 text-slate-500 hover:bg-ink/5 hover:text-ink">
             <X className="h-4 w-4" />
           </button>
         </div>

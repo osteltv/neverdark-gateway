@@ -6,8 +6,11 @@
  * tool execution against remote servers yet.
  */
 
+import { config } from './env.ts';
+
 const PROTOCOL_VERSION = '2025-06-18';
-const CLIENT_INFO = { name: 'neverdark-gateway', version: '0.1.0' };
+// Reported to remote MCP servers during `initialize`; it must be this build's version.
+const CLIENT_INFO = { name: 'neverdark-gateway', version: config.version };
 
 export interface McpTool {
   name: string;
