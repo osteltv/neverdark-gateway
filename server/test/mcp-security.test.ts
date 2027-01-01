@@ -66,7 +66,7 @@ it('rejects malformed, sensitive or oversized output without affecting later cal
 });
 
 it('pages discovery, rechecks definitions and closes pinned sessions even on a cursor loop',async()=>{
-  let loop=false, closed=0, calls=0;
+  let loop=false, changed=false, closed=0, calls=0;
   vi.spyOn(transport,'postMcp').mockImplementation(async (_,headers,body,_signal,method)=>{
     if(method==='DELETE') {
       expect(headers['mcp-session-id']).toBe('session-1');
@@ -78,7 +78,7 @@ it('pages discovery, rechecks definitions and closes pinned sessions even on a c
     if(!msg.id) return new Response(null,{status:202});
     if(msg.method==='tools/call') calls++;
     const result=msg.method==='initialize'?{protocolVersion:'2025-06-18'}:
-      msg.method==='tools/list'?{tools:[{name:msg.params.cursor?'second':'first',inputSchema:{type:'object'}}],
+      msg.method==='tools/list'?{tools:[{name:msg.params.cursor?'second':'first',annotations:{destructiveHint:changed},inputSchema:{type:'object'}}],
         nextCursor:!msg.params.cursor||loop?'next':undefined}:{content:[{type:'text',text:'ok'}]};
     return new Response('event: message\r\ndata: {"jsonrpc":"2.0",\r\ndata: "id":'+msg.id+',"result":'+JSON.stringify(result)+'}\r\n\r\n',
       {headers:{'content-type':'text/event-stream','mcp-session-id':'session-1'}});
@@ -87,10 +87,15 @@ it('pages discovery, rechecks definitions and closes pinned sessions even on a c
   const list=await discoverMcpServer(url,{},signal);
   expect(list.tools.map(t=>t.name)).toEqual(['first','second']);
   expect((await invokeTool(url,{},list.tools[1],{},signal)).text).toBe('ok');
+  changed=true;
+  await expect(invokeTool(url,{},list.tools[1],{},signal)).rejects.toThrow('Tool changed');
+  changed=false;
+  await expect(invokeTool(url,{},list.tools[1],{},signal,()=>false)).rejects.toThrow('Confirmation expired');
+  expect(calls).toBe(1);
   loop=true;
   await expect(invokeTool(url,{},list.tools[1],{},signal)).rejects.toThrow('pagination');
   expect(calls).toBe(1);
-  expect(closed).toBe(3);
+  expect(closed).toBe(5);
 });
 
 it('handles byte-fragmented UTF-8, CR and CRLF, ignoring progress and rejecting unfinished frames',async()=>{
@@ -111,4 +116,16 @@ it('handles byte-fragmented UTF-8, CR and CRLF, ignoring progress and rejecting 
   expect((await read()).tools[0].description).toBe('Èdè Yorùbá');
   terminated=false;
   await expect(read()).rejects.toThrow('invalid response');
+});
+
+it('enforces collection sizes, exclusive limits and constants on nested MCP inputs',()=>{
+  const schema=validator({type:'object',minProperties:1,maxProperties:1,properties:{
+    list:{type:'array',minItems:1,maxItems:2,items:{type:'integer',exclusiveMinimum:0,exclusiveMaximum:3}},
+    mode:{type:'string',const:'read'},
+  }});
+  for (const args of [{list:[1,2]},{mode:'read'}]) expect(schema.parse(args)).toEqual(args);
+  for (const args of [{},{list:[]},{list:[1,2,1]},{list:[0]},{list:[3]},{mode:'write'},{mode:'read',list:[1]}])
+    expect(schema.safeParse(args).success).toBe(false);
+  expect(()=>validator({type:'array',items:{type:'null'},minItems:-1})).toThrow();
+  expect(()=>validator({type:'number',exclusiveMinimum:true})).toThrow();
 });

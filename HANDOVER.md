@@ -1573,3 +1573,6 @@ Setup exposes the same language preference as Settings. The Edge regression chan
 
 ### 13.32 Responses stream interoperability
 Complete multiline frames support CR, LF or CRLF. Reject invalid stream options, remote file references, invalid sampling bounds and oversize continuation inputs. The focused test passed with an installed Codex executable using a temporary home and isolated local upstream.
+
+### 13.33 MCP execution
+Refresh old tool listings once to record full definition digests. Dispatch rechecks the session, registration and reviewed definition. Added size, exclusive range and primitive constant validation. Both full test files passed 33/33. The authenticated execution test also passed after adding the session recheck.

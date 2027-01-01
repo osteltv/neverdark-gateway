@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { postMcp } from './mcpTransport.ts';
 /**
  * Minimal, real MCP client for remote servers that speak the Streamable HTTP
@@ -19,6 +20,7 @@ export interface McpTool {
   inputSchema: unknown;
   outputSchema?: unknown;
   executable: boolean;
+  definitionHash?: string;
 }
 
 export interface McpDiscoveryResult {
@@ -164,6 +166,9 @@ async function openSession(
         inputSchema: tool?.inputSchema ?? null,
         outputSchema: tool?.outputSchema,
         executable: supported(tool),
+        // Include annotations and extensions in the reviewed definition without
+        // forwarding arbitrary icons or vendor metadata to the dashboard.
+        definitionHash: createHash('sha256').update(JSON.stringify(tool)).digest('hex'),
     }));
     return {close, id, sessionId:init.sessionId,serverInfo:init.json.result.serverInfo ?? null,
       protocolVersion:init.json.result.protocolVersion,tools};
@@ -188,6 +193,7 @@ export function validator(schema: any, depth = 0): z.ZodTypeAny {
     case 'string': result = z.string(); break;
     case 'integer': result = z.number().finite().int(); break;
     case 'number': result = z.number().finite(); break;
+    case 'null': result = z.null(); break;
     case 'boolean': result = z.boolean(); break;
     case 'array':
       allowed.push('items');
@@ -212,6 +218,26 @@ export function validator(schema: any, depth = 0): z.ZodTypeAny {
     default: throw new Error('Unsupported schema');
   }
   const numeric = ['number','integer'].includes(schema.type);
+  if (numeric) {
+    allowed.push('exclusiveMinimum','exclusiveMaximum');
+    for (const key of ['exclusiveMinimum','exclusiveMaximum'])
+      if (key in schema && !Number.isFinite(schema[key])) throw new Error('Invalid exclusive bound');
+    const min=schema.exclusiveMinimum ?? -Infinity, max=schema.exclusiveMaximum ?? Infinity;
+    if (min>=max) throw new Error('Invalid exclusive bounds');
+    result=result.refine(value=>value>min && value<max);
+  }
+  if (schema.type==='array' || schema.type==='object') {
+    const [low,high]=schema.type==='array'?['minItems','maxItems']:['minProperties','maxProperties'];
+    allowed.push(low,high);
+    for (const key of [low,high])
+      if (key in schema && (!Number.isSafeInteger(schema[key]) || schema[key]<0)) throw new Error('Invalid size');
+    const min=schema[low] ?? 0, max=schema[high] ?? Infinity;
+    if (min>max) throw new Error('Invalid size range');
+    result=result.refine(value=>{
+      const count=Array.isArray(value)?value.length:Object.keys(value).length;
+      return count>=min && count<=max;
+    });
+  }
   if (numeric || schema.type === 'string') {
     const [low,high] = numeric ? ['minimum','maximum'] : ['minLength','maxLength'];
     allowed.push(low,high);
@@ -223,6 +249,12 @@ export function validator(schema: any, depth = 0): z.ZodTypeAny {
       const n = numeric ? value : Array.from(value).length;
       return n >= min && n <= max;
     });
+  }
+  if ('const' in schema) {
+    allowed.push('const');
+    if (['object','array'].includes(schema.type) || !result.safeParse(schema.const).success)
+      throw new Error('Invalid constant');
+    result=result.refine(value=>value===schema.const);
   }
   if ('enum' in schema) {
     allowed.push('enum');
@@ -244,13 +276,14 @@ function supported(tool: any): boolean {
   } catch { return false; }
 }
 
-export async function invokeTool(url: string, headers: Record<string, string>, tool: McpTool, args: unknown, signal: AbortSignal) {
+export async function invokeTool(url: string, headers: Record<string, string>, tool: McpTool, args: unknown, signal: AbortSignal, stillApproved:()=>boolean = ()=>true) {
   const input = validator(tool.inputSchema).parse(args);
   const session = await openSession(url, headers, signal);
   try {
     const matches = session.tools.filter(item => item.name === tool.name);
     if (matches.length !== 1 || !matches[0].executable || JSON.stringify(matches[0]) !== JSON.stringify(tool))
       throw new Error('Tool changed. Refresh discovery.');
+    if (signal.aborted || !stillApproved()) throw new Error('Confirmation expired.');
     const called = await rpc(url, { ...headers, 'mcp-protocol-version': session.protocolVersion }, { jsonrpc: '2.0', id: session.id, method: 'tools/call',
       params: { name: tool.name, arguments: input } }, session.sessionId, signal);
     return toolResult(called.json.result, tool.outputSchema, [...Object.values(headers),session.sessionId ?? '']);

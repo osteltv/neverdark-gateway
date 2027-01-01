@@ -1,7 +1,7 @@
 import { destination } from '../mcpTransport.ts';
 import type { FastifyInstance } from 'fastify';
 import { db, id, nowMs } from '../db.ts';
-import { requireAdmin } from './auth.ts';
+import { getAdmin, requireAdmin } from './auth.ts';
 import { decryptSecret, encryptSecret } from '../crypto.ts';
 import { invokeTool, discoverMcpServer, type McpTool } from '../mcp.ts';
 
@@ -32,8 +32,8 @@ function publicServer(row: McpRow) {
     enabled: Boolean(row.enabled),
     status: row.status,
     lastError: row.last_error,
-    tools,
-    toolCount: tools.length,
+    tools: Array.isArray(tools) ? tools.map(tool=>tool?.definitionHash ? tool : {...tool,executable:false}) : [],
+    toolCount: Array.isArray(tools) ? tools.length : 0,
     checkedAt: row.checked_at,
     createdAt: row.created_at,
   };
@@ -99,7 +99,7 @@ export async function registerMcpRoutes(app: FastifyInstance): Promise<void> {
       db.prepare('UPDATE mcp_servers SET status = ?, last_error = NULL, tools = ?, checked_at = ? WHERE id = ?').run(
         'connected',
         JSON.stringify(result.tools),
-        nowMs(),
+        Math.max(nowMs(), (row.checked_at ?? 0)+1),
         serverId,
       );
       const updated = db.prepare('SELECT * FROM mcp_servers WHERE id = ?').get(serverId) as McpRow;
@@ -128,7 +128,13 @@ export async function registerMcpRoutes(app: FastifyInstance): Promise<void> {
     const disconnect = () => controller.abort();
     reply.raw.once('close', disconnect);
     try {
-      const result = await invokeTool(row.url, headersFor(row), tool, body.arguments, controller.signal);
+      const result = await invokeTool(row.url, headersFor(row), tool, body.arguments, controller.signal, ()=>{
+        // Discovery can take seconds. Removal, refresh or revocation during it
+        // invalidates the original confirmation before any tool call is sent.
+        const current=db.prepare('SELECT * FROM mcp_servers WHERE id = ?').get(id) as McpRow | undefined;
+        return Boolean(getAdmin(request) && current?.enabled && current.status==='connected' && current.checked_at===row.checked_at &&
+          current.url===row.url && current.headers_enc===row.headers_enc && current.tools===row.tools);
+      });
       return reply.header('Cache-Control', 'no-store').send(result);
     } catch {
       const reason = controller.signal.aborted ? 'Tool timed out or disconnected.' : 'Check arguments, tool schema, server and permissions.';
