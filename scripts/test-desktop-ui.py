@@ -48,6 +48,11 @@ def exercise(browser, base):
     page.get_by_role("button", name="Continue", exact=True).click()
     draft = page.get_by_placeholder("openai", exact=True)
     draft.fill("unsaved-provider")
+    picker.select_option("ar")
+    expect(page.get_by_role("button", name="سأفعل ذلك لاحقًا")).to_be_visible()
+    expect(draft).to_have_value("unsaved-provider")
+    picker.select_option("en")
+    expect(draft).to_have_value("unsaved-provider")
 
     def fail_write(route):
         if route.request.method == "PATCH":

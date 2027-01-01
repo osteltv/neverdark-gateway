@@ -69,7 +69,7 @@ export function OnboardingCard({
             <Rocket className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="text-[14px] font-semibold text-ink">Getting started</h2>
+            <h2 className="text-[14px] font-semibold text-ink">{t('Getting started')}</h2>
             <p className="mt-0.5 text-[12.5px] leading-relaxed text-slate-500">
               {remaining === 0
                 ? 'Every step is complete. This checklist stays out of the way from here.'
@@ -84,8 +84,8 @@ export function OnboardingCard({
           <button
             onClick={() => void onDismiss()}
             className="rounded-lg p-1 text-slate-500 transition-colors hover:bg-ink/5 hover:text-ink"
-            aria-label="Hide the setup checklist"
-            title="Hide — reopen it from the Overview header"
+            aria-label={t('Close')+' · '+t('Checklist')}
+            title={t('Close')+' · '+t('Checklist')}
           >
             <X className="h-4 w-4" />
           </button>

@@ -1,3 +1,4 @@
+import { Language } from '../../i18n/Language.tsx';
 import { t, label as localLabel } from '../../i18n/index.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -225,27 +226,28 @@ export function OnboardingWizard() {
 
   return (
     <div className="min-h-screen bg-void">
-      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line bg-void/90 px-4 backdrop-blur sm:px-6">
+      <header className="sticky top-0 z-20 flex min-h-14 flex-wrap items-center justify-between gap-2 py-2 border-b border-line bg-void/90 px-4 backdrop-blur sm:px-6">
         <Mark />
+        <Language compact />
         <div className="flex items-center gap-3">
           <span className="hidden font-mono text-[11.5px] text-slate-500 sm:inline">
-            Step {index + 1} of {WIZARD_STEPS.length}
+            {index + 1} / {WIZARD_STEPS.length}
           </span>
           <Button
             size="sm"
             variant="ghost"
             onClick={() => void leave()}
             loading={saving}
-            title="Close the guided setup and open the dashboard. You can resume it from the Overview."
+            title={t('Exit setup')+' · '+t('Overview')}
           >
-            {isLast ? 'Exit setup' : "I'll do this later"}
+            {isLast ? t('Exit setup') : t("I'll do this later")}
           </Button>
         </div>
       </header>
 
       <div className="mx-auto w-full max-w-[1120px] px-4 py-6 sm:px-6 lg:py-9">
         <div className="lg:grid lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-7">
-          <nav aria-label="Setup steps" className="mb-5 lg:mb-0 lg:sticky lg:top-[4.5rem] lg:self-start">
+          <nav aria-label={t('Guided setup')} className="mb-5 lg:mb-0 lg:sticky lg:top-[4.5rem] lg:self-start">
             <div className="mb-3 lg:hidden">
               <div className="mb-2 flex items-center justify-between text-[11.5px] text-slate-500">
                 <span className="text-slate-300">{meta && localLabel(meta.title)}</span>
@@ -264,7 +266,7 @@ export function OnboardingWizard() {
                       disabled={saving || !progress}
                       onClick={() => void goTo(step.id)}
                       className={cn(
-                        'group flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors',
+                        'group flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-start transition-colors',
                         state === 'current' ? 'bg-ink/[0.06]' : 'hover:bg-ink/[0.03]',
                       )}
                     >
@@ -286,14 +288,14 @@ export function OnboardingWizard() {
                       <span className="min-w-0">
                         <span
                           className={cn(
-                            'block truncate text-[12.5px]',
+                            'block break-words text-[12.5px]',
                             state === 'current' ? 'text-ink' : state === 'done' ? 'text-slate-400' : 'text-slate-500',
                           )}
                         >
                           {localLabel(step.title)}
                         </span>
-                        <span className="mt-0.5 block truncate text-[11px] text-slate-600">
-                          {state === 'skipped' ? 'Skipped for now' : step.summary}
+                        <span className="mt-0.5 block break-words text-[11px] text-slate-600">
+                          {state === 'skipped' ? t('Skipped for now') : localLabel(step.summary)}
                         </span>
                       </span>
                     </button>
@@ -312,20 +314,20 @@ export function OnboardingWizard() {
                     {data && !done && optional ? <Badge tone="neutral">{t('optional')}</Badge> : null}
                     {data && done ? (
                       <Badge tone="success">
-                        <Check className="h-3 w-3" /> done
+                        <Check className="h-3 w-3" /> {t('Done')}
                       </Badge>
                     ) : null}
-                    {data && isSkipped(data, current) && !done ? <Badge tone="neutral">left for later</Badge> : null}
+                    {data && isSkipped(data, current) && !done ? <Badge tone="neutral">{t('Skipped for now')}</Badge> : null}
                   </div>
                   <h1 className="text-[19px] font-semibold tracking-tight text-ink">{meta && localLabel(meta.title)}</h1>
-                  <p className="mt-1 text-[13px] leading-relaxed text-slate-500">{meta?.summary}</p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-slate-500">{meta && localLabel(meta.summary)}</p>
                 </div>
                 <div className="hidden shrink-0 items-center gap-1.5 text-[11.5px] text-slate-500 sm:flex">
                   <Sparkles className="h-3.5 w-3.5 text-ember-400" />
                   <span className="font-mono">
                     {data ? `${data.onboarding.completed}/${data.onboarding.total}` : '—'}
                   </span>
-                  <span>checklist</span>
+                  <span>{t('Checklist')}</span>
                 </div>
               </div>
 
@@ -343,23 +345,22 @@ export function OnboardingWizard() {
                 )}
                 {saveError && (
                   <p role="alert" className="mt-3 rounded-lg bg-rose-500/10 p-3 text-sm text-rose-400">
-                    {saveError} Your entries are still here. Try the same action again.
+                    {saveError} {t('Your entries are still here. Try again.')}
                   </p>
                 )}
                 {data && optional && !done ? (
                   <p className="mt-4 rounded-lg border border-line bg-panel-2/50 px-3 py-2 text-[11.5px] leading-relaxed text-slate-500">
-                    This step is optional. Nothing is created until you do it, and leaving it for later is not an error — the dashboard checklist
-                    keeps tracking it until you configure it.
+                    {t('Optional. You can resume from Overview.')}
                   </p>
                 ) : null}
               </div>
 
-              <div className="flex items-center justify-between gap-3 border-t border-line/70 bg-panel-2/40 px-5 py-3.5 sm:px-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line/70 bg-panel-2/40 px-5 py-3.5 sm:px-6">
                 <Button variant="ghost" size="sm" onClick={goBack} disabled={saving || isFirst || !data} className="gap-1">
-                  <ChevronLeft className="h-3.5 w-3.5" />
+                  <ChevronLeft className="rtl:rotate-180 h-3.5 w-3.5" />
                   {t('Back')}
                 </Button>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {!isLast && data && optional && !done ? (
                     <Button variant="secondary" size="sm" onClick={() => void skip()} loading={saving}>
                       {t('Skip for now')}
@@ -367,7 +368,7 @@ export function OnboardingWizard() {
                   ) : null}
                   {isLast ? (
                     <Button variant="primary" onClick={() => void finish()} loading={saving} disabled={!data}>
-                      Finish onboarding
+                      {t('Finish onboarding')}
                     </Button>
                   ) : isFirst ? (
                     <Button variant="primary" onClick={goNext} disabled={!data} loading={saving}>
@@ -383,8 +384,7 @@ export function OnboardingWizard() {
             </Card>
 
             <p className="mt-3 px-1 text-[11.5px] leading-relaxed text-slate-600">
-              Progress is stored in this gateway, so leaving setup and reopening the application returns to the same screen. A step is only ticked
-              when the gateway holds the configuration behind it — the same evidence the dashboard checklist uses.
+              {t('Checklist')} · {t('Overview')} → {t('Guided setup')}
             </p>
           </main>
         </div>

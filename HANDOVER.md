@@ -1567,3 +1567,6 @@ Translated metrics, request filters and sidebar controls. Unknown circuit state 
 
 ### 13.30 Offline Windows password recovery
 The bundled recover.mjs requires an interactive local terminal, an existing Windows account database and a confirmed password. The recovery path leaves master keys, identity and application data untouched. A disposable Windows database and terminal exercised the bundle. A rollback test, both typechecks and web build passed.
+
+### 13.31 Guided setup language changes
+Setup exposes the same language preference as Settings. The Edge regression changes language with a provider draft, then tests failed writes and retry. Web typecheck, build and four browser groups passed.

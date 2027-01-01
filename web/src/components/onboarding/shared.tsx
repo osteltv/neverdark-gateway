@@ -31,14 +31,14 @@ export interface WizardStepMeta {
 }
 
 export const WIZARD_STEPS: WizardStepMeta[] = [
-  { id: 'welcome', title: 'Welcome', summary: 'What this gateway is for', optional: false },
-  { id: 'administrator', title: 'Administrator', summary: 'The account you already created', optional: false },
-  { id: 'provider', title: 'Provider', summary: 'An AI provider or local endpoint', optional: true },
-  { id: 'models', title: 'Models', summary: 'What the provider actually serves', optional: true },
-  { id: 'route', title: 'Routing', summary: 'The first model alias', optional: true },
-  { id: 'client', title: 'AI client', summary: 'A key and how to connect', optional: true },
-  { id: 'request', title: 'First request', summary: 'A real completion through the gateway', optional: true },
-  { id: 'complete', title: 'Done', summary: 'Summary and dashboard', optional: false },
+  { id: 'welcome', title: 'Welcome', summary: "Local AI gateway", optional: false },
+  { id: 'administrator', title: 'Administrator', summary: "One local administrator. No default password.", optional: false },
+  { id: 'provider', title: 'Provider', summary: "Base URL", optional: true },
+  { id: 'models', title: 'Models', summary: "Provider", optional: true },
+  { id: 'route', title: 'Routing', summary: "Alias", optional: true },
+  { id: 'client', title: 'AI client', summary: "API key", optional: true },
+  { id: 'request', title: 'First request', summary: "Playground", optional: true },
+  { id: 'complete', title: 'Done', summary: "Overview", optional: false },
 ];
 
 export function stepIndex(id: WizardStepId): number {
