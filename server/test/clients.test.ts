@@ -11,6 +11,7 @@ process.env.NDG_DATA_DIR = dataDir;
 process.env.LOG_LEVEL = 'silent';
 
 let agentHits=0;
+let sawNormalizedRequest=false;
 let cancelled=false;
 function startUpstream(): Promise<{ server: http.Server; port: number }> {
   const server = http.createServer(async (req, res) => {
@@ -25,6 +26,8 @@ function startUpstream(): Promise<{ server: http.Server; port: number }> {
     }
     if (url.pathname === '/v1/chat/completions') {
       agentHits++;
+      sawNormalizedRequest=parsed.max_tokens===37 && parsed.max_completion_tokens===undefined &&
+        parsed.messages[0].content==='hello world';
       if (req.headers.authorization!=='Bearer sk-test' || parsed.strictAgent!==undefined) {
         res.writeHead(401);
         return res.end();
@@ -293,7 +296,10 @@ describe('first-class clients', () => {
     expect(descriptor.json.models).toContainEqual(expect.objectContaining({id:'mock/alpha',source:'provider'}));
     expect(descriptor.text).not.toContain(token);
     expect(descriptor.text).not.toContain('sk-test');
-    for(const invalid of [{tools:[]},{client:'another'},{stream:1},{max_tokens:0},{messages:[{role:'user',content:[]}]}])
+    for(const invalid of [{tools:[]},{client:'another'},{stream:1},{max_tokens:0},{max_completion_tokens:0},
+      {max_tokens:3,max_completion_tokens:4},
+      {messages:[{role:'user',content:[{type:'text',text:'ok',url:'private'}]}]},
+      {messages:[{role:'user',content:[{type:'image_url',image_url:'private'}]}]},{messages:[{role:'user',content:[]}]}])
       expect((await send(invalid)).status).toBe(400);
     expect((await send({model:'mock/unknown'})).status).toBe(404);
     expect((await send({model:'alpha'})).status).toBe(404);
@@ -301,7 +307,9 @@ describe('first-class clients', () => {
     const providers=await call(base,'/api/providers',{jar});
     const route=await call(base,'/api/routes',{method:'POST',jar,body:{alias:'agent-route',strategy:'priority',targets:[{providerId:providers.json.providers[0].id,model:'alpha'}]}});
     expect(route.status).toBe(201);
-    const answer=await send({model:'agent-route'});
+    const answer=await send({model:'agent-route',max_completion_tokens:37,
+      messages:[{role:'user',content:[{type:'text',text:'hello '},{type:'text',text:'world'}]}]});
+    expect(sawNormalizedRequest).toBe(true);
     expect(answer.json.choices[0].message.content).toBe('hello from alpha');
     expect(answer.json.usage.total_tokens).toBe(14);
     const stream=(content:string)=>send({stream:true,messages:[{role:'user',content}]});

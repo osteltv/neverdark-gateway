@@ -1606,3 +1606,6 @@ Nine more settings messages in all locales. JSX checks caught the key dialog com
 
 ### 13.43 Responses and MCP
 Added assistant refusal replay and JSON-aware uniqueItems validation. Server typecheck and 36 gateway and MCP tests passed.
+
+### 13.44 Private agent input
+Ordered text parts and a single token limit alias now use the same authenticated chat route. The simulated provider received the normalized request. All 14 client tests and server typecheck passed.

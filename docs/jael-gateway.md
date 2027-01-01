@@ -48,8 +48,11 @@ another selection automatically. An empty list requires operator setup.
 ```
 
 Messages are a nonempty array of system, user or assistant roles with
-nonempty text content. Supply only user-approved history. Optional fields
-are stream (boolean, default false), max_tokens (positive integer),
+nonempty text content. A string or an array of nonempty
+`{"type":"text","text":"hello"}` parts is accepted. Parts are concatenated
+in order without inserting spaces. Supply only user-approved history.
+Optional fields are stream (boolean, default false), a positive integer
+max_tokens (also accepted as max_completion_tokens, never both),
 temperature (0–2) and top_p (0–1). No attachments, client overrides,
 hosted tools, automatic tool execution or background jobs. Model support
 varies. Do not send project files or private context implicitly.
