@@ -165,3 +165,12 @@ it('checks unique MCP array items by JSON value including nested object keys',()
   expect(validator({...spec,uniqueItems:false}).safeParse([first,first]).success).toBe(true);
   expect(()=>validator({...spec,uniqueItems:'true'})).toThrow();
 });
+
+it('checks decimal and exponent multipleOf constraints without tolerance gaps',()=>{
+  const tenths=validator({type:'number',multipleOf:0.1});
+  for (const value of [0,-0.3,0.3,8]) expect(tenths.safeParse(value).success).toBe(true);
+  for (const value of [0.11,0.30000000000000004]) expect(tenths.safeParse(value).success).toBe(false);
+  expect(validator({type:'number',multipleOf:2e-8}).safeParse(6e-8).success).toBe(true);
+  expect(validator({type:'integer',multipleOf:2}).safeParse(3).success).toBe(false);
+  for (const multipleOf of [0,-1,'2',Infinity]) expect(()=>validator({type:'number',multipleOf})).toThrow();
+});

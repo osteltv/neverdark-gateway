@@ -1618,3 +1618,6 @@ Production startup now suggests restarting the application in the selected langu
 
 ### 13.47 Route controls
 Translated the route creation and target validation controls. The JSX check caught a duplicate in guided setup. Five localization tests, web typecheck and build passed.
+
+### 13.48 Stream errors and MCP validation
+Recognized streaming error codes survive without upstream diagnostics. Duplicate starts fail. MCP numeric checks compare decimal representations. Server typecheck and 37 tests passed.

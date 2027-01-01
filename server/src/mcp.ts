@@ -264,7 +264,24 @@ function compileSchema(schema:any,depth:number,budget:SchemaBudget):z.ZodTypeAny
   }
   const numeric = ['number','integer'].includes(schema.type);
   if (numeric) {
-    allowed.push('exclusiveMinimum','exclusiveMaximum');
+    allowed.push('exclusiveMinimum','exclusiveMaximum','multipleOf');
+    if ('multipleOf' in schema) {
+      if (!Number.isFinite(schema.multipleOf) || schema.multipleOf<=0) throw new Error('Invalid multipleOf');
+      // Scale the decimal representations to integers so 0.3 is a multiple of 0.1.
+      function decimal(n:number) {
+        const [digits,exponent]=n.toExponential().split('e');
+        const fraction=digits.split('.')[1]?.length ?? 0;
+        return {coefficient:BigInt(digits.replace('.','')),power:Number(exponent)-fraction};
+      }
+      const step=decimal(schema.multipleOf);
+      result=result.refine(value=>{
+        if (!Number.isFinite(value)) return false;
+        const x=decimal(value);
+        const delta=x.power-step.power;
+        return (x.coefficient*10n**BigInt(Math.max(delta,0))) %
+          (step.coefficient*10n**BigInt(Math.max(-delta,0)))===0n;
+      });
+    }
     for (const key of ['exclusiveMinimum','exclusiveMaximum'])
       if (key in schema && !Number.isFinite(schema[key])) throw new Error('Invalid exclusive bound');
     const min=schema.exclusiveMinimum ?? -Infinity, max=schema.exclusiveMaximum ?? Infinity;

@@ -58,6 +58,12 @@ function startUpstream(): Promise<{ server: http.Server; port: number }> {
       }
       if (url.pathname === '/v1/responses' && parsed.stream) {
         res.writeHead(200, {'content-type':'text/event-stream'});
+        if (parsed.input==='provider-error' || parsed.input==='duplicate-start') {
+          const start={type:'response.created',response:{id:'resp_start'}};
+          res.write('data: '+JSON.stringify(start)+'\n\n');
+          const failure={type:'error',error:{code:'rate_limit_exceeded',message:'private upstream diagnostics'}};
+          return res.end('data: '+JSON.stringify(parsed.input==='duplicate-start'?start:failure)+'\n\n');
+        }
         if (parsed.input==='fragment') {
           res.write(': ping\r\nevent: response.output_text.delta\rdata: {"type":"response.output_text.delta",\r');
           return res.end('\ndata: "delta":"Èdè"}\r\rdata: {"type":"response.completed"}');
@@ -560,6 +566,14 @@ describe('gateway end to end', () => {
       for (const invalid of [{temperature:-1},{top_p:2},{stream_options:false},
         {input:[{role:'user',content:[{type:'input_file',file_id:'other',file_data:'data:application/pdf;base64,YQ=='}]}]}])
         expect((await turn({input:'test',...invalid})).status).toBe(400);
+      for(const input of ['provider-error','duplicate-start']) {
+        const events=(await send('responses',{stream:true,input})).text;
+        expect(events.match(/event: response.created/g)).toHaveLength(1);
+        expect(events.match(/event: error/g)).toHaveLength(1);
+        expect(events).toContain(input==='provider-error'?'rate_limit_exceeded':'upstream_error');
+        expect(events).not.toContain('private upstream diagnostics');
+        expect(events).not.toContain('response.completed');
+      }
       const fragment = await send('responses',{stream:true,input:'fragment'});
       expect(fragment.text).toContain('"delta":"Èdè"');
       expect(fragment.text).not.toContain('response.completed');

@@ -154,7 +154,18 @@ export async function registerExtensions(app: FastifyInstance) {
             try {
               for await (const chunk of response.body.pipeThrough(new TextDecoderStream('utf-8',{fatal:true}))) {
                 for (const {json,declared} of frames(chunk)) {
-                  const event = JSON.parse(json);
+                  let event = JSON.parse(json);
+                  if (typeof event?.type!=='string') throw new Error('Missing event type');
+                  if (event.type==='error') {
+                    // Only return recognized codes. Provider diagnostics may contain private data.
+                    const code=event.code ?? event.error?.code;
+                    event={type:'error',sequence_number:event.sequence_number,
+                      code:['rate_limit_exceeded','context_length_exceeded','invalid_request_error','server_error'].includes(code)
+                        ? code : 'upstream_error',
+                      message:'Provider stopped the response. Check for charges before retrying.',param:null};
+                  }
+                  if (event.type==='response.created' && (sequence!==-1 || typeof event.response?.id!=='string' || !event.response.id))
+                    throw new Error('Invalid response creation');
                   if (declared && declared!==event.type) throw new Error('Event name mismatch');
                   if (!/^(response\.[a-z0-9_.]+|error)$/.test(event.type) ||
                       secrets.some(secret => JSON.stringify(event).includes(secret))) throw new Error('Invalid stream');
