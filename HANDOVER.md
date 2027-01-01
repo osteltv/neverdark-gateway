@@ -1049,8 +1049,7 @@ Prioritised. Nothing here is started unless it says so.
    more code.
 3. **Verify the Jael integration for real** — needs the Jael application. Run it against a provisioned key, record the
    exact configuration that works in `server/src/clients/registry.ts`, and only then move its status off `unverified`.
-4. **CI is absent.** No workflow runs tests or typecheck on push, so a regression is only caught manually. Adding a
-   workflow is unstarted work and would be the first real guard on this branch.
+4. **CI implemented.** See §13 for verification and limitations.
 5. **Streaming usage gaps** — upstreams that never send a usage block record zero tokens and therefore zero cost. A
    property of those servers; document rather than guess.
 6. **Unpriced cloud models cannot be budgeted** — they are refused for budgeted keys instead of being undercounted;
@@ -1150,7 +1149,7 @@ NSIS output is not byte-reproducible: after any rebuild, record the new size and
 ## 9. Next developer instructions
 
 **Exact starting point:** branch `windows-onboarding-menu-91ea9755ca` at the commit containing this text —
-`git log -1 -- HANDOVER.md` — above `96ee9bb` (0.2.2), `a13acf4` (in-app update system) and `8ef4f72` (0.2.2 fixes), themselves above
+`git log -1 -- HANDOVER.md` — above `b617070` (0.2.3) and `96ee9bb` (0.2.2), `a13acf4` (in-app update system) and `8ef4f72` (0.2.2 fixes), themselves above
 `windows-0.2.1-onboarding-menu`'s tip `792b56b`. Pull requests **#1**, **#2** and **#3** are still open against `main` and
 must stay open and unmerged unless the owner says otherwise. Read §4.8, §4.9, §5.5, §5.9 before changing anything under
 `desktop/` or `web/src/components/onboarding/`; §4.7 / §5.8 before touching `server/src/admin/auth.ts` or
@@ -1163,8 +1162,8 @@ and **§12** before touching anything under `server/src/updates/`, `scripts/upda
    gateway still behaves like a gateway.
 2. Confirm the branch tip, that PR #1 is still the consolidation path, and whether this branch's pull request is open.
 3. **Immediate next task:** the owner's Windows acceptance run (§6 item 1), which needs a Windows machine and the installer
-   from §8 — including an in-app update installed on Windows. After that, the highest-value unstarted work is a CI workflow
-   (item 4) and a browser harness for the settings centre (item 9); merging PR #1 (item 2) and the Jael verification
+   from §8 — including an in-app update installed on Windows. After that, the highest-value unstarted work is a browser harness
+   for the settings centre (item 9); merging PR #1 (item 2) and the Jael verification
    (item 3) need the owner and the Jael application respectively.
 4. **Updates:** never commit, log, print or package the private signing key, and never change the embedded public key
    without a migration plan for existing installations — it is the trust anchor. A local test feed is only honoured with
@@ -1399,3 +1398,36 @@ signature bypass and no trust-on-first-use. Each user does this once:
 The installer replaces program files only. Account, settings, provider credentials, client keys, routes and request history
 live in `%APPDATA%\Neverdark Gateway`, which it does not touch (read from `installer.nsi`; not yet run on Windows). From
 0.2.3 on, updates are verified with the new key.
+
+## 13. GitHub Actions CI
+
+`.github/workflows/ci.yml` runs **Gateway CI** on pushes to and pull requests targeting
+`windows-onboarding-menu-91ea9755ca`. A new run cancels older runs for the same ref. The Ubuntu 24.04 job uses
+Node 22 (root minimum 20.11), caches npm downloads by the root lockfile and has a 15-minute timeout.
+In GitHub, open **Actions → Gateway CI → run → verify** and expand a named step for its output. After dependency
+setup, each check runs even if an earlier check fails. Any failed check fails the job.
+
+Local Ubuntu (WSL) verification against 0.2.3, Node 22.23.2, in workflow order:
+
+| Command | Result |
+| --- | --- |
+| `npm ci --no-audit --no-fund` | Passed on Windows. See WSL note below. |
+| `npm run test -w server` | 146 passed, including 47 updater tests |
+| `npm run test:desktop` | 7 lifecycle tests passed |
+| `npm run acceptance` | 19 passed (10 onboarding, 9 clients) |
+| `npm run typecheck -w server` | Passed |
+| `npm run typecheck -w web` | Passed |
+| `npm run build` | Production web build passed |
+
+`actionlint` 1.7.12 passed locally. Check GitHub for the hosted result. Native Windows also passed server,
+acceptance, `npm run typecheck` and build, but only 6/7 desktop tests passed. The unexpected-exit test observed
+a null signal instead of SIGKILL on Windows. No tests were changed. CI does not cover installed Windows acceptance.
+
+Only `contents: read` is granted. Checkout credentials are not persisted. Tests use local fixtures, mock providers
+and a test signing key. No operator secrets, production signing material, installer packaging, artifact uploads,
+publishing or deployment are needed.
+
+In WSL, esbuild's postinstall returned ETXTBSY. Local verification used `npm ci --ignore-scripts --prefer-offline
+--cache <local-npm-cache> --no-audit --no-fund` followed by `npm rebuild better-sqlite3`.
+The build passed with Linux npm on PATH after the nested command initially picked up Windows npm. CI uses standard
+npm ci on native Ubuntu.
