@@ -1501,3 +1501,6 @@ Opt-in single-target stateless Responses supports streaming and local function d
 
 ### 13.9 Localization in progress
 web/src/i18n/catalog.json contains 47 shared labels plus request count forms for all 44 requested locales. All 43 non-English catalogs require native-speaker review. Settings > General > Appearance changes the language for this browser profile. A local preference cookie also supports loopback port changes. Edge exercised switching, reload, restored context, direction and sidebar width. Page-specific prose, errors and native desktop surfaces still need translation. Packaged restart and upgrade persistence remain unverified.
+
+### 13.10 Language selection before sign-in and native menus
+61 web messages plus count forms and 21 packaged menu labels per locale. The same language preference drives Electron menus without renderer privileges. All non-English translations await native review. Windows Edge preserved a username draft across Russian and Arabic, tested all 44 choices, and restored Yoruba in a fresh browser context. Native menu switching and upgrade persistence still need packaged acceptance. Page-specific text remains incomplete.

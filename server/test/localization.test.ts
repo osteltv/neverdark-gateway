@@ -1,9 +1,15 @@
 import { expect, it } from 'vitest';
+import menus from '../../desktop/src/menu.json';
 import catalog from '../../web/src/i18n/catalog.json';
 import { translate, countRequests } from '../../web/src/i18n/messages.ts';
 
 it('has complete shared message sets and native names for all requested locales', () => {
   expect(Object.keys(catalog)).toHaveLength(44);
+  expect(Object.keys(menus).sort()).toEqual(Object.keys(catalog).sort());
+  for (const menu of Object.values(menus)) {
+    expect(Object.keys(menu).sort()).toEqual(Object.keys(menus.en).sort());
+    expect(Object.values(menu).every(value => value.trim())).toBe(true);
+  }
   for (const resource of Object.values(catalog)) {
     expect(resource.name.trim()).toBeTruthy();
     expect(Object.keys(resource.messages).sort()).toEqual(Object.keys(catalog.en.messages).sort());

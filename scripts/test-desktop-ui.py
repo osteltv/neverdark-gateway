@@ -28,6 +28,14 @@ def exercise(browser, base):
             time.sleep(.15)
     else:
         raise TimeoutError("Gateway did not start")
+    page.goto("/")
+    picker = page.locator("#ndg-language")
+    picker.select_option("ru")
+    expect(page.get_by_role("heading", name="Создайте учётную запись администратора")).to_be_visible()
+    page.get_by_label("Имя пользователя", exact=True).fill("draft-user")
+    picker.select_option("ar")
+    expect(page.get_by_label("اسم المستخدم", exact=True)).to_have_value("draft-user")
+    picker.select_option("en")
     response = context.request.post("/api/auth/setup", data={
         "username": "browsercheck", "password": secrets.token_urlsafe(24)
     }, max_redirects=0)

@@ -29,5 +29,12 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.endsWith('/i18n/catalog.json')) return 'languages';
+        },
+      },
+    },
   },
 });

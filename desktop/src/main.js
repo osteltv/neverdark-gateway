@@ -121,59 +121,62 @@ function openExternally(url) {
  * reloads the interface — the gateway is owned by the shell, never by the page —
  * and the developer tools are absent from a packaged build.
  */
-function buildMenu() {
+const menus = require('./menu.json');
+function buildMenu(locale = 'en') {
+  const strings = Object.hasOwn(menus, locale) ? menus[locale] : menus.en;
+  const menuText = key => strings[key] || menus.en[key];
   Menu.setApplicationMenu(
     Menu.buildFromTemplate([
       {
-        label: 'File',
+        label: menuText('File'),
         submenu: [
           // Closes the application's own window rather than whichever window the
           // desktop happens to consider focused, so it works the same on every
           // window manager; the window closing is what stops the gateway.
           {
-            label: 'Close window',
+            label: menuText('Close window'),
             accelerator: 'CmdOrCtrl+W',
             click: () => {
               if (window) window.close();
             },
           },
           { type: 'separator' },
-          { label: 'Open data folder', click: () => shell.openPath(dataDir) },
-          { label: 'Open log folder', click: () => shell.openPath(path.dirname(logFile)) },
+          { label: menuText('Open data folder'), click: () => shell.openPath(dataDir) },
+          { label: menuText('Open log folder'), click: () => shell.openPath(path.dirname(logFile)) },
           { type: 'separator' },
-          { label: 'Exit', role: 'quit' },
+          { label: menuText('Exit'), role: 'quit' },
         ],
       },
       {
-        label: 'Edit',
+        label: menuText('Edit'),
         submenu: [
-          { label: 'Undo', role: 'undo' },
-          { label: 'Redo', role: 'redo' },
+          { label: menuText('Undo'), role: 'undo' },
+          { label: menuText('Redo'), role: 'redo' },
           { type: 'separator' },
-          { label: 'Cut', role: 'cut' },
-          { label: 'Copy', role: 'copy' },
-          { label: 'Paste', role: 'paste' },
-          { label: 'Select all', role: 'selectAll' },
+          { label: menuText('Cut'), role: 'cut' },
+          { label: menuText('Copy'), role: 'copy' },
+          { label: menuText('Paste'), role: 'paste' },
+          { label: menuText('Select all'), role: 'selectAll' },
         ],
       },
       {
-        label: 'View',
+        label: menuText('View'),
         submenu: [
-          { label: 'Reload', role: 'reload' },
+          { label: menuText('Reload'), role: 'reload' },
           ...(app.isPackaged ? [] : [{ label: 'Toggle developer tools', role: 'toggleDevTools' }]),
           { type: 'separator' },
-          { label: 'Reset zoom', role: 'resetZoom' },
-          { label: 'Zoom in', role: 'zoomIn' },
-          { label: 'Zoom out', role: 'zoomOut' },
+          { label: menuText('Reset zoom'), role: 'resetZoom' },
+          { label: menuText('Zoom in'), role: 'zoomIn' },
+          { label: menuText('Zoom out'), role: 'zoomOut' },
           { type: 'separator' },
-          { label: 'Toggle fullscreen', role: 'togglefullscreen' },
+          { label: menuText('Toggle fullscreen'), role: 'togglefullscreen' },
         ],
       },
       {
-        label: 'Help',
+        label: menuText('Help'),
         submenu: [
-          { label: `About ${APP_NAME}`, click: showAbout },
-          { label: 'Open project page', click: () => shell.openExternal(PROJECT_URL) },
+          { label: menuText('About') + ' ' + APP_NAME, click: showAbout },
+          { label: menuText('Open project page'), click: () => shell.openExternal(PROJECT_URL) },
         ],
       },
     ]),
@@ -392,7 +395,15 @@ if (!hasLock) {
     session.defaultSession.setPermissionRequestHandler((_contents, permission, callback) => callback(allowed.has(permission)));
     session.defaultSession.setPermissionCheckHandler((_contents, permission) => allowed.has(permission));
 
-    buildMenu();
+    const cookies = session.defaultSession.cookies;
+    const preference = { name: 'ndg-language', domain: '127.0.0.1' };
+    const saved = await cookies.get(preference).catch(() => []);
+    buildMenu(saved.find(entry => entry.path === '/')?.value);
+    cookies.on('changed', (_event, cookie, cause, removed) => {
+      if (cookie.name !== preference.name || cookie.domain !== preference.domain || cookie.path !== '/') return;
+      if (removed && cause === 'overwrite') return;
+      buildMenu(removed ? 'en' : cookie.value);
+    });
     await createWindow();
     if (checkingInstall) {
       try {

@@ -1,4 +1,5 @@
-import { t } from '../i18n/index.ts';
+import { Language } from '../i18n/Language.tsx';
+import { t, label as localLabel } from '../i18n/index.ts';
 import { useState } from 'react';
 import { ArrowRight, Eye, EyeOff, Lock, ShieldCheck, UserRoundPlus, Waypoints, Zap } from 'lucide-react';
 import { Button, Field, Input, useToast } from '../components/ui.tsx';
@@ -113,8 +114,9 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
             <div className="text-[11px] uppercase tracking-[0.2em] text-slate-500">Local-first AI control plane</div>
           </div>
 
+          <div className="mb-4"><Language /></div>
           <h2 className="text-[19px] font-semibold tracking-tight text-ink">
-            {setupRequired ? 'Create your administrator account' : t('Sign in')}
+            {setupRequired ? t('Create your administrator account') : t('Sign in')}
           </h2>
           <p className="mt-1.5 text-[13px] leading-relaxed text-slate-500">
             {setupRequired
@@ -132,7 +134,7 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
                 autoFocus
               />
             </Field>
-            <Field label={t('Password')} hint={setupRequired ? 'At least 10 characters.' : undefined}>
+            <Field label={t('Password')} hint={setupRequired ? t('At least 10 characters.') : undefined}>
               <div className="relative">
                 <Input
                   type={showPassword ? 'text' : 'password'}
@@ -177,7 +179,7 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
             </label>
 
             {error ? (
-              <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[12.5px] text-rose-400">{error}</div>
+              <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[12.5px] text-rose-400">{localLabel(error)}</div>
             ) : null}
 
             <Button type="submit" variant="primary" className="w-full" loading={busy}>
