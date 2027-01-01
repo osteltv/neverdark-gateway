@@ -182,7 +182,7 @@ export function buildCapabilities(identity: GatewayIdentity): GatewayCapabilitie
       requestCount: identity.requestCount,
     },
     limits: [
-      'Additional endpoints require per-model permission and a single target. Responses are stateless by default. Set X-NDG-Local-Continuation: true to retain completed turns in memory for up to 15 minutes (32 turns globally, 1 MiB per chain). Media and Responses require unbudgeted keys.',
+      'Additional endpoints require per-model permission and a single target. Responses are stateless by default. Set X-NDG-Local-Continuation: true to retain terminal responses (GET or DELETE /v1/responses/{id}) in memory for up to 15 minutes (32 turns globally, 1 MiB per chain). Media and Responses require unbudgeted keys.',
       'Structured output (response_format / JSON schema) is not translated; treat it as unsupported.',
       'MCP servers are discovered as metadata. The gateway does not invoke their tools on a client behalf.',
       'Model prices are editable references, so every cost figure is an estimate.',

@@ -3,10 +3,19 @@ import { ApiError } from '../errors.ts';
 const fields = new Set(('model input instructions tools tool_choice parallel_tool_calls max_output_tokens temperature top_p '+
   'client_metadata metadata text reasoning truncation stream store background previous_response_id include stream_options prompt_cache_key safety_identifier').split(' '));
 const terminal = new Set(['completed','incomplete','failed','cancelled']);
-const history = new Map<string,{expires:number,items:any[]}>();
+const history = new Map<string,{expires:number,items:any[],scope:string,result:any}>();
 setInterval(() => {
   for (const [id, entry] of history) if (entry.expires <= Date.now()) history.delete(id);
 }, 30000).unref();
+
+export function localResponse(owner:string,id:string,remove:boolean) {
+  const key=JSON.stringify([owner,id]);
+  const entry=history.get(key);
+  if (!entry || entry.expires<=Date.now()) throw new ApiError(404,'response_not_found','Local response missing or expired.');
+  if (!remove) return entry.result;
+  history.delete(key);
+  return {object:'response.deleted',id,deleted:true};
+}
 
 function invalid(message:string):never { throw new ApiError(400,'invalid_request_error',message); }
 function content(parts:any,assistant=false) {
@@ -21,12 +30,15 @@ function content(parts:any,assistant=false) {
   }
 }
 
-export function prepareResponse(body:Record<string,any>,scope:string,remember:boolean) {
+export function prepareResponse(body:Record<string,any>,owner:string,scope:string,remember:boolean) {
   if (Object.keys(body).some(k=>!fields.has(k))) invalid('Unsupported Responses parameter.');
   if (body.instructions != null && typeof body.instructions !== 'string') invalid('Expected instructions as text.');
   if (body.include != null && (!Array.isArray(body.include) || body.include.some((k:unknown)=>k!=='reasoning.encrypted_content' && k!=='message.output_text.logprobs')))
     invalid('Unsupported include field.');
   if (body.stream_options && !body.stream) invalid('Stream options require streaming.');
+  if (body.parallel_tool_calls != null && typeof body.parallel_tool_calls !== 'boolean') invalid('Invalid parallel_tool_calls.');
+  if (body.max_output_tokens != null && (!Number.isSafeInteger(body.max_output_tokens) || body.max_output_tokens < 1)) invalid('Invalid output token limit.');
+  if (body.truncation != null && !['auto','disabled'].includes(body.truncation)) invalid('Unknown truncation mode.');
   const tools = body.tools ?? [];
   if (!Array.isArray(tools)) invalid('Expected tools array.');
   const functions = tools.flatMap(tool=>{
@@ -40,25 +52,34 @@ export function prepareResponse(body:Record<string,any>,scope:string,remember:bo
     invalid('Only named function tools are supported.');
   const names = new Set(tools.map(t=>t.name));
   if (names.size !== tools.length) invalid('Duplicate function name.');
+  const standalone = new Set(tools.filter(t=>t.type==='function').map(t=>t.name));
+  for (const group of tools.filter(t=>t.type==='namespace')) {
+    if (new Set(group.tools.map((t:any)=>t.name)).size!==group.tools.length) invalid('Duplicate namespaced function.');
+  }
   const choice = body.tool_choice ?? 'auto';
-  if (!['auto','none'].includes(choice) && !(choice==='required' && tools.length) &&
-      !(choice.type==='function' && names.has(choice.name))) invalid('Choose a declared function or auto, required or none.');
+  if (choice.type==='allowed_tools') {
+    if (!['auto','required'].includes(choice.mode) || !Array.isArray(choice.tools) || !choice.tools.length ||
+        choice.tools.some((tool:any)=>tool?.type!=='function' || !standalone.has(tool.name))) invalid('Choose only declared functions.');
+  } else if (!['auto','none'].includes(choice) && !(choice==='required' && tools.length) &&
+      !(choice.type==='function' && standalone.has(choice.name))) invalid('Choose a declared function or auto, required or none.');
   const previous = body.previous_response_id;
   let prior:any[] = [];
-  const cacheKey = (id:string)=>JSON.stringify([scope,id]);
+  const cacheKey = (id:string)=>JSON.stringify([owner,id]);
   if (previous != null) {
     const saved = typeof previous==='string' && history.get(cacheKey(previous));
-    if (!saved || saved.expires<=Date.now()) throw new ApiError(404,'response_not_found','No local continuation for this key and target.');
+    if (!saved || saved.scope!==scope || !['completed','incomplete'].includes(saved.result.status) || saved.expires<=Date.now()) throw new ApiError(404,'response_not_found','No local continuation for this key and target.');
     prior = saved.items;
   }
   const input = typeof body.input==='string' ? [{role:'user',content:body.input}] : body.input;
   if (!Array.isArray(input) || !input.length) invalid('Supply text or input items.');
   const items = [...prior,...input];
+  const seen = new Set<string>();
   const calls = new Set<string>();
   for (const item of items) {
     if (item?.type==='function_call') {
-      if (!item.call_id || typeof item.call_id!=='string' || typeof item.arguments!=='string' || !item.name || calls.has(item.call_id))
+      if (!item.call_id || typeof item.call_id!=='string' || typeof item.arguments!=='string' || !item.name || seen.has(item.call_id))
         invalid('Invalid function call.');
+      seen.add(item.call_id);
       calls.add(item.call_id);
     } else if (item?.type==='function_call_output') {
       if (!calls.delete(item.call_id)) invalid('Function output must match a preceding call.');
@@ -75,11 +96,12 @@ export function prepareResponse(body:Record<string,any>,scope:string,remember:bo
     if (result?.object!=='response' || typeof result.id!=='string' || !result.id || !terminal.has(result.status) ||
         !Array.isArray(result.output)) throw new Error('Malformed terminal response');
     if (previous) result.previous_response_id=previous;
-    if (remember && result.status==='completed') {
+    if (remember) {
       const next = [...items,...result.output];
-      if (Buffer.byteLength(JSON.stringify(next))>1024*1024) throw new Error('Continuation too large');
+      if (Buffer.byteLength(JSON.stringify([items,result]))>1024*1024) throw new Error('Continuation too large');
       const key=cacheKey(result.id);
-      const entry={expires:Date.now()+900000,items:next};
+      if (history.has(key)) throw new Error('Provider reused response id');
+      const entry={expires:Date.now()+900000,items:next,scope,result};
       if (history.size>=32) history.delete(history.keys().next().value!);
       history.set(key,entry);
 

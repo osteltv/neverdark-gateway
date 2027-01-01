@@ -494,6 +494,17 @@ describe('gateway end to end', () => {
       expect(next.previous_response_id).toBe(result.id);
       const other = await call(base,'/api/keys',{method:'POST',jar,body:{name:'separate',budgetUsd:'unlimited'}});
       expect((await turn(follow,other.json.key)).status).toBe(404);
+      const lookup=(token:string,method='GET')=>fetch(base+'/v1/responses/'+result.id,{method,headers:{authorization:'Bearer '+token}});
+      expect((await lookup(other.json.key)).status).toBe(404);
+      expect((await lookup(other.json.key,'DELETE')).status).toBe(404);
+      expect(await (await lookup(apiKey)).json()).toEqual(result);
+      expect(await (await lookup(apiKey,'DELETE')).json()).toEqual({object:'response.deleted',id:result.id,deleted:true});
+      expect((await lookup(apiKey)).status).toBe(404);
+      expect((await turn(follow)).status).toBe(404);
+      const selection={type:'allowed_tools',mode:'required',tools:[{type:'function',name:'lookup'}]};
+      expect((await send('responses',{input:'test',tool_choice:selection})).status).toBe(400);
+      expect((await send('responses',{input:'test',tools:[{type:'function',name:'lookup'}],tool_choice:selection})).status).toBe(200);
+      expect((await send('responses',{input:'test',max_output_tokens:-1})).status).toBe(400);
       expect((await turn({input:follow.input})).status).toBe(400);
       expect((await turn({input:'test',unsupported:true})).status).toBe(400);
       expect((await turn({input:'test',tool_choice:'required'})).status).toBe(400);

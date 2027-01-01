@@ -1,7 +1,7 @@
 import { sha256 } from '../crypto.ts';
-import { prepareResponse } from './responses.ts';
+import { localResponse, prepareResponse } from './responses.ts';
 import { once } from 'node:events';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { config } from '../env.ts';
 import { ApiError, openaiErrorPayload } from '../errors.ts';
 import { resolveRoute } from '../routing.ts';
@@ -35,7 +35,27 @@ async function bounded(response: Response): Promise<Buffer> {
 
 // Native OpenAI-compatible POSTs only. Never translate a chat request into
 // another modality or retry an operation with ambiguous billing.
+function owner(request:FastifyRequest,id:string) {
+  const auth=request.headers.authorization;
+  const credential=auth?.toLowerCase().startsWith('bearer ') ? auth.slice(7) : String(request.headers['x-api-key']);
+  return sha256(JSON.stringify([id,credential.trim()]));
+}
+
 export async function registerExtensions(app: FastifyInstance) {
+  app.route<{Params:{id:string}}>({
+    method:['GET','DELETE'],url:'/v1/responses/:id',
+    async handler(request,reply) {
+      reply.header('Cache-Control','no-store');
+      try {
+        const key=authenticateGateway(request);
+        if (Object.keys(request.query as object).length) throw unsupported('Local response lookup does not accept query parameters.');
+        return localResponse(owner(request,key.id),request.params.id,request.method==='DELETE');
+      } catch (error) {
+        const failure=openaiErrorPayload(error as Error);
+        return reply.code(failure.status).send(failure.body);
+      }
+    },
+  });
   app.addContentTypeParser('multipart/form-data', {parseAs:'buffer', bodyLimit: 26 * 1024 * 1024},
     (_req, body, done) => done(null, body));
   for (const endpoint of ['responses', 'embeddings', 'images/generations', 'audio/speech', 'audio/transcriptions', 'audio/translations', 'images/edits', 'images/variations']) {
@@ -81,7 +101,7 @@ export async function registerExtensions(app: FastifyInstance) {
             (endpoint !== 'responses' && (body.tools || body.include || body.conversation || body.previous_response_id)))
           throw unsupported('Only foreground requests without remote storage are supported.');
         const lifecycle = endpoint === 'responses' ? prepareResponse(body,
-          JSON.stringify([key.id,sha256(String(request.headers.authorization ?? request.headers['x-api-key'])),provider.id,provider.base_url,model.model_id,body.model]),
+          owner(request,key.id), JSON.stringify([provider.id,provider.base_url,model.model_id,body.model]),
           request.headers['x-ndg-local-continuation'] === 'true') : null;
         if (endpoint === 'audio/speech' && typeof body.voice !== 'string')
           throw unsupported('Choose a named voice.');
@@ -130,6 +150,8 @@ export async function registerExtensions(app: FastifyInstance) {
                   const json = frame.split(/\r?\n/).filter(line => line.startsWith('data:')).map(line => line.slice(5)).join('\n');
                   if (!json) continue;
                   const event = JSON.parse(json);
+                  const declared = frame.split(/\r?\n/).find(line=>line.startsWith('event:'))?.slice(6).trim();
+                  if (declared && declared!==event.type) throw new Error('Event name mismatch');
                   if (!/^(response\.[a-z0-9_.]+|error)$/.test(event.type) ||
                       secrets.some(secret => JSON.stringify(event).includes(secret))) throw new Error('Invalid stream');
                   if (event.sequence_number != null) {
@@ -155,7 +177,7 @@ export async function registerExtensions(app: FastifyInstance) {
               }
               throw new Error('Incomplete stream');
             } catch {
-              status = 502;
+              status = client.signal.aborted ? 499 : timeout.aborted ? 504 : 502;
               if (!reply.raw.destroyed) reply.raw.write('event: error\ndata: {"type":"error","code":"upstream_error","message":"Response stream interrupted."}\n\n');
             } finally { reply.raw.end(); }
             return;

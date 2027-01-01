@@ -1519,3 +1519,6 @@ Clients exports neverdark.config.toml without secrets for an enabled Responses m
 
 ### 13.15 Update localization
 98 web messages per language. Edge checked live Yoruba and Arabic offers, version display and preference restoration. Update stages and primary check action now follow the selected language. Native review and full page translation remain outstanding.
+
+### 13.16 Responses state
+X-NDG-Local-Continuation opt-in now retains terminal objects for GET and DELETE /v1/responses/{id}. Authenticated credential scope and expiry apply. Local continuation allows completed and incomplete turns with matching targets. No hosted storage or background operations. Seven selected gateway tests passed.
