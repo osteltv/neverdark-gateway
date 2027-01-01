@@ -100,6 +100,17 @@ describe('OpenRouter credential verification', () => {
     }
   }
 
+  it('keeps missing usage distinct from zero and credentials out of errors', async () => {
+    const { reportedUsage, upstreamFailure } = await import('../src/providers/http.ts');
+    expect(reportedUsage(0, 0)).toEqual({ prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 });
+    expect(reportedUsage(undefined, 4)).toBeUndefined();
+    expect(reportedUsage(-5, 2)).toBeUndefined();
+    const response = Response.json({ error: { message: secret } }, { status: 401 });
+    const failure = await upstreamFailure(response);
+    expect(failure.status).toBe(401);
+    expect(failure.message).not.toContain(secret);
+  });
+
   it('fails when the public catalogue answers but the key is rejected', async () => {
     const { openaiAdapter } = await import('../src/providers/openai.ts');
     await withFetch(

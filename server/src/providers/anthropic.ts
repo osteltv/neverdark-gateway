@@ -1,6 +1,6 @@
 import { decryptSecret } from '../crypto.ts';
 import type { Adapter, ChatMessage, ChatRequest, ChatResult, FinishReason, ProviderRow, StreamEvent, ToolCall, ToolDef } from '../types.ts';
-import { describeUpstreamError, isRetryableStatus, joinUrl, readErrorBody, sseData, textOf, UpstreamError } from './http.ts';
+import { reportedUsage, upstreamFailure, joinUrl, sseData, textOf } from './http.ts';
 
 const API_VERSION = '2023-06-01';
 const DEFAULT_MAX_TOKENS = 4096;
@@ -160,15 +160,12 @@ function mapFinish(reason: string | null | undefined): FinishReason {
 export const anthropicAdapter: Adapter = {
   async chat(provider, req, signal): Promise<ChatResult> {
     const res = await fetch(joinUrl(provider.base_url, 'v1/messages'), {
-      method: 'POST',
+      method: 'POST', redirect: 'error',
       headers: headers(provider),
       body: requestBody(req, false),
       signal,
     });
-    if (!res.ok) {
-      const text = await readErrorBody(res);
-      throw new UpstreamError(describeUpstreamError(res.status, text), res.status, isRetryableStatus(res.status));
-    }
+    if (!res.ok) throw await upstreamFailure(res);
     const json = (await res.json()) as any;
     let text = '';
     const toolCalls: ToolCall[] = [];
@@ -182,30 +179,29 @@ export const anthropicAdapter: Adapter = {
         });
       }
     }
-    const prompt = json?.usage?.input_tokens ?? 0;
-    const completion = json?.usage?.output_tokens ?? 0;
+    const prompt = json?.usage?.input_tokens;
+    const completion = json?.usage?.output_tokens;
     return {
       text,
       toolCalls,
       finishReason: mapFinish(json?.stop_reason),
-      usage: { prompt_tokens: prompt, completion_tokens: completion, total_tokens: prompt + completion },
+      usage: reportedUsage(prompt, completion),
     };
   },
 
   async *stream(provider, req, signal): AsyncGenerator<StreamEvent> {
     const res = await fetch(joinUrl(provider.base_url, 'v1/messages'), {
-      method: 'POST',
+      method: 'POST', redirect: 'error',
       headers: { ...headers(provider), accept: 'text/event-stream' },
       body: requestBody(req, true),
       signal,
     });
     if (!res.ok || !res.body) {
-      const text = await readErrorBody(res);
-      throw new UpstreamError(describeUpstreamError(res.status, text), res.status, isRetryableStatus(res.status));
+      throw await upstreamFailure(res);
     }
     let finishReason: string | null = null;
-    let promptTokens = 0;
-    let completionTokens = 0;
+    let promptTokens: number | undefined;
+    let completionTokens: number | undefined;
     const blockIndexToTool = new Map<number, number>();
 
     for await (const data of sseData(res.body)) {
@@ -218,7 +214,7 @@ export const anthropicAdapter: Adapter = {
       }
       switch (event?.type) {
         case 'message_start':
-          promptTokens = event.message?.usage?.input_tokens ?? 0;
+          promptTokens = event.message?.usage?.input_tokens;
           break;
         case 'content_block_start': {
           const block = event.content_block;
@@ -241,24 +237,20 @@ export const anthropicAdapter: Adapter = {
         }
         case 'message_delta':
           if (event.delta?.stop_reason) finishReason = event.delta.stop_reason;
-          if (event.usage?.output_tokens) completionTokens = event.usage.output_tokens;
+          if (event.usage?.output_tokens !== undefined) completionTokens = event.usage.output_tokens;
           break;
         default:
           break;
       }
     }
-    if (promptTokens || completionTokens) {
-      yield { type: 'usage', usage: { prompt_tokens: promptTokens, completion_tokens: completionTokens, total_tokens: promptTokens + completionTokens } };
-    }
+    const usage = reportedUsage(promptTokens, completionTokens);
+    if (usage) yield { type: 'usage', usage };
     yield { type: 'finish', reason: mapFinish(finishReason) };
   },
 
   async listModels(provider, signal) {
-    const res = await fetch(joinUrl(provider.base_url, 'v1/models?limit=100'), { headers: headers(provider), signal });
-    if (!res.ok) {
-      const text = await readErrorBody(res);
-      throw new UpstreamError(describeUpstreamError(res.status, text), res.status, isRetryableStatus(res.status));
-    }
+    const res = await fetch(joinUrl(provider.base_url, 'v1/models?limit=100'), { headers: headers(provider), redirect: 'error', signal });
+    if (!res.ok) throw await upstreamFailure(res);
     const json = (await res.json()) as any;
     return (json?.data ?? []).map((item: any) => ({
       id: String(item?.id ?? ''),

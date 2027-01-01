@@ -213,7 +213,7 @@ export async function registerAnthropicRoutes(app: FastifyInstance): Promise<voi
           content,
           stop_reason: stopReason(result.finishReason),
           stop_sequence: null,
-          usage: { input_tokens: result.usage.prompt_tokens, output_tokens: result.usage.completion_tokens },
+          usage: result.usage && { input_tokens: result.usage.prompt_tokens, output_tokens: result.usage.completion_tokens },
         });
       } catch (error) {
         cleanup();

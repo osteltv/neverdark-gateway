@@ -55,7 +55,7 @@ export interface ChatResult {
   text: string;
   toolCalls: ToolCall[];
   finishReason: FinishReason;
-  usage: Usage;
+  usage?: Usage;
 }
 
 export type StreamEvent =

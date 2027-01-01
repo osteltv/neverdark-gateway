@@ -24,8 +24,8 @@ interface Reply {
   provider: string | null;
   model: string | null;
   latencyMs: number;
-  promptTokens: number;
-  completionTokens: number;
+  promptTokens: number | null;
+  completionTokens: number | null;
   /** `null` when no price is configured: unknown, not zero. */
   costUsd: number | null;
   unpriced: boolean;
@@ -119,8 +119,8 @@ export function StepRequest({ data, refresh }: StepProps) {
                 provider: payload.provider ?? null,
                 model: payload.model ?? null,
                 latencyMs: payload.latencyMs ?? 0,
-                promptTokens: payload.promptTokens ?? 0,
-                completionTokens: payload.completionTokens ?? 0,
+                promptTokens: payload.promptTokens ?? null,
+                completionTokens: payload.completionTokens ?? null,
                 costUsd: payload.costUsd ?? null,
                 unpriced: payload.unpriced ?? payload.costUsd == null,
                 finishReason: payload.finishReason ?? 'stop',
@@ -229,9 +229,9 @@ export function StepRequest({ data, refresh }: StepProps) {
                   </span>
                   <span>{formatMs(reply.latencyMs)}</span>
                   <span>
-                    {formatNumber(reply.promptTokens)} in · {formatNumber(reply.completionTokens)} out tokens
+                    {reply.promptTokens == null || reply.completionTokens == null ? 'Usage unavailable' : <>{formatNumber(reply.promptTokens)} in · {formatNumber(reply.completionTokens)} out tokens</>}
                   </span>
-                  <span>{reply.unpriced ? 'unpriced — no price set' : `${formatUsd(reply.costUsd ?? 0)} est.`}</span>
+                  <span>{reply.costUsd == null && !reply.unpriced ? 'Cost unavailable' : reply.unpriced ? 'unpriced — no price set' : `${formatUsd(reply.costUsd ?? 0)} est.`}</span>
                   <span>finish: {reply.finishReason}</span>
                 </div>
               ) : null}

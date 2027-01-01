@@ -14,6 +14,7 @@ import type { UpdateStatus } from '../lib/update-types.ts';
  */
 export function UpdateBanner() {
   const [update, setUpdate] = useState<UpdateStatus | null>(null);
+  const [unreachable, setUnreachable] = useState(false);
   const [dismissed, setDismissed] = useState<string | null>(null);
 
   useEffect(() => {
@@ -23,6 +24,7 @@ export function UpdateBanner() {
     let revision = 0;
     const accept = (event: Event) => {
       revision++;
+      setUnreachable(false);
       setUpdate((event as CustomEvent<UpdateStatus>).detail);
     };
     window.addEventListener('ndg:update-status', accept);
@@ -34,11 +36,17 @@ export function UpdateBanner() {
       let delay = 5000;
       try {
         const result = await get<{ update: UpdateStatus }>('/api/system/updates');
-        if (!cancelled && revision === started) setUpdate(result.update);
+        if (!cancelled && revision === started) {
+          setUnreachable(false);
+          setUpdate(result.update);
+        }
         if (result.update.state === 'checking') delay = 750;
         else if (!result.update.autoCheck) delay = 30000;
       } catch {
-        if (!cancelled && revision === started) setUpdate(null);
+        if (!cancelled && revision === started) {
+          setUpdate(null);
+          setUnreachable(true);
+        }
       } finally {
         pending = false;
         if (!cancelled) timer = window.setTimeout(refresh, delay);
@@ -55,6 +63,11 @@ export function UpdateBanner() {
     };
   }, []);
 
+  if (unreachable) return (
+    <div role="status" className="mb-4 text-sm text-amber-400">
+      Update status unavailable. Retrying automatically. <Link className="underline" to="/settings?section=system">Update settings</Link>
+    </div>
+  );
   if (!update) return null;
   const available = update.state === 'available' ? update.available : null;
   const failure = update.state === 'failed' || update.state === 'unavailable';

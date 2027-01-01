@@ -1,6 +1,6 @@
 import { decryptSecret } from '../crypto.ts';
 import type { Adapter, ChatRequest, ChatResult, FinishReason, ProviderRow, StreamEvent, ToolCall } from '../types.ts';
-import { describeUpstreamError, isRetryableStatus, joinUrl, readErrorBody, sseData, textOf, UpstreamError } from './http.ts';
+import { reportedUsage, upstreamFailure, joinUrl, sseData, textOf } from './http.ts';
 
 function headers(provider: ProviderRow): Record<string, string> {
   const result: Record<string, string> = { 'content-type': 'application/json', accept: 'application/json' };
@@ -121,8 +121,8 @@ function readCandidate(json: any): { text: string; toolCalls: ToolCall[]; finish
       });
     }
   }
-  const prompt = json?.usageMetadata?.promptTokenCount ?? 0;
-  const completion = json?.usageMetadata?.candidatesTokenCount ?? 0;
+  const prompt = json?.usageMetadata?.promptTokenCount;
+  const completion = json?.usageMetadata?.candidatesTokenCount;
   return {
     text,
     toolCalls,
@@ -139,36 +139,32 @@ function modelPath(model: string): string {
 export const googleAdapter: Adapter = {
   async chat(provider, req, signal): Promise<ChatResult> {
     const url = joinUrl(provider.base_url, `v1beta/${modelPath(req.model)}:generateContent`);
-    const res = await fetch(url, { method: 'POST', headers: headers(provider), body: requestBody(req), signal });
-    if (!res.ok) {
-      const text = await readErrorBody(res);
-      throw new UpstreamError(describeUpstreamError(res.status, text), res.status, isRetryableStatus(res.status));
-    }
+    const res = await fetch(url, { method: 'POST', redirect: 'error', headers: headers(provider), body: requestBody(req), signal });
+    if (!res.ok) throw await upstreamFailure(res);
     const json = (await res.json()) as any;
     const parsed = readCandidate(json);
     return {
       text: parsed.text,
       toolCalls: parsed.toolCalls,
       finishReason: parsed.finish,
-      usage: { prompt_tokens: parsed.prompt, completion_tokens: parsed.completion, total_tokens: parsed.prompt + parsed.completion },
+      usage: reportedUsage(parsed.prompt, parsed.completion),
     };
   },
 
   async *stream(provider, req, signal): AsyncGenerator<StreamEvent> {
     const url = joinUrl(provider.base_url, `v1beta/${modelPath(req.model)}:streamGenerateContent?alt=sse`);
     const res = await fetch(url, {
-      method: 'POST',
+      method: 'POST', redirect: 'error',
       headers: { ...headers(provider), accept: 'text/event-stream' },
       body: requestBody(req),
       signal,
     });
     if (!res.ok || !res.body) {
-      const text = await readErrorBody(res);
-      throw new UpstreamError(describeUpstreamError(res.status, text), res.status, isRetryableStatus(res.status));
+      throw await upstreamFailure(res);
     }
     let finish: FinishReason = 'stop';
-    let promptTokens = 0;
-    let completionTokens = 0;
+    let promptTokens: number | undefined;
+    let completionTokens: number | undefined;
     let toolIndex = 0;
 
     for await (const data of sseData(res.body)) {
@@ -193,18 +189,14 @@ export const googleAdapter: Adapter = {
       promptTokens = chunk?.usageMetadata?.promptTokenCount ?? promptTokens;
       completionTokens = chunk?.usageMetadata?.candidatesTokenCount ?? completionTokens;
     }
-    if (promptTokens || completionTokens) {
-      yield { type: 'usage', usage: { prompt_tokens: promptTokens, completion_tokens: completionTokens, total_tokens: promptTokens + completionTokens } };
-    }
+    const usage = reportedUsage(promptTokens, completionTokens);
+    if (usage) yield { type: 'usage', usage };
     yield { type: 'finish', reason: finish };
   },
 
   async listModels(provider, signal) {
-    const res = await fetch(joinUrl(provider.base_url, 'v1beta/models?pageSize=200'), { headers: headers(provider), signal });
-    if (!res.ok) {
-      const text = await readErrorBody(res);
-      throw new UpstreamError(describeUpstreamError(res.status, text), res.status, isRetryableStatus(res.status));
-    }
+    const res = await fetch(joinUrl(provider.base_url, 'v1beta/models?pageSize=200'), { headers: headers(provider), redirect: 'error', signal });
+    if (!res.ok) throw await upstreamFailure(res);
     const json = (await res.json()) as any;
     return (json?.models ?? [])
       .filter((model: any) => (model?.supportedGenerationMethods ?? []).includes('generateContent'))

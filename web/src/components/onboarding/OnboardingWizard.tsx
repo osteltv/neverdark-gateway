@@ -334,7 +334,9 @@ export function OnboardingWizard() {
                     <Spinner />
                   </div>
                 ) : error ? (
-                  <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2.5 text-[12.5px] text-rose-400">{error}</div>
+                  <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2.5 text-[12.5px] text-rose-400">
+                    {error} <Button size="sm" onClick={() => void load()} loading={loading}>Retry</Button>
+                  </div>
                 ) : (
                   body
                 )}

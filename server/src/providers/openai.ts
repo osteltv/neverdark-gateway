@@ -1,6 +1,6 @@
 import { decryptSecret } from '../crypto.ts';
 import type { Adapter, ChatRequest, ChatResult, FinishReason, ProviderRow, StreamEvent, ToolCall } from '../types.ts';
-import { describeUpstreamError, isRetryableStatus, joinUrl, readErrorBody, sseData, UpstreamError } from './http.ts';
+import { reportedUsage, upstreamFailure, joinUrl, sseData, UpstreamError } from './http.ts';
 
 export function headers(provider: ProviderRow): Record<string, string> {
   const result: Record<string, string> = { 'content-type': 'application/json', accept: 'application/json' };
@@ -39,11 +39,8 @@ function isOpenRouter(baseUrl: string): boolean {
  * carries can reach a log, a response or the diagnostics report.
  */
 async function verifyOpenRouterKey(provider: ProviderRow, signal?: AbortSignal): Promise<void> {
-  const res = await fetch(joinUrl(provider.base_url, 'key'), { method: 'GET', headers: headers(provider), signal });
-  if (!res.ok) {
-    const text = await readErrorBody(res);
-    throw new UpstreamError(describeUpstreamError(res.status, text), res.status, isRetryableStatus(res.status));
-  }
+  const res = await fetch(joinUrl(provider.base_url, 'key'), { method: 'GET', redirect: 'error', headers: headers(provider), signal });
+  if (!res.ok) throw await upstreamFailure(res);
   let parsed: unknown;
   try {
     parsed = await res.json();
@@ -112,15 +109,12 @@ function parseToolCalls(raw: any[] | undefined): ToolCall[] {
 export const openaiAdapter: Adapter = {
   async chat(provider, req, signal): Promise<ChatResult> {
     const res = await fetch(joinUrl(provider.base_url, 'chat/completions'), {
-      method: 'POST',
+      method: 'POST', redirect: 'error',
       headers: headers(provider),
       body: body(provider, req, false),
       signal,
     });
-    if (!res.ok) {
-      const text = await readErrorBody(res);
-      throw new UpstreamError(describeUpstreamError(res.status, text), res.status, isRetryableStatus(res.status));
-    }
+    if (!res.ok) throw await upstreamFailure(res);
     const json = (await res.json()) as any;
     const choice = json?.choices?.[0];
     const toolCalls = parseToolCalls(choice?.message?.tool_calls);
@@ -129,26 +123,25 @@ export const openaiAdapter: Adapter = {
       : Array.isArray(choice?.message?.content)
         ? choice.message.content.map((p: any) => p?.text ?? '').join('')
         : '';
-    const prompt = json?.usage?.prompt_tokens ?? 0;
-    const completion = json?.usage?.completion_tokens ?? 0;
+    const prompt = json?.usage?.prompt_tokens;
+    const completion = json?.usage?.completion_tokens;
     return {
       text,
       toolCalls,
       finishReason: mapFinish(choice?.finish_reason, toolCalls.length > 0),
-      usage: { prompt_tokens: prompt, completion_tokens: completion, total_tokens: json?.usage?.total_tokens ?? prompt + completion },
+      usage: reportedUsage(prompt, completion, json?.usage?.total_tokens),
     };
   },
 
   async *stream(provider, req, signal): AsyncGenerator<StreamEvent> {
     const res = await fetch(joinUrl(provider.base_url, 'chat/completions'), {
-      method: 'POST',
+      method: 'POST', redirect: 'error',
       headers: { ...headers(provider), accept: 'text/event-stream' },
       body: body(provider, req, true),
       signal,
     });
     if (!res.ok || !res.body) {
-      const text = await readErrorBody(res);
-      throw new UpstreamError(describeUpstreamError(res.status, text), res.status, isRetryableStatus(res.status));
+      throw await upstreamFailure(res);
     }
     let finish: string | null = null;
     let sawTool = false;
@@ -162,11 +155,7 @@ export const openaiAdapter: Adapter = {
         continue;
       }
       if (chunk?.usage) {
-        usage = {
-          prompt_tokens: chunk.usage.prompt_tokens ?? 0,
-          completion_tokens: chunk.usage.completion_tokens ?? 0,
-          total_tokens: chunk.usage.total_tokens ?? 0,
-        };
+        usage = reportedUsage(chunk.usage.prompt_tokens, chunk.usage.completion_tokens, chunk.usage.total_tokens) ?? usage;
       }
       const choice = chunk?.choices?.[0];
       if (!choice) continue;
@@ -194,10 +183,7 @@ export const openaiAdapter: Adapter = {
 
   async listModels(provider, signal) {
     const res = await fetch(joinUrl(provider.base_url, 'models'), { headers: headers(provider), redirect: 'error', signal });
-    if (!res.ok) {
-      const text = await readErrorBody(res);
-      throw new UpstreamError(describeUpstreamError(res.status, text), res.status, isRetryableStatus(res.status));
-    }
+    if (!res.ok) throw await upstreamFailure(res);
     const json = (await res.json()) as any;
     const items = Array.isArray(json?.data) ? json.data : Array.isArray(json?.models) ? json.models : null;
     if (!items) throw new UpstreamError('The provider did not return a model catalogue.', 502, false);

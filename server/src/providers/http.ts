@@ -13,30 +13,26 @@ export function joinUrl(base: string, path: string): string {
   return `${base.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`;
 }
 
-/** Extract a useful message from an upstream error body without leaking the whole payload. */
-export function describeUpstreamError(status: number, body: string): string {
-  try {
-    const parsed = JSON.parse(body) as Record<string, any>;
-    const message =
-      parsed?.error?.message ?? parsed?.message ?? parsed?.error?.type ?? parsed?.detail ?? null;
-    if (typeof message === 'string' && message.trim()) return `${status}: ${message.slice(0, 400)}`;
-  } catch {
-    /* body was not JSON */
-  }
-  const snippet = body.replace(/\s+/g, ' ').trim().slice(0, 300);
-  return snippet ? `${status}: ${snippet}` : `HTTP ${status}`;
+// Never copy arbitrary upstream bodies into the client, request history or logs.
+export async function upstreamFailure(response: Response): Promise<UpstreamError> {
+  await response.body?.cancel().catch(() => {});
+  const status = response.ok ? 502 : response.status;
+  const reason = status === 401 || status === 403 ? 'Check provider credentials and model access.'
+    : status === 404 ? 'Provider endpoint or model was not found.'
+    : status === 429 ? 'Provider rate limit or quota reached.'
+    : status >= 500 ? 'Provider unavailable. Check provider status before retrying.'
+    : 'The provider rejected the request. Check its format and model.';
+  return new UpstreamError('HTTP ' + status + ': ' + reason, status, isRetryableStatus(status));
+}
+
+export function reportedUsage(input: unknown, output: unknown, total?: unknown) {
+  const valid = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+  if (!valid(input) || !valid(output)) return undefined;
+  return { prompt_tokens: input, completion_tokens: output, total_tokens: valid(total) ? total : input + output };
 }
 
 export function isRetryableStatus(status: number): boolean {
   return status === 408 || status === 409 || status === 425 || status === 429 || status >= 500;
-}
-
-export async function readErrorBody(res: Response): Promise<string> {
-  try {
-    return await res.text();
-  } catch {
-    return '';
-  }
 }
 
 /** Yield the `data:` payloads of a server-sent-events body. */

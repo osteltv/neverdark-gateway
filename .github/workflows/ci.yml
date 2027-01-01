@@ -67,6 +67,11 @@ jobs:
       - name: Stage the bundled Windows gateway
         shell: bash
         run: bash packaging/windows/stage.sh
+      - name: Check guided setup and delayed updates in Edge
+        run: |
+          python -m pip install --disable-pip-version-check playwright==1.56.0
+          if ($LASTEXITCODE) { exit 1 }
+          python scripts/test-desktop-ui.py
       - name: Build unpacked desktop only
         working-directory: desktop
         env:

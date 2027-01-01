@@ -41,7 +41,7 @@ server.listen(port, '127.0.0.1', () => {
     process.stderr.write('NDG_UPDATE_INSTALL bogus.exe\n');
     process.once('message', message => {
       if (message.type === 'installer-started' && message.id === 'test-install')
-        process.stdout.write('launch confirmed: ' + message.ok + '\\n');
+        process.stdout.write('launch confirmed: ' + message.ok + '\n');
     });
     process.send({ type: 'install-update', id: 'test-install', path: process.env.FAKE_GATEWAY_INSTALL });
   }

@@ -1481,3 +1481,14 @@ The previous directory is restored on a failed activation rename. If interrupted
 with the same destination. A conflict with an existing .ndg-previous directory requires manual inspection.
 Uninstall checks its registered location. The CI installer test uses inert fixture files only, distinct from
 the unpacked desktop test. Actual Windows 10/11 installation, live updates and old-version migrations remain pending.
+
+### 13.6 Provider errors and UI recovery
+Absent or malformed token counts no longer turn into measured zero usage in adapter results.
+Upstream HTTP error bodies are discarded to protect credentials. The update banner automatically recovers
+from lost local status, and the setup wizard offers retry after an initial load failure.
+Native Windows passed 9 desktop and 157 server tests, 19 gateway acceptance checks, both typechecks,
+the production web build and both Edge regression scenarios. The Windows job now also runs those browser tests.
+At 289a3a8 the hosted Windows unpacked executable passed startup, admin setup, skipped onboarding,
+session persistence, logout/login, single instance and shutdown checks. NSIS fixture tests passed fresh install,
+incomplete upgrade rejection, complete replacement and removal retaining profile data. Neither constitutes a
+production installer or signed update acceptance run on Windows 10 or 11.
