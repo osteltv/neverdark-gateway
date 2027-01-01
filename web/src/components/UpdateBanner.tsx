@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpCircle, X } from 'lucide-react';
 import { get } from '../lib/api.ts';
-import type { UpdateStatus } from '../lib/update-types.ts';
+import { displayStatus, type UpdateStatus } from '../lib/update-types.ts';
 
 /**
  * The update notification.
@@ -39,7 +39,7 @@ export function UpdateBanner() {
         const result = await get<{ update: UpdateStatus }>('/api/system/updates');
         if (!cancelled && revision === started) {
           setUnreachable(false);
-          setUpdate(result.update);
+          setUpdate(displayStatus(result.update));
         }
         if (result.update.state === 'checking') delay = 750;
         else if (!result.update.autoCheck) delay = 30000;

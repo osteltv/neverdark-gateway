@@ -59,3 +59,12 @@ export interface UpdateStatus {
   confirmed: { version: string; at: number } | null;
   downloadPath: string | null;
 }
+
+/** An incomplete offer must never produce an actionable notification. */
+export function displayStatus(status: UpdateStatus): UpdateStatus {
+  const offer = status.available;
+  if (!offer && !['available', 'downloaded'].includes(status.state)) return status;
+  if (offer && typeof offer.version === 'string' && offer.version.trim() &&
+      typeof offer.sha256 === 'string' && /^[a-f0-9]{64}$/i.test(offer.sha256)) return status;
+  return { ...status, state: 'failed', error: null, available: null, canInstall: false };
+}

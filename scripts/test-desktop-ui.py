@@ -82,6 +82,8 @@ def exercise(browser, base):
     state["state"] = "checking"
     expect(banner).to_contain_text("Checking for updates", timeout=10000)
     state.update(state="available", available={"version": "9.9.9"})
+    expect(banner).to_contain_text("Update failed", timeout=10000)
+    state.update(available={"version":"9.9.9","sha256":"a"*64,"minimumVersion":"0.2.3"})
     link = page.get_by_role("link", name="View update")
     expect(link).to_be_visible(timeout=10000)
     expect(link).to_have_attribute("href", "/settings?section=system")
@@ -116,7 +118,7 @@ def exercise(browser, base):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), code
         assert page.locator("aside nav a").evaluate_all("els => els.every(e => e.scrollWidth <= e.clientWidth+1)"), code
     language.select_option("yo")
-    state.update(state="available", available={"version":"9.9.9"})
+    state.update(state="available", available={"version":"9.9.9","sha256":"a"*64,"minimumVersion":"0.2.3"})
     offer = page.get_by_role("link", name="Wo àtúnṣe")
     expect(offer).to_be_visible(timeout=10000)
     expect(offer.locator("..")).to_contain_text("9.9.9")
@@ -144,9 +146,12 @@ def exercise(browser, base):
         attempts.append(route.request.post_data_json)
         route.fulfill(json={"update":dict(state,state="installing")})
     page.route("**/api/system/updates/install",intercept_install)
+    state.update(state="up-to-date", autoCheck=True)
     page.goto("/settings?section=system")
+    expect(page.get_by_text("Installed version", exact=True).first).to_be_visible()
+    state.update(state="downloaded")
     install = page.get_by_role("button", name="Install verified update")
-    expect(install).to_be_visible()
+    expect(install).to_be_visible(timeout=12000)
     assert not attempts
     install.click()
     expect(install).to_have_count(0)

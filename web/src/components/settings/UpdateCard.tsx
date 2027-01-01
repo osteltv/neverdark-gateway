@@ -6,7 +6,7 @@ import { Badge, Button, Card, CardHeader, ProgressBar, Spinner, Switch, useToast
 import { get, post } from '../../lib/api.ts';
 import { formatBytes, relativeTime } from '../../lib/format.ts';
 import type { SettingsValues } from '../../lib/types.ts';
-import type { UpdateState, UpdateStatus } from '../../lib/update-types.ts';
+import { displayStatus, type UpdateState, type UpdateStatus } from '../../lib/update-types.ts';
 
 /**
  * Version and updates.
@@ -95,7 +95,7 @@ export function UpdateCard({
     try {
       const result = await get<{ update: UpdateStatus }>('/api/system/updates');
       if (start !== revision.current) return;
-      apply(result.update);
+      apply(displayStatus(result.update));
       setLoadError(null);
     } catch (error) {
       if (start !== revision.current) return;
@@ -111,12 +111,17 @@ export function UpdateCard({
     void refresh();
   }, [refresh]);
 
-  // While a download or a check is running the gateway is polled for the real
-  // progress it reports; the poll stops the moment nothing is in flight.
+  // A delayed startup check may begin after Settings has already opened.
+  // Read status only. Never start a check or infer consent from a banner event.
   useEffect(() => {
-    if (!status || !IN_FLIGHT.includes(status.state)) return;
-    timer.current = window.setInterval(() => void refresh(), 700);
+    const active = status && IN_FLIGHT.includes(status.state);
+    const readVisible = () => {
+      if (!document.hidden) void refresh();
+    };
+    document.addEventListener('visibilitychange', readVisible);
+    timer.current = window.setInterval(readVisible, active ? 700 : status?.autoCheck ? 5000 : 30000);
     return () => {
+      document.removeEventListener('visibilitychange', readVisible);
       if (timer.current !== null) window.clearInterval(timer.current);
       timer.current = null;
     };
@@ -131,8 +136,9 @@ export function UpdateCard({
     try {
       const result = await post<{ update: UpdateStatus }>(path, offer ? {version:offer.version,sha256:offer.sha256} : undefined);
       setLoadError(null);
-      apply(result.update);
-      return result.update;
+      const next = displayStatus(result.update);
+      apply(next);
+      return next;
     } catch (error) {
       toast.push(error instanceof Error ? error.message : 'The update request failed', 'error');
       changing.current = false;

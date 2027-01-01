@@ -1535,3 +1535,7 @@ Admin download and install POSTs require the reviewed version and sha256. Change
 ### 13.20 Provider state and tool results
 
 New provider forms leave discovery opt-in. Guided Add and test probes without syncing models. Provider changes invalidate old probes and discovery results. The dashboard distinguishes disabled, untested and failed providers. Ordered MCP blocks and structured data are shown as inert text with expandable JSON for metadata and binary payloads. Added 12 messages per locale pending language review. Provider and onboarding tests passed 26/26, both typechecks and the web build passed.
+
+### 13.21 Live update settings
+
+The open settings card reads delayed status changes and refreshes on return to the app. Offers missing a version or valid digest produce a failed state without install actions. Web typecheck, build and all four Edge regression groups passed including malformed offer recovery and a delayed downloaded state.
