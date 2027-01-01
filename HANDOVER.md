@@ -1705,3 +1705,6 @@ Translated provider and traffic summaries, route failure details and validation 
 
 ### 13.76 Key disclosure and usage
 Translated one-time key and unsettled spend warnings, budget controls and missing usage. Ten localization tests, typechecks and web build passed.
+
+### 13.77 Integration safety messages
+Safe localized errors for discovery and invocation, credential storage guidance and client budget warnings. No execution or connection behavior changed. Focused tests 10/10, typechecks and build passed.

@@ -152,7 +152,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
             <h3 className="text-[14px] font-medium text-ink">{client.name}</h3>
             <StatusBadge status={client.status} />
             {client.detected != null && <Badge tone="neutral">{client.detected ? 'Launcher detected on gateway host' : 'Launcher not detected'}</Badge>}
-            {client.key && <Badge tone="neutral">{client.key.enabled ? 'Key configured' : 'Key disabled'}</Badge>}
+            {client.key && <Badge tone="neutral">{client.key.enabled ? t('API key') + ' · ' + t('Enabled') : t('API key') + ' · ' + t('Disabled')}</Badge>}
           </div>
           <p className="mt-1.5 max-w-2xl text-[12.5px] leading-relaxed text-slate-500">{client.summary}</p>
         </div>
@@ -162,14 +162,14 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
             {client.key.prefix}…
           </span>
         ) : (
-          <Badge tone="neutral">no key</Badge>
+          <Badge tone="neutral">{t('API key')} · {t('Unavailable')}</Badge>
         )}
       </div>
 
       <div className="space-y-4 px-5 py-4">
         {client.connect ? (
           <div className="text-[12px] leading-relaxed text-slate-500">
-            <span className="text-slate-400">Connects by:</span> {client.connect}
+            <span className="text-slate-400">{t('Settings')} ·</span> {client.connect}
           </div>
         ) : null}
 
@@ -199,15 +199,14 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
               </Button>
               <Button size="sm" variant="danger" onClick={() => void revoke()} loading={busy === 'revoke'}>
                 <Trash2 className="h-3.5 w-3.5" />
-                Revoke
+                {t('Revoke key')}
               </Button>
             </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-end justify-between gap-3">
             <p className="max-w-md text-[12px] leading-relaxed text-slate-500">
-              Issue a key to connect this client. The key belongs to the client, so its traffic and budget are attributed to it
-              automatically.
+              {t("Issue a separate key to track each client's usage.")}
             </p>
             <div className="flex items-center gap-2">
               <Input
@@ -230,9 +229,9 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
         {client.detected != null && (
           <p className="text-xs text-slate-400">
             {client.key ? 'Registered with a dedicated key.' : 'Preset only. Issue a dedicated key to register.'}
-            {' '}Agent settings and identity have not been verified.
+            {' '}{t('AI client')} · {t('Settings')} · {t('Not verified')}
             {client.id === 'codex-cli' && client.key && client.key.budgetUsd !== 'unlimited' &&
-              ' This budget blocks native Responses. No configuration change has been made.'}
+              ' ' + t('This budget blocks native Responses. Configuration unchanged.')}
             {!client.detected && ' Check the launcher path and access permissions on the gateway host.'}
           </p>
         )}
@@ -287,11 +286,11 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
         {isCustom ? (
           <div className="flex items-center justify-between gap-3 border-t border-line/70 pt-3">
             <span className="text-[11.5px] text-slate-600">
-              Removing a registration revokes its key and keeps the requests it already recorded.
+              {t('The key will be revoked and the registration deleted. Request history will be kept.')}
             </span>
             <Button size="sm" variant="ghost" className="text-slate-500 hover:text-rose-400" onClick={() => void remove()} loading={busy === 'remove'}>
               <Trash2 className="h-3.5 w-3.5" />
-              Remove
+              {t('Delete')}
             </Button>
           </div>
         ) : null}

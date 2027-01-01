@@ -59,7 +59,7 @@ function ResultView({ result }: { result: ToolResult }) {
 function ToolCall({ server, tool }: { server: McpServer; tool: McpServer['tools'][number] }) {
   const [draft, setDraft] = useState('{}');
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<string | ToolResult | null>('');
+  const [result, setResult] = useState<'' | 'failed' | ToolResult | null>('');
   const run = async () => {
     let args: unknown;
     try {
@@ -79,7 +79,7 @@ function ToolCall({ server, tool }: { server: McpServer; tool: McpServer['tools'
       const { isError, content, structuredContent, _meta } = answer;
       setResult({ isError, content, structuredContent, _meta });
     } catch (error) {
-      setResult(error instanceof Error ? error.message : 'Call failed. Check the remote server before retrying.');
+      setResult('failed');
     } finally { setBusy(false); }
   };
   if (!tool.executable || !server.enabled || server.status !== 'connected')
@@ -91,7 +91,7 @@ function ToolCall({ server, tool }: { server: McpServer; tool: McpServer['tools'
       <textarea className="block w-full rounded border border-line bg-sunken p-2 font-mono" rows={4}
         dir="ltr" aria-label={t('Parameters')+' · JSON · '+tool.name} disabled={busy} value={draft} onChange={e => setDraft(e.target.value)} />
       <Button size="sm" loading={busy} onClick={() => void run()}>{t('Run tool')}</Button>
-      {result===null ? <p role="alert">{t('Enter a valid JSON object.')}</p> : typeof result === 'object' ? <ResultView result={result} /> : result && <pre role="status" className="max-h-64 overflow-auto whitespace-pre-wrap">{result}</pre>}
+      {result===null ? <p role="alert">{t('Enter a valid JSON object.')}</p> : typeof result === 'object' ? <ResultView result={result} /> : result && <pre role="status" className="max-h-64 overflow-auto whitespace-pre-wrap">{t('Tool execution failed.')} · {t('MCP servers')}</pre>}
     </details>
   );
 }
@@ -117,7 +117,7 @@ export default function Mcp() {
       setError(null);
     } catch (loadError) {
       // A failed request is not "no MCP servers registered".
-      setError(loadError instanceof Error ? loadError.message : 'Could not load MCP servers');
+      setError('failed');
       toast.push({subject:'MCP servers', message:'Loading failed', cause:loadError}, 'error');
     } finally {
       setLoading(false);
@@ -184,7 +184,7 @@ export default function Mcp() {
       <PageHeader
         eyebrow="MCP"
         title={t('MCP servers')}
-        description="Register remote Model Context Protocol servers over the Streamable HTTP transport. The gateway performs a real initialize + tools/list handshake to discover their capabilities."
+        description={t('Discover tools') + ' · MCP Streamable HTTP · initialize → tools/list'}
         actions={
           <>
             <Button size="sm" variant="secondary" onClick={() => void load()} loading={loading}>
@@ -208,7 +208,7 @@ export default function Mcp() {
           <EmptyState
             icon={<TriangleAlert className="h-5 w-5" />}
             title={t('MCP servers')+' · '+t('Unavailable')}
-            description={`The server list did not load, so this is not an empty installation: ${error}`}
+            description={t('Loading failed') + ' · ' + t('Retry')}
             action={
               <Button variant="secondary" onClick={() => void load()}>
                 <RefreshCw className="h-3.5 w-3.5" />
@@ -222,7 +222,7 @@ export default function Mcp() {
           <EmptyState
             icon={<Plug className="h-5 w-5" />}
             title={t('No servers registered')}
-            description="Add a remote MCP endpoint to inspect the tools it exposes. Tools with supported schemas can run after you confirm their arguments."
+            description={[t('Add server'), t('Discover tools'), t('Run tool')].join(' → ')}
             action={
               <Button variant="primary" onClick={() => setModalOpen(true)}>
                 <Plus className="h-4 w-4" />
@@ -241,7 +241,7 @@ export default function Mcp() {
                     <h3 className="text-[14px] font-medium text-ink">{server.name}</h3>
                     <Badge tone={server.status === 'connected' ? 'success' : server.status === 'error' ? 'danger' : 'neutral'}>
                       <StatusDot tone={server.status === 'connected' ? 'success' : server.status === 'error' ? 'danger' : 'neutral'} />
-                      {server.status}
+                      {server.status === 'connected' ? t('Connected') : server.status === 'error' ? t('Error') : t('Not checked yet')}
                     </Badge>
                     <Badge tone="neutral">tools/list · {server.toolCount}</Badge>
                   </div>
@@ -262,7 +262,7 @@ export default function Mcp() {
               {server.lastError ? (
                 <div className="flex items-start gap-2 border-t border-line/70 bg-rose-500/5 px-5 py-2.5 text-[11.5px] text-rose-400">
                   <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                  <span className="break-words">{server.lastError}</span>
+                  <span className="break-words">{t('Discovery failed')} · {t('Credentials require HTTPS.')} · {t('Retry')}</span>
                 </div>
               ) : null}
 
@@ -297,7 +297,7 @@ export default function Mcp() {
         open={modalOpen}
         onClose={closeForm}
         title={t('Add server')+' · MCP'}
-        description="The URL must expose the MCP Streamable HTTP transport (a JSON-RPC endpoint that answers POST requests)."
+        description="MCP Streamable HTTP · JSON-RPC · POST"
         footer={
           <>
             <Button variant="ghost" onClick={closeForm}>
@@ -316,7 +316,7 @@ export default function Mcp() {
           <Field label="MCP URL" hint={t('Credentials require HTTPS.')}>
             <Input value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://example.com/mcp" />
           </Field>
-          <Field label="Bearer token" hint="Optional. Sent as an Authorization header and stored encrypted.">
+          <Field label="Authorization: Bearer" hint={t('optional') + ' · ' + t('Encrypted on this device.')}>
             <Input type="password" value={token} onChange={(event) => setToken(event.target.value)} placeholder={t('optional')} autoComplete="off" />
           </Field>
         </div>

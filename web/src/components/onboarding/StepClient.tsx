@@ -96,10 +96,10 @@ export function StepClient({ data, refresh }: StepProps) {
       ) : null}
 
       <div className="mt-4 rounded-xl border border-line bg-sunken/40 px-4 py-4">
-        <div className="text-[12px] font-medium text-slate-300">Choose the client you use</div>
+        <div className="text-[12px] font-medium text-slate-300">{t('Clients')}</div>
         <p className="mt-1 text-[11.5px] leading-relaxed text-slate-500">
-          The key belongs to that client, so its traffic and budget are attributed to it. Every client reaches this gateway the same way: the base URL{' '}
-          <span className="font-mono text-slate-400">{data.baseUrl}</span> and the key below.
+          {t("Issue a separate key to track each client's usage.")} · {t('Base URL')}{' '}
+          <span className="font-mono text-slate-400">{data.baseUrl}</span> · {t('API key')}
         </p>
 
         <div className="mt-3">
@@ -134,7 +134,7 @@ export function StepClient({ data, refresh }: StepProps) {
             <p className="mt-1 text-[11.5px] leading-relaxed text-slate-500">{selected.summary}</p>
             {selected.connect ? (
               <p className="mt-1.5 text-[11.5px] leading-relaxed text-slate-500">
-                <span className="text-slate-400">Connects by:</span> {selected.connect}
+                <span className="text-slate-400">{t('Settings')} ·</span> {selected.connect}
               </p>
             ) : null}
 
@@ -151,14 +151,14 @@ export function StepClient({ data, refresh }: StepProps) {
             ) : (
               <div className="mt-3 flex items-start gap-2 text-[11.5px] leading-relaxed text-slate-500">
                 <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400/70" />
-                <span>{selected.notes ?? 'No configuration is claimed for this client yet.'}</span>
+                <span>{selected.notes ?? t('Not verified')}</span>
               </div>
             )}
 
             {selected.body ? (
               <p className="mt-2 text-[11.5px] leading-relaxed text-slate-600">
-                The configuration above reads the key from{' '}
-                <code className="font-mono text-slate-400">NEVERDARK_API_KEY</code> — set that variable to the key you issue below.
+                {t('API key')} →{' '}
+                <code className="font-mono text-slate-400">NEVERDARK_API_KEY</code>
               </p>
             ) : null}
           </div>
@@ -190,11 +190,11 @@ export function StepClient({ data, refresh }: StepProps) {
       </div>
 
       <p className="mt-4 text-[11.5px] leading-relaxed text-slate-600">
-        Every client and its configuration live on the{' '}
+        {t('Settings')} →{' '}
         <Link to="/clients" className="text-slate-400 underline decoration-line hover:text-ember-400">
           {t('Clients')}
         </Link>{' '}
-        screen, where budgets can be set and keys rotated or revoked.
+         · {t('Budget')} · {t('Rotate key')} · {t('Revoke key')}
       </p>
     </div>
   );

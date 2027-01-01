@@ -317,7 +317,11 @@
       "Test feed": "Test feed",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Copy the key now. Only its hash is stored. If lost, rotate it.",
       "Usage pending or missing. Check charges before resetting.": "Usage pending or missing. Check charges before resetting.",
-      "For a key linked to a client, use Clients.": "For a key linked to a client, use Clients."
+      "For a key linked to a client, use Clients.": "For a key linked to a client, use Clients.",
+      "Connected": "Connected",
+      "Encrypted on this device.": "Encrypted on this device.",
+      "This budget blocks native Responses. Configuration unchanged.": "This budget blocks native Responses. Configuration unchanged.",
+      "Not verified": "Not verified"
     },
     "requests": {
       "one": "{count} request",
@@ -642,7 +646,11 @@
       "Test feed": "Orísun ìdánwò",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Da kọ́kọ́rọ́ náà kọ báyìí. Àmì hàṣì rẹ̀ nìkan ni a fi pamọ́. Tí ó bá sọnù, rọ́pò rẹ̀.",
       "Usage pending or missing. Check charges before resetting.": "Ìlò ṣì ń dúró tàbí kò sí. Ṣàyẹ̀wò ìnáwó kí o tó tún un bẹ̀rẹ̀.",
-      "For a key linked to a client, use Clients.": "Fún kọ́kọ́rọ́ tí a so mọ́ oníbàárà, lo ojú ìwé àwọn oníbàárà."
+      "For a key linked to a client, use Clients.": "Fún kọ́kọ́rọ́ tí a so mọ́ oníbàárà, lo ojú ìwé àwọn oníbàárà.",
+      "Connected": "A ti so pọ̀",
+      "Encrypted on this device.": "A fi àṣírí pamọ́ lórí ẹ̀rọ yìí.",
+      "This budget blocks native Responses. Configuration unchanged.": "Ètò owó yìí dí Responses tààrà. Ètò kò yí padà.",
+      "Not verified": "A kò tíì jẹ́rìí"
     },
     "requests": {
       "one": "Ìbéèrè {count}",
@@ -967,7 +975,11 @@
       "Test feed": "Тестовый канал",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Скопируйте ключ сейчас. Хранится только его хеш. При потере перевыпустите ключ.",
       "Usage pending or missing. Check charges before resetting.": "Данные об использовании ещё не получены или отсутствуют. Перед сбросом проверьте списания.",
-      "For a key linked to a client, use Clients.": "Для привязки ключа к клиенту используйте раздел «Клиенты»."
+      "For a key linked to a client, use Clients.": "Для привязки ключа к клиенту используйте раздел «Клиенты».",
+      "Connected": "Подключено",
+      "Encrypted on this device.": "Зашифровано на этом устройстве.",
+      "This budget blocks native Responses. Configuration unchanged.": "Этот бюджет блокирует прямые вызовы Responses. Настройки не изменены.",
+      "Not verified": "Не проверено"
     },
     "requests": {
       "one": "{count} запрос",
@@ -1294,7 +1306,11 @@
       "Test feed": "Flux de test",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Copiez la clé maintenant. Seule son empreinte est conservée. En cas de perte, renouvelez-la.",
       "Usage pending or missing. Check charges before resetting.": "Utilisation en attente ou inconnue. Vérifiez les frais avant réinitialisation.",
-      "For a key linked to a client, use Clients.": "Pour lier une clé à un client, utilisez Clients."
+      "For a key linked to a client, use Clients.": "Pour lier une clé à un client, utilisez Clients.",
+      "Connected": "Connecté",
+      "Encrypted on this device.": "Chiffré sur cet appareil.",
+      "This budget blocks native Responses. Configuration unchanged.": "Ce budget bloque les appels natifs à Responses. Configuration inchangée.",
+      "Not verified": "Non vérifié"
     },
     "requests": {
       "one": "{count} requête",
@@ -1619,7 +1635,11 @@
       "Test feed": "Canal de prueba",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Copia la clave ahora. Solo se guarda su hash. Si la pierdes, renuévala.",
       "Usage pending or missing. Check charges before resetting.": "Uso pendiente o desconocido. Comprueba los cargos antes de restablecer.",
-      "For a key linked to a client, use Clients.": "Para vincular una clave a un cliente, usa Clientes."
+      "For a key linked to a client, use Clients.": "Para vincular una clave a un cliente, usa Clientes.",
+      "Connected": "Conectado",
+      "Encrypted on this device.": "Cifrado en este dispositivo.",
+      "This budget blocks native Responses. Configuration unchanged.": "Este presupuesto bloquea Responses nativo. La configuración no cambió.",
+      "Not verified": "Sin verificar"
     },
     "requests": {
       "one": "{count} solicitud",
@@ -1944,7 +1964,11 @@
       "Test feed": "Canal de teste",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Copie a chave agora. Só o hash é salvo. Se a perder, substitua-a.",
       "Usage pending or missing. Check charges before resetting.": "Uso pendente ou ausente. Verifique as cobranças antes de redefinir.",
-      "For a key linked to a client, use Clients.": "Para vincular uma chave a um cliente, use Clientes."
+      "For a key linked to a client, use Clients.": "Para vincular uma chave a um cliente, use Clientes.",
+      "Connected": "Conectado",
+      "Encrypted on this device.": "Criptografado neste dispositivo.",
+      "This budget blocks native Responses. Configuration unchanged.": "Este orçamento bloqueia Responses nativo. Configuração inalterada.",
+      "Not verified": "Não verificado"
     },
     "requests": {
       "one": "{count} pedido",
@@ -2269,7 +2293,11 @@
       "Test feed": "Testkanal",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Schlüssel jetzt kopieren. Nur der Hash wird gespeichert. Bei Verlust ersetzen.",
       "Usage pending or missing. Check charges before resetting.": "Nutzungsdaten stehen aus oder fehlen. Vor dem Zurücksetzen Gebühren prüfen.",
-      "For a key linked to a client, use Clients.": "Schlüssel unter „Clients“ einem Client zuordnen."
+      "For a key linked to a client, use Clients.": "Schlüssel unter „Clients“ einem Client zuordnen.",
+      "Connected": "Verbunden",
+      "Encrypted on this device.": "Auf diesem Gerät verschlüsselt.",
+      "This budget blocks native Responses. Configuration unchanged.": "Dieses Budget blockiert native Responses-Aufrufe. Konfiguration unverändert.",
+      "Not verified": "Ungeprüft"
     },
     "requests": {
       "one": "{count} Anfrage",
@@ -2594,7 +2622,11 @@
       "Test feed": "Canale di prova",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Copia ora la chiave. Viene salvato solo l’hash. Se la perdi, sostituiscila.",
       "Usage pending or missing. Check charges before resetting.": "Utilizzo in sospeso o assente. Verifica gli addebiti prima di azzerare.",
-      "For a key linked to a client, use Clients.": "Per associare la chiave a un client, usa Client."
+      "For a key linked to a client, use Clients.": "Per associare la chiave a un client, usa Client.",
+      "Connected": "Connesso",
+      "Encrypted on this device.": "Cifrato su questo dispositivo.",
+      "This budget blocks native Responses. Configuration unchanged.": "Questo budget blocca le chiamate native a Responses. Configurazione invariata.",
+      "Not verified": "Non verificato"
     },
     "requests": {
       "one": "{count} richiesta",
@@ -2919,7 +2951,11 @@
       "Test feed": "Testkanaal",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Kopieer de sleutel nu. Alleen de hash wordt bewaard. Vervang bij verlies.",
       "Usage pending or missing. Check charges before resetting.": "Gebruik nog onbekend of ontbrekend. Controleer kosten vóór het resetten.",
-      "For a key linked to a client, use Clients.": "Gebruik Clients om een sleutel aan een client te koppelen."
+      "For a key linked to a client, use Clients.": "Gebruik Clients om een sleutel aan een client te koppelen.",
+      "Connected": "Verbonden",
+      "Encrypted on this device.": "Versleuteld op dit apparaat.",
+      "This budget blocks native Responses. Configuration unchanged.": "Dit budget blokkeert directe Responses-aanroepen. Configuratie ongewijzigd.",
+      "Not verified": "Niet geverifieerd"
     },
     "requests": {
       "one": "{count} verzoek",
@@ -3244,7 +3280,11 @@
       "Test feed": "Kanał testowy",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Skopiuj klucz teraz. Zapisywany jest tylko skrót. W razie utraty wymień klucz.",
       "Usage pending or missing. Check charges before resetting.": "Brak danych użycia lub nadal oczekują. Sprawdź opłaty przed zerowaniem.",
-      "For a key linked to a client, use Clients.": "Aby powiązać klucz z klientem, użyj sekcji Klienci."
+      "For a key linked to a client, use Clients.": "Aby powiązać klucz z klientem, użyj sekcji Klienci.",
+      "Connected": "Połączono",
+      "Encrypted on this device.": "Zaszyfrowano na tym urządzeniu.",
+      "This budget blocks native Responses. Configuration unchanged.": "Ten budżet blokuje natywne wywołania Responses. Konfiguracja bez zmian.",
+      "Not verified": "Niezweryfikowane"
     },
     "requests": {
       "one": "{count} żądanie",
@@ -3571,7 +3611,11 @@
       "Test feed": "Тестовий канал",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Скопіюйте ключ зараз. Зберігається лише хеш. У разі втрати замініть ключ.",
       "Usage pending or missing. Check charges before resetting.": "Дані використання очікуються або відсутні. Перевірте витрати перед скиданням.",
-      "For a key linked to a client, use Clients.": "Щоб прив’язати ключ до клієнта, відкрийте «Клієнти»."
+      "For a key linked to a client, use Clients.": "Щоб прив’язати ключ до клієнта, відкрийте «Клієнти».",
+      "Connected": "Підключено",
+      "Encrypted on this device.": "Зашифровано на цьому пристрої.",
+      "This budget blocks native Responses. Configuration unchanged.": "Цей бюджет блокує прямі виклики Responses. Налаштування не змінено.",
+      "Not verified": "Не перевірено"
     },
     "requests": {
       "one": "{count} запит",
@@ -3898,7 +3942,11 @@
       "Test feed": "Test akışı",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Anahtarı şimdi kopyalayın. Yalnızca özeti saklanır. Kaybolursa yenileyin.",
       "Usage pending or missing. Check charges before resetting.": "Kullanım beklemede veya eksik. Sıfırlamadan önce ücretleri kontrol edin.",
-      "For a key linked to a client, use Clients.": "Anahtarı istemciye bağlamak için İstemciler bölümünü kullanın."
+      "For a key linked to a client, use Clients.": "Anahtarı istemciye bağlamak için İstemciler bölümünü kullanın.",
+      "Connected": "Bağlı",
+      "Encrypted on this device.": "Bu cihazda şifrelendi.",
+      "This budget blocks native Responses. Configuration unchanged.": "Bu bütçe yerel Responses çağrılarını engeller. Yapılandırma değişmedi.",
+      "Not verified": "Doğrulanmadı"
     },
     "requests": {
       "one": "{count} istek",
@@ -4223,7 +4271,11 @@
       "Test feed": "قناة اختبار",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "انسخ المفتاح الآن. لا تُحفظ سوى تجزئته. استبدله إذا فُقد.",
       "Usage pending or missing. Check charges before resetting.": "بيانات الاستخدام معلقة أو مفقودة. تحقق من الرسوم قبل التصفير.",
-      "For a key linked to a client, use Clients.": "لربط مفتاح بعميل استخدم قسم العملاء."
+      "For a key linked to a client, use Clients.": "لربط مفتاح بعميل استخدم قسم العملاء.",
+      "Connected": "متصل",
+      "Encrypted on this device.": "مشفّر على هذا الجهاز.",
+      "This budget blocks native Responses. Configuration unchanged.": "تمنع هذه الميزانية طلبات Responses الأصلية. لم تتغير الإعدادات.",
+      "Not verified": "غير متحقق منه"
     },
     "requests": {
       "one": "طلب واحد",
@@ -4552,7 +4604,11 @@
       "Test feed": "ערוץ בדיקה",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "יש להעתיק את המפתח כעת. רק הגיבוב נשמר. אם אבד, יש להחליפו.",
       "Usage pending or missing. Check charges before resetting.": "נתוני שימוש ממתינים או חסרים. יש לבדוק חיובים לפני איפוס.",
-      "For a key linked to a client, use Clients.": "לקישור מפתח ללקוח יש להשתמש במסך הלקוחות."
+      "For a key linked to a client, use Clients.": "לקישור מפתח ללקוח יש להשתמש במסך הלקוחות.",
+      "Connected": "מחובר",
+      "Encrypted on this device.": "מוצפן במכשיר זה.",
+      "This budget blocks native Responses. Configuration unchanged.": "תקציב זה חוסם קריאות ישירות ל־Responses. ההגדרות לא שונו.",
+      "Not verified": "לא אומת"
     },
     "requests": {
       "one": "בקשה אחת",
@@ -4878,7 +4934,11 @@
       "Test feed": "परीक्षण फ़ीड",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "अभी कुंजी कॉपी करें। केवल हैश सहेजा जाता है। खोने पर कुंजी बदलें।",
       "Usage pending or missing. Check charges before resetting.": "उपयोग लंबित या अनुपलब्ध है। रीसेट से पहले शुल्क जाँचें।",
-      "For a key linked to a client, use Clients.": "क्लाइंट से जुड़ी कुंजी के लिए क्लाइंट पृष्ठ का उपयोग करें।"
+      "For a key linked to a client, use Clients.": "क्लाइंट से जुड़ी कुंजी के लिए क्लाइंट पृष्ठ का उपयोग करें।",
+      "Connected": "जुड़ा हुआ",
+      "Encrypted on this device.": "इस डिवाइस पर एन्क्रिप्ट किया गया।",
+      "This budget blocks native Responses. Configuration unchanged.": "यह बजट सीधे Responses अनुरोध रोकता है। सेटिंग नहीं बदली।",
+      "Not verified": "असत्यापित"
     },
     "requests": {
       "one": "{count} अनुरोध",
@@ -5203,7 +5263,11 @@
       "Test feed": "পরীক্ষামূলক ফিড",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "এখনই কী কপি করুন। শুধু হ্যাশ রাখা হয়। হারালে কী বদলান।",
       "Usage pending or missing. Check charges before resetting.": "ব্যবহার অপেক্ষমাণ বা অনুপস্থিত। রিসেটের আগে খরচ দেখুন।",
-      "For a key linked to a client, use Clients.": "ক্লায়েন্টের সঙ্গে কী যুক্ত করতে ক্লায়েন্ট পৃষ্ঠা ব্যবহার করুন।"
+      "For a key linked to a client, use Clients.": "ক্লায়েন্টের সঙ্গে কী যুক্ত করতে ক্লায়েন্ট পৃষ্ঠা ব্যবহার করুন।",
+      "Connected": "সংযুক্ত",
+      "Encrypted on this device.": "এই ডিভাইসে এনক্রিপ্ট করা হয়েছে।",
+      "This budget blocks native Responses. Configuration unchanged.": "এই বাজেট সরাসরি Responses অনুরোধ আটকায়। সেটিংস অপরিবর্তিত।",
+      "Not verified": "যাচাই হয়নি"
     },
     "requests": {
       "one": "{count}টি অনুরোধ",
@@ -5528,7 +5592,11 @@
       "Test feed": "آزمائشی فیڈ",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "کلید ابھی نقل کریں۔ صرف ہیش محفوظ ہوتا ہے۔ گم ہونے پر کلید بدلیں۔",
       "Usage pending or missing. Check charges before resetting.": "استعمال زیر التوا یا غائب ہے۔ ری سیٹ سے پہلے اخراجات دیکھیں۔",
-      "For a key linked to a client, use Clients.": "کلید کو کلائنٹ سے جوڑنے کے لیے کلائنٹس کا صفحہ استعمال کریں۔"
+      "For a key linked to a client, use Clients.": "کلید کو کلائنٹ سے جوڑنے کے لیے کلائنٹس کا صفحہ استعمال کریں۔",
+      "Connected": "منسلک",
+      "Encrypted on this device.": "اس آلے پر خفیہ کیا گیا۔",
+      "This budget blocks native Responses. Configuration unchanged.": "یہ بجٹ براہ راست Responses کی درخواستیں روکتا ہے۔ ترتیبات تبدیل نہیں ہوئیں۔",
+      "Not verified": "غیر تصدیق شدہ"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -5853,7 +5921,11 @@
       "Test feed": "测试源",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "请立即复制密钥。仅保存哈希值。丢失后请轮换密钥。",
       "Usage pending or missing. Check charges before resetting.": "用量待定或缺失。重置前请核对费用。",
-      "For a key linked to a client, use Clients.": "如需绑定客户端的密钥，请前往“客户端”。"
+      "For a key linked to a client, use Clients.": "如需绑定客户端的密钥，请前往“客户端”。",
+      "Connected": "已连接",
+      "Encrypted on this device.": "已在此设备上加密。",
+      "This budget blocks native Responses. Configuration unchanged.": "此预算阻止原生 Responses 请求。配置未更改。",
+      "Not verified": "未验证"
     },
     "requests": {
       "one": "{count} 个请求",
@@ -6178,7 +6250,11 @@
       "Test feed": "測試來源",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "請立即複製金鑰。僅儲存雜湊值。遺失時請輪替金鑰。",
       "Usage pending or missing. Check charges before resetting.": "用量待定或遺漏。重設前請核對費用。",
-      "For a key linked to a client, use Clients.": "若需綁定用戶端的金鑰，請前往「用戶端」。"
+      "For a key linked to a client, use Clients.": "若需綁定用戶端的金鑰，請前往「用戶端」。",
+      "Connected": "已連線",
+      "Encrypted on this device.": "已在此裝置上加密。",
+      "This budget blocks native Responses. Configuration unchanged.": "此預算會封鎖原生 Responses 請求。設定未變更。",
+      "Not verified": "未驗證"
     },
     "requests": {
       "one": "{count} 個請求",
@@ -6503,7 +6579,11 @@
       "Test feed": "テスト用フィード",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "今すぐキーをコピーしてください。ハッシュのみ保存されます。紛失した場合は再発行してください。",
       "Usage pending or missing. Check charges before resetting.": "使用量が未確定または不明です。リセット前に料金を確認してください。",
-      "For a key linked to a client, use Clients.": "クライアントに紐付けるキーはクライアント画面で作成してください。"
+      "For a key linked to a client, use Clients.": "クライアントに紐付けるキーはクライアント画面で作成してください。",
+      "Connected": "接続済み",
+      "Encrypted on this device.": "この端末で暗号化されます。",
+      "This budget blocks native Responses. Configuration unchanged.": "この予算ではネイティブの Responses 呼び出しはできません。設定は変更されていません。",
+      "Not verified": "未確認"
     },
     "requests": {
       "one": "リクエスト {count} 件",
@@ -6828,7 +6908,11 @@
       "Test feed": "테스트 피드",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "지금 키를 복사하세요. 해시만 저장됩니다. 분실하면 키를 교체하세요.",
       "Usage pending or missing. Check charges before resetting.": "사용량이 대기 중이거나 누락되었습니다. 초기화 전에 요금을 확인하세요.",
-      "For a key linked to a client, use Clients.": "클라이언트에 연결된 키는 클라이언트 화면에서 만드세요."
+      "For a key linked to a client, use Clients.": "클라이언트에 연결된 키는 클라이언트 화면에서 만드세요.",
+      "Connected": "연결됨",
+      "Encrypted on this device.": "이 기기에서 암호화됩니다.",
+      "This budget blocks native Responses. Configuration unchanged.": "이 예산은 네이티브 Responses 요청을 차단합니다. 설정은 변경되지 않았습니다.",
+      "Not verified": "미확인"
     },
     "requests": {
       "one": "요청 {count}건",
@@ -7153,7 +7237,11 @@
       "Test feed": "Sumber uji",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Salin kunci sekarang. Hanya hash yang disimpan. Ganti jika hilang.",
       "Usage pending or missing. Check charges before resetting.": "Penggunaan tertunda atau hilang. Periksa biaya sebelum mengatur ulang.",
-      "For a key linked to a client, use Clients.": "Gunakan halaman Klien untuk mengaitkan kunci dengan klien."
+      "For a key linked to a client, use Clients.": "Gunakan halaman Klien untuk mengaitkan kunci dengan klien.",
+      "Connected": "Terhubung",
+      "Encrypted on this device.": "Dienkripsi di perangkat ini.",
+      "This budget blocks native Responses. Configuration unchanged.": "Anggaran ini memblokir Responses asli. Konfigurasi tidak berubah.",
+      "Not verified": "Belum diverifikasi"
     },
     "requests": {
       "one": "{count} permintaan",
@@ -7478,7 +7566,11 @@
       "Test feed": "Suapan ujian",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Salin kunci sekarang. Hanya cincangan disimpan. Ganti jika hilang.",
       "Usage pending or missing. Check charges before resetting.": "Penggunaan belum selesai atau tiada. Semak caj sebelum menetapkan semula.",
-      "For a key linked to a client, use Clients.": "Gunakan halaman Klien untuk memautkan kunci kepada klien."
+      "For a key linked to a client, use Clients.": "Gunakan halaman Klien untuk memautkan kunci kepada klien.",
+      "Connected": "Disambungkan",
+      "Encrypted on this device.": "Disulitkan pada peranti ini.",
+      "This budget blocks native Responses. Configuration unchanged.": "Bajet ini menyekat Responses asli. Konfigurasi tidak berubah.",
+      "Not verified": "Belum disahkan"
     },
     "requests": {
       "one": "{count} permintaan",
@@ -7803,7 +7895,11 @@
       "Test feed": "Chanzo cha majaribio",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Nakili ufunguo sasa. Hashi pekee huhifadhiwa. Ukipotea, ubadilishe.",
       "Usage pending or missing. Check charges before resetting.": "Matumizi yanasubiri au hayapo. Kagua gharama kabla ya kuweka upya.",
-      "For a key linked to a client, use Clients.": "Tumia ukurasa wa viteja kuunganisha ufunguo na kiteja."
+      "For a key linked to a client, use Clients.": "Tumia ukurasa wa viteja kuunganisha ufunguo na kiteja.",
+      "Connected": "Imeunganishwa",
+      "Encrypted on this device.": "Imesimbwa kwa njia fiche kwenye kifaa hiki.",
+      "This budget blocks native Responses. Configuration unchanged.": "Bajeti hii inazuia maombi asili ya Responses. Mipangilio haijabadilika.",
+      "Not verified": "Haijathibitishwa"
     },
     "requests": {
       "one": "Ombi {count}",
@@ -8128,7 +8224,11 @@
       "Test feed": "Nguồn thử nghiệm",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Sao chép khóa ngay. Chỉ lưu giá trị băm. Nếu mất, hãy thay khóa.",
       "Usage pending or missing. Check charges before resetting.": "Thiếu hoặc đang chờ số liệu sử dụng. Kiểm tra phí trước khi đặt lại.",
-      "For a key linked to a client, use Clients.": "Dùng trang Máy khách để liên kết khóa với máy khách."
+      "For a key linked to a client, use Clients.": "Dùng trang Máy khách để liên kết khóa với máy khách.",
+      "Connected": "Đã kết nối",
+      "Encrypted on this device.": "Được mã hóa trên thiết bị này.",
+      "This budget blocks native Responses. Configuration unchanged.": "Ngân sách này chặn yêu cầu Responses gốc. Cấu hình không đổi.",
+      "Not verified": "Chưa xác minh"
     },
     "requests": {
       "one": "{count} yêu cầu",
@@ -8453,7 +8553,11 @@
       "Test feed": "Isi iyi ule",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Detuo igodo ugbu a. Naanị hash ya ka a na-echekwa. Ọ bụrụ na ọ fụọ, gbanwee ya.",
       "Usage pending or missing. Check charges before resetting.": "Ozi ojiji ka na-eche ma ọ bụ adịghị. Lelee ụgwọ tupu ịmaliteghachi.",
-      "For a key linked to a client, use Clients.": "Jiri ibe ndị ahịa jikọta igodo na ngwa ahịa."
+      "For a key linked to a client, use Clients.": "Jiri ibe ndị ahịa jikọta igodo na ngwa ahịa.",
+      "Connected": "Ejikọtara",
+      "Encrypted on this device.": "E zoro ya na nzuzo na ngwaọrụ a.",
+      "This budget blocks native Responses. Configuration unchanged.": "Mmefu ego a na-egbochi oku Responses ozugbo. Nhazi agbanwebeghị.",
+      "Not verified": "Ekwenyebeghị"
     },
     "requests": {
       "one": "Arịrịọ {count}",
@@ -8778,7 +8882,11 @@
       "Test feed": "Tushen gwaji",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Kwafi maɓalli yanzu. Ana adana hash ɗinsa kawai. Idan ya ɓace, sauya shi.",
       "Usage pending or missing. Check charges before resetting.": "Ana jiran bayanan amfani ko sun ɓace. Duba kuɗi kafin sake saitawa.",
-      "For a key linked to a client, use Clients.": "Yi amfani da shafin abokan ciniki don haɗa maɓalli da manhaja."
+      "For a key linked to a client, use Clients.": "Yi amfani da shafin abokan ciniki don haɗa maɓalli da manhaja.",
+      "Connected": "An haɗa",
+      "Encrypted on this device.": "An ɓoye shi a wannan na’ura.",
+      "This budget blocks native Responses. Configuration unchanged.": "Wannan kasafi yana hana kiran Responses kai tsaye. Ba a canza saiti ba.",
+      "Not verified": "Ba a tabbatar ba"
     },
     "requests": {
       "one": "Buƙata {count}",
@@ -9103,7 +9211,11 @@
       "Test feed": "Umthombo wokuhlola",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Kopisha ukhiye manje. Kugcinwa i-hash kuphela. Uma ulahleka, shintsha ukhiye.",
       "Usage pending or missing. Check charges before resetting.": "Ukusetshenziswa kulindile noma akukho. Hlola izindleko ngaphambi kokusetha kabusha.",
-      "For a key linked to a client, use Clients.": "Sebenzisa ikhasi lamaklayenti ukuxhumanisa ukhiye neklayenti."
+      "For a key linked to a client, use Clients.": "Sebenzisa ikhasi lamaklayenti ukuxhumanisa ukhiye neklayenti.",
+      "Connected": "Kuxhunyiwe",
+      "Encrypted on this device.": "Kubethelwe kule divayisi.",
+      "This budget blocks native Responses. Configuration unchanged.": "Lesi sabelomali sivimba izicelo eziqondile ze-Responses. Izilungiselelo azishintshile.",
+      "Not verified": "Akuqinisekisiwe"
     },
     "requests": {
       "one": "Isicelo esisodwa",
@@ -9428,7 +9540,11 @@
       "Test feed": "Umthombo wovavanyo",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Khuphela isitshixo ngoku. Kugcinwa i-hash kuphela. Ukuba silahlekile, sitshintshe.",
       "Usage pending or missing. Check charges before resetting.": "Ukusetyenziswa kulindile okanye akukho. Jonga iindleko phambi kokuseta kwakhona.",
-      "For a key linked to a client, use Clients.": "Sebenzisa iphepha labaxhasi ukudibanisa isitshixo nomxhasi."
+      "For a key linked to a client, use Clients.": "Sebenzisa iphepha labaxhasi ukudibanisa isitshixo nomxhasi.",
+      "Connected": "Kuqhagamshelwe",
+      "Encrypted on this device.": "Kufihliwe kwesi sixhobo.",
+      "This budget blocks native Responses. Configuration unchanged.": "Olu hlahlo lwabiwo-mali luthintela izicelo ngqo ze-Responses. Iisetingi azitshintshanga.",
+      "Not verified": "Akuqinisekiswanga"
     },
     "requests": {
       "one": "Isicelo esinye",
@@ -9753,7 +9869,11 @@
       "Test feed": "Toetsvoer",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Kopieer die sleutel nou. Net die hutswaarde word gestoor. Vervang by verlies.",
       "Usage pending or missing. Check charges before resetting.": "Gebruik hang af of ontbreek. Kontroleer koste voor terugstelling.",
-      "For a key linked to a client, use Clients.": "Gebruik die kliënteblad om ’n sleutel aan ’n kliënt te koppel."
+      "For a key linked to a client, use Clients.": "Gebruik die kliënteblad om ’n sleutel aan ’n kliënt te koppel.",
+      "Connected": "Gekoppel",
+      "Encrypted on this device.": "Op hierdie toestel geënkripteer.",
+      "This budget blocks native Responses. Configuration unchanged.": "Dié begroting blokkeer direkte Responses-oproepe. Opstelling onveranderd.",
+      "Not verified": "Ongeverifieer"
     },
     "requests": {
       "one": "{count} versoek",
@@ -10078,7 +10198,11 @@
       "Test feed": "የሙከራ ምንጭ",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "ቁልፉን አሁን ይቅዱ። ሃሹ ብቻ ይቀመጣል። ከጠፋ ይቀይሩት።",
       "Usage pending or missing. Check charges before resetting.": "አጠቃቀም በመጠባበቅ ላይ ነው ወይም የለም። ዳግም ከማስጀመር በፊት ወጪ ያረጋግጡ።",
-      "For a key linked to a client, use Clients.": "ቁልፍን ከደንበኛ ጋር ለማገናኘት የደንበኞችን ገጽ ይጠቀሙ።"
+      "For a key linked to a client, use Clients.": "ቁልፍን ከደንበኛ ጋር ለማገናኘት የደንበኞችን ገጽ ይጠቀሙ።",
+      "Connected": "ተገናኝቷል",
+      "Encrypted on this device.": "በዚህ መሣሪያ ላይ ተመስጥሯል።",
+      "This budget blocks native Responses. Configuration unchanged.": "ይህ በጀት ቀጥተኛ የResponses ጥያቄዎችን ያግዳል። ቅንብሩ አልተቀየረም።",
+      "Not verified": "አልተረጋገጠም"
     },
     "requests": {
       "one": "{count} ጥያቄ",
@@ -10403,7 +10527,11 @@
       "Test feed": "خوراک آزمایشی",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "اکنون کلید را کپی کنید. فقط هش ذخیره می‌شود. اگر گم شد آن را عوض کنید.",
       "Usage pending or missing. Check charges before resetting.": "مصرف نامشخص یا در انتظار است. پیش از بازنشانی هزینه‌ها را بررسی کنید.",
-      "For a key linked to a client, use Clients.": "برای پیوند کلید به کارخواه از صفحهٔ کارخواه‌ها استفاده کنید."
+      "For a key linked to a client, use Clients.": "برای پیوند کلید به کارخواه از صفحهٔ کارخواه‌ها استفاده کنید.",
+      "Connected": "متصل",
+      "Encrypted on this device.": "روی این دستگاه رمزگذاری شده است.",
+      "This budget blocks native Responses. Configuration unchanged.": "این بودجه درخواست‌های مستقیم Responses را مسدود می‌کند. تنظیمات تغییری نکرده‌اند.",
+      "Not verified": "تأیید نشده"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -10728,7 +10856,11 @@
       "Test feed": "ฟีดทดสอบ",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "คัดลอกคีย์ตอนนี้ ระบบเก็บเฉพาะค่าแฮช หากสูญหายให้เปลี่ยนคีย์",
       "Usage pending or missing. Check charges before resetting.": "ข้อมูลการใช้งานยังไม่มาหรือขาดหาย ตรวจค่าบริการก่อนรีเซ็ต",
-      "For a key linked to a client, use Clients.": "ใช้หน้าไคลเอนต์เพื่อเชื่อมคีย์กับไคลเอนต์"
+      "For a key linked to a client, use Clients.": "ใช้หน้าไคลเอนต์เพื่อเชื่อมคีย์กับไคลเอนต์",
+      "Connected": "เชื่อมต่อแล้ว",
+      "Encrypted on this device.": "เข้ารหัสในอุปกรณ์นี้",
+      "This budget blocks native Responses. Configuration unchanged.": "งบประมาณนี้บล็อกการเรียก Responses โดยตรง การตั้งค่าไม่เปลี่ยนแปลง",
+      "Not verified": "ยังไม่ยืนยัน"
     },
     "requests": {
       "one": "{count} คำขอ",
@@ -11053,7 +11185,11 @@
       "Test feed": "Δοκιμαστική ροή",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Αντιγράψτε το κλειδί τώρα. Αποθηκεύεται μόνο το αποτύπωμα. Αν χαθεί, αντικαταστήστε το.",
       "Usage pending or missing. Check charges before resetting.": "Η χρήση εκκρεμεί ή λείπει. Ελέγξτε τις χρεώσεις πριν από τον μηδενισμό.",
-      "For a key linked to a client, use Clients.": "Για σύνδεση κλειδιού με πελάτη χρησιμοποιήστε τη σελίδα πελατών."
+      "For a key linked to a client, use Clients.": "Για σύνδεση κλειδιού με πελάτη χρησιμοποιήστε τη σελίδα πελατών.",
+      "Connected": "Συνδέθηκε",
+      "Encrypted on this device.": "Κρυπτογραφημένο σε αυτή τη συσκευή.",
+      "This budget blocks native Responses. Configuration unchanged.": "Αυτός ο προϋπολογισμός αποκλείει εγγενείς κλήσεις Responses. Οι ρυθμίσεις δεν άλλαξαν.",
+      "Not verified": "Μη επαληθευμένο"
     },
     "requests": {
       "one": "{count} αίτημα",
@@ -11378,7 +11514,11 @@
       "Test feed": "Flux de test",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Copiază cheia acum. Se păstrează doar hashul. Dacă o pierzi, înlocuiește-o.",
       "Usage pending or missing. Check charges before resetting.": "Utilizare în așteptare sau lipsă. Verifică taxele înainte de resetare.",
-      "For a key linked to a client, use Clients.": "Folosește pagina Clienți pentru a lega cheia de un client."
+      "For a key linked to a client, use Clients.": "Folosește pagina Clienți pentru a lega cheia de un client.",
+      "Connected": "Conectat",
+      "Encrypted on this device.": "Criptat pe acest dispozitiv.",
+      "This budget blocks native Responses. Configuration unchanged.": "Acest buget blochează apelurile native Responses. Configurația nu s-a schimbat.",
+      "Not verified": "Neverificat"
     },
     "requests": {
       "one": "{count} cerere",
@@ -11704,7 +11844,11 @@
       "Test feed": "Testovací zdroj",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Zkopírujte klíč nyní. Ukládá se pouze otisk. Při ztrátě klíč vyměňte.",
       "Usage pending or missing. Check charges before resetting.": "Údaje o využití se čekají nebo chybí. Před resetem ověřte poplatky.",
-      "For a key linked to a client, use Clients.": "Klíč pro klienta vytvořte v části Klienti."
+      "For a key linked to a client, use Clients.": "Klíč pro klienta vytvořte v části Klienti.",
+      "Connected": "Připojeno",
+      "Encrypted on this device.": "Šifrováno na tomto zařízení.",
+      "This budget blocks native Responses. Configuration unchanged.": "Tento rozpočet blokuje nativní volání Responses. Nastavení se nezměnilo.",
+      "Not verified": "Neověřeno"
     },
     "requests": {
       "one": "{count} požadavek",
@@ -12030,7 +12174,11 @@
       "Test feed": "Testflöde",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Kopiera nyckeln nu. Bara hashvärdet sparas. Byt nyckel om den förloras.",
       "Usage pending or missing. Check charges before resetting.": "Användningsdata väntas eller saknas. Kontrollera avgifterna före nollställning.",
-      "For a key linked to a client, use Clients.": "Använd Klienter för att koppla en nyckel till en klient."
+      "For a key linked to a client, use Clients.": "Använd Klienter för att koppla en nyckel till en klient.",
+      "Connected": "Ansluten",
+      "Encrypted on this device.": "Krypterad på den här enheten.",
+      "This budget blocks native Responses. Configuration unchanged.": "Budgeten blockerar direkta Responses-anrop. Inställningarna är oförändrade.",
+      "Not verified": "Ej verifierad"
     },
     "requests": {
       "one": "{count} förfrågan",
@@ -12355,7 +12503,11 @@
       "Test feed": "Testkilde",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Kopiér nøglen nu. Kun hashværdien gemmes. Udskift nøglen ved tab.",
       "Usage pending or missing. Check charges before resetting.": "Brugsdata afventes eller mangler. Kontrollér gebyrer før nulstilling.",
-      "For a key linked to a client, use Clients.": "Brug Klienter til at knytte en nøgle til en klient."
+      "For a key linked to a client, use Clients.": "Brug Klienter til at knytte en nøgle til en klient.",
+      "Connected": "Tilsluttet",
+      "Encrypted on this device.": "Krypteret på denne enhed.",
+      "This budget blocks native Responses. Configuration unchanged.": "Budgettet blokerer direkte Responses-kald. Opsætningen er uændret.",
+      "Not verified": "Ikke bekræftet"
     },
     "requests": {
       "one": "{count} anmodning",
@@ -12680,7 +12832,11 @@
       "Test feed": "Testisyöte",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Kopioi avain nyt. Vain tiiviste tallennetaan. Vaihda kadonnut avain.",
       "Usage pending or missing. Check charges before resetting.": "Käyttötietoja odotetaan tai ne puuttuvat. Tarkista kulut ennen nollausta.",
-      "For a key linked to a client, use Clients.": "Liitä avain asiakkaaseen Asiakkaat-sivulla."
+      "For a key linked to a client, use Clients.": "Liitä avain asiakkaaseen Asiakkaat-sivulla.",
+      "Connected": "Yhdistetty",
+      "Encrypted on this device.": "Salattu tällä laitteella.",
+      "This budget blocks native Responses. Configuration unchanged.": "Tämä budjetti estää suorat Responses-kutsut. Asetuksia ei muutettu.",
+      "Not verified": "Ei vahvistettu"
     },
     "requests": {
       "one": "{count} pyyntö",
@@ -13005,7 +13161,11 @@
       "Test feed": "Testkilde",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Kopier nøkkelen nå. Bare hashverdien lagres. Bytt nøkkel hvis den går tapt.",
       "Usage pending or missing. Check charges before resetting.": "Bruksdata ventes eller mangler. Sjekk kostnader før nullstilling.",
-      "For a key linked to a client, use Clients.": "Bruk Klienter for å knytte en nøkkel til en klient."
+      "For a key linked to a client, use Clients.": "Bruk Klienter for å knytte en nøkkel til en klient.",
+      "Connected": "Tilkoblet",
+      "Encrypted on this device.": "Kryptert på denne enheten.",
+      "This budget blocks native Responses. Configuration unchanged.": "Budsjettet blokkerer direkte Responses-kall. Oppsettet er uendret.",
+      "Not verified": "Ikke verifisert"
     },
     "requests": {
       "one": "{count} forespørsel",
@@ -13330,7 +13490,11 @@
       "Test feed": "Пробни канал",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Копирајте кључ одмах. Чува се само хеш. Ако га изгубите, замените га.",
       "Usage pending or missing. Check charges before resetting.": "Подаци о употреби се чекају или недостају. Проверите трошкове пре ресетовања.",
-      "For a key linked to a client, use Clients.": "За повезивање кључа са клијентом отворите Клијенте."
+      "For a key linked to a client, use Clients.": "За повезивање кључа са клијентом отворите Клијенте.",
+      "Connected": "Повезано",
+      "Encrypted on this device.": "Шифровано на овом уређају.",
+      "This budget blocks native Responses. Configuration unchanged.": "Овај буџет блокира директне Responses позиве. Подешавања нису промењена.",
+      "Not verified": "Није потврђено"
     },
     "requests": {
       "one": "{count} захтев",
@@ -13656,7 +13820,11 @@
       "Test feed": "Probni kanal",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Kopirajte ključ sada. Sprema se samo sažetak. Ako ga izgubite, zamijenite ga.",
       "Usage pending or missing. Check charges before resetting.": "Podaci o korištenju čekaju se ili nedostaju. Provjerite troškove prije poništavanja.",
-      "For a key linked to a client, use Clients.": "Za povezivanje ključa s klijentom otvorite Klijente."
+      "For a key linked to a client, use Clients.": "Za povezivanje ključa s klijentom otvorite Klijente.",
+      "Connected": "Povezano",
+      "Encrypted on this device.": "Šifrirano na ovom uređaju.",
+      "This budget blocks native Responses. Configuration unchanged.": "Ovaj proračun blokira izravne Responses pozive. Postavke nisu promijenjene.",
+      "Not verified": "Nije potvrđeno"
     },
     "requests": {
       "one": "{count} zahtjev",
@@ -13982,7 +14150,11 @@
       "Test feed": "Tesztcsatorna",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Másolja le a kulcsot most. Csak a kivonat tárolódik. Elvesztés esetén cserélje le.",
       "Usage pending or missing. Check charges before resetting.": "A használati adatok függőben vannak vagy hiányoznak. Nullázás előtt ellenőrizze a díjakat.",
-      "For a key linked to a client, use Clients.": "Az ügyfélhez kapcsolt kulcsot az Ügyfelek oldalon hozza létre."
+      "For a key linked to a client, use Clients.": "Az ügyfélhez kapcsolt kulcsot az Ügyfelek oldalon hozza létre.",
+      "Connected": "Csatlakoztatva",
+      "Encrypted on this device.": "Titkosítva ezen az eszközön.",
+      "This budget blocks native Responses. Configuration unchanged.": "Ez a keret tiltja a natív Responses-hívásokat. A beállítások változatlanok.",
+      "Not verified": "Nem ellenőrzött"
     },
     "requests": {
       "one": "{count} kérés",
@@ -14307,7 +14479,11 @@
       "Test feed": "Pansubok na feed",
       "Copy the key now. Only its hash is stored. If lost, rotate it.": "Kopyahin ang key ngayon. Hash lang ang nakaimbak. Palitan kung mawala.",
       "Usage pending or missing. Check charges before resetting.": "Wala pa o kulang ang datos ng paggamit. Suriin ang mga singil bago i-reset.",
-      "For a key linked to a client, use Clients.": "Gamitin ang pahina ng mga kliyente para iugnay ang key sa kliyente."
+      "For a key linked to a client, use Clients.": "Gamitin ang pahina ng mga kliyente para iugnay ang key sa kliyente.",
+      "Connected": "Nakakonekta",
+      "Encrypted on this device.": "Naka-encrypt sa device na ito.",
+      "This budget blocks native Responses. Configuration unchanged.": "Hinaharang ng badyet na ito ang direktang tawag sa Responses. Walang nabagong setting.",
+      "Not verified": "Hindi beripikado"
     },
     "requests": {
       "one": "{count} kahilingan",
