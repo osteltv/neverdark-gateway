@@ -33,11 +33,12 @@ export interface GatewayCapabilities {
     toolCalls: boolean;
     imageInput: boolean;
     embeddings: boolean;
+    responses: boolean;
     structuredOutput: boolean;
     mcpToolInvocation: boolean;
   };
   protocols: {
-    openai: { baseUrl: string; chatCompletions: string; models: string; auth: string };
+    openai: { baseUrl: string; chatCompletions: string; responses: string; models: string; auth: string };
     anthropic: { baseUrl: string; messages: string; auth: string };
   };
   routes: { alias: string; strategy: string; description: string | null }[];
@@ -154,6 +155,7 @@ export function buildCapabilities(identity: GatewayIdentity): GatewayCapabilitie
       toolCalls: true,
       imageInput: true,
       embeddings: models.some(model => model.endpoints?.includes('embeddings') && (identity.budgetUsd === -1 || model.priced)),
+      responses: identity.budgetUsd === -1 && models.some(model=>model.endpoints?.includes('responses')),
       structuredOutput: false,
       mcpToolInvocation: false,
     },
@@ -161,6 +163,7 @@ export function buildCapabilities(identity: GatewayIdentity): GatewayCapabilitie
       openai: {
         baseUrl: `${root}/v1`,
         chatCompletions: `${root}/v1/chat/completions`,
+        responses: `${root}/v1/responses`,
         models: `${root}/v1/models`,
         auth: 'Authorization: Bearer <gateway key>',
       },
@@ -183,7 +186,8 @@ export function buildCapabilities(identity: GatewayIdentity): GatewayCapabilitie
     },
     limits: [
       'Additional endpoints require per-model permission and a single target. Responses are stateless by default. Set X-NDG-Local-Continuation: true to retain terminal responses (GET or DELETE /v1/responses/{id}) in memory for up to 15 minutes (32 turns globally, 1 MiB per chain). Media and Responses require unbudgeted keys.',
-      'Structured output (response_format / JSON schema) is not translated; treat it as unsupported.',
+      'Chat response_format is not translated. Responses text.format and top_logprobs are forwarded to the selected provider without a guarantee of model support.',
+      'GET /v1/responses/{id}/input_items lists locally retained inputs. item_reference resolves retained output IDs for the same credential and target only. No hosted tools, remote files, background execution or upstream storage.',
       'MCP servers are discovered as metadata. The gateway does not invoke their tools on a client behalf.',
       'Model prices are editable references, so every cost figure is an estimate.',
       'A model with no configured price is recorded as unpriced rather than $0, and a key with a spend budget refuses it until its prices are set.',

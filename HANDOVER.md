@@ -1582,3 +1582,6 @@ Authenticated MCP endpoints must use HTTPS, including existing registrations. No
 
 ### 13.35 Provider destination edits
 Changing protocol, host or port requires replacement of existing credentials and custom headers. Same-origin path edits retain stored credentials. Use plain base URLs without credentials, query or fragment. Provider tests passed 18/18, with both typechecks and build.
+
+### 13.36 Local output references
+Responses resolves up to 32 distinct retained output IDs for the same credential and model target. Validates text formats and top_logprobs before forwarding. Native capability availability follows model permissions and key budget. Two selected tests and server typecheck passed.

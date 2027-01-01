@@ -72,9 +72,9 @@ function startUpstream(): Promise<{ server: http.Server; port: number }> {
       }
       if (url.pathname === '/v1/responses') {
         const tool = parsed.tool_choice?.name;
-        const output = tool ? [{type:'function_call',name:tool,arguments:'{}',call_id:'call1'}] : [];
+        const output = tool ? [{id:'fc_retained',type:'function_call',name:tool,arguments:'{}',call_id:'call1'}] : [];
         return res.end(JSON.stringify({ object:'response', id:tool?'resp_call':'resp_next',status:'completed',store:parsed.store,output,
-          metadata:{input:parsed.input,previous:parsed.previous_response_id,instructions:parsed.instructions} }));
+          metadata:{text:parsed.text,top_logprobs:parsed.top_logprobs,input:parsed.input,previous:parsed.previous_response_id,instructions:parsed.instructions} }));
       }
       if (url.pathname === '/v1/images/generations') return res.end(JSON.stringify({ data: [{ b64_json: 'dGVzdA==' }] }));
       return res.end(JSON.stringify({ data: [{ embedding: [1, 2] }], usage: { prompt_tokens: 3, total_tokens: 3 } }));
@@ -495,12 +495,24 @@ describe('gateway end to end', () => {
       const result = await first.json() as any;
       expect(result.metadata.instructions).toBe('test');
       expect(result.store).toBe(false);
+      const format={type:'json_schema',name:'answer',schema:{type:'object',properties:{}},strict:true};
+      const ref={input:[{type:'item_reference',id:'fc_retained'},{type:'function_call_output',call_id:'call1',output:'ok'}],
+        text:{format},top_logprobs:3};
+      const referenced=await send('responses',ref);
+      expect(referenced.json.metadata).toMatchObject({text:{format},top_logprobs:3});
+      expect(referenced.json.metadata.input[0].type).toBe('function_call');
+      for (const bad of [{top_logprobs:21},{top_logprobs:1.5},{text:{format:{type:'json_schema'}}},{text:{unsupported:true}}])
+        expect((await send('responses',{input:'test',...bad})).status).toBe(400);
+      const caps=async (bearer:string)=>(await call(base,'/v1/gateway/capabilities',{bearer})).json;
+      expect((await caps(apiKey)).capabilities.responses).toBe(true);
+      expect((await caps(limited.json.key)).capabilities.responses).toBe(false);
       const follow = {previous_response_id:result.id,input:[{type:'function_call_output',call_id:'call1',output:'ok'}]};
       const next = await (await turn(follow)).json() as any;
       expect(next.metadata.input.map((i:any)=>i.type)).toEqual([undefined,'function_call','function_call_output']);
       expect(next.metadata.previous).toBeUndefined();
       expect(next.previous_response_id).toBe(result.id);
       const other = await call(base,'/api/keys',{method:'POST',jar,body:{name:'separate',budgetUsd:'unlimited'}});
+      expect((await turn(ref,other.json.key)).status).toBe(404);
       expect((await turn(follow,other.json.key)).status).toBe(404);
       const list=(query:string,token=apiKey,id=next.id)=>fetch(base+'/v1/responses/'+id+'/input_items?'+query,
         {headers:{authorization:'Bearer '+token}});
@@ -522,6 +534,7 @@ describe('gateway end to end', () => {
       expect(await (await lookup(apiKey)).json()).toEqual(result);
       expect(await (await lookup(apiKey,'DELETE')).json()).toEqual({object:'response.deleted',id:result.id,deleted:true});
       expect((await lookup(apiKey)).status).toBe(404);
+      expect((await turn(ref)).status).toBe(404);
       expect((await list('',apiKey,result.id)).status).toBe(404);
       expect((await turn(follow)).status).toBe(404);
       const selection={type:'allowed_tools',mode:'required',tools:[{type:'function',name:'lookup'}]};

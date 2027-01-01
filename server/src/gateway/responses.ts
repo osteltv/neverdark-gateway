@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { ApiError } from '../errors.ts';
 
-const fields = new Set(('model input instructions tools tool_choice parallel_tool_calls max_output_tokens temperature top_p '+
+const fields = new Set(('model input instructions tools tool_choice parallel_tool_calls max_output_tokens temperature top_p top_logprobs '+
   'client_metadata metadata text reasoning truncation stream store background previous_response_id include stream_options prompt_cache_key safety_identifier').split(' '));
 const terminal = new Set(['completed','incomplete','failed','cancelled']);
-const history = new Map<string,{expires:number,items:any[],inputIds:string[],scope:string,result:any}>();
+const history = new Map<string,{expires:number,owner:string,items:any[],inputIds:string[],scope:string,result:any}>();
 setInterval(() => {
   for (const [id, entry] of history) if (entry.expires <= Date.now()) history.delete(id);
 }, 30000).unref();
@@ -60,8 +60,47 @@ function content(parts:any,assistant=false) {
   }
 }
 
+function validateText(text:any) {
+  if (text==null) return;
+  if (typeof text!=='object' || Array.isArray(text) ||
+      Object.keys(text).some(k=>!['format','verbosity'].includes(k)) ||
+      (text.verbosity!=null && !['low','medium','high'].includes(text.verbosity)))
+    invalid('Invalid text options.');
+  const format=text.format;
+  if (format==null) return;
+  if (format.type==='text' || format.type==='json_object') {
+    if (Object.keys(format).length!==1) invalid('Unexpected format options.');
+    return;
+  }
+  if (format.type!=='json_schema' || typeof format.name!=='string' || !/^[a-z0-9_-]{1,64}$/i.test(format.name) ||
+      !format.schema || typeof format.schema!=='object' || Array.isArray(format.schema) ||
+      (format.strict!=null && typeof format.strict!=='boolean') ||
+      (format.description!=null && typeof format.description!=='string') ||
+      Object.keys(format).some(k=>!['type','name','schema','description','strict'].includes(k)))
+    invalid('Expected text, json_object or a named json_schema format.');
+}
+
+function retainedOutput(owner:string,scope:string,id:unknown) {
+  if (typeof id!=='string' || !id) invalid('An item reference requires an ID.');
+  let found;
+  for (const entry of history.values()) {
+    if (entry.owner!==owner || entry.scope!==scope || entry.expires<=Date.now() ||
+        !['completed','incomplete'].includes(entry.result.status)) continue;
+    for (const item of entry.result.output) {
+      if (item?.id!==id) continue;
+      if (found) invalid('Ambiguous local output item.');
+      found=item;
+    }
+  }
+  if (!found) throw new ApiError(404,'item_not_found','Local output item missing or expired.');
+  return found;
+}
+
 export function prepareResponse(body:Record<string,any>,owner:string,scope:string,remember:boolean) {
   if (Object.keys(body).some(k=>!fields.has(k))) invalid('Unsupported Responses parameter.');
+  validateText(body.text);
+  if (body.top_logprobs!=null && (!Number.isInteger(body.top_logprobs) || body.top_logprobs<0 || body.top_logprobs>20))
+    invalid('top_logprobs must be an integer from 0 to 20.');
   if (body.instructions != null && typeof body.instructions !== 'string') invalid('Expected instructions as text.');
   if (body.include != null && (!Array.isArray(body.include) || body.include.some((k:unknown)=>k!=='reasoning.encrypted_content' && k!=='message.output_text.logprobs')))
     invalid('Unsupported include field.');
@@ -114,7 +153,18 @@ export function prepareResponse(body:Record<string,any>,owner:string,scope:strin
   }
   const input = typeof body.input==='string' ? [{role:'user',content:body.input}] : body.input;
   if (!Array.isArray(input) || !input.length) invalid('Supply text or input items.');
-  const items = [...prior,...input];
+  const references=new Set<string>();
+  let referenceBytes=0;
+  const items = [...prior,...input.map(item=>{
+    if (item?.type!=='item_reference') return item;
+    if (previous || references.has(item.id) || references.size>=32 || Object.keys(item).some(k=>k!=='id' && k!=='type'))
+      invalid('Use up to 32 distinct local output references without previous_response_id.');
+    references.add(item.id);
+    const output=retainedOutput(owner,scope,item.id);
+    referenceBytes+=Buffer.byteLength(JSON.stringify(output));
+    if (referenceBytes>1024*1024) invalid('Referenced items exceed 1 MiB.');
+    return output;
+  })];
   const seen = new Set<string>();
   const calls = new Set<string>();
   for (const item of items) {
@@ -134,7 +184,7 @@ export function prepareResponse(body:Record<string,any>,owner:string,scope:strin
   if (calls.size) invalid('A function call is missing its output.');
   if (remember && Buffer.byteLength(JSON.stringify(items))>=1024*1024)
     invalid('Local continuation exceeds 1 MiB. Shorten the input before sending.');
-  const payload = {...body, input:previous ? items : body.input, store:false};
+  const payload = {...body, input:previous || references.size ? items : body.input, store:false};
   delete (payload as Record<string,unknown>).previous_response_id;
   function finish(result:any) {
     if (result?.object!=='response' || typeof result.id!=='string' || !result.id || !terminal.has(result.status) ||
@@ -153,7 +203,7 @@ export function prepareResponse(body:Record<string,any>,owner:string,scope:strin
         used.add(id);
         return id;
       });
-      const entry={expires:Date.now()+900000,items:next,inputIds,scope,result};
+      const entry={expires:Date.now()+900000,owner,items:next,inputIds,scope,result};
       if (history.size>=32) history.delete(history.keys().next().value!);
       history.set(key,entry);
 
