@@ -1516,3 +1516,6 @@ Confirmed calls preserve ordered content and isError, structuredContent and meta
 
 ### 13.14 Agent profiles
 Clients exports neverdark.config.toml without secrets for an enabled Responses model. Use a dedicated credential via NEVERDARK_API_KEY. Codex CLI 0.180.0 passed an isolated loopback provider test with recorded client, model, provider, missing usage and denial after zero budget or revocation. Optional reproduction uses NDG_TEST_CODEX set to a trusted Codex executable and the gateway native endpoints test with --testTimeout 65000. No personal profile modified. Cursor override remains unverified and hidden for loopback. Jael needs a real client request path. Both client suites passed 23/23, typechecks and build passed.
+
+### 13.15 Update localization
+98 web messages per language. Edge checked live Yoruba and Arabic offers, version display and preference restoration. Update stages and primary check action now follow the selected language. Native review and full page translation remain outstanding.

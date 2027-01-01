@@ -1,3 +1,4 @@
+import { t, locale } from '../i18n/index.ts';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpCircle, X } from 'lucide-react';
@@ -65,7 +66,7 @@ export function UpdateBanner() {
 
   if (unreachable) return (
     <div role="status" className="mb-4 text-sm text-amber-400">
-      Update status unavailable. Retrying automatically. <Link className="underline" to="/settings?section=system">Update settings</Link>
+      {locale==='en' ? 'Update status unavailable. Retrying automatically.' : t('Update server unavailable')} <Link className="underline" to="/settings?section=system">{t('Update settings')}</Link>
     </div>
   );
   if (!update) return null;
@@ -84,11 +85,11 @@ export function UpdateBanner() {
       <ArrowUpCircle className="h-4 w-4 shrink-0" />
       <span className="min-w-0 flex-1">
         {available
-          ? 'Neverdark Gateway ' + available.version + ' is available. You are running ' + update.installedVersion + '.'
-          : checking ? 'Checking for updates…' : update.error?.message || 'Could not check for updates.'}
+          ? <>{t('Update available')} · Neverdark Gateway <bdi>{update.installedVersion}</bdi> → <bdi>{available.version}</bdi></>
+          : checking ? t('Checking for updates')+'…' : update.error?.message || t('Update failed')}
       </span>
       <Link to="/settings?section=system" className="rounded-md border border-ember-500/40 px-2 py-1 font-medium hover:bg-ember-500/15">
-        {available ? 'View update' : 'Update settings'}
+        {available ? t('View update') : t('Update settings')}
       </Link>
       <button
         type="button"

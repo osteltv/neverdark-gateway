@@ -18,7 +18,7 @@ import type { UpdateState, UpdateStatus } from '../../lib/update-types.ts';
  * from installing.
  */
 
-const STAGE_LABEL: Record<UpdateState, string> = {
+const STAGE_LABEL: Record<UpdateState, import('../../i18n/messages.ts').Message> = {
   idle: 'Not checked yet',
   checking: 'Checking for updates',
   'up-to-date': 'Up to date',
@@ -129,7 +129,7 @@ export function UpdateCard({
 
   const checkNow = async () => {
     const next = await call('/api/system/updates/check');
-    if (next?.state === 'up-to-date') toast.push('You are running the latest version.', 'success');
+    if (next?.state === 'up-to-date') toast.push(t('Up to date'), 'success');
     if (next?.state === 'available' && next.available) toast.push(`Version ${next.available.version} is available.`, 'info');
   };
 
@@ -204,7 +204,7 @@ export function UpdateCard({
             <div className="grid gap-x-6 gap-y-2 text-[12px] leading-relaxed sm:grid-cols-2">
               <Fact label="Installed version" value={`v${status.installedVersion}`} mono />
               <Fact label="Available version" value={available ? `v${available.version}` : state === 'up-to-date' ? 'None — this is the latest' : '—'} mono />
-              <Fact label={t('Status')} value={STAGE_LABEL[state]} />
+              <Fact label={t('Status')} value={t(STAGE_LABEL[state])} />
               <Fact
                 label="Last checked"
                 value={status.lastCheckedAt ? relativeTime(status.lastCheckedAt) : 'Never'}
@@ -250,7 +250,7 @@ export function UpdateCard({
             {state === 'downloading' || state === 'verifying' || state === 'preparing' || state === 'installing' || state === 'restarting' ? (
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-[12px]">
-                  <span className="font-medium text-ink">{STAGE_LABEL[state]}</span>
+                  <span className="font-medium text-ink">{t(STAGE_LABEL[state])}</span>
                   {progress && progress.percent !== null ? (
                     <span className="font-mono text-slate-400">{progress.percent.toLocaleString(locale, {minimumFractionDigits:1, maximumFractionDigits:1})}%</span>
                   ) : (
@@ -299,7 +299,7 @@ export function UpdateCard({
                       ) : (
                         <span className="h-3.5 w-3.5 shrink-0 rounded-full border border-line" />
                       )}
-                      <span className={reached || failed ? 'text-slate-300' : 'text-slate-600'}>{stage.label}</span>
+                      <span className={reached || failed ? 'text-slate-300' : 'text-slate-600'}>{locale==='en' ? stage.label : t(STAGE_LABEL[stage.id])}</span>
                       {active ? <Spinner className="h-3 w-3" /> : null}
                     </li>
                   );
@@ -347,7 +347,7 @@ export function UpdateCard({
                 disabled={IN_FLIGHT.includes(state) && state !== 'checking'}
               >
                 <RefreshCw className="h-3.5 w-3.5" />
-                Check for updates
+                {t('Check for updates')}
               </Button>
 
               {available && (state === 'available' || state === 'failed' || state === 'unavailable') ? (

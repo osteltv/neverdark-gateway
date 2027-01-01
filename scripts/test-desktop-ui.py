@@ -116,6 +116,14 @@ def exercise(browser, base):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), code
         assert page.locator("aside nav a").evaluate_all("els => els.every(e => e.scrollWidth <= e.clientWidth+1)"), code
     language.select_option("yo")
+    state.update(state="available", available={"version":"9.9.9"})
+    offer = page.get_by_role("link", name="Wo àtúnṣe")
+    expect(offer).to_be_visible(timeout=10000)
+    expect(offer.locator("..")).to_contain_text("9.9.9")
+    language.select_option("ar")
+    expect(page.get_by_role("link",name="عرض التحديث")).to_be_visible()
+    language.select_option("yo")
+    state.update(state="up-to-date", available=None)
     page.reload()
     expect(language).to_have_value("yo")
     expect(page.locator("main h1")).to_have_text("Ètò")
