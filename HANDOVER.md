@@ -1684,3 +1684,6 @@ Use the actual Settings selector before navigating to Requests. The first Window
 
 ### 13.69 Provider setup and models
 Translated credentials, discovery, pricing units and permissions in 44 catalogs. Toast details accept typed localized errors only. Nine localization tests, typechecks and web build passed. Native review pending.
+
+### 13.70 Routing and Playground
+Added render-time strategy explanations, localized request states and an explicit JSX technical allowlist. Added browser checks covering provider setup, routing and Playground. Local localization tests 9/9, typechecks and web build passed.

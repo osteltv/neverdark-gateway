@@ -135,6 +135,16 @@ it('requires translated JSX for catalog labels and control descriptions', () => 
     visit(source);
   }
   expect(raw).toEqual([]);
+  // Don't let a snapshot refresh silently bless new prose in localized views.
+  const technical = new Set([
+    'API','/<model>','anthropic','OpenAI API','Anthropic Messages','Google Gemini',
+    'https://api.openai.com/v1','https://api.anthropic.com','https://generativelanguage.googleapis.com',
+    'sk-…','· USD /','ID','ctx','USD /','USD / 1M','· API','/v1/','USD',
+    'A–Z a–z 0–9 . : - _','fast','default','· Enter ↵','· Shift+Enter ↵',
+  ]);
+  for (const file of ['pages/Providers.tsx','pages/Routes.tsx','pages/Playground.tsx','components/onboarding/StepRoute.tsx']) {
+    expect((remaining[file] ?? []).filter(value => !technical.has(value)), file).toEqual([]);
+  }
   // Temporary inventory of existing literals including product and protocol names.
   // Remove translated entries here. New UI copy belongs in the catalog.
   expect(Object.fromEntries(Object.entries(remaining).sort())).toMatchSnapshot();

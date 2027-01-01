@@ -26,8 +26,10 @@ interface Message {
     attempts: { provider: string; model: string; ok: boolean; error?: string }[];
     finishReason: string;
   };
-  error?: string;
+  error?: boolean;
   pending?: boolean;
+  status?: number;
+  stopped?: boolean;
 }
 
 interface StreamEventPayload {
@@ -89,7 +91,7 @@ export default function Playground() {
     } catch (error) {
       // A failed load is not an empty installation: say so and offer a retry
       // instead of telling the operator to add a provider they may already have.
-      setModelsError(error instanceof Error ? error.message : t('Could not load models'));
+      setModelsError('failed');
     } finally {
       setModelsLoading(false);
     }
@@ -144,8 +146,8 @@ export default function Playground() {
       });
 
       if (!response.ok || !response.body) {
-        const detail = await response.json().catch(() => null);
-        throw new Error(detail?.error?.message ?? `Request failed (${response.status})`);
+        update(message => ({ ...message, pending: false, error: true, status: response.status }));
+        return;
       }
 
       const reader = response.body.getReader();
@@ -189,7 +191,7 @@ export default function Playground() {
                 },
               }));
             } else if (payload.type === 'error') {
-              update((message) => ({ ...message, pending: false, error: payload.message ?? 'Upstream error' }));
+              update((message) => ({ ...message, pending: false, error: true }));
             }
           }
           boundary = buffer.indexOf('\n\n');
@@ -198,9 +200,9 @@ export default function Playground() {
       update((message) => (message.pending ? { ...message, pending: false } : message));
     } catch (error) {
       if ((error as Error).name === 'AbortError') {
-        update((message) => ({ ...message, pending: false, content: message.content || '(stopped)' }));
+        update((message) => ({ ...message, pending: false, stopped: !message.content, content: message.content || '(stopped)' }));
       } else {
-        update((message) => ({ ...message, pending: false, error: error instanceof Error ? error.message : 'Request failed' }));
+        update((message) => ({ ...message, pending: false, error: true }));
       }
     } finally {
       // Only the request that is still active may release the composer.
@@ -237,7 +239,7 @@ export default function Playground() {
       <PageHeader
         eyebrow={t('Test bench')}
         title={t('Playground')}
-        description="Send a prompt through the real routing pipeline. Responses stream from whichever provider the router selected."
+        description={t('Send a message to test the gateway.') + ' · ' + t('Streaming')}
         actions={
           <>
             <Button size="sm" variant="secondary" onClick={() => setShowSettings((value) => !value)}>
@@ -265,9 +267,9 @@ export default function Playground() {
               <TriangleAlert className="h-5 w-5" />
             </div>
             <p className="text-sm font-medium text-slate-200">{t('Could not load models')}</p>
-            <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-slate-500">{modelsError}</p>
+            <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-slate-500">{t('Provider models')} · {t('Unavailable')}</p>
             <p className="mt-1 max-w-sm text-[12px] leading-relaxed text-slate-600">
-              The playground cannot tell whether a model is available until this succeeds.
+              {t('Retry')}
             </p>
             <Button className="mt-4" variant="primary" onClick={() => void loadModels()}>
               <RefreshCw className="h-3.5 w-3.5" /> {t('Retry')}
@@ -282,7 +284,7 @@ export default function Playground() {
             </div>
             <p className="text-sm font-medium text-slate-200">{t('No models available yet')}</p>
             <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-slate-500">
-              Connect a provider so the playground has something to route to. Models and route aliases appear here automatically.
+              {t('Add a provider key or local server, then test the connection.')} {t('Use an alias to route requests to selected models.')}
             </p>
             <Link to="/providers" className="mt-4">
               <Button variant="primary">{t('Add a provider')}</Button>
@@ -313,7 +315,7 @@ export default function Playground() {
                   </optgroup>
                 ) : null}
               </Select>
-              <Badge tone="neutral">{model.includes('/') ? 'direct model' : 'alias'}</Badge>
+              <Badge tone="neutral">{model.includes('/') ? t('Model') : t('Alias')}</Badge>
             </div>
 
             <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
@@ -324,7 +326,7 @@ export default function Playground() {
                   </div>
                   <p className="text-[13px] text-slate-400">{t('Send a message to test the gateway.')}</p>
                   <p className="mt-1 max-w-xs text-[12px] leading-relaxed text-slate-600">
-                    The reply includes which provider served it, how long it took and what it cost.
+                    {[t('Provider'), t('Latency'), t('Estimated spend')].join(' · ')}
                   </p>
                 </div>
               ) : (
@@ -338,13 +340,13 @@ export default function Playground() {
                           : 'bg-panel-2 text-slate-200 ring-1 ring-inset ring-line',
                       )}
                     >
-                      {message.content || (message.pending ? <span className="inline-flex gap-1"><Dot /><Dot delay={120} /><Dot delay={240} /></span> : '')}
+                      {message.stopped ? t('Streaming') + ' · ' + t('Stop') : message.content || (message.pending ? <span className="inline-flex gap-1"><Dot /><Dot delay={120} /><Dot delay={240} /></span> : '')}
                     </div>
 
                     {message.error ? (
                       <div className="mt-1.5 flex items-start gap-1.5 text-[11.5px] text-rose-400">
                         <TriangleAlert className="mt-0.5 h-3 w-3 shrink-0" />
-                        <span>{message.error}</span>
+                        <span>{t('Failed')} · {message.status === 402 ? t('Budget reached') : message.status ?? t('Streaming')} · {t('Retry')}</span>
                       </div>
                     ) : null}
 
@@ -357,13 +359,13 @@ export default function Playground() {
                         <span>{formatMs(message.meta.latencyMs)}</span>
                         {message.meta.ttftMs ? <span>{t('First token')} · {formatMs(message.meta.ttftMs)}</span> : null}
                         <span>
-                          {message.meta.promptTokens == null || message.meta.completionTokens == null ? 'Usage unavailable' :
+                          {message.meta.promptTokens == null || message.meta.completionTokens == null ? t('Tokens') + ' · ' + t('Unavailable') :
                             <>{metric('Input',message.meta.promptTokens)} · {metric('Output',message.meta.completionTokens)}</>}
                         </span>
                         <span>
                           {message.meta.promptTokens == null ? t('Cost')+' · '+t('Unavailable') : message.meta.unpriced
                             ? t('Price unknown')
-                            : `${formatUsd(message.meta.costUsd ?? 0)} est.`}
+                            : t('Estimated spend') + ' · ' + (message.meta.costUsd == null ? t('Unavailable') : formatUsd(message.meta.costUsd))}
                         </span>
                         {message.meta.attempts.length > 1 ? (
                           <span className="text-amber-400">{metric('Routing attempts',message.meta.attempts.length)}</span>
@@ -387,7 +389,7 @@ export default function Playground() {
                       void send();
                     }
                   }}
-                  placeholder="Ask anything…  Enter to send, Shift+Enter for a new line"
+                  placeholder={t('Message') + ' · Enter ↵ ' + t('Send') + ' · Shift+Enter ↵ ' + t('New line')}
                   className="min-h-[46px] max-h-40 py-2.5"
                   rows={1}
                 />
@@ -445,15 +447,14 @@ export default function Playground() {
               <Textarea
                 value={system}
                 onChange={(event) => setSystem(event.target.value)}
-                placeholder="Optional instructions prepended to the conversation."
+                placeholder={t('System prompt') + ' · ' + t('optional')}
                 className="min-h-[120px] text-[12.5px]"
               />
             </Card>
 
             <Card className="p-4">
               <div className="text-[11px] leading-relaxed text-slate-500">
-                This playground calls the gateway as an authenticated administrator, so it does not consume an API key. Requests are
-                still recorded in the log and count toward usage figures.
+                {t('Administrator requests count toward usage without a client key.')} {t('Test the route in the Playground. Provider charges may apply.')}
               </div>
             </Card>
           </div>

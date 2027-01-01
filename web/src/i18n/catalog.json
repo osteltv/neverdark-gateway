@@ -292,7 +292,14 @@
       "Leave blank to keep the saved key.": "Leave blank to keep the saved key.",
       "Fetch models from the provider after saving.": "Fetch models from the provider after saving.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.",
-      "Check the key and base URL.": "Check the key and base URL."
+      "Check the key and base URL.": "Check the key and base URL.",
+      "On failure, try the next target.": "On failure, try the next target.",
+      "Lowest combined token price": "Lowest combined token price",
+      "Lowest latency": "Lowest latency",
+      "Balance": "Balance",
+      "New line": "New line",
+      "Alias already in use.": "Alias already in use.",
+      "Administrator requests count toward usage without a client key.": "Administrator requests count toward usage without a client key."
     },
     "requests": {
       "one": "{count} request",
@@ -592,7 +599,14 @@
       "Leave blank to keep the saved key.": "Fi sílẹ̀ ní òfo láti pa kọ́kọ́rọ́ tí a fi pamọ́ mọ́.",
       "Fetch models from the provider after saving.": "Gba àwọn àwòṣe lọ́wọ́ olùpèsè lẹ́yìn fífi pamọ́.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Mú àwọn ojú àbáwọlé tí a ṣe àtìlẹ́yìn fún nìkan ṣiṣẹ́. A kò fi ìdánwò ránṣẹ́. Àwọn kọ́kọ́rọ́ aláìlópin lè fa ìnáwó.",
-      "Check the key and base URL.": "Ṣàyẹ̀wò kọ́kọ́rọ́ àti URL ìpìlẹ̀."
+      "Check the key and base URL.": "Ṣàyẹ̀wò kọ́kọ́rọ́ àti URL ìpìlẹ̀.",
+      "On failure, try the next target.": "Bí ó bá kùnà, gbìyànjú ibi àfojúsùn tó kàn.",
+      "Lowest combined token price": "Àpapọ̀ iye owó tó kéré jù fún àmì",
+      "Lowest latency": "Àkókò ìdádúró tó kéré jù",
+      "Balance": "Ìwọ̀ntúnwọ̀nsì",
+      "New line": "Ìlà tuntun",
+      "Alias already in use.": "A ti ń lo orúkọ àfikún yìí.",
+      "Administrator requests count toward usage without a client key.": "A ka ìbéèrè alábòójútó mọ́ ìlò láìsí kọ́kọ́rọ́ oníbàárà."
     },
     "requests": {
       "one": "Ìbéèrè {count}",
@@ -892,7 +906,14 @@
       "Leave blank to keep the saved key.": "Оставьте поле пустым, чтобы сохранить текущий ключ.",
       "Fetch models from the provider after saving.": "Получить модели у провайдера после сохранения.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Включайте только поддерживаемые точки доступа. Проверочный запрос не отправляется. Ключи без лимита могут привести к расходам.",
-      "Check the key and base URL.": "Проверьте ключ и базовый URL."
+      "Check the key and base URL.": "Проверьте ключ и базовый URL.",
+      "On failure, try the next target.": "При сбое перейти к следующей цели.",
+      "Lowest combined token price": "Минимальная совокупная цена токенов",
+      "Lowest latency": "Минимальная задержка",
+      "Balance": "Баланс",
+      "New line": "Новая строка",
+      "Alias already in use.": "Псевдоним уже занят.",
+      "Administrator requests count toward usage without a client key.": "Запросы администратора учитываются без клиентского ключа."
     },
     "requests": {
       "one": "{count} запрос",
@@ -1194,7 +1215,14 @@
       "Leave blank to keep the saved key.": "Laissez ce champ vide pour conserver la clé enregistrée.",
       "Fetch models from the provider after saving.": "Récupérer les modèles du fournisseur après enregistrement.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Activez uniquement les points de terminaison compatibles. Aucun test envoyé. Les clés sans plafond peuvent entraîner des frais.",
-      "Check the key and base URL.": "Vérifiez la clé et l’URL de base."
+      "Check the key and base URL.": "Vérifiez la clé et l’URL de base.",
+      "On failure, try the next target.": "En cas d’échec, essayer la cible suivante.",
+      "Lowest combined token price": "Prix combiné des jetons le plus bas",
+      "Lowest latency": "Latence minimale",
+      "Balance": "Équilibre",
+      "New line": "Nouvelle ligne",
+      "Alias already in use.": "Alias déjà utilisé.",
+      "Administrator requests count toward usage without a client key.": "Les requêtes de l’administrateur sont comptabilisées sans clé client."
     },
     "requests": {
       "one": "{count} requête",
@@ -1494,7 +1522,14 @@
       "Leave blank to keep the saved key.": "Deja el campo vacío para conservar la clave guardada.",
       "Fetch models from the provider after saving.": "Obtener los modelos del proveedor al guardar.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Activa solo los endpoints compatibles. No se envían pruebas. Las claves sin límite pueden generar cargos.",
-      "Check the key and base URL.": "Comprueba la clave y la URL base."
+      "Check the key and base URL.": "Comprueba la clave y la URL base.",
+      "On failure, try the next target.": "Si falla, probar el siguiente destino.",
+      "Lowest combined token price": "Precio combinado de tokens más bajo",
+      "Lowest latency": "Latencia mínima",
+      "Balance": "Equilibrio",
+      "New line": "Nueva línea",
+      "Alias already in use.": "El alias ya está en uso.",
+      "Administrator requests count toward usage without a client key.": "Las solicitudes del administrador cuentan para el uso sin clave de cliente."
     },
     "requests": {
       "one": "{count} solicitud",
@@ -1794,7 +1829,14 @@
       "Leave blank to keep the saved key.": "Deixe em branco para manter a chave salva.",
       "Fetch models from the provider after saving.": "Obter os modelos do provedor após salvar.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Ative apenas endpoints compatíveis. Nenhum teste será enviado. Chaves sem limite podem gerar cobranças.",
-      "Check the key and base URL.": "Verifique a chave e a URL base."
+      "Check the key and base URL.": "Verifique a chave e a URL base.",
+      "On failure, try the next target.": "Em caso de falha, tentar o próximo destino.",
+      "Lowest combined token price": "Menor preço combinado de tokens",
+      "Lowest latency": "Menor latência",
+      "Balance": "Equilíbrio",
+      "New line": "Nova linha",
+      "Alias already in use.": "Alias já em uso.",
+      "Administrator requests count toward usage without a client key.": "As solicitações do administrador são contabilizadas sem chave de cliente."
     },
     "requests": {
       "one": "{count} pedido",
@@ -2094,7 +2136,14 @@
       "Leave blank to keep the saved key.": "Leer lassen, um den gespeicherten Schlüssel zu behalten.",
       "Fetch models from the provider after saving.": "Modelle nach dem Speichern vom Anbieter abrufen.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Nur unterstützte Endpunkte aktivieren. Es erfolgt kein Testaufruf. Unbegrenzte Schlüssel können Kosten verursachen.",
-      "Check the key and base URL.": "Schlüssel und Basis-URL prüfen."
+      "Check the key and base URL.": "Schlüssel und Basis-URL prüfen.",
+      "On failure, try the next target.": "Bei Fehler nächstes Ziel versuchen.",
+      "Lowest combined token price": "Niedrigster kombinierter Tokenpreis",
+      "Lowest latency": "Geringste Latenz",
+      "Balance": "Ausgewogen",
+      "New line": "Neue Zeile",
+      "Alias already in use.": "Alias bereits vergeben.",
+      "Administrator requests count toward usage without a client key.": "Administratoranfragen zählen auch ohne Clientschlüssel zur Nutzung."
     },
     "requests": {
       "one": "{count} Anfrage",
@@ -2394,7 +2443,14 @@
       "Leave blank to keep the saved key.": "Lascia vuoto per mantenere la chiave salvata.",
       "Fetch models from the provider after saving.": "Recupera i modelli dal fornitore dopo il salvataggio.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Abilita solo gli endpoint supportati. Nessun test inviato. Le chiavi senza limite possono comportare costi.",
-      "Check the key and base URL.": "Controlla la chiave e l’URL di base."
+      "Check the key and base URL.": "Controlla la chiave e l’URL di base.",
+      "On failure, try the next target.": "In caso di errore, prova la destinazione successiva.",
+      "Lowest combined token price": "Prezzo combinato dei token più basso",
+      "Lowest latency": "Latenza minima",
+      "Balance": "Equilibrio",
+      "New line": "Nuova riga",
+      "Alias already in use.": "Alias già in uso.",
+      "Administrator requests count toward usage without a client key.": "Le richieste dell’amministratore sono conteggiate senza chiave client."
     },
     "requests": {
       "one": "{count} richiesta",
@@ -2694,7 +2750,14 @@
       "Leave blank to keep the saved key.": "Laat leeg om de opgeslagen sleutel te behouden.",
       "Fetch models from the provider after saving.": "Haal na het opslaan modellen op bij de aanbieder.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Schakel alleen ondersteunde eindpunten in. Er wordt geen test verzonden. Onbegrensde sleutels kunnen kosten veroorzaken.",
-      "Check the key and base URL.": "Controleer de sleutel en de basis-URL."
+      "Check the key and base URL.": "Controleer de sleutel en de basis-URL.",
+      "On failure, try the next target.": "Probeer bij een fout het volgende doel.",
+      "Lowest combined token price": "Laagste gecombineerde tokenprijs",
+      "Lowest latency": "Laagste vertraging",
+      "Balance": "Evenwicht",
+      "New line": "Nieuwe regel",
+      "Alias already in use.": "Alias al in gebruik.",
+      "Administrator requests count toward usage without a client key.": "Beheerdersverzoeken tellen mee voor gebruik zonder clientsleutel."
     },
     "requests": {
       "one": "{count} verzoek",
@@ -2994,7 +3057,14 @@
       "Leave blank to keep the saved key.": "Pozostaw puste, aby zachować zapisany klucz.",
       "Fetch models from the provider after saving.": "Pobierz modele od dostawcy po zapisaniu.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Włącz tylko obsługiwane punkty końcowe. Test nie zostanie wysłany. Klucze bez limitu mogą generować koszty.",
-      "Check the key and base URL.": "Sprawdź klucz i bazowy adres URL."
+      "Check the key and base URL.": "Sprawdź klucz i bazowy adres URL.",
+      "On failure, try the next target.": "Po błędzie spróbuj kolejnego celu.",
+      "Lowest combined token price": "Najniższa łączna cena tokenów",
+      "Lowest latency": "Najmniejsze opóźnienie",
+      "Balance": "Równowaga",
+      "New line": "Nowy wiersz",
+      "Alias already in use.": "Alias jest już zajęty.",
+      "Administrator requests count toward usage without a client key.": "Żądania administratora są wliczane do użycia bez klucza klienta."
     },
     "requests": {
       "one": "{count} żądanie",
@@ -3296,7 +3366,14 @@
       "Leave blank to keep the saved key.": "Залиште поле порожнім, щоб зберегти поточний ключ.",
       "Fetch models from the provider after saving.": "Отримати моделі від постачальника після збереження.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Увімкніть лише підтримувані кінцеві точки. Тестовий запит не надсилається. Ключі без ліміту можуть спричинити витрати.",
-      "Check the key and base URL.": "Перевірте ключ і базову URL-адресу."
+      "Check the key and base URL.": "Перевірте ключ і базову URL-адресу.",
+      "On failure, try the next target.": "У разі збою спробувати наступну ціль.",
+      "Lowest combined token price": "Найнижча сукупна ціна токенів",
+      "Lowest latency": "Найменша затримка",
+      "Balance": "Баланс",
+      "New line": "Новий рядок",
+      "Alias already in use.": "Псевдонім уже зайнято.",
+      "Administrator requests count toward usage without a client key.": "Запити адміністратора враховуються без клієнтського ключа."
     },
     "requests": {
       "one": "{count} запит",
@@ -3598,7 +3675,14 @@
       "Leave blank to keep the saved key.": "Kayıtlı anahtarı korumak için boş bırakın.",
       "Fetch models from the provider after saving.": "Kaydettikten sonra modelleri sağlayıcıdan al.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Yalnızca desteklenen uç noktaları etkinleştirin. Test gönderilmez. Sınırsız anahtarlar ücrete yol açabilir.",
-      "Check the key and base URL.": "Anahtarı ve temel URL’yi kontrol edin."
+      "Check the key and base URL.": "Anahtarı ve temel URL’yi kontrol edin.",
+      "On failure, try the next target.": "Hata durumunda sonraki hedefi dene.",
+      "Lowest combined token price": "En düşük birleşik token fiyatı",
+      "Lowest latency": "En düşük gecikme",
+      "Balance": "Denge",
+      "New line": "Yeni satır",
+      "Alias already in use.": "Takma ad kullanımda.",
+      "Administrator requests count toward usage without a client key.": "Yönetici istekleri istemci anahtarı olmadan kullanıma sayılır."
     },
     "requests": {
       "one": "{count} istek",
@@ -3898,7 +3982,14 @@
       "Leave blank to keep the saved key.": "اترك الحقل فارغًا للاحتفاظ بالمفتاح المحفوظ.",
       "Fetch models from the provider after saving.": "جلب النماذج من المزوّد بعد الحفظ.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "فعّل نقاط النهاية المدعومة فقط. لن يُرسل اختبار. قد تترتب رسوم على المفاتيح غير المحدودة.",
-      "Check the key and base URL.": "تحقق من المفتاح وعنوان URL الأساسي."
+      "Check the key and base URL.": "تحقق من المفتاح وعنوان URL الأساسي.",
+      "On failure, try the next target.": "عند الفشل جرّب الوجهة التالية.",
+      "Lowest combined token price": "أدنى سعر مجمّع للرموز",
+      "Lowest latency": "أقل زمن استجابة",
+      "Balance": "توازن",
+      "New line": "سطر جديد",
+      "Alias already in use.": "الاسم المستعار مستخدم بالفعل.",
+      "Administrator requests count toward usage without a client key.": "تُحتسب طلبات المسؤول ضمن الاستخدام دون مفتاح عميل."
     },
     "requests": {
       "one": "طلب واحد",
@@ -4202,7 +4293,14 @@
       "Leave blank to keep the saved key.": "יש להשאיר ריק כדי לשמור על המפתח הקיים.",
       "Fetch models from the provider after saving.": "קבלת מודלים מהספק לאחר השמירה.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "יש להפעיל רק נקודות קצה נתמכות. לא תישלח בדיקה. מפתחות ללא הגבלה עלולים לגרור חיובים.",
-      "Check the key and base URL.": "יש לבדוק את המפתח ואת כתובת הבסיס."
+      "Check the key and base URL.": "יש לבדוק את המפתח ואת כתובת הבסיס.",
+      "On failure, try the next target.": "במקרה כשל לנסות את היעד הבא.",
+      "Lowest combined token price": "מחיר משולב נמוך ביותר לאסימונים",
+      "Lowest latency": "השהיה מזערית",
+      "Balance": "איזון",
+      "New line": "שורה חדשה",
+      "Alias already in use.": "הכינוי כבר בשימוש.",
+      "Administrator requests count toward usage without a client key.": "בקשות מנהל נספרות בשימוש ללא מפתח לקוח."
     },
     "requests": {
       "one": "בקשה אחת",
@@ -4503,7 +4601,14 @@
       "Leave blank to keep the saved key.": "सहेजी गई कुंजी रखने के लिए खाली छोड़ें।",
       "Fetch models from the provider after saving.": "सहेजने के बाद प्रदाता से मॉडल प्राप्त करें।",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "केवल समर्थित एंडपॉइंट चालू करें। कोई परीक्षण नहीं भेजा जाता। असीमित कुंजियों पर शुल्क लग सकता है।",
-      "Check the key and base URL.": "कुंजी और बेस URL जाँचें।"
+      "Check the key and base URL.": "कुंजी और बेस URL जाँचें।",
+      "On failure, try the next target.": "विफल होने पर अगला लक्ष्य आज़माएँ।",
+      "Lowest combined token price": "सबसे कम संयुक्त टोकन मूल्य",
+      "Lowest latency": "सबसे कम विलंब",
+      "Balance": "संतुलन",
+      "New line": "नई पंक्ति",
+      "Alias already in use.": "उपनाम पहले से उपयोग में है।",
+      "Administrator requests count toward usage without a client key.": "व्यवस्थापक के अनुरोध क्लाइंट कुंजी के बिना भी उपयोग में गिने जाते हैं।"
     },
     "requests": {
       "one": "{count} अनुरोध",
@@ -4803,7 +4908,14 @@
       "Leave blank to keep the saved key.": "সংরক্ষিত কী রাখতে ফাঁকা রাখুন।",
       "Fetch models from the provider after saving.": "সংরক্ষণের পর প্রদানকারীর কাছ থেকে মডেল আনুন।",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "শুধু সমর্থিত এন্ডপয়েন্ট চালু করুন। পরীক্ষা পাঠানো হয় না। সীমাহীন কী ব্যবহারে খরচ হতে পারে।",
-      "Check the key and base URL.": "কী ও বেস URL যাচাই করুন।"
+      "Check the key and base URL.": "কী ও বেস URL যাচাই করুন।",
+      "On failure, try the next target.": "ব্যর্থ হলে পরের লক্ষ্য চেষ্টা করুন।",
+      "Lowest combined token price": "সর্বনিম্ন সম্মিলিত টোকেন মূল্য",
+      "Lowest latency": "সবচেয়ে কম বিলম্ব",
+      "Balance": "ভারসাম্য",
+      "New line": "নতুন লাইন",
+      "Alias already in use.": "ছদ্মনামটি ইতিমধ্যে ব্যবহৃত।",
+      "Administrator requests count toward usage without a client key.": "ক্লায়েন্ট কী ছাড়াই প্রশাসকের অনুরোধ ব্যবহারে গণনা হয়।"
     },
     "requests": {
       "one": "{count}টি অনুরোধ",
@@ -5103,7 +5215,14 @@
       "Leave blank to keep the saved key.": "محفوظ کلید برقرار رکھنے کے لیے خالی چھوڑیں۔",
       "Fetch models from the provider after saving.": "محفوظ کرنے کے بعد فراہم کنندہ سے ماڈل حاصل کریں۔",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "صرف معاون اینڈ پوائنٹس فعال کریں۔ کوئی ٹیسٹ نہیں بھیجا جاتا۔ لامحدود کلیدوں پر خرچ ہو سکتا ہے۔",
-      "Check the key and base URL.": "کلید اور بنیادی URL چیک کریں۔"
+      "Check the key and base URL.": "کلید اور بنیادی URL چیک کریں۔",
+      "On failure, try the next target.": "ناکامی پر اگلی منزل آزمائیں۔",
+      "Lowest combined token price": "ٹوکن کی کم ترین مشترکہ قیمت",
+      "Lowest latency": "کم ترین تاخیر",
+      "Balance": "توازن",
+      "New line": "نئی سطر",
+      "Alias already in use.": "عرف پہلے سے استعمال میں ہے۔",
+      "Administrator requests count toward usage without a client key.": "منتظم کی درخواستیں کلائنٹ کلید کے بغیر استعمال میں شمار ہوتی ہیں۔"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -5403,7 +5522,14 @@
       "Leave blank to keep the saved key.": "留空以保留已保存的密钥。",
       "Fetch models from the provider after saving.": "保存后从提供商获取模型。",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "仅启用支持的端点。不会发送测试请求。无限额密钥可能产生费用。",
-      "Check the key and base URL.": "请检查密钥和基础 URL。"
+      "Check the key and base URL.": "请检查密钥和基础 URL。",
+      "On failure, try the next target.": "失败时尝试下一个目标。",
+      "Lowest combined token price": "最低综合令牌价格",
+      "Lowest latency": "最低延迟",
+      "Balance": "均衡",
+      "New line": "换行",
+      "Alias already in use.": "别名已被使用。",
+      "Administrator requests count toward usage without a client key.": "管理员请求无需客户端密钥，仍计入用量。"
     },
     "requests": {
       "one": "{count} 个请求",
@@ -5703,7 +5829,14 @@
       "Leave blank to keep the saved key.": "留空以保留已儲存的金鑰。",
       "Fetch models from the provider after saving.": "儲存後向供應商取得模型。",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "僅啟用支援的端點。不會傳送測試請求。無上限金鑰可能產生費用。",
-      "Check the key and base URL.": "請檢查金鑰與基礎 URL。"
+      "Check the key and base URL.": "請檢查金鑰與基礎 URL。",
+      "On failure, try the next target.": "失敗時嘗試下一個目標。",
+      "Lowest combined token price": "最低綜合權杖價格",
+      "Lowest latency": "最低延遲",
+      "Balance": "均衡",
+      "New line": "換行",
+      "Alias already in use.": "別名已被使用。",
+      "Administrator requests count toward usage without a client key.": "管理員請求無需用戶端金鑰，仍計入用量。"
     },
     "requests": {
       "one": "{count} 個請求",
@@ -6003,7 +6136,14 @@
       "Leave blank to keep the saved key.": "空欄にすると保存済みのキーを維持します。",
       "Fetch models from the provider after saving.": "保存後にプロバイダーからモデルを取得する。",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "対応するエンドポイントのみ有効にしてください。テスト送信はありません。上限のないキーでは料金が発生する場合があります。",
-      "Check the key and base URL.": "キーとベース URL を確認してください。"
+      "Check the key and base URL.": "キーとベース URL を確認してください。",
+      "On failure, try the next target.": "失敗時は次の対象を試します。",
+      "Lowest combined token price": "総合トークン単価が最低",
+      "Lowest latency": "最小遅延",
+      "Balance": "バランス",
+      "New line": "改行",
+      "Alias already in use.": "この別名は使用中です。",
+      "Administrator requests count toward usage without a client key.": "管理者のリクエストはクライアントキーなしで使用量に加算されます。"
     },
     "requests": {
       "one": "リクエスト {count} 件",
@@ -6303,7 +6443,14 @@
       "Leave blank to keep the saved key.": "저장된 키를 유지하려면 비워 두세요.",
       "Fetch models from the provider after saving.": "저장 후 제공업체에서 모델을 가져옵니다.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "지원되는 엔드포인트만 활성화하세요. 테스트 요청은 보내지 않습니다. 무제한 키에는 비용이 발생할 수 있습니다.",
-      "Check the key and base URL.": "키와 기본 URL을 확인하세요."
+      "Check the key and base URL.": "키와 기본 URL을 확인하세요.",
+      "On failure, try the next target.": "실패하면 다음 대상을 시도합니다.",
+      "Lowest combined token price": "최저 종합 토큰 단가",
+      "Lowest latency": "최저 지연 시간",
+      "Balance": "균형",
+      "New line": "줄 바꿈",
+      "Alias already in use.": "이미 사용 중인 별칭입니다.",
+      "Administrator requests count toward usage without a client key.": "관리자 요청은 클라이언트 키 없이도 사용량에 포함됩니다."
     },
     "requests": {
       "one": "요청 {count}건",
@@ -6603,7 +6750,14 @@
       "Leave blank to keep the saved key.": "Kosongkan untuk mempertahankan kunci tersimpan.",
       "Fetch models from the provider after saving.": "Ambil model dari penyedia setelah menyimpan.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Aktifkan hanya endpoint yang didukung. Tidak ada uji yang dikirim. Kunci tanpa batas dapat menimbulkan biaya.",
-      "Check the key and base URL.": "Periksa kunci dan URL dasar."
+      "Check the key and base URL.": "Periksa kunci dan URL dasar.",
+      "On failure, try the next target.": "Jika gagal, coba target berikutnya.",
+      "Lowest combined token price": "Harga token gabungan terendah",
+      "Lowest latency": "Latensi terendah",
+      "Balance": "Seimbang",
+      "New line": "Baris baru",
+      "Alias already in use.": "Alias sudah digunakan.",
+      "Administrator requests count toward usage without a client key.": "Permintaan administrator dihitung dalam penggunaan tanpa kunci klien."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -6903,7 +7057,14 @@
       "Leave blank to keep the saved key.": "Biarkan kosong untuk mengekalkan kunci tersimpan.",
       "Fetch models from the provider after saving.": "Dapatkan model daripada penyedia selepas menyimpan.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Aktifkan titik akhir yang disokong sahaja. Tiada ujian dihantar. Kunci tanpa had boleh dikenakan caj.",
-      "Check the key and base URL.": "Semak kunci dan URL asas."
+      "Check the key and base URL.": "Semak kunci dan URL asas.",
+      "On failure, try the next target.": "Jika gagal, cuba sasaran seterusnya.",
+      "Lowest combined token price": "Harga token gabungan terendah",
+      "Lowest latency": "Kependaman terendah",
+      "Balance": "Seimbang",
+      "New line": "Baris baharu",
+      "Alias already in use.": "Alias sudah digunakan.",
+      "Administrator requests count toward usage without a client key.": "Permintaan pentadbir dikira dalam penggunaan tanpa kunci klien."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -7203,7 +7364,14 @@
       "Leave blank to keep the saved key.": "Acha wazi ili kuhifadhi ufunguo uliopo.",
       "Fetch models from the provider after saving.": "Pata miundo kutoka kwa mtoa huduma baada ya kuhifadhi.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Washa vituo vinavyotumika tu. Hakuna jaribio linalotumwa. Funguo zisizo na kikomo zinaweza kusababisha gharama.",
-      "Check the key and base URL.": "Angalia ufunguo na URL ya msingi."
+      "Check the key and base URL.": "Angalia ufunguo na URL ya msingi.",
+      "On failure, try the next target.": "Ikishindwa, jaribu lengo linalofuata.",
+      "Lowest combined token price": "Bei ya chini zaidi ya tokeni kwa pamoja",
+      "Lowest latency": "Ucheleweshaji mdogo zaidi",
+      "Balance": "Uwiano",
+      "New line": "Mstari mpya",
+      "Alias already in use.": "Jina mbadala linatumika tayari.",
+      "Administrator requests count toward usage without a client key.": "Maombi ya msimamizi huhesabiwa katika matumizi bila ufunguo wa kiteja."
     },
     "requests": {
       "one": "Ombi {count}",
@@ -7503,7 +7671,14 @@
       "Leave blank to keep the saved key.": "Để trống để giữ khóa đã lưu.",
       "Fetch models from the provider after saving.": "Lấy mô hình từ nhà cung cấp sau khi lưu.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Chỉ bật điểm cuối được hỗ trợ. Không gửi yêu cầu thử. Khóa không giới hạn có thể phát sinh phí.",
-      "Check the key and base URL.": "Kiểm tra khóa và URL cơ sở."
+      "Check the key and base URL.": "Kiểm tra khóa và URL cơ sở.",
+      "On failure, try the next target.": "Nếu thất bại, thử đích tiếp theo.",
+      "Lowest combined token price": "Giá token tổng hợp thấp nhất",
+      "Lowest latency": "Độ trễ thấp nhất",
+      "Balance": "Cân bằng",
+      "New line": "Dòng mới",
+      "Alias already in use.": "Bí danh đã được dùng.",
+      "Administrator requests count toward usage without a client key.": "Yêu cầu quản trị được tính vào mức sử dụng mà không cần khóa máy khách."
     },
     "requests": {
       "one": "{count} yêu cầu",
@@ -7803,7 +7978,14 @@
       "Leave blank to keep the saved key.": "Hapụ ya oghere ka igodo echekwara dịrị.",
       "Fetch models from the provider after saving.": "Nweta ụdị n’aka onye na-eweta ọrụ mgbe ịchekwachara.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Gbanye naanị ebe njikọ akwadoro. A naghị eziga ule. Igodo na-enweghị oke nwere ike ịkpata ụgwọ.",
-      "Check the key and base URL.": "Lelee igodo na URL isi."
+      "Check the key and base URL.": "Lelee igodo na URL isi.",
+      "On failure, try the next target.": "Ọ daa, nwalee ebe ọzọ.",
+      "Lowest combined token price": "Ọnụ ahịa token ejikọtara kacha ala",
+      "Lowest latency": "Oge nchere kacha nta",
+      "Balance": "Ntụle nhata",
+      "New line": "Ahịrị ọhụrụ",
+      "Alias already in use.": "A na-eji aha ọzọ a eme ihe.",
+      "Administrator requests count toward usage without a client key.": "A na-agụ arịrịọ onye nchịkwa n’ojiji na-enweghị igodo ngwa ahịa."
     },
     "requests": {
       "one": "Arịrịọ {count}",
@@ -8103,7 +8285,14 @@
       "Leave blank to keep the saved key.": "Bar shi babu komai don riƙe maɓallin da aka adana.",
       "Fetch models from the provider after saving.": "Samo samfura daga mai ba da sabis bayan adanawa.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Kunna wuraren haɗi masu goyon baya kawai. Ba a aika gwaji ba. Maɓallan da ba su da iyaka na iya jawo kuɗi.",
-      "Check the key and base URL.": "Duba maɓalli da URL na asali."
+      "Check the key and base URL.": "Duba maɓalli da URL na asali.",
+      "On failure, try the next target.": "Idan ya gaza, gwada manufa ta gaba.",
+      "Lowest combined token price": "Farashin token haɗe mafi ƙanƙanta",
+      "Lowest latency": "Ɗan jinkiri mafi ƙanƙanta",
+      "Balance": "Daidaito",
+      "New line": "Sabon layi",
+      "Alias already in use.": "Ana amfani da laƙabin.",
+      "Administrator requests count toward usage without a client key.": "Ana ƙirga buƙatun mai gudanarwa a amfani ba tare da maɓallin manhaja ba."
     },
     "requests": {
       "one": "Buƙata {count}",
@@ -8403,7 +8592,14 @@
       "Leave blank to keep the saved key.": "Shiya kungenalutho ukuze ugcine ukhiye olondoloziwe.",
       "Fetch models from the provider after saving.": "Landa amamodeli kumhlinzeki ngemva kokulondoloza.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Vumela izindawo zokuxhuma ezisekelwayo kuphela. Akuthunyelwa sivivinyo. Okhiye abangenamkhawulo bangadala izindleko.",
-      "Check the key and base URL.": "Hlola ukhiye ne-URL eyisisekelo."
+      "Check the key and base URL.": "Hlola ukhiye ne-URL eyisisekelo.",
+      "On failure, try the next target.": "Uma kuhluleka, zama okulandelayo.",
+      "Lowest combined token price": "Intengo ehlanganisiwe yamathokheni ephansi kakhulu",
+      "Lowest latency": "Ukubambezeleka okuncane kakhulu",
+      "Balance": "Ibhalansi",
+      "New line": "Umugqa omusha",
+      "Alias already in use.": "Igama elibambile seliyasetshenziswa.",
+      "Administrator requests count toward usage without a client key.": "Izicelo zomlawuli zibalwa ekusetshenzisweni ngaphandle kokhiye weklayenti."
     },
     "requests": {
       "one": "Isicelo esisodwa",
@@ -8703,7 +8899,14 @@
       "Leave blank to keep the saved key.": "Shiya kungenanto ukugcina isitshixo esigciniweyo.",
       "Fetch models from the provider after saving.": "Fumana iimodeli kumboneleli emva kokugcina.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Vumela kuphela iindawo zoqhagamshelo ezixhaswayo. Akuthunyelwa luvavanyo. Izitshixo ezingenamda zingabangela iindleko.",
-      "Check the key and base URL.": "Jonga isitshixo ne-URL esisiseko."
+      "Check the key and base URL.": "Jonga isitshixo ne-URL esisiseko.",
+      "On failure, try the next target.": "Ukuba kuyasilela, zama okulandelayo.",
+      "Lowest combined token price": "Elona xabiso liphantsi lidibeneyo leethokheni",
+      "Lowest latency": "Olona libaziseko luncinane",
+      "Balance": "Ulungelelwano",
+      "New line": "Umgca omtsha",
+      "Alias already in use.": "Eli gama lisetyenziswa kakade.",
+      "Administrator requests count toward usage without a client key.": "Izicelo zomlawuli zibalwa kusetyenziso ngaphandle kwesitshixo somxhasi."
     },
     "requests": {
       "one": "Isicelo esinye",
@@ -9003,7 +9206,14 @@
       "Leave blank to keep the saved key.": "Laat leeg om die gestoorde sleutel te behou.",
       "Fetch models from the provider after saving.": "Haal modelle by die verskaffer nadat jy gestoor het.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Aktiveer slegs ondersteunde eindpunte. Geen toets word gestuur nie. Onbeperkte sleutels kan koste meebring.",
-      "Check the key and base URL.": "Kontroleer die sleutel en basis-URL."
+      "Check the key and base URL.": "Kontroleer die sleutel en basis-URL.",
+      "On failure, try the next target.": "Probeer die volgende teiken as dit misluk.",
+      "Lowest combined token price": "Laagste gekombineerde tokenprys",
+      "Lowest latency": "Laagste vertraging",
+      "Balance": "Balans",
+      "New line": "Nuwe reël",
+      "Alias already in use.": "Skuilnaam reeds in gebruik.",
+      "Administrator requests count toward usage without a client key.": "Administrateurversoeke tel sonder ’n kliëntsleutel by gebruik."
     },
     "requests": {
       "one": "{count} versoek",
@@ -9303,7 +9513,14 @@
       "Leave blank to keep the saved key.": "የተቀመጠውን ቁልፍ ለማቆየት ባዶ ይተዉ።",
       "Fetch models from the provider after saving.": "ካስቀመጡ በኋላ ሞዴሎችን ከአቅራቢው ያግኙ።",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "የሚደገፉ መገናኛዎችን ብቻ ያንቁ። ሙከራ አይላክም። ያልተገደቡ ቁልፎች ወጪ ሊያስከትሉ ይችላሉ።",
-      "Check the key and base URL.": "ቁልፉንና ዋናውን URL ያረጋግጡ።"
+      "Check the key and base URL.": "ቁልፉንና ዋናውን URL ያረጋግጡ።",
+      "On failure, try the next target.": "ካልተሳካ ቀጣዩን ዒላማ ይሞክሩ።",
+      "Lowest combined token price": "ዝቅተኛው የተጣመረ የቶከን ዋጋ",
+      "Lowest latency": "ዝቅተኛው መዘግየት",
+      "Balance": "ሚዛን",
+      "New line": "አዲስ መስመር",
+      "Alias already in use.": "ተለዋጭ ስሙ በጥቅም ላይ ነው።",
+      "Administrator requests count toward usage without a client key.": "የአስተዳዳሪ ጥያቄዎች ያለ ደንበኛ ቁልፍ በአጠቃቀም ውስጥ ይቆጠራሉ።"
     },
     "requests": {
       "one": "{count} ጥያቄ",
@@ -9603,7 +9820,14 @@
       "Leave blank to keep the saved key.": "برای حفظ کلید ذخیره‌شده خالی بگذارید.",
       "Fetch models from the provider after saving.": "پس از ذخیره، مدل‌ها را از ارائه‌دهنده دریافت کنید.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "فقط نقاط پایانی پشتیبانی‌شده را فعال کنید. آزمایشی ارسال نمی‌شود. کلیدهای نامحدود ممکن است هزینه داشته باشند.",
-      "Check the key and base URL.": "کلید و نشانی پایه را بررسی کنید."
+      "Check the key and base URL.": "کلید و نشانی پایه را بررسی کنید.",
+      "On failure, try the next target.": "در صورت شکست، مقصد بعدی را امتحان کنید.",
+      "Lowest combined token price": "کمترین قیمت ترکیبی توکن",
+      "Lowest latency": "کمترین تأخیر",
+      "Balance": "تعادل",
+      "New line": "خط جدید",
+      "Alias already in use.": "نام مستعار در حال استفاده است.",
+      "Administrator requests count toward usage without a client key.": "درخواست‌های مدیر بدون کلید کارخواه در مصرف محاسبه می‌شوند."
     },
     "requests": {
       "one": "{count} درخواست",
@@ -9903,7 +10127,14 @@
       "Leave blank to keep the saved key.": "เว้นว่างเพื่อเก็บคีย์เดิมไว้",
       "Fetch models from the provider after saving.": "ดึงโมเดลจากผู้ให้บริการหลังบันทึก",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "เปิดเฉพาะปลายทางที่รองรับ ระบบไม่ส่งคำขอทดสอบ คีย์ที่ไม่จำกัดอาจมีค่าใช้จ่าย",
-      "Check the key and base URL.": "ตรวจสอบคีย์และ URL พื้นฐาน"
+      "Check the key and base URL.": "ตรวจสอบคีย์และ URL พื้นฐาน",
+      "On failure, try the next target.": "หากล้มเหลวให้ลองเป้าหมายถัดไป",
+      "Lowest combined token price": "ราคาโทเคนรวมต่ำสุด",
+      "Lowest latency": "เวลาแฝงต่ำสุด",
+      "Balance": "สมดุล",
+      "New line": "ขึ้นบรรทัดใหม่",
+      "Alias already in use.": "ใช้นามแฝงนี้อยู่แล้ว",
+      "Administrator requests count toward usage without a client key.": "คำขอของผู้ดูแลระบบนับรวมในการใช้งานโดยไม่ต้องใช้คีย์ไคลเอนต์"
     },
     "requests": {
       "one": "{count} คำขอ",
@@ -10203,7 +10434,14 @@
       "Leave blank to keep the saved key.": "Αφήστε κενό για διατήρηση του κλειδιού.",
       "Fetch models from the provider after saving.": "Λήψη μοντέλων από τον πάροχο μετά την αποθήκευση.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Ενεργοποιήστε μόνο υποστηριζόμενα σημεία πρόσβασης. Δεν αποστέλλεται δοκιμή. Τα απεριόριστα κλειδιά μπορεί να επιφέρουν χρεώσεις.",
-      "Check the key and base URL.": "Ελέγξτε το κλειδί και το βασικό URL."
+      "Check the key and base URL.": "Ελέγξτε το κλειδί και το βασικό URL.",
+      "On failure, try the next target.": "Σε αποτυχία δοκιμή του επόμενου στόχου.",
+      "Lowest combined token price": "Χαμηλότερη συνδυασμένη τιμή διακριτικών",
+      "Lowest latency": "Ελάχιστη καθυστέρηση",
+      "Balance": "Ισορροπία",
+      "New line": "Νέα γραμμή",
+      "Alias already in use.": "Το ψευδώνυμο χρησιμοποιείται ήδη.",
+      "Administrator requests count toward usage without a client key.": "Τα αιτήματα διαχειριστή προσμετρώνται στη χρήση χωρίς κλειδί πελάτη."
     },
     "requests": {
       "one": "{count} αίτημα",
@@ -10503,7 +10741,14 @@
       "Leave blank to keep the saved key.": "Lasă gol pentru a păstra cheia salvată.",
       "Fetch models from the provider after saving.": "Preia modelele de la furnizor după salvare.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Activează doar punctele finale acceptate. Nu se trimite niciun test. Cheile fără limită pot genera costuri.",
-      "Check the key and base URL.": "Verifică cheia și URL-ul de bază."
+      "Check the key and base URL.": "Verifică cheia și URL-ul de bază.",
+      "On failure, try the next target.": "La eșec încearcă următoarea destinație.",
+      "Lowest combined token price": "Cel mai mic preț combinat al tokenurilor",
+      "Lowest latency": "Latență minimă",
+      "Balance": "Echilibru",
+      "New line": "Rând nou",
+      "Alias already in use.": "Alias deja folosit.",
+      "Administrator requests count toward usage without a client key.": "Cererile administratorului sunt contorizate fără cheie de client."
     },
     "requests": {
       "one": "{count} cerere",
@@ -10804,7 +11049,14 @@
       "Leave blank to keep the saved key.": "Pro zachování uloženého klíče ponechte prázdné.",
       "Fetch models from the provider after saving.": "Po uložení načíst modely od poskytovatele.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Povolte pouze podporované koncové body. Test se neodesílá. Neomezené klíče mohou způsobit náklady.",
-      "Check the key and base URL.": "Zkontrolujte klíč a základní URL."
+      "Check the key and base URL.": "Zkontrolujte klíč a základní URL.",
+      "On failure, try the next target.": "Při selhání zkusit další cíl.",
+      "Lowest combined token price": "Nejnižší kombinovaná cena tokenů",
+      "Lowest latency": "Nejnižší latence",
+      "Balance": "Rovnováha",
+      "New line": "Nový řádek",
+      "Alias already in use.": "Alias se již používá.",
+      "Administrator requests count toward usage without a client key.": "Požadavky správce se započítávají do využití bez klíče klienta."
     },
     "requests": {
       "one": "{count} požadavek",
@@ -11105,7 +11357,14 @@
       "Leave blank to keep the saved key.": "Lämna tomt för att behålla sparad nyckel.",
       "Fetch models from the provider after saving.": "Hämta modeller från leverantören efter att du sparat.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Aktivera bara slutpunkter som stöds. Inget test skickas. Obegränsade nycklar kan medföra avgifter.",
-      "Check the key and base URL.": "Kontrollera nyckeln och basadressen."
+      "Check the key and base URL.": "Kontrollera nyckeln och basadressen.",
+      "On failure, try the next target.": "Prova nästa mål vid fel.",
+      "Lowest combined token price": "Lägsta sammanvägda tokenpris",
+      "Lowest latency": "Lägsta fördröjning",
+      "Balance": "Balans",
+      "New line": "Ny rad",
+      "Alias already in use.": "Aliaset används redan.",
+      "Administrator requests count toward usage without a client key.": "Administratörsanrop räknas in i användningen utan klientnyckel."
     },
     "requests": {
       "one": "{count} förfrågan",
@@ -11405,7 +11664,14 @@
       "Leave blank to keep the saved key.": "Lad feltet stå tomt for at beholde nøglen.",
       "Fetch models from the provider after saving.": "Hent modeller fra udbyderen efter lagring.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Aktivér kun understøttede slutpunkter. Ingen test sendes. Ubegrænsede nøgler kan medføre udgifter.",
-      "Check the key and base URL.": "Kontrollér nøglen og basis-URL’en."
+      "Check the key and base URL.": "Kontrollér nøglen og basis-URL’en.",
+      "On failure, try the next target.": "Prøv næste mål ved fejl.",
+      "Lowest combined token price": "Laveste samlede tokenpris",
+      "Lowest latency": "Laveste forsinkelse",
+      "Balance": "Balance mellem mål",
+      "New line": "Ny linje",
+      "Alias already in use.": "Aliasset er i brug.",
+      "Administrator requests count toward usage without a client key.": "Administratoranmodninger tæller med i forbruget uden klientnøgle."
     },
     "requests": {
       "one": "{count} anmodning",
@@ -11705,7 +11971,14 @@
       "Leave blank to keep the saved key.": "Säilytä tallennettu avain jättämällä kenttä tyhjäksi.",
       "Fetch models from the provider after saving.": "Hae mallit palveluntarjoajalta tallennuksen jälkeen.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Ota käyttöön vain tuetut rajapinnat. Testiä ei lähetetä. Rajattomat avaimet voivat aiheuttaa kuluja.",
-      "Check the key and base URL.": "Tarkista avain ja perusosoite."
+      "Check the key and base URL.": "Tarkista avain ja perusosoite.",
+      "On failure, try the next target.": "Kokeile seuraavaa kohdetta virheen sattuessa.",
+      "Lowest combined token price": "Alin yhdistetty tokenhinta",
+      "Lowest latency": "Pienin viive",
+      "Balance": "Tasapaino",
+      "New line": "Uusi rivi",
+      "Alias already in use.": "Alias on jo käytössä.",
+      "Administrator requests count toward usage without a client key.": "Ylläpitäjän pyynnöt lasketaan käyttöön ilman asiakasavainta."
     },
     "requests": {
       "one": "{count} pyyntö",
@@ -12005,7 +12278,14 @@
       "Leave blank to keep the saved key.": "La stå tomt for å beholde lagret nøkkel.",
       "Fetch models from the provider after saving.": "Hent modeller fra leverandøren etter lagring.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Aktiver bare støttede endepunkter. Ingen test sendes. Ubegrensede nøkler kan medføre kostnader.",
-      "Check the key and base URL.": "Kontroller nøkkelen og basisadressen."
+      "Check the key and base URL.": "Kontroller nøkkelen og basisadressen.",
+      "On failure, try the next target.": "Prøv neste mål ved feil.",
+      "Lowest combined token price": "Laveste samlede tokenpris",
+      "Lowest latency": "Laveste forsinkelse",
+      "Balance": "Balanse",
+      "New line": "Ny linje",
+      "Alias already in use.": "Aliaset er i bruk.",
+      "Administrator requests count toward usage without a client key.": "Administratorforespørsler teller med i bruken uten klientnøkkel."
     },
     "requests": {
       "one": "{count} forespørsel",
@@ -12305,7 +12585,14 @@
       "Leave blank to keep the saved key.": "Оставите празно да задржите сачувани кључ.",
       "Fetch models from the provider after saving.": "Преузми моделе од добављача након чувања.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Омогућите само подржане крајње тачке. Проба се не шаље. Неограничени кључеви могу изазвати трошкове.",
-      "Check the key and base URL.": "Проверите кључ и основни URL."
+      "Check the key and base URL.": "Проверите кључ и основни URL.",
+      "On failure, try the next target.": "У случају грешке пробајте следећи циљ.",
+      "Lowest combined token price": "Најнижа комбинована цена токена",
+      "Lowest latency": "Најмање кашњење",
+      "Balance": "Равнотежа",
+      "New line": "Нови ред",
+      "Alias already in use.": "Псеудоним је већ у употреби.",
+      "Administrator requests count toward usage without a client key.": "Захтеви администратора улазе у потрошњу без клијентског кључа."
     },
     "requests": {
       "one": "{count} захтев",
@@ -12606,7 +12893,14 @@
       "Leave blank to keep the saved key.": "Ostavite prazno da zadržite spremljeni ključ.",
       "Fetch models from the provider after saving.": "Dohvati modele od pružatelja nakon spremanja.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Omogućite samo podržane krajnje točke. Test se ne šalje. Ključevi bez ograničenja mogu uzrokovati troškove.",
-      "Check the key and base URL.": "Provjerite ključ i osnovni URL."
+      "Check the key and base URL.": "Provjerite ključ i osnovni URL.",
+      "On failure, try the next target.": "U slučaju pogreške pokušaj sljedeći cilj.",
+      "Lowest combined token price": "Najniža kombinirana cijena tokena",
+      "Lowest latency": "Najmanje kašnjenje",
+      "Balance": "Ravnoteža",
+      "New line": "Novi redak",
+      "Alias already in use.": "Pseudonim se već koristi.",
+      "Administrator requests count toward usage without a client key.": "Zahtjevi administratora ulaze u potrošnju bez ključa klijenta."
     },
     "requests": {
       "one": "{count} zahtjev",
@@ -12907,7 +13201,14 @@
       "Leave blank to keep the saved key.": "Hagyja üresen a mentett kulcs megtartásához.",
       "Fetch models from the provider after saving.": "Modellek lekérése a szolgáltatótól mentés után.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Csak támogatott végpontokat engedélyezzen. Tesztet nem küldünk. A korlátlan kulcsok költségekkel járhatnak.",
-      "Check the key and base URL.": "Ellenőrizze a kulcsot és az alap URL-t."
+      "Check the key and base URL.": "Ellenőrizze a kulcsot és az alap URL-t.",
+      "On failure, try the next target.": "Hiba esetén próbálja a következő célt.",
+      "Lowest combined token price": "Legalacsonyabb összesített tokenár",
+      "Lowest latency": "Legkisebb késleltetés",
+      "Balance": "Egyensúly",
+      "New line": "Új sor",
+      "Alias already in use.": "Ez az álnév már foglalt.",
+      "Administrator requests count toward usage without a client key.": "A rendszergazdai kérések ügyfélkulcs nélkül is beleszámítanak a használatba."
     },
     "requests": {
       "one": "{count} kérés",
@@ -13207,7 +13508,14 @@
       "Leave blank to keep the saved key.": "Iwang blangko para mapanatili ang naka-save na key.",
       "Fetch models from the provider after saving.": "Kunin ang mga modelo mula sa provider pagkatapos mag-save.",
       "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Paganahin lang ang mga suportadong endpoint. Walang ipapadalang pagsubok. Maaaring may bayad ang paggamit ng mga key na walang limitasyon.",
-      "Check the key and base URL.": "Suriin ang key at base URL."
+      "Check the key and base URL.": "Suriin ang key at base URL.",
+      "On failure, try the next target.": "Kapag nabigo, subukan ang susunod na target.",
+      "Lowest combined token price": "Pinakamababang pinagsamang presyo ng token",
+      "Lowest latency": "Pinakamaikling pagkaantala",
+      "Balance": "Balanse",
+      "New line": "Bagong linya",
+      "Alias already in use.": "Ginagamit na ang alias.",
+      "Administrator requests count toward usage without a client key.": "Kasama sa paggamit ang mga kahilingan ng administrador kahit walang key ng kliyente."
     },
     "requests": {
       "one": "{count} kahilingan",

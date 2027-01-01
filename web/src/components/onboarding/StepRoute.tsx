@@ -6,14 +6,7 @@ import { Badge, Button, Field, Input, Select, useToast } from '../ui.tsx';
 import { post } from '../../lib/api.ts';
 import { modelChoices, type StepProps } from './shared.tsx';
 
-const STRATEGIES = [
-  { id: 'priority', label: 'Priority', hint: 'Try the targets in the order listed, falling back when one fails.' },
-  { id: 'cheapest', label: 'Cheapest', hint: 'Prefer the target with the lowest configured price per token.' },
-  { id: 'fastest', label: 'Fastest', hint: 'Prefer the target with the best recent latency.' },
-  { id: 'balanced', label: 'Balanced', hint: 'Weigh price against latency and recent failures.' },
-] as const;
-
-type Strategy = (typeof STRATEGIES)[number]['id'];
+import { strategies, strategyHint, strategyLabel, type Strategy } from '../../i18n/strategy.ts';
 
 /**
  * Step 5 — the first route.
@@ -65,12 +58,12 @@ export function StepRoute({ data, refresh }: StepProps) {
               <div className="flex items-center gap-2">
                 <Waypoints className="h-3.5 w-3.5 text-slate-500" />
                 <span className="font-mono text-[12.5px] text-ink">{route.alias}</span>
-                <Badge tone="iris">{route.strategy}</Badge>
+                <Badge tone="iris">{strategyLabel(route.strategy)}</Badge>
                 {route.enabled ? null : <Badge tone="neutral">{t('Disabled')}</Badge>}
               </div>
               <div className="mt-1 text-[11.5px] text-slate-500">
                 {route.targets.length === 0
-                  ? 'No usable targets.'
+                  ? t('Targets') + ' · ' + t('Unavailable')
                   : route.targets.map((target) => `${target.providerName} · ${target.model}`).join(' → ')}
               </div>
             </div>
@@ -82,10 +75,10 @@ export function StepRoute({ data, refresh }: StepProps) {
         <div className="mt-3 rounded-xl border border-amber-400/25 bg-amber-400/[0.07] px-4 py-3.5">
           <div className="flex items-center gap-2 text-[12.5px] font-medium text-amber-400">
             <TriangleAlert className="h-4 w-4" />
-            No models to route to
+            {t('No models available yet')}
           </div>
           <p className="mt-1.5 text-[12px] leading-relaxed text-slate-400">
-            A route needs at least one discovered, enabled model. Finish provider setup first, or add it later from{' '}
+            {t('Add at least one target.')} {t('Enabled')} · {t('Models')} ·{' '}
             <Link to="/routes" className="text-slate-300 underline decoration-line hover:text-ember-400">
               {t('Routes')}
             </Link>
@@ -96,26 +89,26 @@ export function StepRoute({ data, refresh }: StepProps) {
         <div className="mt-4 rounded-xl border border-line bg-sunken/40 px-4 py-4">
           <div className="text-[12px] font-medium text-slate-300">{t('Create route')}</div>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <Field label={t('Alias')} hint="The model name clients send, e.g. “default” or “fast”.">
+            <Field label={t('Alias')} hint={t('Use an alias to route requests to selected models.')}>
               <Input value={alias} onChange={(event) => setAlias(event.target.value)} placeholder="default" autoComplete="off" spellCheck={false} />
             </Field>
             <Field label={t('Strategy')}>
               <Select value={strategy} onChange={(event) => setStrategy(event.target.value as Strategy)}>
-                {STRATEGIES.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.label}
+                {strategies.map((id) => (
+                  <option key={id} value={id}>
+                    {strategyLabel(id)}
                   </option>
                 ))}
               </Select>
             </Field>
           </div>
-          <p className="mt-1.5 text-[11.5px] leading-relaxed text-slate-500">{STRATEGIES.find((item) => item.id === strategy)?.hint}</p>
+          <p className="mt-1.5 text-[11.5px] leading-relaxed text-slate-500">{strategyHint(strategy)}</p>
 
           <div className="mt-3">
             <div className="mb-1.5 text-[12.5px] font-medium text-slate-300">{t('Targets')}</div>
             <div className="flex gap-2">
               <Select value={pick} onChange={(event) => setPick(event.target.value)} className="min-w-0 flex-1">
-                <option value="">Choose a discovered model…</option>
+                <option value="">{t('Provider models')}…</option>
                 {choices.map((choice) => (
                   <option key={`${choice.providerId}::${choice.modelId}`} value={`${choice.providerId}::${choice.modelId}`}>
                     {choice.label}
@@ -124,7 +117,7 @@ export function StepRoute({ data, refresh }: StepProps) {
               </Select>
               <Button variant="secondary" size="sm" onClick={addTarget} disabled={!pick} className="shrink-0">
                 <Plus className="h-3.5 w-3.5" />
-                Add
+                {t('Add target')}
               </Button>
             </div>
 
@@ -149,7 +142,7 @@ export function StepRoute({ data, refresh }: StepProps) {
                 })}
               </ol>
             ) : (
-              <p className="mt-1.5 text-[11.5px] text-slate-600">Add at least one target — the model that should answer this alias.</p>
+              <p className="mt-1.5 text-[11.5px] text-slate-600">{t('Add at least one target.')}</p>
             )}
           </div>
 
@@ -165,7 +158,7 @@ export function StepRoute({ data, refresh }: StepProps) {
               {t('Create route')}
             </Button>
             {data.routes.some((route) => route.alias === alias.trim()) ? (
-              <span className="ml-2 text-[11.5px] text-amber-400">That alias already exists.</span>
+              <span className="ml-2 text-[11.5px] text-amber-400">{t('Alias already in use.')}</span>
             ) : null}
           </div>
         </div>

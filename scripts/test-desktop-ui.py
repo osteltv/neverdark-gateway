@@ -161,6 +161,13 @@ def exercise(browser, base):
         page.locator('aside a[href="/requests"]').click()
         for key in ("All", "Succeeded", "Failed"):
             expect(page.locator("main").get_by_role("button", name=catalog[code]["messages"][key], exact=True)).to_be_visible()
+        for path, key in (("routes", "Use an alias to route requests to selected models."),
+                          ("playground", "No models available yet"),
+                          ("providers", "Provider keys are encrypted on this device.")):
+            page.locator(f'aside a[href="/{path}"]').click()
+            expect(page.locator("main").get_by_text(catalog[code]["messages"][key], exact=True).first).to_be_visible()
+        page.locator("main").get_by_role("button", name=catalog[code]["messages"]["Add a provider"], exact=True).first.click()
+        expect(page.get_by_text(catalog[code]["messages"]["Fetch models from the provider after saving."], exact=True)).to_be_visible()
     dialogs = []
     def dismiss_clear(dialog):
         dialogs.append(dialog.message)

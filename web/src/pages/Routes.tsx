@@ -21,14 +21,7 @@ import {
 import { del, get, patch, post } from '../lib/api.ts';
 import type { GatewayRoute, Model, Provider } from '../lib/types.ts';
 
-const STRATEGIES = [
-  { id: 'priority', label: 'Priority', hint: 'Try targets in the order listed, falling back on failure.' },
-  { id: 'cheapest', label: 'Cheapest', hint: 'Prefer the lowest blended token price.' },
-  { id: 'fastest', label: 'Fastest', hint: 'Prefer the lowest observed latency from the last 7 days.' },
-  { id: 'balanced', label: 'Balanced', hint: 'Weigh cost, observed latency and reliability together.' },
-] as const;
-
-type Strategy = (typeof STRATEGIES)[number]['id'];
+import { strategies, strategyHint, strategyLabel, type Strategy } from '../i18n/strategy.ts';
 
 interface DraftTarget {
   providerId: string;
@@ -72,7 +65,7 @@ export default function RoutesPage() {
     } catch (loadError) {
       // Kept visible: an empty route list after a failed request would look like
       // an installation with no routes at all.
-      setError(loadError instanceof Error ? loadError.message : 'Could not load routes');
+      setError('failed');
       toast.push({subject:'Routes', message:'Loading failed', cause:loadError}, 'error');
     } finally {
       setLoading(false);
@@ -175,7 +168,7 @@ export default function RoutesPage() {
       <PageHeader
         eyebrow={t('Routing')}
         title={t('Routes')}
-        description="Aliases give clients one stable model name. Each alias resolves to an ordered set of provider models with its own selection strategy."
+        description={t('Use an alias to route requests to selected models.')}
         actions={
           <>
             <Button size="sm" variant="secondary" onClick={() => void load()} loading={loading}>
@@ -193,7 +186,7 @@ export default function RoutesPage() {
       {error ? (
         <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-[12px] text-rose-400">
           <span className="min-w-0 flex-1">
-            {routes.length > 0 || providers.length > 0 ? t('Refresh failed. Displayed data may be outdated.') : t('Loading failed')} · <bdi>{error}</bdi>
+            {routes.length > 0 || providers.length > 0 ? t('Refresh failed. Displayed data may be outdated.') : t('Loading failed')}
           </span>
           <Button size="sm" variant="subtle" onClick={() => void load()} loading={loading}>
             {t('Retry')}
@@ -212,7 +205,7 @@ export default function RoutesPage() {
           <EmptyState
             icon={<RouteIcon className="h-5 w-5" />}
             title={t('Routes are unavailable')}
-            description="The gateway did not return this instance's routes, so this is not an empty configuration. Use Retry above."
+            description={t('Loading failed') + ' · ' + t('Retry')}
           />
         </Card>
       ) : providers.length === 0 ? (
@@ -220,7 +213,7 @@ export default function RoutesPage() {
           <EmptyState
             icon={<Waypoints className="h-5 w-5" />}
             title={t('Add a provider')}
-            description="Routes point at models from connected providers. Connect one and its models become available here."
+            description={t('Add a provider key or local server, then test the connection.')}
           />
         </Card>
       ) : routes.length === 0 ? (
@@ -228,7 +221,7 @@ export default function RoutesPage() {
           <EmptyState
             icon={<RouteIcon className="h-5 w-5" />}
             title={t('No routes yet')}
-            description='Create an alias such as "fast" or "claude-sonnet" and point it at one or more provider models. Clients then request the alias instead of a provider-specific name.'
+            description={t('Use an alias to route requests to selected models.')}
             action={
               <Button variant="primary" onClick={openCreate}>
                 <Plus className="h-4 w-4" />
@@ -245,7 +238,7 @@ export default function RoutesPage() {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <h3 className="font-mono text-[14px] font-medium text-ink">{route.alias}</h3>
-                    <Badge tone="iris">{route.strategy}</Badge>
+                    <Badge tone="iris">{strategyLabel(route.strategy)}</Badge>
                     <Badge tone={route.enabled ? 'success' : 'neutral'}>
                       <StatusDot tone={route.enabled ? 'success' : 'neutral'} />
                       {route.enabled ? t('Enabled') : t('Disabled')}
@@ -258,7 +251,7 @@ export default function RoutesPage() {
                     checked={route.enabled}
                     disabled={toggling === route.id}
                     onChange={(value) => void toggle(route, value)}
-                    label={`${route.enabled ? 'Disable' : 'Enable'} the ${route.alias} route`}
+                    label={t('Enabled') + ' · ' + route.alias}
                   />
                   <Button size="sm" variant="ghost" onClick={() => openEdit(route)}>
                     {t('Edit')}
@@ -289,7 +282,7 @@ export default function RoutesPage() {
                     </div>
                   </div>
                 ))}
-                {route.targets.length === 0 ? <span className="text-[12px] text-amber-400">No usable targets — all providers removed or disabled.</span> : null}
+                {route.targets.length === 0 ? <span className="text-[12px] text-amber-400">{t('Targets')} · {t('Unavailable')}</span> : null}
               </div>
             </Card>
           ))}
@@ -300,7 +293,7 @@ export default function RoutesPage() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editing ? `${t('Edit')} ${editing.alias}` : t('New route')}
-        description="The alias is the model name clients send. Targets are attempted in order, or ranked by the strategy you choose."
+        description={t('Use an alias to route requests to selected models.')}
         width="max-w-2xl"
         footer={
           <>
@@ -315,22 +308,22 @@ export default function RoutesPage() {
       >
         <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t('Alias')} hint="Letters, digits, dot, colon, hyphen or underscore.">
+            <Field label={t('Alias')} hint="A–Z a–z 0–9 . : - _">
               <Input value={alias} onChange={(event) => setAlias(event.target.value)} placeholder="fast" disabled={Boolean(editing)} />
             </Field>
             <Field label={t('Strategy')}>
               <Select value={strategy} onChange={(event) => setStrategy(event.target.value as Strategy)}>
-                {STRATEGIES.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.label}
+                {strategies.map((id) => (
+                  <option key={id} value={id}>
+                    {strategyLabel(id)}
                   </option>
                 ))}
               </Select>
             </Field>
           </div>
-          <p className="text-[12px] leading-relaxed text-slate-500">{STRATEGIES.find((item) => item.id === strategy)?.hint}</p>
+          <p className="text-[12px] leading-relaxed text-slate-500">{strategyHint(strategy)}</p>
 
-          <Field label={t('Description')} hint="Optional. Explains what the alias is for.">
+          <Field label={t('Description')} hint={t('optional')}>
             <Textarea value={description} onChange={(event) => setDescription(event.target.value)} className="min-h-[56px]" />
           </Field>
 
@@ -377,11 +370,11 @@ export default function RoutesPage() {
                       onChange={(event) => updateTarget(index, { model: event.target.value })}
                       className="flex-1"
                     >
-                      {providerModels.length === 0 ? <option value={target.model}>{target.model || 'no models'}</option> : null}
+                      {providerModels.length === 0 ? <option value={target.model}>{target.model || t('No models discovered')}</option> : null}
                       {providerModels.map((model) => (
                         <option key={model.id} value={model.modelId}>
                           {model.modelId}
-                          {model.enabled ? '' : ' (disabled)'}
+                          {model.enabled ? '' : ' · ' + t('Disabled')}
                         </option>
                       ))}
                     </Select>
