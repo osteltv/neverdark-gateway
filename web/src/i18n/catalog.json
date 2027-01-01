@@ -125,7 +125,13 @@
       "No free local port": "No free local port",
       "Timed out": "Timed out",
       "Data": "Data",
-      "Logs": "Logs"
+      "Logs": "Logs",
+      "Start": "Start",
+      "Desktop shortcut": "Desktop shortcut",
+      "Check disk space and write permissions.": "Check disk space and write permissions.",
+      "Choose an empty folder.": "Choose an empty folder.",
+      "Restore the previous folder if missing.": "Restore the previous folder if missing.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Delete all saved data, including keys and history? Choose No to keep it."
     },
     "requests": {
       "one": "{count} request",
@@ -258,7 +264,13 @@
       "No free local port": "Kò sí ibùdó àdúgbò tó ṣí sílẹ̀",
       "Timed out": "Àkókò ti parí",
       "Data": "Dátà",
-      "Logs": "Àkọsílẹ̀"
+      "Logs": "Àkọsílẹ̀",
+      "Start": "Bẹ̀rẹ̀",
+      "Desktop shortcut": "Ọ̀nà àbáyọ lórí tábìlì",
+      "Check disk space and write permissions.": "Ṣàyẹ̀wò ààyè dísìkì àti àṣẹ ìkọ̀wé.",
+      "Choose an empty folder.": "Yan fódà òfo.",
+      "Restore the previous folder if missing.": "Dá fódà àtijọ́ padà bí kò bá sí.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Pa gbogbo dátà tó wà ní ìpamọ́ rẹ́, títí kan àwọn kọ́kọ́rọ́ àti ìtàn? Yan Rárá láti fi wọ́n pamọ́."
     },
     "requests": {
       "one": "Ìbéèrè {count}",
@@ -391,7 +403,13 @@
       "No free local port": "Нет свободных локальных портов",
       "Timed out": "Время ожидания истекло",
       "Data": "Данные",
-      "Logs": "Журналы"
+      "Logs": "Журналы",
+      "Start": "Запустить",
+      "Desktop shortcut": "Ярлык на рабочем столе",
+      "Check disk space and write permissions.": "Проверьте место на диске и права записи.",
+      "Choose an empty folder.": "Выберите пустую папку.",
+      "Restore the previous folder if missing.": "Если папка отсутствует, восстановите предыдущую.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Удалить все данные, включая ключи и историю? Выберите «Нет», чтобы сохранить их."
     },
     "requests": {
       "one": "{count} запрос",
@@ -526,7 +544,13 @@
       "No free local port": "Aucun port local libre",
       "Timed out": "Délai dépassé",
       "Data": "Données",
-      "Logs": "Journaux"
+      "Logs": "Journaux",
+      "Start": "Démarrer",
+      "Desktop shortcut": "Raccourci sur le bureau",
+      "Check disk space and write permissions.": "Vérifiez l’espace disque et les droits d’écriture.",
+      "Choose an empty folder.": "Choisissez un dossier vide.",
+      "Restore the previous folder if missing.": "Si le dossier manque, restaurez le précédent.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Supprimer toutes les données, clés et historique compris ? Choisissez Non pour les conserver."
     },
     "requests": {
       "one": "{count} requête",
@@ -659,7 +683,13 @@
       "No free local port": "No hay puertos locales libres",
       "Timed out": "Tiempo de espera agotado",
       "Data": "Datos",
-      "Logs": "Registros"
+      "Logs": "Registros",
+      "Start": "Iniciar",
+      "Desktop shortcut": "Acceso directo en el escritorio",
+      "Check disk space and write permissions.": "Compruebe el espacio en disco y los permisos de escritura.",
+      "Choose an empty folder.": "Elija una carpeta vacía.",
+      "Restore the previous folder if missing.": "Si falta la carpeta, restaure la anterior.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "¿Eliminar todos los datos, incluidas las claves y el historial? Elija No para conservarlos."
     },
     "requests": {
       "one": "{count} solicitud",
@@ -792,7 +822,13 @@
       "No free local port": "Nenhuma porta local livre",
       "Timed out": "Tempo esgotado",
       "Data": "Dados",
-      "Logs": "Registros"
+      "Logs": "Registros",
+      "Start": "Iniciar",
+      "Desktop shortcut": "Atalho na área de trabalho",
+      "Check disk space and write permissions.": "Verifique o espaço em disco e as permissões de gravação.",
+      "Choose an empty folder.": "Escolha uma pasta vazia.",
+      "Restore the previous folder if missing.": "Se a pasta estiver ausente, restaure a anterior.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Excluir todos os dados, incluindo chaves e histórico? Escolha Não para mantê-los."
     },
     "requests": {
       "one": "{count} pedido",
@@ -925,7 +961,13 @@
       "No free local port": "Kein freier lokaler Port",
       "Timed out": "Zeitüberschreitung",
       "Data": "Daten",
-      "Logs": "Protokolle"
+      "Logs": "Protokolle",
+      "Start": "Starten",
+      "Desktop shortcut": "Desktopverknüpfung",
+      "Check disk space and write permissions.": "Speicherplatz und Schreibrechte prüfen.",
+      "Choose an empty folder.": "Wählen Sie einen leeren Ordner.",
+      "Restore the previous folder if missing.": "Falls der Ordner fehlt, stellen Sie den vorherigen wieder her.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Alle Daten einschließlich Schlüssel und Verlauf löschen? Mit Nein behalten Sie die Daten."
     },
     "requests": {
       "one": "{count} Anfrage",
@@ -1058,7 +1100,13 @@
       "No free local port": "Nessuna porta locale libera",
       "Timed out": "Tempo scaduto",
       "Data": "Dati",
-      "Logs": "Registri"
+      "Logs": "Registri",
+      "Start": "Avvia",
+      "Desktop shortcut": "Collegamento sul desktop",
+      "Check disk space and write permissions.": "Controlla lo spazio su disco e i permessi di scrittura.",
+      "Choose an empty folder.": "Scegli una cartella vuota.",
+      "Restore the previous folder if missing.": "Se manca la cartella, ripristina quella precedente.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Eliminare tutti i dati, comprese chiavi e cronologia? Scegli No per conservarli."
     },
     "requests": {
       "one": "{count} richiesta",
@@ -1191,7 +1239,13 @@
       "No free local port": "Geen vrije lokale poort",
       "Timed out": "Time-out",
       "Data": "Gegevens",
-      "Logs": "Logboeken"
+      "Logs": "Logboeken",
+      "Start": "Starten",
+      "Desktop shortcut": "Bureaubladsnelkoppeling",
+      "Check disk space and write permissions.": "Controleer schijfruimte en schrijfrechten.",
+      "Choose an empty folder.": "Kies een lege map.",
+      "Restore the previous folder if missing.": "Herstel de vorige map als de map ontbreekt.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Alle gegevens inclusief sleutels en geschiedenis verwijderen? Kies Nee om ze te behouden."
     },
     "requests": {
       "one": "{count} verzoek",
@@ -1324,7 +1378,13 @@
       "No free local port": "Brak wolnego portu lokalnego",
       "Timed out": "Upłynął limit czasu",
       "Data": "Dane",
-      "Logs": "Dzienniki"
+      "Logs": "Dzienniki",
+      "Start": "Uruchom",
+      "Desktop shortcut": "Skrót na pulpicie",
+      "Check disk space and write permissions.": "Sprawdź miejsce na dysku i prawa zapisu.",
+      "Choose an empty folder.": "Wybierz pusty folder.",
+      "Restore the previous folder if missing.": "Jeśli brakuje folderu, przywróć poprzedni.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Usunąć wszystkie dane, w tym klucze i historię? Wybierz Nie, aby je zachować."
     },
     "requests": {
       "one": "{count} żądanie",
@@ -1459,7 +1519,13 @@
       "No free local port": "Немає вільного локального порту",
       "Timed out": "Час очікування вичерпано",
       "Data": "Дані",
-      "Logs": "Журнали"
+      "Logs": "Журнали",
+      "Start": "Запустити",
+      "Desktop shortcut": "Ярлик на робочому столі",
+      "Check disk space and write permissions.": "Перевірте місце на диску та права запису.",
+      "Choose an empty folder.": "Виберіть порожню папку.",
+      "Restore the previous folder if missing.": "Якщо папки немає, відновіть попередню.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Видалити всі дані, зокрема ключі й історію? Виберіть «Ні», щоб зберегти їх."
     },
     "requests": {
       "one": "{count} запит",
@@ -1594,7 +1660,13 @@
       "No free local port": "Boş yerel bağlantı noktası yok",
       "Timed out": "Zaman aşımı",
       "Data": "Veriler",
-      "Logs": "Günlükler"
+      "Logs": "Günlükler",
+      "Start": "Başlat",
+      "Desktop shortcut": "Masaüstü kısayolu",
+      "Check disk space and write permissions.": "Disk alanını ve yazma izinlerini kontrol edin.",
+      "Choose an empty folder.": "Boş bir klasör seçin.",
+      "Restore the previous folder if missing.": "Klasör eksikse önceki klasörü geri yükleyin.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Anahtarlar ve geçmiş dahil tüm veriler silinsin mi? Korumak için Hayır’ı seçin."
     },
     "requests": {
       "one": "{count} istek",
@@ -1727,7 +1799,13 @@
       "No free local port": "لا يوجد منفذ محلي متاح",
       "Timed out": "انتهت مهلة الانتظار",
       "Data": "البيانات",
-      "Logs": "السجلات"
+      "Logs": "السجلات",
+      "Start": "تشغيل",
+      "Desktop shortcut": "اختصار سطح المكتب",
+      "Check disk space and write permissions.": "تحقق من مساحة القرص وأذونات الكتابة.",
+      "Choose an empty folder.": "اختر مجلدًا فارغًا.",
+      "Restore the previous folder if missing.": "إذا كان المجلد مفقودًا فاستعد المجلد السابق.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "هل تريد حذف جميع البيانات بما فيها المفاتيح والسجل؟ اختر لا للاحتفاظ بها."
     },
     "requests": {
       "one": "طلب واحد",
@@ -1864,7 +1942,13 @@
       "No free local port": "אין יציאה מקומית פנויה",
       "Timed out": "תם הזמן הקצוב",
       "Data": "נתונים",
-      "Logs": "יומנים"
+      "Logs": "יומנים",
+      "Start": "הפעלה",
+      "Desktop shortcut": "קיצור דרך בשולחן העבודה",
+      "Check disk space and write permissions.": "יש לבדוק את שטח הדיסק והרשאות הכתיבה.",
+      "Choose an empty folder.": "יש לבחור תיקייה ריקה.",
+      "Restore the previous folder if missing.": "אם התיקייה חסרה יש לשחזר את הקודמת.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "למחוק את כל הנתונים כולל מפתחות והיסטוריה? בחרו לא כדי לשמור אותם."
     },
     "requests": {
       "one": "בקשה אחת",
@@ -1998,7 +2082,13 @@
       "No free local port": "कोई स्थानीय पोर्ट खाली नहीं है",
       "Timed out": "समय सीमा समाप्त",
       "Data": "डेटा",
-      "Logs": "लॉग"
+      "Logs": "लॉग",
+      "Start": "शुरू करें",
+      "Desktop shortcut": "डेस्कटॉप शॉर्टकट",
+      "Check disk space and write permissions.": "डिस्क की जगह और लिखने की अनुमति जाँचें।",
+      "Choose an empty folder.": "खाली फ़ोल्डर चुनें।",
+      "Restore the previous folder if missing.": "फ़ोल्डर न हो तो पिछला फ़ोल्डर बहाल करें।",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "कुंजियों और इतिहास सहित सभी डेटा मिटाएँ? रखने के लिए नहीं चुनें।"
     },
     "requests": {
       "one": "{count} अनुरोध",
@@ -2131,7 +2221,13 @@
       "No free local port": "কোনো স্থানীয় পোর্ট খালি নেই",
       "Timed out": "সময় শেষ",
       "Data": "ডেটা",
-      "Logs": "লগ"
+      "Logs": "লগ",
+      "Start": "চালু করুন",
+      "Desktop shortcut": "ডেস্কটপ শর্টকাট",
+      "Check disk space and write permissions.": "ডিস্কের জায়গা ও লেখার অনুমতি যাচাই করুন।",
+      "Choose an empty folder.": "খালি ফোল্ডার বেছে নিন।",
+      "Restore the previous folder if missing.": "ফোল্ডার না থাকলে আগেরটি ফিরিয়ে আনুন।",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "কী ও ইতিহাসসহ সব তথ্য মুছবেন? রাখতে না বেছে নিন।"
     },
     "requests": {
       "one": "{count}টি অনুরোধ",
@@ -2264,7 +2360,13 @@
       "No free local port": "کوئی مقامی پورٹ خالی نہیں",
       "Timed out": "وقت ختم ہو گیا",
       "Data": "ڈیٹا",
-      "Logs": "لاگز"
+      "Logs": "لاگز",
+      "Start": "شروع کریں",
+      "Desktop shortcut": "ڈیسک ٹاپ شارٹ کٹ",
+      "Check disk space and write permissions.": "ڈسک کی جگہ اور لکھنے کی اجازت جانچیں۔",
+      "Choose an empty folder.": "خالی فولڈر منتخب کریں۔",
+      "Restore the previous folder if missing.": "فولڈر نہ ہو تو پچھلا فولڈر بحال کریں۔",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "کیا کلیدوں اور تاریخ سمیت تمام ڈیٹا حذف کرنا ہے؟ محفوظ رکھنے کے لیے نہیں منتخب کریں۔"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -2397,7 +2499,13 @@
       "No free local port": "没有空闲的本地端口",
       "Timed out": "等待超时",
       "Data": "数据",
-      "Logs": "日志"
+      "Logs": "日志",
+      "Start": "启动",
+      "Desktop shortcut": "桌面快捷方式",
+      "Check disk space and write permissions.": "请检查磁盘空间和写入权限。",
+      "Choose an empty folder.": "请选择空文件夹。",
+      "Restore the previous folder if missing.": "如果文件夹丢失，请恢复之前的文件夹。",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "删除所有数据（包括密钥和历史记录）？选择“否”即可保留。"
     },
     "requests": {
       "one": "{count} 个请求",
@@ -2530,7 +2638,13 @@
       "No free local port": "沒有可用的本機連接埠",
       "Timed out": "等候逾時",
       "Data": "資料",
-      "Logs": "記錄"
+      "Logs": "記錄",
+      "Start": "啟動",
+      "Desktop shortcut": "桌面捷徑",
+      "Check disk space and write permissions.": "請檢查磁碟空間和寫入權限。",
+      "Choose an empty folder.": "請選擇空白資料夾。",
+      "Restore the previous folder if missing.": "若資料夾遺失，請還原先前的資料夾。",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "刪除所有資料（包括金鑰和歷程記錄）？選擇「否」即可保留。"
     },
     "requests": {
       "one": "{count} 個請求",
@@ -2663,7 +2777,13 @@
       "No free local port": "空きローカルポートがありません",
       "Timed out": "タイムアウト",
       "Data": "データ",
-      "Logs": "ログ"
+      "Logs": "ログ",
+      "Start": "起動",
+      "Desktop shortcut": "デスクトップのショートカット",
+      "Check disk space and write permissions.": "ディスクの空き容量と書き込み権限を確認してください。",
+      "Choose an empty folder.": "空のフォルダーを選択してください。",
+      "Restore the previous folder if missing.": "フォルダーがない場合は以前のものを復元してください。",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "キーや履歴を含むすべてのデータを削除しますか？保持するには「いいえ」を選択してください。"
     },
     "requests": {
       "one": "リクエスト {count} 件",
@@ -2796,7 +2916,13 @@
       "No free local port": "사용 가능한 로컬 포트 없음",
       "Timed out": "시간 초과",
       "Data": "데이터",
-      "Logs": "로그"
+      "Logs": "로그",
+      "Start": "시작",
+      "Desktop shortcut": "바탕 화면 바로 가기",
+      "Check disk space and write permissions.": "디스크 공간과 쓰기 권한을 확인하세요.",
+      "Choose an empty folder.": "빈 폴더를 선택하세요.",
+      "Restore the previous folder if missing.": "폴더가 없으면 이전 폴더를 복원하세요.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "키와 기록을 포함한 모든 데이터를 삭제할까요? 유지하려면 아니요를 선택하세요."
     },
     "requests": {
       "one": "요청 {count}건",
@@ -2929,7 +3055,13 @@
       "No free local port": "Tidak ada porta lokal kosong",
       "Timed out": "Waktu habis",
       "Data": "Data",
-      "Logs": "Log"
+      "Logs": "Log",
+      "Start": "Mulai",
+      "Desktop shortcut": "Pintasan desktop",
+      "Check disk space and write permissions.": "Periksa ruang disk dan izin tulis.",
+      "Choose an empty folder.": "Pilih folder kosong.",
+      "Restore the previous folder if missing.": "Jika folder hilang, pulihkan folder sebelumnya.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Hapus semua data termasuk kunci dan riwayat? Pilih Tidak untuk menyimpannya."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -3062,7 +3194,13 @@
       "No free local port": "Tiada port setempat yang kosong",
       "Timed out": "Tamat masa",
       "Data": "Data",
-      "Logs": "Log"
+      "Logs": "Log",
+      "Start": "Mula",
+      "Desktop shortcut": "Pintasan desktop",
+      "Check disk space and write permissions.": "Semak ruang cakera dan kebenaran menulis.",
+      "Choose an empty folder.": "Pilih folder kosong.",
+      "Restore the previous folder if missing.": "Jika folder tiada, pulihkan folder sebelumnya.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Padam semua data termasuk kunci dan sejarah? Pilih Tidak untuk menyimpannya."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -3195,7 +3333,13 @@
       "No free local port": "Hakuna mlango wa ndani ulio wazi",
       "Timed out": "Muda umeisha",
       "Data": "Data",
-      "Logs": "Kumbukumbu"
+      "Logs": "Kumbukumbu",
+      "Start": "Anza",
+      "Desktop shortcut": "Njia ya mkato kwenye eneo-kazi",
+      "Check disk space and write permissions.": "Angalia nafasi ya diski na ruhusa za kuandika.",
+      "Choose an empty folder.": "Chagua folda tupu.",
+      "Restore the previous folder if missing.": "Ikiwa folda haipo, rejesha ile ya awali.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Futa data yote pamoja na funguo na historia? Chagua Hapana ili kuihifadhi."
     },
     "requests": {
       "one": "Ombi {count}",
@@ -3328,7 +3472,13 @@
       "No free local port": "Không có cổng cục bộ trống",
       "Timed out": "Hết thời gian chờ",
       "Data": "Dữ liệu",
-      "Logs": "Nhật ký"
+      "Logs": "Nhật ký",
+      "Start": "Khởi động",
+      "Desktop shortcut": "Lối tắt trên màn hình",
+      "Check disk space and write permissions.": "Kiểm tra dung lượng đĩa và quyền ghi.",
+      "Choose an empty folder.": "Chọn thư mục trống.",
+      "Restore the previous folder if missing.": "Nếu thiếu thư mục, hãy khôi phục thư mục trước đó.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Xóa mọi dữ liệu gồm cả khóa và lịch sử? Chọn Không để giữ lại."
     },
     "requests": {
       "one": "{count} yêu cầu",
@@ -3461,7 +3611,13 @@
       "No free local port": "Ọ dịghị ọdụ njikọ mpaghara tọgbọ chakoo",
       "Timed out": "Oge agwụla",
       "Data": "Data",
-      "Logs": "Ndekọ"
+      "Logs": "Ndekọ",
+      "Start": "Malite",
+      "Desktop shortcut": "Ụzọ mkpirisi na desktọpụ",
+      "Check disk space and write permissions.": "Lelee ohere diski na ikike ide ihe.",
+      "Choose an empty folder.": "Họrọ folda efu.",
+      "Restore the previous folder if missing.": "Ọ bụrụ na folda adịghị, weghachite nke mbụ.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Hichapụ data niile gụnyere igodo na akụkọ ihe mere eme? Họrọ Mba ka ha dịrị."
     },
     "requests": {
       "one": "Arịrịọ {count}",
@@ -3594,7 +3750,13 @@
       "No free local port": "Babu tashar gida da take a buɗe",
       "Timed out": "Lokaci ya ƙare",
       "Data": "Bayanai",
-      "Logs": "Rajista"
+      "Logs": "Rajista",
+      "Start": "Fara",
+      "Desktop shortcut": "Gajeriyar hanya a tebur",
+      "Check disk space and write permissions.": "Duba sararin faifai da izinin rubutu.",
+      "Choose an empty folder.": "Zaɓi babban fayil marar komai.",
+      "Restore the previous folder if missing.": "Idan babu babban fayil, dawo da na baya.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "A share duk bayanai har da maɓallai da tarihi? Zaɓi A’a don adana su."
     },
     "requests": {
       "one": "Buƙata {count}",
@@ -3727,7 +3889,13 @@
       "No free local port": "Ayikho imbobo yendawo etholakalayo",
       "Timed out": "Isikhathi siphelile",
       "Data": "Idatha",
-      "Logs": "Amalogi"
+      "Logs": "Amalogi",
+      "Start": "Qala",
+      "Desktop shortcut": "Isinqamuleli sedeskithophu",
+      "Check disk space and write permissions.": "Hlola isikhala sediski nezimvume zokubhala.",
+      "Choose an empty folder.": "Khetha ifolda engenalutho.",
+      "Restore the previous folder if missing.": "Uma ifolda ingekho, buyisela eyangaphambilini.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Susa yonke idatha kuhlanganise nokhiye nomlando? Khetha Cha ukuze uyigcine."
     },
     "requests": {
       "one": "Isicelo esisodwa",
@@ -3860,7 +4028,13 @@
       "No free local port": "Akukho zibuko lasekuhlaleni lifumanekayo",
       "Timed out": "Ixesha liphelile",
       "Data": "Idatha",
-      "Logs": "Iilog"
+      "Logs": "Iilog",
+      "Start": "Qalisa",
+      "Desktop shortcut": "Indlela emfutshane kwidesktop",
+      "Check disk space and write permissions.": "Jonga indawo yediski neemvume zokubhala.",
+      "Choose an empty folder.": "Khetha ifolda engenanto.",
+      "Restore the previous folder if missing.": "Ukuba ifolda ayikho, buyisela eyangaphambili.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Cima yonke idatha kuquka izitshixo nembali? Khetha Hayi ukuze uyigcine."
     },
     "requests": {
       "one": "Isicelo esinye",
@@ -3993,7 +4167,13 @@
       "No free local port": "Geen plaaslike poort beskikbaar nie",
       "Timed out": "Wagtyd verstreke",
       "Data": "Data",
-      "Logs": "Logboeke"
+      "Logs": "Logboeke",
+      "Start": "Begin",
+      "Desktop shortcut": "Werkskermkortpad",
+      "Check disk space and write permissions.": "Kontroleer skyfspasie en skryftoestemmings.",
+      "Choose an empty folder.": "Kies ’n leë vouer.",
+      "Restore the previous folder if missing.": "Herstel die vorige vouer indien die vouer ontbreek.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Vee alle data uit, insluitend sleutels en geskiedenis? Kies Nee om dit te behou."
     },
     "requests": {
       "one": "{count} versoek",
@@ -4126,7 +4306,13 @@
       "No free local port": "ነፃ የአካባቢ ወደብ የለም",
       "Timed out": "የጥበቃ ጊዜ አልቋል",
       "Data": "ውሂብ",
-      "Logs": "መዝገቦች"
+      "Logs": "መዝገቦች",
+      "Start": "ጀምር",
+      "Desktop shortcut": "የዴስክቶፕ አቋራጭ",
+      "Check disk space and write permissions.": "የዲስክ ቦታና የመጻፍ ፈቃድ ያረጋግጡ።",
+      "Choose an empty folder.": "ባዶ አቃፊ ይምረጡ።",
+      "Restore the previous folder if missing.": "አቃፊው ከጠፋ የቀድሞውን ይመልሱ።",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "ቁልፎችንና ታሪክን ጨምሮ ሁሉንም ውሂብ ይሰርዙ? ለማቆየት አይ ይምረጡ።"
     },
     "requests": {
       "one": "{count} ጥያቄ",
@@ -4259,7 +4445,13 @@
       "No free local port": "درگاه محلی آزاد وجود ندارد",
       "Timed out": "مهلت پایان یافت",
       "Data": "داده‌ها",
-      "Logs": "گزارش‌ها"
+      "Logs": "گزارش‌ها",
+      "Start": "شروع",
+      "Desktop shortcut": "میان‌بر دسکتاپ",
+      "Check disk space and write permissions.": "فضای دیسک و مجوز نوشتن را بررسی کنید.",
+      "Choose an empty folder.": "یک پوشه خالی انتخاب کنید.",
+      "Restore the previous folder if missing.": "اگر پوشه وجود ندارد پوشه قبلی را بازیابی کنید.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "همه داده‌ها از جمله کلیدها و تاریخچه حذف شوند؟ برای نگهداری خیر را انتخاب کنید."
     },
     "requests": {
       "one": "{count} درخواست",
@@ -4392,7 +4584,13 @@
       "No free local port": "ไม่มีพอร์ตภายในเครื่องว่าง",
       "Timed out": "หมดเวลารอ",
       "Data": "ข้อมูล",
-      "Logs": "บันทึก"
+      "Logs": "บันทึก",
+      "Start": "เริ่ม",
+      "Desktop shortcut": "ทางลัดบนเดสก์ท็อป",
+      "Check disk space and write permissions.": "ตรวจสอบพื้นที่ดิสก์และสิทธิ์การเขียน",
+      "Choose an empty folder.": "เลือกโฟลเดอร์ว่าง",
+      "Restore the previous folder if missing.": "หากไม่พบโฟลเดอร์ให้กู้คืนโฟลเดอร์ก่อนหน้า",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "ลบข้อมูลทั้งหมดรวมถึงคีย์และประวัติหรือไม่ เลือก ไม่ เพื่อเก็บไว้"
     },
     "requests": {
       "one": "{count} คำขอ",
@@ -4525,7 +4723,13 @@
       "No free local port": "Δεν υπάρχει ελεύθερη τοπική θύρα",
       "Timed out": "Λήξη χρονικού ορίου",
       "Data": "Δεδομένα",
-      "Logs": "Καταγραφές"
+      "Logs": "Καταγραφές",
+      "Start": "Έναρξη",
+      "Desktop shortcut": "Συντόμευση επιφάνειας εργασίας",
+      "Check disk space and write permissions.": "Ελέγξτε χώρο δίσκου και δικαιώματα εγγραφής.",
+      "Choose an empty folder.": "Επιλέξτε κενό φάκελο.",
+      "Restore the previous folder if missing.": "Αν λείπει ο φάκελος, επαναφέρετε τον προηγούμενο.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Διαγραφή όλων των δεδομένων μαζί με κλειδιά και ιστορικό; Επιλέξτε Όχι για διατήρηση."
     },
     "requests": {
       "one": "{count} αίτημα",
@@ -4658,7 +4862,13 @@
       "No free local port": "Niciun port local liber",
       "Timed out": "Timp de așteptare expirat",
       "Data": "Date",
-      "Logs": "Jurnale"
+      "Logs": "Jurnale",
+      "Start": "Pornește",
+      "Desktop shortcut": "Comandă rapidă pe desktop",
+      "Check disk space and write permissions.": "Verificați spațiul pe disc și permisiunile de scriere.",
+      "Choose an empty folder.": "Alegeți un folder gol.",
+      "Restore the previous folder if missing.": "Dacă folderul lipsește, restaurați-l pe cel anterior.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Ștergeți toate datele, inclusiv cheile și istoricul? Alegeți Nu pentru a le păstra."
     },
     "requests": {
       "one": "{count} cerere",
@@ -4792,7 +5002,13 @@
       "No free local port": "Žádný volný místní port",
       "Timed out": "Časový limit vypršel",
       "Data": "Data",
-      "Logs": "Protokoly"
+      "Logs": "Protokoly",
+      "Start": "Spustit",
+      "Desktop shortcut": "Zástupce na ploše",
+      "Check disk space and write permissions.": "Zkontrolujte místo na disku a oprávnění k zápisu.",
+      "Choose an empty folder.": "Vyberte prázdnou složku.",
+      "Restore the previous folder if missing.": "Pokud složka chybí, obnovte předchozí.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Odstranit všechna data včetně klíčů a historie? Pro zachování zvolte Ne."
     },
     "requests": {
       "one": "{count} požadavek",
@@ -4926,7 +5142,13 @@
       "No free local port": "Ingen ledig lokal port",
       "Timed out": "Tidsgränsen överskreds",
       "Data": "Data",
-      "Logs": "Loggar"
+      "Logs": "Loggar",
+      "Start": "Starta",
+      "Desktop shortcut": "Skrivbordsgenväg",
+      "Check disk space and write permissions.": "Kontrollera diskutrymme och skrivbehörighet.",
+      "Choose an empty folder.": "Välj en tom mapp.",
+      "Restore the previous folder if missing.": "Återställ föregående mapp om mappen saknas.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Ta bort alla data inklusive nycklar och historik? Välj Nej för att behålla dem."
     },
     "requests": {
       "one": "{count} förfrågan",
@@ -5059,7 +5281,13 @@
       "No free local port": "Ingen ledig lokal port",
       "Timed out": "Tidsfristen udløb",
       "Data": "Data",
-      "Logs": "Logfiler"
+      "Logs": "Logfiler",
+      "Start": "Start",
+      "Desktop shortcut": "Genvej på skrivebordet",
+      "Check disk space and write permissions.": "Kontrollér diskplads og skriverettigheder.",
+      "Choose an empty folder.": "Vælg en tom mappe.",
+      "Restore the previous folder if missing.": "Gendan den tidligere mappe, hvis mappen mangler.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Slet alle data inklusive nøgler og historik? Vælg Nej for at beholde dem."
     },
     "requests": {
       "one": "{count} anmodning",
@@ -5192,7 +5420,13 @@
       "No free local port": "Ei vapaata paikallista porttia",
       "Timed out": "Aikakatkaisu",
       "Data": "Tiedot",
-      "Logs": "Lokit"
+      "Logs": "Lokit",
+      "Start": "Käynnistä",
+      "Desktop shortcut": "Työpöydän pikakuvake",
+      "Check disk space and write permissions.": "Tarkista levytila ja kirjoitusoikeudet.",
+      "Choose an empty folder.": "Valitse tyhjä kansio.",
+      "Restore the previous folder if missing.": "Jos kansio puuttuu, palauta edellinen kansio.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Poistetaanko kaikki tiedot, myös avaimet ja historia? Säilytä ne valitsemalla Ei."
     },
     "requests": {
       "one": "{count} pyyntö",
@@ -5325,7 +5559,13 @@
       "No free local port": "Ingen ledig lokal port",
       "Timed out": "Tidsavbrudd",
       "Data": "Data",
-      "Logs": "Logger"
+      "Logs": "Logger",
+      "Start": "Start",
+      "Desktop shortcut": "Snarvei på skrivebordet",
+      "Check disk space and write permissions.": "Sjekk diskplass og skrivetilgang.",
+      "Choose an empty folder.": "Velg en tom mappe.",
+      "Restore the previous folder if missing.": "Gjenopprett forrige mappe hvis mappen mangler.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Slette alle data inkludert nøkler og historikk? Velg Nei for å beholde dem."
     },
     "requests": {
       "one": "{count} forespørsel",
@@ -5458,7 +5698,13 @@
       "No free local port": "Нема слободног локалног порта",
       "Timed out": "Време је истекло",
       "Data": "Подаци",
-      "Logs": "Евиденције"
+      "Logs": "Евиденције",
+      "Start": "Покрени",
+      "Desktop shortcut": "Пречица на радној површини",
+      "Check disk space and write permissions.": "Проверите простор на диску и дозволе за писање.",
+      "Choose an empty folder.": "Изаберите празну фасциклу.",
+      "Restore the previous folder if missing.": "Ако фасцикла недостаје, вратите претходну.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Обрисати све податке укључујући кључеве и историју? Изаберите Не да их задржите."
     },
     "requests": {
       "one": "{count} захтев",
@@ -5592,7 +5838,13 @@
       "No free local port": "Nema slobodnog lokalnog priključka",
       "Timed out": "Istek vremena",
       "Data": "Podaci",
-      "Logs": "Zapisi"
+      "Logs": "Zapisi",
+      "Start": "Pokreni",
+      "Desktop shortcut": "Prečac na radnoj površini",
+      "Check disk space and write permissions.": "Provjerite prostor na disku i dozvole za pisanje.",
+      "Choose an empty folder.": "Odaberite praznu mapu.",
+      "Restore the previous folder if missing.": "Ako mapa nedostaje, vratite prethodnu.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Izbrisati sve podatke uključujući ključeve i povijest? Odaberite Ne za zadržavanje."
     },
     "requests": {
       "one": "{count} zahtjev",
@@ -5726,7 +5978,13 @@
       "No free local port": "Nincs szabad helyi port",
       "Timed out": "Időtúllépés",
       "Data": "Adatok",
-      "Logs": "Naplók"
+      "Logs": "Naplók",
+      "Start": "Indítás",
+      "Desktop shortcut": "Asztali parancsikon",
+      "Check disk space and write permissions.": "Ellenőrizze a lemezterületet és az írási jogokat.",
+      "Choose an empty folder.": "Válasszon üres mappát.",
+      "Restore the previous folder if missing.": "Ha hiányzik a mappa, állítsa vissza az előzőt.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Törli az összes adatot a kulcsokkal és előzményekkel együtt? Megtartásukhoz válassza a Nem lehetőséget."
     },
     "requests": {
       "one": "{count} kérés",
@@ -5859,7 +6117,13 @@
       "No free local port": "Walang libreng lokal na port",
       "Timed out": "Naubos ang oras",
       "Data": "Datos",
-      "Logs": "Mga log"
+      "Logs": "Mga log",
+      "Start": "Simulan",
+      "Desktop shortcut": "Shortcut sa desktop",
+      "Check disk space and write permissions.": "Suriin ang espasyo sa disk at pahintulot na magsulat.",
+      "Choose an empty folder.": "Pumili ng bakanteng folder.",
+      "Restore the previous folder if missing.": "Kung wala ang folder, ibalik ang nauna.",
+      "Delete all saved data, including keys and history? Choose No to keep it.": "Burahin ang lahat ng datos kasama ang mga susi at kasaysayan? Piliin ang Hindi para panatilihin ang mga ito."
     },
     "requests": {
       "one": "{count} kahilingan",

@@ -40,13 +40,16 @@ VIAddVersionKey "FileVersion" "${APP_VERSION}"
 VIAddVersionKey "ProductVersion" "${APP_VERSION}"
 VIAddVersionKey "LegalCopyright" "Neverdark Gateway"
 
+!include "LogicLib.nsh"
+!include "messages.nsh"
+
 !define MUI_ICON "${ICON}"
 !define MUI_UNICON "${ICON}"
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
 !define MUI_FINISHPAGE_RUN_TEXT "Start ${APP_NAME}"
 !define MUI_FINISHPAGE_SHOWREADME "$INSTDIR\README.txt"
-!define MUI_FINISHPAGE_SHOWREADME_TEXT "Open the installation notes"
+!define MUI_FINISHPAGE_SHOWREADME_TEXT "$ndNotes (README.txt)"
 !define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
 
 !insertmacro MUI_PAGE_WELCOME
@@ -59,6 +62,11 @@ VIAddVersionKey "LegalCopyright" "Neverdark Gateway"
 !insertmacro MUI_UNPAGE_INSTFILES
 
 !insertmacro MUI_LANGUAGE "English"
+!insertmacro NativeWizardLanguages
+
+Function un.onInit
+  !insertmacro SelectMessages
+FunctionEnd
 
 ; Never terminate applications by image name. Both an upgrade and removal
 ; must wait for the specific installation to close before touching files.
@@ -76,7 +84,7 @@ VIAddVersionKey "LegalCopyright" "Neverdark Gateway"
     IntOp $1 $1 + 1
     IntCmp $1 40 PromptClose LockWait PromptClose
   PromptClose:
-    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Close Neverdark Gateway and retry. If the application is closed, check write access to $INSTDIR." /SD IDCANCEL IDRETRY RetryClose
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$ndClose Neverdark Gateway$\r$\n$ndDisk$\r$\n$INSTDIR" /SD IDCANCEL IDRETRY RetryClose
     SetErrorLevel 1
     Abort
   RetryClose:
@@ -192,15 +200,15 @@ Section "Neverdark Gateway" SEC_APP
   IfErrors RecoveryFailed
   StageFailed:
   SetErrorLevel 1
-  MessageBox MB_OK|MB_ICONSTOP "Setup could not stage, activate or start the application. Check free space and folder permissions, then retry. Existing program files were not replaced." /SD IDOK
+  MessageBox MB_OK|MB_ICONSTOP "$ndError — Neverdark Gateway$\r$\n$ndDisk" /SD IDOK
   Abort
   UnsafeFolder:
   SetErrorLevel 1
-  MessageBox MB_OK|MB_ICONSTOP "Choose an empty application folder or the registered Neverdark Gateway installation directory." /SD IDOK
+  MessageBox MB_OK|MB_ICONSTOP "$ndEmpty$\r$\n$INSTDIR" /SD IDOK
   Abort
   RecoveryFailed:
   SetErrorLevel 1
-  MessageBox MB_OK|MB_ICONSTOP "Close Neverdark Gateway. Check $INSTDIR.ndg-previous before retrying. If the installation folder is missing, rename that previous folder back to $INSTDIR." /SD IDOK
+  MessageBox MB_OK|MB_ICONSTOP "$ndClose Neverdark Gateway$\r$\n$ndRestore$\r$\n$INSTDIR.ndg-previous → $INSTDIR" /SD IDOK
   Abort
   Activated:
   SetOutPath "$INSTDIR"
@@ -233,9 +241,14 @@ Section "Desktop shortcut" SEC_DESKTOP
   CreateShortcut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\${APP_EXE}" 0
 SectionEnd
 
+Function .onInit
+  !insertmacro SelectMessages
+  SectionSetText ${SEC_DESKTOP] "$ndShortcut"
+FunctionEnd
+
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
-  !insertmacro MUI_DESCRIPTION_TEXT ${SEC_APP} "The application, its gateway and the Start menu shortcut. Required."
-  !insertmacro MUI_DESCRIPTION_TEXT ${SEC_DESKTOP} "A shortcut on the desktop."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SEC_APP} "Neverdark Gateway"
+  !insertmacro MUI_DESCRIPTION_TEXT ${SEC_DESKTOP} "$ndShortcut"
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 
 Section "Uninstall"
@@ -261,7 +274,7 @@ Section "Uninstall"
   ; keys, settings and request history) is never deleted without a deliberate
   ; answer, and the default answer keeps it.
   MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 \
-    "Your Neverdark Gateway data is stored in:$\r$\n$APPDATA\Neverdark Gateway$\r$\n$\r$\nIt contains your database, encryption key, administrator account, providers, keys and history. Delete it as well?$\r$\n$\r$\nChoose No to keep it for a future installation." \
+    "$APPDATA\Neverdark Gateway$\r$\n$\r$\n$ndDelete" \
     /SD IDNO IDNO KeepUserData
   RMDir /r "$APPDATA\Neverdark Gateway"
   KeepUserData:

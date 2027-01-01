@@ -1543,3 +1543,6 @@ The open settings card reads delayed status changes and refreshes on return to t
 ### 13.22 Native language selection
 
 The splash and native dialogs follow the existing saved language. Recovery dialogs use localized failure categories and log locations instead of echoing process output. Nine lifecycle tests and a separate 44-locale splash test passed. Translation review remains pending.
+
+### 13.23 Windows setup
+Setup prompts follow the Windows UI language. Run node packaging/windows/generate-messages.cjs after changing shared messages. Native wizard pages depend on available NSIS language packs. Generator check passed, hosted installer verification pending.
