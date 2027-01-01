@@ -1588,3 +1588,6 @@ Responses resolves up to 32 distinct retained output IDs for the same credential
 
 ### 13.37 MCP schemas
 Supports local definitions and bounded anyOf, oneOf, allOf and nullable types. Remote and recursive references fail closed. MCP and settings tests passed 35/35, server typecheck passed.
+
+### 13.38 Local agent protocol
+GET /v1/gateway/agent and POST /v1/gateway/agent/chat/completions share gateway authentication, routing and usage controls. New Jael provisioning starts at zero when no budget is specified. See docs/jael-gateway.md. Jael-side work is blocked. Client tests 14/14, both typechecks and web build passed.

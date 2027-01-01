@@ -87,14 +87,14 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
   const configuration = client.id === 'codex-cli' && !selected ? null : client.id === 'codex-cli' && selected
     ? client.body?.replace(/^model = .*$/m, () => 'model = '+JSON.stringify(selected)) : client.body;
   const codexSession = client.id === 'codex-cli' && configuration ? terminalSession(configuration) : '';
-  const [budget, setBudget] = useState(client.key?.budgetUsd !== undefined ? String(client.key.budgetUsd) : '');
+  const [budget, setBudget] = useState(client.key?.budgetUsd !== undefined ? String(client.key.budgetUsd) : client.id==='jael' ? '0' : '');
   const [busy, setBusy] = useState<'provision' | 'rotate' | 'revoke' | 'remove' | null>(null);
   const toast = useToast();
   const isCustom = client.category === 'custom';
 
   useEffect(() => {
-    setBudget(client.key?.budgetUsd !== undefined ? String(client.key.budgetUsd) : '');
-  }, [client.key?.budgetUsd]);
+    setBudget(client.key?.budgetUsd !== undefined ? String(client.key.budgetUsd) : client.id==='jael' ? '0' : '');
+  }, [client.id,client.key?.budgetUsd]);
 
   const provision = async (rotate: boolean) => {
     setBusy(rotate ? 'rotate' : 'provision');

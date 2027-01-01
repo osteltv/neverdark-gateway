@@ -1,4 +1,5 @@
-import type { FastifyInstance } from 'fastify';
+import { agentBase, authenticateAgent, agentChat, explicitAgentTarget } from './agent.ts';
+import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { config } from '../env.ts';
 import { db } from '../db.ts';
 import { ApiError, openaiErrorPayload } from '../errors.ts';
@@ -67,6 +68,7 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
       models.push({ id: route.alias, object: 'model', created, owned_by: 'neverdark-gateway' });
     }
     for (const provider of listProviders()) {
+      if (!provider.enabled) continue;
       for (const model of listModels(provider.id)) {
         if (!model.enabled) continue;
         models.push({ id: `${provider.name}/${model.model_id}`, object: 'model', created, owned_by: provider.name });
@@ -75,11 +77,17 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
     return reply.send({ object: 'list', data: models });
   });
 
-  app.post('/v1/chat/completions', async (request, reply) => {
+  app.post('/v1/chat/completions', chat);
+  app.post(agentBase+'/chat/completions', chat);
+
+  async function chat(request:FastifyRequest, reply:FastifyReply) {
+    const endpoint=request.routeOptions.url!;
+    const agent=endpoint===agentBase+'/chat/completions';
+    if (agent) reply.header('Cache-Control','no-store');
     const started = Date.now();
     let identity: GatewayIdentity;
     try {
-      identity = authenticateGateway(request);
+      identity = agent ? authenticateAgent(request) : authenticateGateway(request);
     } catch (error) {
       const payload = openaiErrorPayload(error as Error, 401);
       return reply.code(payload.status).send(payload.body);
@@ -87,14 +95,14 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
 
     let body: ChatRequest;
     try {
-      body = normalizeRequest(request.body);
+      body = agent ? agentChat(request.body) : normalizeRequest(request.body);
     } catch (error) {
       const payload = openaiErrorPayload(error as Error, 400);
       return reply.code(payload.status).send(payload.body);
     }
 
     const resolution = resolveRoute(body.model);
-    if (resolution.targets.length === 0) {
+    if (resolution.targets.length === 0 || (agent && !resolution.alias && !explicitAgentTarget(body.model))) {
       const message = `No route, provider model or alias named "${body.model}". Add a model in Providers or create an alias in Routes.`;
       return reply.code(404).send({ error: { message, type: 'model_not_found', code: 'model_not_found' } });
     }
@@ -122,7 +130,7 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
           providerId: trace.providerId,
           providerName: trace.providerName,
           model: trace.model,
-          endpoint: '/v1/chat/completions',
+          endpoint,
           status: 'success',
           httpStatus: 200,
           usage: result.usage,
@@ -146,15 +154,15 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
       } catch (error) {
         cleanup();
         const latencyMs = Date.now() - started;
-        const payload = openaiErrorPayload(error as Error, 502);
+        const payload = openaiErrorPayload(agent ? new Error('Provider request failed. Check request history before retrying.') : error as Error, 502);
         recordRequest(request, {
           key: identity,
           alias: resolution.alias,
           strategy: resolution.strategy,
-          endpoint: '/v1/chat/completions',
+          endpoint,
           status: 'error',
           httpStatus: payload.status,
-          error: (error as Error).message,
+          error: payload.body.error.message,
           latencyMs,
           stream: false,
           attempts: [],
@@ -172,15 +180,15 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
       first = await iterator.next();
     } catch (error) {
       cleanup();
-      const payload = openaiErrorPayload(error as Error, 502);
+      const payload = openaiErrorPayload(agent ? new Error('Provider request failed. Check request history before retrying.') : error as Error, 502);
       recordRequest(request, {
         key: identity,
         alias: resolution.alias,
         strategy: resolution.strategy,
-        endpoint: '/v1/chat/completions',
+        endpoint,
         status: 'error',
         httpStatus: payload.status,
-        error: (error as Error).message,
+        error: payload.body.error.message,
         latencyMs: Date.now() - started,
         stream: true,
         attempts: trace.attempts,
@@ -191,7 +199,7 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
     reply.hijack();
     reply.raw.writeHead(200, {
       'content-type': 'text/event-stream; charset=utf-8',
-      'cache-control': 'no-cache, no-transform',
+      'cache-control': 'no-store, no-transform',
       connection: 'keep-alive',
       'x-accel-buffering': 'no',
     });
@@ -256,7 +264,7 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
         handle(event);
       }
       write({ id, object: 'chat.completion.chunk', created, model: modelLabel, choices: [{ index: 0, delta: {}, finish_reason: finishReason }] });
-      if (usage.prompt_tokens || usage.completion_tokens) {
+      if (reported) {
         write({ id, object: 'chat.completion.chunk', created, model: modelLabel, choices: [], usage });
       }
       reply.raw.write('data: [DONE]\n\n');
@@ -269,7 +277,7 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
         providerId: trace.providerId,
         providerName: trace.providerName,
         model: trace.model,
-        endpoint: '/v1/chat/completions',
+        endpoint,
         status: 'success',
         httpStatus: 200,
         usage: reported ? usage : undefined,
@@ -280,7 +288,7 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
       });
     } catch (error) {
       cleanup();
-      const message = error instanceof Error ? error.message : String(error);
+      const message = agent ? 'Provider stream interrupted. Check request history before retrying.' : error instanceof Error ? error.message : String(error);
       try {
         reply.raw.write(`data: ${JSON.stringify({ error: { message, type: 'upstream_error', code: 'upstream_error' } })}\n\n`);
         reply.raw.end();
@@ -294,7 +302,7 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
         providerId: trace.providerId,
         providerName: trace.providerName,
         model: trace.model,
-        endpoint: '/v1/chat/completions',
+        endpoint,
         status: 'error',
         httpStatus: trace.httpStatus ?? 502,
         error: message,
@@ -304,5 +312,5 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
         attempts: trace.attempts,
       });
     }
-  });
+  }
 }

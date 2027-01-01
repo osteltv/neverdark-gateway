@@ -31,6 +31,8 @@ export interface ToolDef {
 
 /** Canonical request shape used internally. Both public API dialects map onto this. */
 export interface ChatRequest {
+  /** Gateway-internal validation flag, never sent upstream. */
+  strictAgent?: boolean;
   model: string;
   messages: ChatMessage[];
   temperature?: number;

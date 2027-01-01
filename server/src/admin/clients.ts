@@ -183,7 +183,7 @@ export async function registerClientRoutes(app: FastifyInstance): Promise<void> 
     if (body.budgetUsd !== undefined && parseBudget(body.budgetUsd) === null) {
       return reply.code(400).send({ error: { message: 'Enter a non-negative numeric budget.' } });
     }
-    const budget = parseBudget(body.budgetUsd) ?? existing?.budget_usd ?? readDefaultKeyBudgetUsd();
+    const budget = parseBudget(body.budgetUsd) ?? existing?.budget_usd ?? (clientId==='jael' ? 0 : readDefaultKeyBudgetUsd());
     if (existing) {
       db.prepare('UPDATE api_keys SET budget_usd = ? WHERE id = ?').run(budget, existing.id);
       if (body.rotate !== true) {

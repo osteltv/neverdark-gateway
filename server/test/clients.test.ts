@@ -10,6 +10,7 @@ const dataDir = mkdtempSync(join(tmpdir(), 'ndg-clients-'));
 process.env.NDG_DATA_DIR = dataDir;
 process.env.LOG_LEVEL = 'silent';
 
+let agentHits=0;
 function startUpstream(): Promise<{ server: http.Server; port: number }> {
   const server = http.createServer(async (req, res) => {
     let body = '';
@@ -22,6 +23,20 @@ function startUpstream(): Promise<{ server: http.Server; port: number }> {
       return res.end(JSON.stringify({ data: [{ id: 'alpha' }] }));
     }
     if (url.pathname === '/v1/chat/completions') {
+      agentHits++;
+      if (req.headers.authorization!=='Bearer sk-test' || parsed.strictAgent!==undefined) {
+        res.writeHead(401);
+        return res.end();
+      }
+      if(parsed.stream) {
+        res.writeHead(200,{'content-type':'text/event-stream'});
+        res.write('data: '+JSON.stringify({choices:[{delta:{content:'reply '+parsed.model}}]})+'\n\n');
+        if(parsed.messages[0].content==='interrupt') return res.end('data: {"error":{"message":"private detail"}}\n\n');
+        res.write('data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\n');
+        if(parsed.messages[0].content!=='unreported')
+          res.write('data: {"choices":[],"usage":{"prompt_tokens":2,"completion_tokens":1,"total_tokens":3}}\n\n');
+        return res.end('data: [DONE]\n\n');
+      }
       res.writeHead(200, { 'content-type': 'application/json' });
       return res.end(
         JSON.stringify({
@@ -243,6 +258,76 @@ describe('first-class clients', () => {
 
     const keys = await call(base, '/api/keys', { jar });
     expect(keys.json.keys.map((key: { name: string }) => key.name)).toContain('unrelated');
+  });
+
+  it('supports a dedicated loopback agent contract without assuming a Jael application',async()=>{
+    const path='/v1/gateway/agent';
+    const provision=(budgetUsd:number|string,rotate=false)=>call(base,'/api/clients/jael/provision',{jar,method:'POST',body:{budgetUsd,rotate}});
+    const issued=await call(base,'/api/clients/jael/provision',{jar,method:'POST',body:{}});
+    expect(issued.json.budgetUsd).toBe(0);
+    expect((await provision(0)).json.budgetUsd).toBe(0);
+    const token=issued.json.key;
+    const target={model:'mock/alpha',messages:[{role:'user',content:'hello'}]};
+    const send=(changes:object={},bearer=token)=>call(base,path+'/chat/completions',{method:'POST',bearer,body:{...target,...changes}});
+    const before=agentHits;
+    expect((await call(base,path)).status).toBe(401);
+    expect((await send()).status).toBe(402);
+    expect((await send({stream:true})).status).toBe(402);
+    const generic=await call(base,'/api/keys',{method:'POST',jar,body:{name:'no agent',budgetUsd:'unlimited'}});
+    expect((await send({},generic.json.key)).status).toBe(403);
+    await provision(1);
+    expect((await send()).status).toBe(402);
+    await provision('unlimited');
+    const remote=await app.inject({url:path,remoteAddress:'192.0.2.1',headers:{authorization:'Bearer '+token}});
+    expect(remote.statusCode).toBe(403);
+    const proxy=await fetch(base+path,{headers:{authorization:'Bearer '+token,'x-forwarded-for':'127.0.0.1'}});
+    expect(proxy.status).toBe(403);
+    const descriptor=await call(base,path,{bearer:token});
+    expect(descriptor.json).toMatchObject({client:'jael',version:1,chatCompletions:path+'/chat/completions',streaming:true});
+    expect(descriptor.json.models).toContainEqual(expect.objectContaining({id:'mock/alpha',source:'provider'}));
+    expect(descriptor.text).not.toContain(token);
+    expect(descriptor.text).not.toContain('sk-test');
+    for(const invalid of [{tools:[]},{client:'another'},{stream:1},{max_tokens:0},{messages:[{role:'user',content:[]}]}])
+      expect((await send(invalid)).status).toBe(400);
+    expect((await send({model:'mock/unknown'})).status).toBe(404);
+    expect((await send({model:'alpha'})).status).toBe(404);
+    expect(agentHits).toBe(before);
+    const providers=await call(base,'/api/providers',{jar});
+    const route=await call(base,'/api/routes',{method:'POST',jar,body:{alias:'agent-route',strategy:'priority',targets:[{providerId:providers.json.providers[0].id,model:'alpha'}]}});
+    expect(route.status).toBe(201);
+    const answer=await send({model:'agent-route'});
+    expect(answer.json.choices[0].message.content).toBe('hello from alpha');
+    expect(answer.json.usage.total_tokens).toBe(14);
+    const stream=(content:string)=>send({stream:true,messages:[{role:'user',content}]});
+    const ok=await stream('test');
+    expect(ok.text).toContain('reply alpha');
+    expect(ok.text).toContain('"total_tokens":3');
+    expect(ok.text.trim().endsWith('data: [DONE]')).toBe(true);
+    expect((await stream('unreported')).text).not.toContain('"usage"');
+    const err=await stream('interrupt');
+    expect(err.text).toContain('"error"');
+    expect(err.text).not.toContain('private detail');
+    expect(err.text).not.toContain('[DONE]');
+    const {db}=await import('../src/db.ts');
+    const events=db.prepare('SELECT client_id,alias,model,usage_reported,status FROM requests WHERE endpoint=? ORDER BY rowid').all(path+'/chat/completions');
+    expect(events).toMatchObject([
+      {client_id:'jael',alias:'agent-route',model:'alpha',usage_reported:1},
+      {client_id:'jael',model:'alpha',usage_reported:1},
+      {client_id:'jael',usage_reported:0},
+      {client_id:'jael',status:'error'},
+    ]);
+    const rotated=await provision('unlimited',true);
+    expect((await send()).status).toBe(401);
+    expect((await call(base,path,{bearer:rotated.json.key})).status).toBe(200);
+    expect(agentHits).toBe(before+4);
+    const limit=(requestsPerMinute:number)=>call(base,'/api/system/settings',{method:'PATCH',jar,body:{requestsPerMinute}});
+    try {
+      expect((await limit(1)).status).toBe(200);
+      const hits=await Promise.all([send({},rotated.json.key),send({},rotated.json.key)]);
+      expect(hits.some(result=>result.status===429)).toBe(true);
+    } finally { await limit(descriptor.json.requestsPerMinute); }
+    await call(base,'/api/clients/jael',{method:'DELETE',jar});
+    expect((await send({},rotated.json.key)).status).toBe(401);
   });
 
   it('rejects provisioning for an unknown client', async () => {

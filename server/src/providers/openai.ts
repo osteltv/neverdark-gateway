@@ -117,6 +117,8 @@ export const openaiAdapter: Adapter = {
     if (!res.ok) throw await upstreamFailure(res);
     const json = (await res.json()) as any;
     const choice = json?.choices?.[0];
+    if (req.strictAgent && (!choice?.finish_reason || typeof choice.message?.content!=='string' || choice.message.tool_calls?.length))
+      throw new UpstreamError('Invalid agent completion',502,false);
     const toolCalls = parseToolCalls(choice?.message?.tool_calls);
     const text = typeof choice?.message?.content === 'string'
       ? choice.message.content
@@ -147,13 +149,17 @@ export const openaiAdapter: Adapter = {
     let sawTool = false;
     let usage: { prompt_tokens: number; completion_tokens: number; total_tokens: number } | null = null;
     for await (const data of sseData(res.body)) {
-      if (!data || data === '[DONE]') continue;
+      if (data==='[DONE]') break;
+      if (!data) continue;
       let chunk: any;
       try {
         chunk = JSON.parse(data);
       } catch {
+        if (req.strictAgent) throw new UpstreamError('Malformed provider stream',502,false);
         continue;
       }
+      if (req.strictAgent && (chunk?.error || chunk?.choices?.[0]?.delta?.tool_calls?.length))
+        throw new UpstreamError('Agent stream failed',502,false);
       if (chunk?.usage) {
         usage = reportedUsage(chunk.usage.prompt_tokens, chunk.usage.completion_tokens, chunk.usage.total_tokens) ?? usage;
       }
@@ -177,6 +183,7 @@ export const openaiAdapter: Adapter = {
       }
       if (choice.finish_reason) finish = choice.finish_reason;
     }
+    if (req.strictAgent && !finish) throw new UpstreamError('Incomplete provider stream',502,false);
     if (usage) yield { type: 'usage', usage };
     yield { type: 'finish', reason: mapFinish(finish, sawTool) };
   },

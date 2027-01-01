@@ -86,7 +86,7 @@ export function listClientDefinitions(baseUrl: string, options: RegistryOptions 
       language: 'text',
       body: null,
       notes:
-        'Not yet verified. Jael is in development and the gateway has not been tested against a Jael build, so no environment variables, endpoints, credential format or model-routing mechanism are claimed here. Provision a key and read GET /v1/gateway/capabilities to see exactly what this gateway offers; Jael-specific configuration will be documented once it has been tested against the real application.',
+        'Not yet verified. The gateway offers a private contract for compatible applications. On loopback, send GET /v1/gateway/agent with a dedicated Bearer key. Check client = jael, then select a model before using POST /v1/gateway/agent/chat/completions. Jael itself still needs a client implementation.',
     },
     {
       id: 'claude-code',

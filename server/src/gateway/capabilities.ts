@@ -1,3 +1,5 @@
+import { agentBase, authenticateAgent } from './agent.ts';
+import { readRateLimit } from '../settings.ts';
 import type { FastifyInstance } from 'fastify';
 import { config } from '../env.ts';
 import { db, getSetting } from '../db.ts';
@@ -197,6 +199,20 @@ export function buildCapabilities(identity: GatewayIdentity): GatewayCapabilitie
 }
 
 export async function registerCapabilitiesRoute(app: FastifyInstance): Promise<void> {
+  app.get(agentBase, async (request,reply)=>{
+    reply.header('Cache-Control','no-store');
+    try {
+      const identity=authenticateAgent(request);
+      const {models,key}=buildCapabilities(identity);
+      return {object:'gateway.agent',version:1,client:identity.client,
+        chatCompletions:agentBase+'/chat/completions',streaming:true,
+        requestsPerMinute:readRateLimit(),budgetUsd:key.budgetUsd,remainingUsd:key.remainingUsd,
+        models:models.map(({id,source,priced})=>({id,source,priced}))};
+    } catch (error) {
+      const failure=openaiErrorPayload(error as Error);
+      return reply.code(failure.status).send(failure.body);
+    }
+  });
   app.get('/v1/gateway/capabilities', async (request, reply) => {
     let identity: GatewayIdentity;
     try {
