@@ -42,9 +42,9 @@ export function PrivacyCard({
 
   const saveDays = async () => {
     setSavingDays(true);
-    const ok = await onSave({ retentionDays: Number(days) });
+    // Unsaved input survives a failed save so it can be corrected and retried.
+    await onSave({ retentionDays: Number(days) });
     setSavingDays(false);
-    if (!ok) setDays(String(settings.retentionDays));
   };
 
   const clearLog = async () => {

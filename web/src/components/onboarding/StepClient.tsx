@@ -156,7 +156,8 @@ export function StepClient({ data, refresh }: StepProps) {
 
             {selected.body ? (
               <p className="mt-2 text-[11.5px] leading-relaxed text-slate-600">
-                Replace <code className="font-mono text-slate-400">ndg_your_gateway_key</code> with the key you issue below.
+                The configuration above reads the key from{' '}
+                <code className="font-mono text-slate-400">NEVERDARK_API_KEY</code> — set that variable to the key you issue below.
               </p>
             ) : null}
           </div>

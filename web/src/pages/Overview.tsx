@@ -56,14 +56,25 @@ export default function Overview() {
   }, [load]);
 
   const setOnboardingDismissed = async (dismissed: boolean) => {
-    await patch('/api/system/settings', { onboardingDismissed: dismissed });
-    setOnboarding((current) => (current ? { ...current, dismissed } : current));
+    try {
+      await patch('/api/system/settings', { onboardingDismissed: dismissed });
+      setOnboarding((current) => (current ? { ...current, dismissed } : current));
+    } catch {
+      // The checklist stays as it was, and the load error above reports the
+      // failure — a swallowed rejection would look like a successful dismissal.
+      setError('The setup checklist preference could not be saved.');
+    }
   };
 
   const openCircuits = info?.circuits.filter((circuit) => circuit.state !== 'closed') ?? [];
   // Zero requests is not 100% success and not zero latency: both measurements
-  // simply do not exist yet, so they read as unavailable.
+  // simply do not exist yet, so they read as unavailable. A window whose requests
+  // all failed has a success rate but still no latency sample.
   const hasRequests = (data?.totals.requests ?? 0) > 0;
+  const hasLatency = data?.totals.p95LatencyMs !== null && data?.totals.p95LatencyMs !== undefined;
+  // Distinguishes "still loading" from "the request failed": both have no data,
+  // but only one of them is about to be filled in.
+  const missing = loading ? 'Loading…' : 'Unavailable';
 
   return (
     <>
@@ -96,7 +107,13 @@ export default function Overview() {
         }
       />
 
-      <OnboardingCard state={onboarding} loading={onboardingLoading} onDismiss={() => setOnboardingDismissed(true)} />
+      <OnboardingCard
+        state={onboarding}
+        loading={onboardingLoading}
+        onDismiss={() => setOnboardingDismissed(true)}
+        error={error}
+        onRetry={() => void load()}
+      />
 
       {error ? (
         <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-[12px] text-rose-400">
@@ -114,27 +131,41 @@ export default function Overview() {
         <StatTile
           label="Requests"
           value={data ? formatNumber(data.totals.requests) : '—'}
-          hint={data ? `${formatNumber(data.totals.promptTokens)} in · ${formatNumber(data.totals.completionTokens)} out tokens` : 'Loading…'}
+          hint={data ? `${formatNumber(data.totals.promptTokens)} in · ${formatNumber(data.totals.completionTokens)} out tokens` : missing}
           icon={<Waypoints className="h-4 w-4" />}
         />
         <StatTile
           label="Success rate"
-          value={hasRequests ? formatPercent(data!.totals.successRate) : '—'}
-          hint={hasRequests ? `${formatNumber(data!.totals.errors)} failed in this window` : data ? 'No requests in this window' : 'Loading…'}
-          tone={!hasRequests ? 'default' : data!.totals.successRate < 0.95 ? 'danger' : data!.totals.successRate < 0.995 ? 'accent' : 'success'}
+          value={hasRequests ? formatPercent(data!.totals.successRate ?? 0) : '—'}
+          hint={hasRequests ? `${formatNumber(data!.totals.errors)} failed in this window` : data ? 'No requests in this window' : missing}
+          tone={
+            !hasRequests
+              ? 'default'
+              : (data!.totals.successRate ?? 0) < 0.95
+                ? 'danger'
+                : (data!.totals.successRate ?? 0) < 0.995
+                  ? 'accent'
+                  : 'success'
+          }
           icon={<Gauge className="h-4 w-4" />}
         />
         <StatTile
           label="Estimated spend"
           value={data ? formatUsd(data.totals.costUsd) : '—'}
-          hint={data ? `${formatUsd(data.today.costUsd)} today · list-price estimate` : 'Loading…'}
+          hint={data ? `${formatUsd(data.today.costUsd)} today · list-price estimate` : missing}
           tone="accent"
           icon={<CircleDollarSign className="h-4 w-4" />}
         />
         <StatTile
           label="p95 latency"
-          value={hasRequests ? formatMs(data!.totals.p95LatencyMs) : '—'}
-          hint={hasRequests ? `${formatMs(data!.totals.avgTtftMs)} average time to first token` : data ? 'No latency measured yet' : 'Loading…'}
+          value={hasLatency ? formatMs(data!.totals.p95LatencyMs) : '—'}
+          hint={
+            hasLatency
+              ? `${formatMs(data!.totals.avgTtftMs)} average time to first token`
+              : data
+                ? 'No successful request to measure yet'
+                : missing
+          }
           icon={<Clock3 className="h-4 w-4" />}
         />
       </div>
@@ -189,7 +220,13 @@ export default function Overview() {
             }
           />
           <div className="divide-y divide-line/60">
-            {providers.length === 0 ? (
+            {providers.length === 0 && error ? (
+              <EmptyState
+                icon={<Server className="h-5 w-5" />}
+                title="Providers unavailable"
+                description="The provider list did not load, so this is not an empty installation. Use Retry above."
+              />
+            ) : providers.length === 0 ? (
               <EmptyState icon={<Server className="h-5 w-5" />} title="No providers connected" description="Add a provider to start routing traffic." />
             ) : (
               providers.map((provider) => {
@@ -217,14 +254,18 @@ export default function Overview() {
         <Card>
           <CardHeader title="Top models" subtitle="Most requested in this window." />
           <div className="px-5 py-4">
-            <BarList
-              items={(data?.models ?? []).map((model) => ({
-                label: model.model,
-                sublabel: model.providerName,
-                value: model.requests,
-              }))}
-              valueFormatter={(value) => `${formatNumber(value)} req`}
-            />
+            {data ? (
+              <BarList
+                items={data.models.map((model) => ({
+                  label: model.model,
+                  sublabel: model.providerName,
+                  value: model.requests,
+                }))}
+                valueFormatter={(value) => `${formatNumber(value)} req`}
+              />
+            ) : (
+              <p className="px-5 py-8 text-center text-[13px] text-slate-600">{missing}</p>
+            )}
           </div>
         </Card>
       </div>
@@ -306,12 +347,23 @@ export default function Overview() {
               <div key={provider.providerName} className="flex items-center gap-4 px-5 py-3">
                 <div className="w-32 shrink-0 truncate text-[12.5px] text-slate-300">{provider.providerName}</div>
                 <div className="flex-1">
+                  {/* A provider with no request has no rate: an empty bar, not a full one. */}
                   <ProgressBar
-                    value={provider.successRate}
-                    tone={provider.successRate < 0.9 ? 'danger' : provider.successRate < 0.99 ? 'accent' : 'success'}
+                    value={provider.successRate ?? 0}
+                    tone={
+                      provider.successRate === null
+                        ? 'accent'
+                        : provider.successRate < 0.9
+                          ? 'danger'
+                          : provider.successRate < 0.99
+                            ? 'accent'
+                            : 'success'
+                    }
                   />
                 </div>
-                <div className="w-16 shrink-0 text-right font-mono text-[12px] text-slate-400">{formatPercent(provider.successRate)}</div>
+                <div className="w-16 shrink-0 text-right font-mono text-[12px] text-slate-400">
+                  {provider.successRate === null ? '—' : formatPercent(provider.successRate)}
+                </div>
                 <div className="w-20 shrink-0 text-right font-mono text-[12px] text-slate-500">{formatNumber(provider.requests)} req</div>
                 <div className="hidden w-24 shrink-0 text-right font-mono text-[12px] text-slate-500 sm:block">{formatMs(provider.avgLatencyMs)}</div>
               </div>

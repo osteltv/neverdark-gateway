@@ -64,12 +64,11 @@ function onboardingSteps() {
     },
     {
       id: 'provider',
-      // Done only when a provider has actually answered its connection test, or
-      // when the enabled providers have not been tested at all (the documented
-      // behaviour for a fresh install). A provider whose last test failed is
-      // never evidence that the step is complete, and an installation whose
-      // tests all failed stays incomplete until one passes.
-      done: verified.length > 0 || (enabledProviders.length > 0 && failed.length === 0),
+      // Done only when a provider has actually answered its connection test.
+      // Adding a provider row is not evidence that its credentials work, so an
+      // untested provider — like one whose last test failed — leaves the step
+      // incomplete until a test passes. Nothing here marks a provider verified.
+      done: verified.length > 0,
       count: enabledProviders.length,
       at: lastVerified,
       note:

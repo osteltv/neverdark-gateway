@@ -123,6 +123,8 @@ export interface AttemptRecord {
   latencyMs: number;
   error?: string;
   skipped?: string;
+  /** The caller stopped the request; this is not a provider failure. */
+  aborted?: boolean;
 }
 
 export interface Adapter {

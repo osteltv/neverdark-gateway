@@ -46,8 +46,9 @@ export interface GatewayCapabilities {
     source: 'route' | 'provider';
     ownedBy: string;
     contextWindow: number | null;
-    inputPrice: number;
-    outputPrice: number;
+    /** `null` when there is no single figure: a route is served by whichever target runs. */
+    inputPrice: number | null;
+    outputPrice: number | null;
     /** False when no price is configured, so the figures above are unknown, not zero. */
     priced: boolean;
   }[];
@@ -99,13 +100,16 @@ export function buildCapabilities(identity: GatewayIdentity): GatewayCapabilitie
   const root = baseUrl.replace(/\/+$/, '');
   const routes = db.prepare('SELECT alias, strategy, description, targets FROM routes WHERE enabled = 1 ORDER BY alias').all() as RouteRow[];
 
+  // An alias has no price of its own: whichever target serves the request sets
+  // it. Reporting 0 here would advertise a free route, so the figures are null
+  // and `priced` only says whether every target has a configured price.
   const models: GatewayCapabilities['models'] = routes.map((route) => ({
     id: route.alias,
     source: 'route',
     ownedBy: 'neverdark-gateway',
     contextWindow: null,
-    inputPrice: 0,
-    outputPrice: 0,
+    inputPrice: null,
+    outputPrice: null,
     priced: routeTargetsPriced(route.targets),
   }));
   for (const provider of listProviders()) {

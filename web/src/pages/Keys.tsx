@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, KeyRound, Plus, RotateCcw, ShieldCheck, Trash2 } from 'lucide-react';
+import { AlertTriangle, KeyRound, Plus, RefreshCw, RotateCcw, ShieldCheck, Trash2 } from 'lucide-react';
 import { PageHeader } from '../components/Shell.tsx';
 import {
   Badge,
@@ -22,6 +22,7 @@ import type { ApiKey } from '../lib/types.ts';
 export default function Keys() {
   const [keys, setKeys] = useState<ApiKey[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [name, setName] = useState('');
   const [budget, setBudget] = useState('');
@@ -34,8 +35,12 @@ export default function Keys() {
     try {
       const data = await get<{ keys: ApiKey[] }>('/api/keys');
       setKeys(data.keys);
-    } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not load keys', 'error');
+      setError(null);
+    } catch (loadError) {
+      // Kept as visible state: "No API keys yet" must never stand in for a
+      // request that failed.
+      setError(loadError instanceof Error ? loadError.message : 'Could not load keys');
+      toast.push(loadError instanceof Error ? loadError.message : 'Could not load keys', 'error');
     } finally {
       setLoading(false);
     }
@@ -109,6 +114,20 @@ export default function Keys() {
         <div className="flex h-40 items-center justify-center">
           <Spinner />
         </div>
+      ) : error && keys.length === 0 ? (
+        <Card>
+          <EmptyState
+            icon={<KeyRound className="h-5 w-5" />}
+            title="Keys unavailable"
+            description={`The key list did not load, so this is not an empty installation: ${error}`}
+            action={
+              <Button variant="secondary" onClick={() => void load()}>
+                <RefreshCw className="h-3.5 w-3.5" />
+                Retry
+              </Button>
+            }
+          />
+        </Card>
       ) : keys.length === 0 ? (
         <Card>
           <EmptyState

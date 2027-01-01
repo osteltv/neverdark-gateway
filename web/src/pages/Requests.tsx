@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Activity, ArrowRight, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { PageHeader } from '../components/Shell.tsx';
@@ -34,6 +34,13 @@ export default function Requests() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
+  // How many requests exist at all, ignoring the filters. Without it an empty
+  // page cannot say whether the log is empty or the filter excluded everything.
+  const [total, setTotal] = useState(0);
+  // Which page generation the list belongs to. A response from a superseded
+  // filter never lands in the table.
+  const pageSeq = useRef(0);
+  const nextOffsetRef = useRef(0);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<GatewayRequest | null>(null);
   // A client's card links here with ?client=<id>, so its own traffic is one click away.
@@ -62,44 +69,60 @@ export default function Requests() {
       if (search.trim()) query.set('search', search.trim());
       if (clientFilter) query.set('client', clientFilter);
       if (offset > 0) query.set('offset', String(offset));
-      return get<{ requests: GatewayRequest[]; hasMore?: boolean }>(`/api/requests?${query.toString()}`);
+      return get<{ requests: GatewayRequest[]; hasMore?: boolean; total?: number; offset?: number }>(`/api/requests?${query.toString()}`);
     },
     [status, search, clientFilter],
   );
 
   const load = useCallback(async () => {
+    const seq = ++pageSeq.current;
     setLoading(true);
     try {
       const data = await fetchPage(0);
+      // A newer filter or refresh has taken over: this answer is stale.
+      if (seq !== pageSeq.current) return;
       setRequests(data.requests);
       setHasMore(Boolean(data.hasMore));
+      setTotal(data.total ?? data.requests.length);
+      nextOffsetRef.current = (data.offset ?? 0) + data.requests.length;
       setError(null);
     } catch (loadError) {
+      if (seq !== pageSeq.current) return;
       // The rows already on screen stay: a failed request is not an empty log.
       setError(loadError instanceof Error ? loadError.message : 'Could not load requests');
       toast.push(loadError instanceof Error ? loadError.message : 'Could not load requests', 'error');
     } finally {
-      setLoading(false);
+      if (seq === pageSeq.current) setLoading(false);
     }
   }, [fetchPage, toast]);
 
   const loadMore = useCallback(async () => {
+    // The page this list belongs to; a filter change while it is in flight
+    // invalidates the answer instead of appending rows from another filter.
+    const seq = pageSeq.current;
+    const offset = nextOffsetRef.current;
     setLoadingMore(true);
     try {
-      const data = await fetchPage(requests.length);
+      const data = await fetchPage(offset);
+      if (seq !== pageSeq.current) return;
       setRequests((current) => {
         const seen = new Set(current.map((request) => request.id));
         return [...current, ...data.requests.filter((request) => !seen.has(request.id))];
       });
       setHasMore(Boolean(data.hasMore));
+      setTotal(data.total ?? total);
+      // The offset the server actually consumed, not the number of rows on
+      // screen: de-duplication must never make the next page skip records.
+      nextOffsetRef.current = (data.offset ?? offset) + data.requests.length;
       setError(null);
     } catch (loadError) {
+      if (seq !== pageSeq.current) return;
       setError(loadError instanceof Error ? loadError.message : 'Could not load more requests');
       toast.push(loadError instanceof Error ? loadError.message : 'Could not load more requests', 'error');
     } finally {
-      setLoadingMore(false);
+      if (seq === pageSeq.current) setLoadingMore(false);
     }
-  }, [fetchPage, requests.length, toast]);
+  }, [fetchPage, toast, total]);
 
   useEffect(() => {
     const timer = setTimeout(() => void load(), search ? 250 : 0);
@@ -185,25 +208,23 @@ export default function Requests() {
             title="Request log unavailable"
             description="The request log did not load, so this is not an empty log. Use Retry above."
           />
+        ) : requests.length === 0 && total > 0 && filtered ? (
+          <EmptyState
+            icon={<Activity className="h-5 w-5" />}
+            title="No matching requests"
+            description={`This gateway has recorded ${formatNumber(total)} request${total === 1 ? '' : 's'}, but none match this search or filter. Clear it to see the whole log.`}
+            action={
+              <Button size="sm" variant="secondary" onClick={clearFilters}>
+                Clear filters
+              </Button>
+            }
+          />
         ) : requests.length === 0 ? (
-          filtered ? (
-            <EmptyState
-              icon={<Activity className="h-5 w-5" />}
-              title="No matching requests"
-              description="No recorded request matches this search or filter. Clear it to see the whole log."
-              action={
-                <Button size="sm" variant="secondary" onClick={clearFilters}>
-                  Clear filters
-                </Button>
-              }
-            />
-          ) : (
-            <EmptyState
-              icon={<Activity className="h-5 w-5" />}
-              title="No requests yet"
-              description="Requests appear here as soon as a client calls /v1/chat/completions, /v1/messages or the playground."
-            />
-          )
+          <EmptyState
+            icon={<Activity className="h-5 w-5" />}
+            title="No requests yet"
+            description="Requests appear here as soon as a client calls /v1/chat/completions, /v1/messages or the playground."
+          />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[12.5px]">
@@ -273,6 +294,7 @@ export default function Requests() {
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-slate-500">
           <span>
             {formatNumber(requests.length)} record{requests.length === 1 ? '' : 's'} shown
+            {filtered ? ` of ${formatNumber(total)} matching` : ''}
             {hasMore ? ' · older records are available' : ' · end of the log'}
           </span>
           {hasMore ? (

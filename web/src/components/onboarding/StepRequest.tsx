@@ -14,7 +14,8 @@ interface StreamEventPayload {
   ttftMs?: number | null;
   promptTokens?: number;
   completionTokens?: number;
-  costUsd?: number;
+  costUsd?: number | null;
+  unpriced?: boolean;
   finishReason?: string;
   message?: string;
 }
@@ -25,7 +26,9 @@ interface Reply {
   latencyMs: number;
   promptTokens: number;
   completionTokens: number;
-  costUsd: number;
+  /** `null` when no price is configured: unknown, not zero. */
+  costUsd: number | null;
+  unpriced: boolean;
   finishReason: string;
 }
 
@@ -118,7 +121,8 @@ export function StepRequest({ data, refresh }: StepProps) {
                 latencyMs: payload.latencyMs ?? 0,
                 promptTokens: payload.promptTokens ?? 0,
                 completionTokens: payload.completionTokens ?? 0,
-                costUsd: payload.costUsd ?? 0,
+                costUsd: payload.costUsd ?? null,
+                unpriced: payload.unpriced ?? payload.costUsd == null,
                 finishReason: payload.finishReason ?? 'stop',
               });
             } else if (payload.type === 'error') {
@@ -227,7 +231,7 @@ export function StepRequest({ data, refresh }: StepProps) {
                   <span>
                     {formatNumber(reply.promptTokens)} in · {formatNumber(reply.completionTokens)} out tokens
                   </span>
-                  <span>{formatUsd(reply.costUsd)} est.</span>
+                  <span>{reply.unpriced ? 'unpriced — no price set' : `${formatUsd(reply.costUsd ?? 0)} est.`}</span>
                   <span>finish: {reply.finishReason}</span>
                 </div>
               ) : null}

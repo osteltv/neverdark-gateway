@@ -102,18 +102,21 @@ describe('first-class clients', () => {
     upstream.close();
   });
 
-  it('lists Jael first as the flagship integration and claims no configuration for it', async () => {
+  // Intended behaviour changed: the registry no longer carries a `flagship` flag
+  // for any client. Jael is in development, so it is listed like every other
+  // client and is never presented as flagship or as a completed integration.
+  it('lists Jael first as an unverified integration and claims no configuration for it', async () => {
     const res = await call(base, '/api/clients', { jar });
     expect(res.status).toBe(200);
     const [first] = res.json.clients;
     expect(first.id).toBe('jael');
-    expect(first.flagship).toBe(true);
     expect(first.status).toBe('unverified');
+    expect(first).not.toHaveProperty('flagship');
     // Nothing is invented for a client the gateway has not been tested against.
     expect(first.body).toBeNull();
     expect(first.connect).toBeNull();
     expect(first.key).toBeNull();
-    expect(first.notes).toContain('No verified configuration yet');
+    expect(first.notes).toContain('Not yet verified');
   });
 
   it('reports an honest verification status for every client', async () => {
@@ -223,5 +226,41 @@ describe('first-class clients', () => {
   it('rejects provisioning for an unknown client', async () => {
     const res = await call(base, '/api/clients/not-a-client/provision', { method: 'POST', jar, body: {} });
     expect(res.status).toBe(404);
+  });
+
+  // Registration and key issuance are one write. A refused key request must not
+  // leave a client behind: a registration with no key is unusable, looks
+  // registered, and blocks the retry with a duplicate-name error.
+  it('leaves no half-registered client behind when the key request is refused', async () => {
+    const refused = await call(base, '/api/keys', {
+      method: 'POST',
+      jar,
+      body: { name: 'atomic key', client: 'Half Registered', budgetUsd: -5 },
+    });
+    expect(refused.status).toBe(400);
+
+    const listed = await call(base, '/api/clients', { jar });
+    expect(listed.json.clients.some((client: { id: string }) => client.id === 'half-registered')).toBe(false);
+
+    const keys = await call(base, '/api/keys', { jar });
+    expect(keys.json.keys.some((key: { name: string }) => key.name === 'atomic key')).toBe(false);
+
+    // The same request, corrected, now registers the client and issues its key.
+    const corrected = await call(base, '/api/keys', {
+      method: 'POST',
+      jar,
+      body: { name: 'atomic key', client: 'Half Registered', budgetUsd: 0 },
+    });
+    expect(corrected.status).toBe(201);
+    expect(corrected.json.key).toMatch(/^ndg_/);
+    expect(corrected.json.client).toBe('half-registered');
+    expect(corrected.json.budgetUsd).toBe(0);
+
+    const after = await call(base, '/api/clients', { jar });
+    const registered = after.json.clients.find((client: { id: string }) => client.id === 'half-registered');
+    expect(registered.status).toBe('contract');
+    expect(registered.key).not.toBeNull();
+    // The plaintext key is disclosed once and never stored in the list.
+    expect(JSON.stringify(after.json)).not.toContain(corrected.json.key);
   });
 });

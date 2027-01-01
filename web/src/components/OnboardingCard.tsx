@@ -17,10 +17,15 @@ export function OnboardingCard({
   state,
   loading,
   onDismiss,
+  error,
+  onRetry,
 }: {
   state: OnboardingState | null;
   loading: boolean;
   onDismiss: () => Promise<void> | void;
+  /** Set when the checklist could not be loaded; the card then says so instead of vanishing. */
+  error?: string | null;
+  onRetry?: () => void;
 }) {
   if (loading && !state) {
     return (
@@ -29,7 +34,29 @@ export function OnboardingCard({
       </Card>
     );
   }
-  if (!state || state.dismissed) return null;
+  if (!state) {
+    if (!error) return null;
+    // An empty checklist and a failed request look the same if this renders
+    // nothing, so the failure is stated with a way to try again.
+    return (
+      <Card className="mb-4">
+        <div className="flex flex-wrap items-center gap-3 px-5 py-4">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-[14px] font-semibold text-ink">Setup checklist unavailable</h2>
+            <p className="mt-0.5 text-[12.5px] leading-relaxed text-slate-500">
+              Progress could not be read from the gateway: {error}
+            </p>
+          </div>
+          {onRetry ? (
+            <Button size="sm" variant="secondary" onClick={onRetry} loading={loading}>
+              Retry
+            </Button>
+          ) : null}
+        </div>
+      </Card>
+    );
+  }
+  if (state.dismissed) return null;
 
   const remaining = state.total - state.completed;
 

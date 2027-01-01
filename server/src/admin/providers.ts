@@ -374,23 +374,44 @@ export async function registerProviderRoutes(app: FastifyInstance): Promise<void
     const existing = db.prepare('SELECT * FROM routes WHERE id = ?').get(routeId) as RouteRow | undefined;
     if (!existing) return reply.code(404).send({ error: { message: 'Route not found.' } });
     const body = (request.body ?? {}) as Record<string, any>;
+    const existingTargets = JSON.parse(existing.targets) as RouteTarget[];
+    // A pure enable/disable changes nothing else. It must work for a route whose
+    // targets a provider deletion pruned — otherwise its switch is stuck — and it
+    // must refuse, with a reason, to enable a route that has nothing to route to.
+    const pureToggle = typeof body.enabled === 'boolean' && body.targets === undefined && body.strategy === undefined && body.description === undefined;
+    if (pureToggle) {
+      if (body.enabled && existingTargets.length === 0) {
+        return reply.code(400).send({
+          error: {
+            code: 'route_without_targets',
+            message: `${existing.alias} has no targets left, so it cannot be enabled. Add a target to it first.`,
+          },
+        });
+      }
+      db.prepare('UPDATE routes SET enabled = ?, updated_at = ? WHERE id = ?').run(body.enabled ? 1 : 0, nowMs(), routeId);
+      return reply.send({
+        ok: true,
+        route: { id: routeId, alias: existing.alias, enabled: body.enabled, targetCount: existingTargets.length },
+      });
+    }
     const strategy = body.strategy ?? existing.strategy;
     if (!VALID_STRATEGIES.includes(strategy)) {
       return reply.code(400).send({ error: { message: `Strategy must be one of ${VALID_STRATEGIES.join(', ')}.` } });
     }
-    const targets = Array.isArray(body.targets) ? (body.targets as RouteTarget[]) : (JSON.parse(existing.targets) as RouteTarget[]);
+    const targets = Array.isArray(body.targets) ? (body.targets as RouteTarget[]) : existingTargets;
     if (targets.length === 0) return reply.code(400).send({ error: { message: 'Add at least one target.' } });
     const invalid = validateTargets(targets);
     if (invalid) return reply.code(400).send({ error: { message: invalid } });
+    const enabled = typeof body.enabled === 'boolean' ? (body.enabled ? 1 : 0) : existing.enabled;
     db.prepare('UPDATE routes SET strategy = ?, targets = ?, enabled = ?, description = ?, updated_at = ? WHERE id = ?').run(
       strategy,
       JSON.stringify(targets),
-      typeof body.enabled === 'boolean' ? (body.enabled ? 1 : 0) : existing.enabled,
+      enabled,
       body.description === undefined ? existing.description : body.description,
       nowMs(),
       routeId,
     );
-    return reply.send({ ok: true });
+    return reply.send({ ok: true, route: { id: routeId, alias: existing.alias, enabled: Boolean(enabled), targetCount: targets.length } });
   });
 
   app.delete('/api/routes/:id', async (request, reply) => {

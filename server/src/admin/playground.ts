@@ -55,7 +55,9 @@ export async function registerPlaygroundRoutes(app: FastifyInstance): Promise<vo
       first = await iterator.next();
     } catch (error) {
       cleanup();
-      const status = 502;
+      const stopped = signal.aborted;
+      const status = stopped ? 499 : 502;
+      const message = stopped ? 'The client stopped the request.' : (error as Error).message;
       recordRequest(request, {
         key: null,
         alias: resolution.alias,
@@ -63,12 +65,12 @@ export async function registerPlaygroundRoutes(app: FastifyInstance): Promise<vo
         endpoint: '/api/playground/chat',
         status: 'error',
         httpStatus: status,
-        error: (error as Error).message,
+        error: message,
         latencyMs: 0,
         stream: true,
         attempts: trace.attempts,
       });
-      return reply.code(status).send({ error: { message: (error as Error).message } });
+      return reply.code(status).send({ error: { message } });
     }
 
     reply.hijack();
@@ -112,7 +114,12 @@ export async function registerPlaygroundRoutes(app: FastifyInstance): Promise<vo
 
       const latencyMs = Date.now() - started;
       const modelRow = trace.providerId && trace.model ? findModel(trace.providerId, trace.model) : undefined;
-      const costUsd = modelRow ? estimateCostUsd({ input: modelRow.input_price, output: modelRow.output_price }, usage.prompt_tokens, usage.completion_tokens) : 0;
+      // An unknown price is not a zero price. Without a configured price the cost
+      // is reported as unknown so the playground cannot claim a measured $0.
+      const unpriced = !modelRow || !modelRow.priced;
+      const costUsd = modelRow && modelRow.priced
+        ? estimateCostUsd({ input: modelRow.input_price, output: modelRow.output_price }, usage.prompt_tokens, usage.completion_tokens)
+        : null;
       send({
         type: 'done',
         provider: trace.providerName ?? null,
@@ -123,6 +130,7 @@ export async function registerPlaygroundRoutes(app: FastifyInstance): Promise<vo
         promptTokens: usage.prompt_tokens,
         completionTokens: usage.completion_tokens,
         costUsd,
+        unpriced,
         finishReason,
         attempts: trace.attempts,
       });
@@ -146,7 +154,10 @@ export async function registerPlaygroundRoutes(app: FastifyInstance): Promise<vo
       });
     } catch (error) {
       cleanup();
-      const message = error instanceof Error ? error.message : String(error);
+      // A request the operator stopped is recorded as stopped (HTTP 499), not as
+      // a provider error: the log must say what actually happened.
+      const stopped = signal.aborted;
+      const message = stopped ? 'The client stopped the request.' : error instanceof Error ? error.message : String(error);
       try {
         send({ type: 'error', message });
         reply.raw.end();
@@ -162,7 +173,7 @@ export async function registerPlaygroundRoutes(app: FastifyInstance): Promise<vo
         model: trace.model,
         endpoint: '/api/playground/chat',
         status: 'error',
-        httpStatus: trace.httpStatus ?? 502,
+        httpStatus: stopped ? 499 : (trace.httpStatus ?? 502),
         error: message,
         usage,
         latencyMs: Date.now() - started,

@@ -1,7 +1,7 @@
 {
   "name": "neverdark-gateway-desktop",
   "productName": "Neverdark Gateway",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "description": "Neverdark Gateway desktop application \u2014 the local-first AI gateway in its own Windows window.",
   "author": "Neverdark Gateway",
@@ -10,7 +10,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test test/gateway.test.js",
-    "dist": "electron-builder --win nsis --x64 --publish never"
+    "dist": "electron-builder --win dir --x64 --publish never"
   },
   "devDependencies": {
     "electron": "^45.8.3",

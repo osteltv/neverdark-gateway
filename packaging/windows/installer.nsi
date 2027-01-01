@@ -16,8 +16,10 @@ Unicode true
 
 !define APP_NAME "Neverdark Gateway"
 ; The version is passed by build-installer.sh from the root package manifest.
+; There is no default: a build without it would ship an installer whose version
+; resource disagrees with the application inside it.
 !ifndef APP_VERSION
-  !define APP_VERSION "0.0.0"
+  !error "APP_VERSION is required: run packaging/windows/build-installer.sh, which reads it from package.json."
 !endif
 !define APP_EXE "Neverdark Gateway.exe"
 !define APP_REGKEY "Software\Neverdark Gateway"
@@ -31,7 +33,7 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 BrandingText "${APP_NAME} ${APP_VERSION}"
 
-VIProductVersion "0.2.1.0"
+VIProductVersion "${APP_VERSION}.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "FileDescription" "${APP_NAME} desktop application"
 VIAddVersionKey "FileVersion" "${APP_VERSION}"

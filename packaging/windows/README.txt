@@ -1,5 +1,5 @@
-Neverdark Gateway 0.2.1 — installed desktop application
-=======================================================
+Neverdark Gateway __VERSION__ — installed desktop application
+============================================================
 
 Start Neverdark Gateway from the Start menu ("Neverdark Gateway") or from the
 desktop shortcut. The application opens in its own window; the gateway behind it

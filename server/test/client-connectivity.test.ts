@@ -174,7 +174,10 @@ describe('universal client connectivity', () => {
     expect(mine.status).toBe('contract');
     expect(mine.category).toBe('custom');
     expect(mine.body).toContain('/v1/chat/completions');
-    expect(mine.body).toContain('Authorization: Bearer ndg_your_gateway_key');
+    // The configuration names the environment variable the operator keeps the
+    // key in. It must never print a key-shaped placeholder that looks usable.
+    expect(mine.body).toContain('Authorization: Bearer $NEVERDARK_API_KEY');
+    expect(mine.body).not.toContain('ndg_your_gateway_key');
 
     // Both endpoints the instructions name are served, and both demand the key.
     for (const [path, method] of [

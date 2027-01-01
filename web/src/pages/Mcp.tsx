@@ -28,6 +28,7 @@ export default function Mcp() {
   const [saving, setSaving] = useState(false);
   const [refreshing, setRefreshing] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const toast = useToast();
 
   const load = useCallback(async () => {
@@ -35,8 +36,11 @@ export default function Mcp() {
     try {
       const data = await get<{ servers: McpServer[] }>('/api/mcp');
       setServers(data.servers);
-    } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not load MCP servers', 'error');
+      setError(null);
+    } catch (loadError) {
+      // A failed request is not "no MCP servers registered".
+      setError(loadError instanceof Error ? loadError.message : 'Could not load MCP servers');
+      toast.push(loadError instanceof Error ? loadError.message : 'Could not load MCP servers', 'error');
     } finally {
       setLoading(false);
     }
@@ -112,6 +116,20 @@ export default function Mcp() {
         <div className="flex h-40 items-center justify-center">
           <Spinner />
         </div>
+      ) : error && servers.length === 0 ? (
+        <Card>
+          <EmptyState
+            icon={<TriangleAlert className="h-5 w-5" />}
+            title="MCP servers unavailable"
+            description={`The server list did not load, so this is not an empty installation: ${error}`}
+            action={
+              <Button variant="secondary" onClick={() => void load()}>
+                <RefreshCw className="h-3.5 w-3.5" />
+                Retry
+              </Button>
+            }
+          />
+        </Card>
       ) : servers.length === 0 ? (
         <Card>
           <EmptyState

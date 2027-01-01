@@ -396,10 +396,14 @@ describe('provider administration over HTTP', () => {
       )!;
     }
 
-    it('keeps the documented behaviour while nothing has been tested', async () => {
+    // Intended behaviour changed: an enabled provider that has never answered a
+    // connection test used to complete this step. A stored provider row is not
+    // evidence that its credentials work, so the step stays open until a test
+    // passes — the same rule AGENTS.md states for the checklist.
+    it('does not complete the step for a provider that has never been tested', async () => {
       const step = await providerStep();
       expect(step.count).toBeGreaterThan(0);
-      expect(step.done).toBe(true);
+      expect(step.done).toBe(false);
       expect(step.note).toMatch(/Not tested yet/);
     });
 

@@ -122,18 +122,11 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
     const body = (request.body ?? {}) as { name?: string; budgetUsd?: number; client?: string };
     const name = String(body.name ?? '').trim();
     if (name.length < 2) return reply.code(400).send({ error: { message: 'Give the key a name of at least 2 characters.' } });
-    // A key can be bound to a client, but the binding always resolves to a
-    // registration: a client the gateway does not know yet is registered here, so
-    // there is no unmanaged way to label traffic.
-    let client: string | null = null;
-    if (typeof body.client === 'string' && body.client.trim()) {
-      const bound = bindKeyToClient(body.client);
-      if (bound.error) return reply.code(400).send({ error: { message: bound.error } });
-      client = bound.clientId;
-    }
     // An explicitly supplied budget always wins — including an explicit 0, which
     // means "no budget configured" and must not be silently replaced by the
     // default. Only a field that is genuinely absent falls back to the default.
+    // This is validated before anything is written: a refused request must not
+    // leave a client registered behind it.
     const supplied = (body as { budgetUsd?: unknown }).budgetUsd;
     let budget: number;
     if (supplied === undefined) {
@@ -147,11 +140,27 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
         error: { message: 'Budget must be a number of US dollars, zero or more. Omit it to use the default budget.' },
       });
     }
+    // A key can be bound to a client, but the binding always resolves to a
+    // registration: a client the gateway does not know yet is registered here, so
+    // there is no unmanaged way to label traffic. Registering that client and
+    // writing the key happen in one transaction, so a failure cannot leave a
+    // registration whose key never landed.
     const generated = newGatewayKey();
-    db.prepare(
-      'INSERT INTO api_keys (id, name, key_hash, key_prefix, budget_usd, spend_usd, enabled, created_at, request_count, client) VALUES (?, ?, ?, ?, ?, 0, 1, ?, 0, ?)',
-    ).run(id('key'), name, generated.hash, generated.prefix, budget, nowMs(), client);
-    return reply.code(201).send({ key: generated.key, name, budgetUsd: budget, client });
+    const create = db.transaction((): { client: string | null; error: string | null } => {
+      let client: string | null = null;
+      if (typeof body.client === 'string' && body.client.trim()) {
+        const bound = bindKeyToClient(body.client);
+        if (bound.error) return { client: null, error: bound.error };
+        client = bound.clientId;
+      }
+      db.prepare(
+        'INSERT INTO api_keys (id, name, key_hash, key_prefix, budget_usd, spend_usd, enabled, created_at, request_count, client) VALUES (?, ?, ?, ?, ?, 0, 1, ?, 0, ?)',
+      ).run(id('key'), name, generated.hash, generated.prefix, budget, nowMs(), client);
+      return { client, error: null };
+    });
+    const created = create();
+    if (created.error) return reply.code(400).send({ error: { message: created.error } });
+    return reply.code(201).send({ key: generated.key, name, budgetUsd: budget, client: created.client });
   });
 
   app.patch('/api/keys/:id', async (request, reply) => {
@@ -218,7 +227,22 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
     const hasMore = rows.length > limit;
     const page = hasMore ? rows.slice(0, limit) : rows;
     const clientNames = clientNameIndex();
-    return reply.send({ requests: page.map((row) => publicRequest(row, clientNames)), hasMore, offset, limit });
+    // `total` counts every recorded request, ignoring the filters, and `matched`
+    // counts the ones this query selects. The interface needs both: an empty page
+    // from a filter over an empty log is "nothing has been recorded yet", while an
+    // empty page from a filter over a populated log is "nothing matches".
+    const total = (db.prepare('SELECT COUNT(*) AS n FROM requests').get() as { n: number }).n;
+    const matched = clauses.length
+      ? (db.prepare(`SELECT COUNT(*) AS n FROM requests ${where}`).get(...params) as { n: number }).n
+      : total;
+    return reply.send({
+      requests: page.map((row) => publicRequest(row, clientNames)),
+      hasMore,
+      offset,
+      limit,
+      total,
+      matched,
+    });
   });
 
   app.get('/api/requests/:id', async (request, reply) => {
@@ -244,7 +268,7 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
 
     const successes = rows.filter((row) => row.status === 'success');
     const latencies = successes.map((row) => row.latency_ms).sort((a, b) => a - b);
-    const p95 = latencies.length ? latencies[Math.min(latencies.length - 1, Math.floor(latencies.length * 0.95))] : 0;
+    const p95 = latencies[Math.min(latencies.length - 1, Math.floor(latencies.length * 0.95))] ?? 0;
     const ttfts = successes.filter((row) => row.ttft_ms).map((row) => row.ttft_ms as number);
 
     const bucketMs = range === '1h' ? 60_000 : range === '24h' ? 60 * 60 * 1000 : 24 * 60 * 60 * 1000;
@@ -305,13 +329,15 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
       totals: {
         requests: rows.length,
         errors: rows.length - successes.length,
-        successRate: rows.length ? successes.length / rows.length : 1,
+        // A rate, an average or a percentile with no sample behind it is
+        // unknown, not 100% and not 0 ms. The interface renders `null` as "—".
+        successRate: rows.length ? successes.length / rows.length : null,
         costUsd: rows.reduce((sum, row) => sum + row.cost_usd, 0),
         promptTokens: rows.reduce((sum, row) => sum + row.prompt_tokens, 0),
         completionTokens: rows.reduce((sum, row) => sum + row.completion_tokens, 0),
-        avgLatencyMs: latencies.length ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length) : 0,
-        p95LatencyMs: p95,
-        avgTtftMs: ttfts.length ? Math.round(ttfts.reduce((a, b) => a + b, 0) / ttfts.length) : 0,
+        avgLatencyMs: latencies.length ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length) : null,
+        p95LatencyMs: latencies.length ? p95 : null,
+        avgTtftMs: ttfts.length ? Math.round(ttfts.reduce((a, b) => a + b, 0) / ttfts.length) : null,
       },
       today: { costUsd: today.cost, requests: today.count },
       series,
@@ -319,9 +345,9 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
         .map((entry) => ({
           providerName: entry.providerName,
           requests: entry.requests,
-          successRate: entry.requests ? entry.successes / entry.requests : 1,
+          successRate: entry.requests ? entry.successes / entry.requests : null,
           costUsd: entry.cost,
-          avgLatencyMs: entry.successes ? Math.round(entry.latency / entry.successes) : 0,
+          avgLatencyMs: entry.successes ? Math.round(entry.latency / entry.successes) : null,
         }))
         .sort((a, b) => b.requests - a.requests),
       models: [...byModel.values()].sort((a, b) => b.requests - a.requests).slice(0, 8),

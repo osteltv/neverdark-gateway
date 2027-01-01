@@ -46,6 +46,8 @@ export default function RoutesPage() {
   const [description, setDescription] = useState('');
   const [targets, setTargets] = useState<DraftTarget[]>([]);
   const [saving, setSaving] = useState(false);
+  // The route whose enable/disable is in flight, so its switch is not clicked twice.
+  const [toggling, setToggling] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
 
@@ -133,12 +135,19 @@ export default function RoutesPage() {
   };
 
   const toggle = async (route: GatewayRoute, enabled: boolean) => {
-    // Optimistic, but never left showing a state the server refused: the error
-    // is reported and the list is re-read from the gateway.
+    // One toggle per route at a time, so a second click cannot race the first
+    // and a re-read cannot resurrect an older value.
+    if (toggling) return;
+    const previous = route.enabled;
+    setToggling(route.id);
+    // Optimistic, but never left showing a state the server refused.
     setRoutes((current) => current.map((item) => (item.id === route.id ? { ...item, enabled } : item)));
     try {
       await patch(`/api/routes/${route.id}`, { enabled });
     } catch (error) {
+      // Revert from the value this toggle started with, before any reload: the
+      // switch must show the server's state even if the reload below also fails.
+      setRoutes((current) => current.map((item) => (item.id === route.id ? { ...item, enabled: previous } : item)));
       toast.push(
         error instanceof Error
           ? `Could not ${enabled ? 'enable' : 'disable'} "${route.alias}": ${error.message}`
@@ -146,6 +155,8 @@ export default function RoutesPage() {
         'error',
       );
       await load();
+    } finally {
+      setToggling(null);
     }
   };
 
@@ -248,7 +259,12 @@ export default function RoutesPage() {
                   {route.description ? <p className="mt-1 text-[12.5px] text-slate-500">{route.description}</p> : null}
                 </div>
                 <div className="flex items-center gap-2">
-                  <Switch checked={route.enabled} onChange={(value) => void toggle(route, value)} />
+                  <Switch
+                    checked={route.enabled}
+                    disabled={toggling === route.id}
+                    onChange={(value) => void toggle(route, value)}
+                    label={`${route.enabled ? 'Disable' : 'Enable'} the ${route.alias} route`}
+                  />
                   <Button size="sm" variant="ghost" onClick={() => openEdit(route)}>
                     Edit
                   </Button>

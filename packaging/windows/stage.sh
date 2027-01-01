@@ -54,6 +54,9 @@ rm -rf "$STAGE/app/node_modules/better-sqlite3/src" "$STAGE/app/node_modules/bet
 mkdir -p "$STAGE/app/node_modules/better-sqlite3/build/Release"
 tar xzf "$BUILD_DIR/bsq.tar.gz" -C "$STAGE/app/node_modules/better-sqlite3"
 
-cp "$ROOT/packaging/windows/README.txt" "$STAGE/README.txt"
+# The installed README carries the version it was built from, read from the one
+# authoritative manifest, so it can never go stale against the artifact.
+VERSION=$(node -p "require('$ROOT/package.json').version")
+sed "s/__VERSION__/$VERSION/" "$ROOT/packaging/windows/README.txt" > "$STAGE/README.txt"
 
 echo "==> Staged: $(du -sh "$STAGE" | cut -f1) in $STAGE"

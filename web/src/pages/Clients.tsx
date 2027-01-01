@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BadgeCheck, FileQuestion, Info, KeyRound, Plus, RefreshCw, ShieldAlert, Trash2 } from 'lucide-react';
+import { BadgeCheck, FileQuestion, Info, KeyRound, Plus, RefreshCw, ShieldAlert, Trash2, TriangleAlert } from 'lucide-react';
 import { PageHeader } from '../components/Shell.tsx';
 import { Badge, Button, Card, CopyButton, EmptyState, Field, Input, Modal, Select, Spinner, Tabs, useToast } from '../components/ui.tsx';
 import { del, get, patch, post } from '../lib/api.ts';
@@ -252,6 +252,8 @@ export default function Clients() {
   const [draftBaseUrl, setDraftBaseUrl] = useState('');
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]['id']>('coding-agent');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const draftDirty = useRef(false);
   const [saving, setSaving] = useState(false);
   const [revealed, setRevealed] = useState<{ name: string; key: string } | null>(null);
   const [registerOpen, setRegisterOpen] = useState(false);
@@ -262,13 +264,19 @@ export default function Clients() {
   const toast = useToast();
 
   const load = useCallback(async () => {
+    setLoading(true);
     try {
       const data = await get<{ baseUrl: string; clients: GatewayClient[] }>('/api/clients');
       setClients(data.clients);
       setBaseUrl(data.baseUrl);
-      setDraftBaseUrl(data.baseUrl);
-    } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not load clients', 'error');
+      // A base URL the operator is halfway through typing is not overwritten by
+      // a refresh triggered from a card action.
+      if (!draftDirty.current) setDraftBaseUrl(data.baseUrl);
+      setError(null);
+    } catch (loadError) {
+      // A failed request must not look like a gateway with no clients.
+      setError(loadError instanceof Error ? loadError.message : 'Could not load clients');
+      toast.push(loadError instanceof Error ? loadError.message : 'Could not load clients', 'error');
     } finally {
       setLoading(false);
     }
@@ -285,6 +293,7 @@ export default function Clients() {
       // the field that was sent, so read the base URL back from it.
       const result = await patch<{ settings: { baseUrl: string } }>('/api/system/settings', { baseUrl: draftBaseUrl });
       setBaseUrl(result.settings.baseUrl);
+      draftDirty.current = false;
       toast.push('Base URL updated. Configurations now use it.', 'success');
       await load();
     } catch (error) {
@@ -370,7 +379,14 @@ export default function Clients() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1">
             <label className="mb-1.5 block text-[12.5px] font-medium text-slate-300">Gateway base URL</label>
-            <Input value={draftBaseUrl} onChange={(event) => setDraftBaseUrl(event.target.value)} placeholder="http://localhost:8787" />
+            <Input
+              value={draftBaseUrl}
+              onChange={(event) => {
+                draftDirty.current = event.target.value !== baseUrl;
+                setDraftBaseUrl(event.target.value);
+              }}
+              placeholder="http://localhost:8787"
+            />
             <p className="mt-1.5 text-[11.5px] text-slate-500">
               The address clients use to reach this gateway. Use a hostname other machines can resolve if you are not running everything locally.
             </p>
@@ -385,6 +401,20 @@ export default function Clients() {
         <div className="flex h-40 items-center justify-center">
           <Spinner />
         </div>
+      ) : error && clients.length === 0 ? (
+        <Card>
+          <EmptyState
+            icon={<TriangleAlert className="h-5 w-5" />}
+            title="Clients unavailable"
+            description={`The client list did not load, so this is not a gateway with no clients: ${error}`}
+            action={
+              <Button variant="secondary" onClick={() => void load()}>
+                <RefreshCw className="h-3.5 w-3.5" />
+                Retry
+              </Button>
+            }
+          />
+        </Card>
       ) : (
         <>
           {custom.length ? (

@@ -50,9 +50,9 @@ export function SecurityCard({
 
   const saveTtl = async () => {
     setSavingTtl(true);
-    const ok = await onSave({ sessionTtlHours: Number(ttl) });
+    // Unsaved input survives a failed save so it can be corrected and retried.
+    await onSave({ sessionTtlHours: Number(ttl) });
     setSavingTtl(false);
-    if (!ok) setTtl(String(settings.sessionTtlHours));
   };
 
   const revokeOthers = async () => {

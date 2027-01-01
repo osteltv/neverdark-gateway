@@ -258,6 +258,16 @@ export async function executeChat(
     } catch (error) {
       guard.cancel();
       const latencyMs = Date.now() - started;
+      // A request the caller stopped is not a provider failure: it must not count
+      // against the provider's health (three Stops would otherwise open the
+      // circuit for 30 s) and it must not fail over to a target nobody is waiting
+      // for. The same guard's timeout abort is a real failure and still counts.
+      if (signal.aborted) {
+        trace.attempts.push({ provider: provider.name, model: target.model, ok: false, status: 499, latencyMs, aborted: true });
+        trace.httpStatus = 499;
+        trace.error = 'The client stopped the request.';
+        throw error;
+      }
       const status = error instanceof UpstreamError ? error.status : 502;
       const message = error instanceof Error ? error.message : String(error);
       trace.attempts.push({ provider: provider.name, model: target.model, ok: false, status, latencyMs, error: message });
@@ -313,6 +323,20 @@ export async function* executeStream(
       return;
     } catch (error) {
       guard.cancel();
+      // Same rule as the non-streaming path: Stop is not a provider failure.
+      if (signal.aborted) {
+        trace.attempts.push({
+          provider: provider.name,
+          model: target.model,
+          ok: false,
+          status: 499,
+          latencyMs: Date.now() - started,
+          aborted: true,
+        });
+        trace.httpStatus = 499;
+        trace.error = 'The client stopped the request.';
+        throw error;
+      }
       const status = error instanceof UpstreamError ? error.status : 502;
       const message = error instanceof Error ? error.message : String(error);
       trace.attempts.push({ provider: provider.name, model: target.model, ok: false, status, latencyMs: Date.now() - started, error: message });

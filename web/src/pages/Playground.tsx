@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CornerDownLeft, Eraser, Gauge, Sparkles, Square, Terminal, TriangleAlert, Zap } from 'lucide-react';
+import { CornerDownLeft, Eraser, Gauge, RefreshCw, Sparkles, Square, Terminal, TriangleAlert, Zap } from 'lucide-react';
 import { PageHeader } from '../components/Shell.tsx';
-import { Badge, Button, Card, Input, Select, Textarea, cn, useToast } from '../components/ui.tsx';
+import { Badge, Button, Card, Input, Select, Spinner, Textarea, cn } from '../components/ui.tsx';
 import { get, csrfToken } from '../lib/api.ts';
 import { formatMs, formatNumber, formatUsd } from '../lib/format.ts';
 import type { GatewayRoute, Model, Provider } from '../lib/types.ts';
@@ -18,7 +18,9 @@ interface Message {
     ttftMs: number | null;
     promptTokens: number;
     completionTokens: number;
-    costUsd: number;
+    /** `null` when no price is configured: unknown, not zero. */
+    costUsd: number | null;
+    unpriced: boolean;
     attempts: { provider: string; model: string; ok: boolean; error?: string }[];
     finishReason: string;
   };
@@ -36,7 +38,8 @@ interface StreamEventPayload {
   ttftMs?: number | null;
   promptTokens?: number;
   completionTokens?: number;
-  costUsd?: number;
+  costUsd?: number | null;
+  unpriced?: boolean;
   finishReason?: string;
   attempts?: { provider: string; model: string; ok: boolean; error?: string }[];
   message?: string;
@@ -51,6 +54,8 @@ export default function Playground() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
+  const [modelsLoading, setModelsLoading] = useState(true);
+  const [modelsError, setModelsError] = useState<string | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   // Each request owns its controller and an id. A request's cleanup only
   // touches the shared state when it is still the active request, so an old
@@ -58,33 +63,39 @@ export default function Playground() {
   const activeRef = useRef<{ id: number; controller: AbortController } | null>(null);
   const requestSeq = useRef(0);
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const toast = useToast();
+
+  const loadModels = useCallback(async () => {
+    setModelsLoading(true);
+    try {
+      const [routeRes, providerRes] = await Promise.all([
+        get<{ routes: GatewayRoute[] }>('/api/routes'),
+        get<{ providers: Provider[] }>('/api/providers'),
+      ]);
+      const aliases = routeRes.routes.filter((route) => route.enabled).map((route) => route.alias);
+      const modelLists = await Promise.all(
+        providerRes.providers
+          .filter((provider) => provider.enabled)
+          .map(async (provider) => {
+            const data = await get<{ models: Model[] }>(`/api/providers/${provider.id}/models`);
+            return data.models.filter((item) => item.enabled).map((item) => `${provider.name}/${item.modelId}`);
+          }),
+      );
+      const options = [...aliases, ...modelLists.flat()];
+      setModels(options);
+      setModelsError(null);
+      if (options.length) setModel((current) => (current && options.includes(current) ? current : options[0]));
+    } catch (error) {
+      // A failed load is not an empty installation: say so and offer a retry
+      // instead of telling the operator to add a provider they may already have.
+      setModelsError(error instanceof Error ? error.message : 'Could not load models');
+    } finally {
+      setModelsLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    const load = async () => {
-      try {
-        const [routeRes, providerRes] = await Promise.all([
-          get<{ routes: GatewayRoute[] }>('/api/routes'),
-          get<{ providers: Provider[] }>('/api/providers'),
-        ]);
-        const aliases = routeRes.routes.filter((route) => route.enabled).map((route) => route.alias);
-        const modelLists = await Promise.all(
-          providerRes.providers
-            .filter((provider) => provider.enabled)
-            .map(async (provider) => {
-              const data = await get<{ models: Model[] }>(`/api/providers/${provider.id}/models`);
-              return data.models.filter((item) => item.enabled).map((item) => `${provider.name}/${item.modelId}`);
-            }),
-        );
-        const options = [...aliases, ...modelLists.flat()];
-        setModels(options);
-        if (options.length) setModel((current) => (current && options.includes(current) ? current : options[0]));
-      } catch (error) {
-        toast.push(error instanceof Error ? error.message : 'Could not load models', 'error');
-      }
-    };
-    void load();
-  }, [toast]);
+    void loadModels();
+  }, [loadModels]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
@@ -92,16 +103,21 @@ export default function Playground() {
 
   const send = useCallback(async () => {
     const text = input.trim();
-    if (!text || busy || !model) return;
+    // `busy` is React state and lags a second gesture in the same tick, so the
+    // ref is what actually keeps one request in flight at a time.
+    if (!text || busy || !model || activeRef.current) return;
 
-    const userMessage: Message = { id: `u-${Date.now()}`, role: 'user', content: text };
-    const assistantId = `a-${Date.now()}`;
+    const requestId = ++requestSeq.current;
+    // Message ids come from the request's own sequence, so two requests started
+    // in the same millisecond cannot share a bubble and a stale stream can only
+    // ever write to the reply it created.
+    const userMessage: Message = { id: `u-${requestId}`, role: 'user', content: text };
+    const assistantId = `a-${requestId}`;
     const history = [...messages, userMessage];
     setMessages([...history, { id: assistantId, role: 'assistant', content: '', pending: true }]);
     setInput('');
     setBusy(true);
 
-    const requestId = ++requestSeq.current;
     const controller = new AbortController();
     activeRef.current = { id: requestId, controller };
 
@@ -164,7 +180,8 @@ export default function Playground() {
                   ttftMs: payload.ttftMs ?? null,
                   promptTokens: payload.promptTokens ?? 0,
                   completionTokens: payload.completionTokens ?? 0,
-                  costUsd: payload.costUsd ?? 0,
+                  costUsd: payload.costUsd ?? null,
+                  unpriced: payload.unpriced ?? payload.costUsd == null,
                   attempts: payload.attempts ?? [],
                   finishReason: payload.finishReason ?? 'stop',
                 },
@@ -200,6 +217,9 @@ export default function Playground() {
   };
 
   const reset = () => {
+    // Clearing the conversation also stops whatever is still streaming into it,
+    // so the composer is not left busy against an invisible reply.
+    activeRef.current?.controller.abort();
     setMessages([]);
     setInput('');
   };
@@ -230,7 +250,29 @@ export default function Playground() {
         }
       />
 
-      {models.length === 0 ? (
+      {modelsLoading && models.length === 0 ? (
+        <Card>
+          <div className="flex items-center justify-center gap-2 px-6 py-14 text-[13px] text-slate-500">
+            <Spinner /> Loading models and route aliases…
+          </div>
+        </Card>
+      ) : modelsError ? (
+        <Card>
+          <div className="flex flex-col items-center px-6 py-14 text-center">
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-400">
+              <TriangleAlert className="h-5 w-5" />
+            </div>
+            <p className="text-sm font-medium text-slate-200">Could not load models</p>
+            <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-slate-500">{modelsError}</p>
+            <p className="mt-1 max-w-sm text-[12px] leading-relaxed text-slate-600">
+              The playground cannot tell whether a model is available until this succeeds.
+            </p>
+            <Button className="mt-4" variant="primary" onClick={() => void loadModels()}>
+              <RefreshCw className="h-3.5 w-3.5" /> Retry
+            </Button>
+          </div>
+        </Card>
+      ) : models.length === 0 ? (
         <Card>
           <div className="flex flex-col items-center px-6 py-14 text-center">
             <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-ember-500/30 bg-ember-500/10 text-ember-400">
@@ -315,7 +357,11 @@ export default function Playground() {
                         <span>
                           {formatNumber(message.meta.promptTokens)} in / {formatNumber(message.meta.completionTokens)} out
                         </span>
-                        <span>{formatUsd(message.meta.costUsd)}</span>
+                        <span>
+                          {message.meta.unpriced
+                            ? 'unpriced — no price set'
+                            : `${formatUsd(message.meta.costUsd ?? 0)} est.`}
+                        </span>
                         {message.meta.attempts.length > 1 ? (
                           <span className="text-amber-400">{message.meta.attempts.length} attempts</span>
                         ) : null}

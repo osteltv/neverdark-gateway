@@ -138,17 +138,25 @@ export interface Overview {
   totals: {
     requests: number;
     errors: number;
-    successRate: number;
+    /** `null` when there is no request to measure: unknown, not 100%. */
+    successRate: number | null;
     costUsd: number;
     promptTokens: number;
     completionTokens: number;
-    avgLatencyMs: number;
-    p95LatencyMs: number;
-    avgTtftMs: number;
+    /** `null` when no sample exists: unknown, not 0 ms. */
+    avgLatencyMs: number | null;
+    p95LatencyMs: number | null;
+    avgTtftMs: number | null;
   };
   today: { costUsd: number; requests: number };
   series: SeriesPoint[];
-  providers: { providerName: string; requests: number; successRate: number; costUsd: number; avgLatencyMs: number }[];
+  providers: {
+    providerName: string;
+    requests: number;
+    successRate: number | null;
+    costUsd: number;
+    avgLatencyMs: number | null;
+  }[];
   models: { model: string; providerName: string; requests: number; costUsd: number }[];
   recent: GatewayRequest[];
 }

@@ -32,9 +32,10 @@ export function LimitsCard({
 
   const save = async () => {
     setSaving(true);
-    const ok = await onSave({ defaultKeyBudgetUsd: Number(budget) });
+    // A failed save keeps the typed value: the page reports the error, the field
+    // still reads as unsaved, and the operator can correct and retry it.
+    await onSave({ defaultKeyBudgetUsd: Number(budget) });
     setSaving(false);
-    if (!ok) setBudget(String(settings.defaultKeyBudgetUsd));
   };
 
   return (

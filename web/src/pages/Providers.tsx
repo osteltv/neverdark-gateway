@@ -54,6 +54,7 @@ export default function Providers() {
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [drawer, setDrawer] = useState<Provider | null>(null);
   const toast = useToast();
 
@@ -67,8 +68,12 @@ export default function Providers() {
       setProviders(providerRes.providers);
       setCircuits(providerRes.circuits);
       setPresets(presetRes.presets);
-    } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not load providers', 'error');
+      setError(null);
+    } catch (loadError) {
+      // Kept as visible state so a failed request is never shown as an empty
+      // installation with no providers.
+      setError(loadError instanceof Error ? loadError.message : 'Could not load providers');
+      toast.push(loadError instanceof Error ? loadError.message : 'Could not load providers', 'error');
     } finally {
       setLoading(false);
     }
@@ -216,6 +221,20 @@ export default function Providers() {
         <div className="flex h-40 items-center justify-center">
           <Spinner />
         </div>
+      ) : error && providers.length === 0 ? (
+        <Card>
+          <EmptyState
+            icon={<Server className="h-5 w-5" />}
+            title="Providers unavailable"
+            description={`The provider list did not load, so this is not an empty installation: ${error}`}
+            action={
+              <Button variant="secondary" onClick={() => void load()}>
+                <RefreshCw className="h-3.5 w-3.5" />
+                Retry
+              </Button>
+            }
+          />
+        </Card>
       ) : providers.length === 0 ? (
         <Card>
           <EmptyState
@@ -411,6 +430,7 @@ export default function Providers() {
 function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; onClose: () => void; onChanged: () => Promise<void> }) {
   const [models, setModels] = useState<Model[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [newModel, setNewModel] = useState('');
   const toast = useToast();
@@ -420,6 +440,11 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
     try {
       const data = await get<{ models: Model[] }>(`/api/providers/${provider.id}/models`);
       setModels(data.models);
+      setError(null);
+    } catch (loadError) {
+      // Without this the drawer claimed "No models discovered" for a request
+      // that never succeeded.
+      setError(loadError instanceof Error ? loadError.message : 'Could not load models');
     } finally {
       setLoading(false);
     }
@@ -501,6 +526,18 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
         <div className="flex h-24 items-center justify-center">
           <Spinner />
         </div>
+      ) : error && models.length === 0 ? (
+        <EmptyState
+          icon={<XCircle className="h-5 w-5" />}
+          title="Models unavailable"
+          description={`The model list did not load, so this is not a provider without models: ${error}`}
+          action={
+            <Button size="sm" variant="secondary" onClick={() => void load()}>
+              <RefreshCw className="h-3.5 w-3.5" />
+              Retry
+            </Button>
+          }
+        />
       ) : models.length === 0 ? (
         <EmptyState
           icon={<XCircle className="h-5 w-5" />}
