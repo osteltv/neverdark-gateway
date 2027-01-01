@@ -216,19 +216,73 @@ export async function invokeTool(url: string, headers: Record<string, string>, t
     throw new Error('Tool changed. Refresh discovery.');
   const called = await rpc(url, { ...headers, 'mcp-protocol-version': session.protocolVersion }, { jsonrpc: '2.0', id: 3, method: 'tools/call',
     params: { name: tool.name, arguments: input } }, session.sessionId, signal);
-  return toolResult(called.json.result, tool.outputSchema);
+  return toolResult(called.json.result, tool.outputSchema, [...Object.values(headers),session.sessionId ?? '']);
 }
 
-export function toolResult(raw: unknown, outputSchema?: unknown) {
-  const result = z.object({
-    content: z.array(z.discriminatedUnion('type', [
-      z.object({ type: z.literal('text'), text: z.string() }),
-      z.object({ type: z.literal('resource'), resource: z.object({ uri:z.string(), text:z.string(), mimeType:z.string().optional() }).strict() }),
-      z.object({ type: z.literal('resource_link'), uri:z.string(), name:z.string(), description:z.string().optional(), mimeType:z.string().optional() }),
-    ])),
-    isError: z.boolean().optional(), structuredContent: z.unknown().optional(),
-  }).parse(raw);
-  if (result.isError) throw new Error('Tool reported failure');
-  const structured = outputSchema ? validator(outputSchema).parse(result.structuredContent) : z.record(z.string(), z.unknown()).optional().parse(result.structuredContent);
-  return { resources: result.content.filter(part => part.type !== 'text'), text: result.content.filter(part => part.type === 'text').map(part => part.text).join('\n'), structured };
+const metadata = z.record(z.string(),z.unknown());
+const mime = z.string().regex(/^[\w.+-]+\/[\w.+-]+$/);
+const uri = z.string().max(4096).refine(value => {
+  if (!URL.canParse(value)) return false;
+  const u = new URL(value);
+  return ['https:','http:','urn:','resource:','mcp:'].includes(u.protocol) && !u.username && !u.password && !u.search;
+});
+const common = { annotations:metadata.optional(), _meta:metadata.optional() };
+const binary = z.string().min(4).max(1024*1024).refine(data=>Buffer.from(data,'base64').toString('base64')===data);
+const resource = z.object({uri,mimeType:mime.optional(),_meta:metadata.optional(),
+  text:z.string().optional(),blob:binary.optional()}).strict().refine(r=>(r.text===undefined)!==(r.blob===undefined));
+const resultShape = z.object({
+  content:z.array(z.discriminatedUnion('type',[
+    z.object({...common,type:z.literal('text'),text:z.string()}).strict(),
+    z.object({...common,type:z.literal('image'),mimeType:z.enum(['image/png','image/jpeg','image/webp','image/gif']),data:binary}).strict(),
+    z.object({...common,type:z.literal('audio'),mimeType:z.enum(['audio/wav','audio/mpeg','audio/ogg','audio/flac']),data:binary}).strict(),
+    z.object({...common,type:z.literal('resource'),resource}).strict(),
+    z.object({...common,type:z.literal('resource_link'),uri,name:z.string().min(1),title:z.string().optional(),
+      description:z.string().optional(),mimeType:mime.optional(),size:z.number().int().nonnegative().optional()}).strict(),
+  ])).max(256),
+  isError:z.boolean().default(false), structuredContent:metadata.optional(), _meta:metadata.optional(),
+}).strict();
+
+function checkMedia(data:string,type:string) {
+  const b=Buffer.from(data,'base64');
+  const start=b.subarray(0,12).toString('latin1');
+  const matches:Record<string,boolean>={
+    'image/png':start.startsWith('\x89PNG\r\n\x1a\n') && b.length>=45 && b.subarray(-8,-4).toString()==='IEND',
+    'image/jpeg':start.startsWith('\xff\xd8\xff') && b.length>12 && b.readUInt16BE(b.length-2)===0xffd9,
+    'image/gif':/^GIF8[79]a/.test(start) && b.length>13 && b.at(-1)===59,
+    'image/webp':start.startsWith('RIFF') && start.endsWith('WEBP') && b.length>20,
+    'audio/wav':start.startsWith('RIFF') && start.endsWith('WAVE') && b.length>44,
+    'audio/mpeg':b.length>12 && (start.startsWith('ID3') || b[0]===255 && (b[1]&224)===224),
+    'audio/ogg':start.startsWith('OggS') && b.length>27,
+    'audio/flac':start.startsWith('fLaC') && b.length>42,
+  };
+  if (!matches[type]) throw new Error('Unsupported or mismatched media');
+}
+
+// Preserve ordered blocks as data only. Never dereference links or render active markup.
+export function toolResult(raw: unknown, outputSchema?: unknown, secrets:string[] = []) {
+  if (Buffer.byteLength(JSON.stringify(raw))>1024*1024) throw new Error('Oversized result');
+  const result=resultShape.parse(raw);
+  const sensitive=secrets.map(v=>v.replace(/^Bearer\s+/i,'')).filter(Boolean);
+  function inspect(value:unknown,depth=0) {
+    if (depth>32) throw new Error('Deep result');
+    if (typeof value==='string' && (sensitive.some(secret=>value.includes(secret)) ||
+        /file:\/|[a-z]:\\|\\\\[^\\]+\\|\/(?:home|root|users|etc|var|tmp|proc)\/|(?:Bearer\s+|sk-|ndg_)[\w.-]{8,}|-----BEGIN .*PRIVATE KEY/i.test(value)))
+      throw new Error('Sensitive result');
+    if (value && typeof value==='object') for (const [k,v] of Object.entries(value)) {
+      if (/^(authorization|password|api[_-]?key|access_token|cookie|__proto__|constructor|prototype)$/i.test(k))
+        throw new Error('Sensitive field');
+      inspect(k,depth+1);
+      inspect(v,depth+1);
+    }
+  }
+  inspect(raw);
+  for (const block of result.content) {
+    if (block.type==='image'||block.type==='audio') checkMedia(block.data,block.mimeType);
+    if (block.type==='resource' && block.resource.blob && block.resource.mimeType!=='application/octet-stream')
+      checkMedia(block.resource.blob,block.resource.mimeType ?? '');
+  }
+  if (outputSchema && !result.isError) validator(outputSchema).parse(result.structuredContent);
+  return {...result, structured:result.structuredContent,
+    resources:result.content.filter(part=>part.type==='resource'||part.type==='resource_link'),
+    text:result.content.filter(part=>part.type==='text').map(part=>part.text).join('\n')};
 }

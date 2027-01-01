@@ -34,7 +34,32 @@ it('checks unicode length, numeric boundaries, enums and unsupported constraints
   expect(() => validator({type:'string',pattern:'x'})).toThrow();
 });
 it('retains inert resources and refuses partially understood results', () => {
-  const text = {type:'text',text:'hello'}, link = {type:'resource_link',uri:'file:///x',name:'x'};
+  const text = {type:'text',text:'hello'}, link = {type:'resource_link',uri:'resource://fixture/x',name:'x'};
   expect(toolResult({content:[text,link]})).toMatchObject({text:'hello',resources:[link]});
   expect(() => toolResult({content:[text,{type:'unknown'}]})).toThrow();
+});
+
+it('preserves mixed media, resources, annotations and structured results in order',()=>{
+  const content=[
+    {type:'text',text:'hello',annotations:{priority:1}},
+    {type:'image',mimeType:'image/png',data:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='},
+    {type:'audio',mimeType:'audio/wav',data:'UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA=='},
+    {type:'resource',resource:{uri:'urn:test:1',mimeType:'application/octet-stream',blob:'AQI='}},
+    {type:'resource',resource:{uri:'urn:test:2',text:'<script>not executed</script>'}},
+    {type:'resource_link',name:'doc',uri:'https://example.org/doc',size:12},
+  ];
+  const raw={content,structuredContent:{count:6},_meta:{trace:'ok'}};
+  expect(toolResult(raw)).toMatchObject({...raw,isError:false,text:'hello'});
+});
+it('preserves structured execution errors separately from schema failures',()=>{
+  const raw={isError:true,content:[{type:'text',text:'failed'}],structuredContent:{code:42}};
+  expect(toolResult(raw,{type:'string'})).toMatchObject(raw);
+  expect(()=>toolResult({...raw,isError:false},{type:'string'})).toThrow();
+});
+it('rejects malformed, sensitive or oversized output without affecting later calls',()=>{
+  for (const block of [{type:'image',data:'@@',mimeType:'image/png'},{type:'audio',data:'AQI=',mimeType:'audio/wav'},
+    {type:'resource_link',uri:'file:///private',name:'x'},{type:'resource',resource:{uri:'urn:x'}},
+    {type:'text',text:'fixture-secret'},{type:'text',text:'x'.repeat(1048577)}])
+    expect(()=>toolResult({content:[block]},undefined,['Bearer fixture-secret'])).toThrow();
+  expect(toolResult({content:[{type:'text',text:'safe'}]}).text).toBe('safe');
 });

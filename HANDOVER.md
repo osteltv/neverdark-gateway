@@ -1510,3 +1510,6 @@ web/src/i18n/catalog.json contains 47 shared labels plus request count forms for
 
 ### 13.12 Responses
 POST /v1/responses defaults to stateless. X-NDG-Local-Continuation: true on a turn retains completed input/output for previous_response_id, scoped to credential, alias and target. Memory only, 15 minutes, 32 entries, 1 MiB per chain. Prior instructions are not carried. No upstream storage, hosted tools, remote attachments, background or management endpoints. Four focused gateway tests passed with loopback fixtures.
+
+### 13.13 MCP results
+Confirmed calls preserve ordered content and isError, structuredContent and metadata. Links stay inert. Supported raster image and audio containers are signature checked, not decoded. The 1 MiB transport limit remains. Sensitive, unsupported and malformed results fail closed. Eight selected MCP tests and both typechecks passed.
