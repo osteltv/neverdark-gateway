@@ -174,3 +174,29 @@ it('checks decimal and exponent multipleOf constraints without tolerance gaps',(
   expect(validator({type:'integer',multipleOf:2}).safeParse(3).success).toBe(false);
   for (const multipleOf of [0,-1,'2',Infinity]) expect(()=>validator({type:'number',multipleOf})).toThrow();
 });
+
+it('cancels only the active negotiated MCP request and closes without replay',async()=>{
+  const controller=new AbortController();
+  const events:string[]=[];
+  const notices:any[]=[];
+  vi.spyOn(transport,'postMcp').mockImplementation(async (_,headers,body,signal,method)=>{
+    if(method==='DELETE'){events.push('close');return new Response(null,{status:204});}
+    const msg=JSON.parse(body);
+    events.push(msg.method);
+    if(msg.method==='notifications/cancelled') notices.push([msg,headers['mcp-session-id'],signal.aborted]);
+    if(!msg.id) return new Response(null,{status:202});
+    if(msg.method==='tools/call'){
+      controller.abort();
+      signal.throwIfAborted();
+    }
+    const result=msg.method==='initialize'?{protocolVersion:'2025-06-18'}:
+      {tools:[{name:'read',inputSchema:{type:'object'}}]};
+    return Response.json({jsonrpc:'2.0',id:msg.id,result},{headers:{'mcp-session-id':'fixture-session'}});
+  });
+  const url='https://fixture.example';
+  const list=await discoverMcpServer(url,{},controller.signal);
+  events.length=0;
+  await expect(invokeTool(url,{},list.tools[0],{},controller.signal)).rejects.toMatchObject({name:'AbortError'});
+  expect(events).toEqual(['initialize','notifications/initialized','tools/list','tools/call','notifications/cancelled','close']);
+  expect(notices).toEqual([[{jsonrpc:'2.0',method:'notifications/cancelled',params:{requestId:3}},'fixture-session',false]]);
+});

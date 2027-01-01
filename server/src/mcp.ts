@@ -361,8 +361,22 @@ export async function invokeTool(url: string, headers: Record<string, string>, t
     if (matches.length !== 1 || !matches[0].executable || JSON.stringify(matches[0]) !== JSON.stringify(tool))
       throw new Error('Tool changed. Refresh discovery.');
     if (signal.aborted || !stillApproved()) throw new Error('Confirmation expired.');
-    const called = await rpc(url, { ...headers, 'mcp-protocol-version': session.protocolVersion }, { jsonrpc: '2.0', id: session.id, method: 'tools/call',
-      params: { name: tool.name, arguments: input } }, session.sessionId, signal);
+    const negotiated={...headers,'mcp-protocol-version':session.protocolVersion};
+    let called:RpcResponse;
+    try {
+      called=await rpc(url, negotiated, {jsonrpc:'2.0',id:session.id,method:'tools/call',
+        params:{name:tool.name,arguments:input}},session.sessionId,signal);
+      signal.throwIfAborted();
+    } catch (error) {
+      // IDs repeat across independent sessions. Never send an unscoped cancellation.
+      if (signal.aborted && session.sessionId) {
+        try {
+          await rpc(url,negotiated,{jsonrpc:'2.0',method:'notifications/cancelled',
+            params:{requestId:session.id}},session.sessionId,AbortSignal.timeout(1000));
+        } catch { /* Best effort. Closing the session cannot undo remote effects. */ }
+      }
+      throw error;
+    }
     return toolResult(called.json.result, tool.outputSchema, [...Object.values(headers),session.sessionId ?? '']);
   } finally { await session.close(); }
 }

@@ -1639,3 +1639,6 @@ Translated eight additional messages and guarded conditional JSX literals. Six t
 
 ### 13.54 Responses inputs
 Added Unicode metadata bounds and checks for tool definitions, image detail and pending parallel calls. Server typecheck and 23 simulated gateway tests passed.
+
+### 13.55 MCP cancellation
+Disconnected discovery aborts. Cancelled tool requests get a bounded notification only in their negotiated session. Remote effects cannot be undone. Typecheck and 38 MCP and settings tests passed.

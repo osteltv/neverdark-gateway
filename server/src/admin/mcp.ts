@@ -96,8 +96,11 @@ export async function registerMcpRoutes(app: FastifyInstance): Promise<void> {
     if (!row.enabled) return reply.code(409).send({ error: { message: 'Server is disabled.' } });
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20_000);
+    const disconnect = () => controller.abort();
+    reply.raw.once('close',disconnect);
     try {
       const result = await discoverMcpServer(row.url, headersFor(row), controller.signal);
+      controller.signal.throwIfAborted();
       db.prepare('UPDATE mcp_servers SET status = ?, last_error = NULL, tools = ?, checked_at = ? WHERE id = ?').run(
         'connected',
         JSON.stringify(result.tools),
@@ -107,12 +110,14 @@ export async function registerMcpRoutes(app: FastifyInstance): Promise<void> {
       const updated = db.prepare('SELECT * FROM mcp_servers WHERE id = ?').get(serverId) as McpRow;
       return reply.send({ server: publicServer(updated), serverInfo: result.serverInfo, protocolVersion: result.protocolVersion });
     } catch (error) {
+      if (reply.raw.destroyed) return;
       const message = controller.signal.aborted ? 'Discovery timed out.' : 'MCP discovery failed. Check authentication, transport and protocol version.';
       db.prepare('UPDATE mcp_servers SET status = ?, last_error = ?, checked_at = ? WHERE id = ?').run('error', message.slice(0, 400), nowMs(), serverId);
       const updated = db.prepare('SELECT * FROM mcp_servers WHERE id = ?').get(serverId) as McpRow;
       return reply.code(502).send({ server: publicServer(updated), error: { message } });
     } finally {
       clearTimeout(timer);
+      reply.raw.off('close',disconnect);
     }
   });
 
