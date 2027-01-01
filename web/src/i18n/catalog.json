@@ -310,7 +310,11 @@
       "Enter the exact filename.": "Enter the exact filename.",
       "Download": "Download",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "While running, keeps seven scheduled copies. Other copies stay until deleted.",
-      "Cancelled": "Cancelled"
+      "Cancelled": "Cancelled",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Off by default. Checks at startup and daily. Never downloads or installs automatically.",
+      "Updates preserve data and keys.": "Updates preserve data and keys.",
+      "Installation closes the desktop app.": "Installation closes the desktop app.",
+      "Test feed": "Test feed"
     },
     "requests": {
       "one": "{count} request",
@@ -628,7 +632,11 @@
       "Enter the exact filename.": "Tẹ orúkọ fáìlì náà gẹ́gẹ́ bí ó ṣe rí.",
       "Download": "Ṣàgbàsílẹ̀",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Nígbà tí ó ń ṣiṣẹ́, ó pa ẹ̀dà méje tí a ṣètò mọ́. Àwọn mìíràn dúró títí a ó fi pa wọ́n rẹ́.",
-      "Cancelled": "A fagilé"
+      "Cancelled": "A fagilé",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Ó wà ní pípa láti ìbẹ̀rẹ̀. Ó ń ṣàyẹ̀wò nígbà ìbẹ̀rẹ̀ àti lójoojúmọ́. Kì í ṣe ìgbàsílẹ̀ tàbí ìfisẹ́rọ láìfọwọ́sí.",
+      "Updates preserve data and keys.": "Àwọn àtúnṣe pa dátà àti kọ́kọ́rọ́ mọ́.",
+      "Installation closes the desktop app.": "Ìfisẹ́rọ yóò ti ìṣàfilọ́lẹ̀ kọ̀ǹpútà.",
+      "Test feed": "Orísun ìdánwò"
     },
     "requests": {
       "one": "Ìbéèrè {count}",
@@ -946,7 +954,11 @@
       "Enter the exact filename.": "Введите точное имя файла.",
       "Download": "Скачать",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Во время работы сохраняются семь плановых копий. Остальные хранятся до удаления.",
-      "Cancelled": "Отменено"
+      "Cancelled": "Отменено",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "По умолчанию отключено. Проверка при запуске и ежедневно. Автоматической загрузки и установки нет.",
+      "Updates preserve data and keys.": "Обновления сохраняют данные и ключи.",
+      "Installation closes the desktop app.": "Установка закроет настольное приложение.",
+      "Test feed": "Тестовый канал"
     },
     "requests": {
       "one": "{count} запрос",
@@ -1266,7 +1278,11 @@
       "Enter the exact filename.": "Saisissez le nom exact du fichier.",
       "Download": "Télécharger",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "En fonctionnement, conserve sept copies planifiées. Les autres restent jusqu’à suppression.",
-      "Cancelled": "Annulé"
+      "Cancelled": "Annulé",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Désactivé par défaut. Vérification au démarrage et chaque jour. Aucun téléchargement ni installation automatique.",
+      "Updates preserve data and keys.": "Les mises à jour préservent les données et les clés.",
+      "Installation closes the desktop app.": "L’installation ferme l’application de bureau.",
+      "Test feed": "Flux de test"
     },
     "requests": {
       "one": "{count} requête",
@@ -1584,7 +1600,11 @@
       "Enter the exact filename.": "Escribe el nombre exacto del archivo.",
       "Download": "Descargar",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "En ejecución conserva siete copias programadas. Las demás se guardan hasta que se eliminen.",
-      "Cancelled": "Cancelado"
+      "Cancelled": "Cancelado",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Desactivado inicialmente. Comprueba al iniciar y a diario. Nunca descarga ni instala automáticamente.",
+      "Updates preserve data and keys.": "Las actualizaciones conservan datos y claves.",
+      "Installation closes the desktop app.": "La instalación cierra la aplicación de escritorio.",
+      "Test feed": "Canal de prueba"
     },
     "requests": {
       "one": "{count} solicitud",
@@ -1902,7 +1922,11 @@
       "Enter the exact filename.": "Digite o nome exato do arquivo.",
       "Download": "Baixar",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Em execução mantém sete cópias agendadas. As demais ficam até serem excluídas.",
-      "Cancelled": "Cancelado"
+      "Cancelled": "Cancelado",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Desativado por padrão. Verifica ao iniciar e diariamente. Nunca baixa ou instala automaticamente.",
+      "Updates preserve data and keys.": "As atualizações preservam dados e chaves.",
+      "Installation closes the desktop app.": "A instalação fecha o aplicativo de desktop.",
+      "Test feed": "Canal de teste"
     },
     "requests": {
       "one": "{count} pedido",
@@ -2220,7 +2244,11 @@
       "Enter the exact filename.": "Exakten Dateinamen eingeben.",
       "Download": "Herunterladen",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Im Betrieb bleiben sieben geplante Kopien erhalten. Andere bleiben bis zum Löschen.",
-      "Cancelled": "Abgebrochen"
+      "Cancelled": "Abgebrochen",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Standardmäßig aus. Prüfung beim Start und täglich. Keine automatischen Downloads oder Installationen.",
+      "Updates preserve data and keys.": "Daten und Schlüssel bleiben bei Updates erhalten.",
+      "Installation closes the desktop app.": "Die Installation schließt die Desktop-App.",
+      "Test feed": "Testkanal"
     },
     "requests": {
       "one": "{count} Anfrage",
@@ -2538,7 +2566,11 @@
       "Enter the exact filename.": "Inserisci il nome esatto del file.",
       "Download": "Scarica",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Durante l’esecuzione conserva sette copie pianificate. Le altre restano fino all’eliminazione.",
-      "Cancelled": "Annullato"
+      "Cancelled": "Annullato",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Disattivato per impostazione predefinita. Verifica all’avvio e ogni giorno. Nessun download o installazione automatica.",
+      "Updates preserve data and keys.": "Gli aggiornamenti mantengono dati e chiavi.",
+      "Installation closes the desktop app.": "L’installazione chiude l’app desktop.",
+      "Test feed": "Canale di prova"
     },
     "requests": {
       "one": "{count} richiesta",
@@ -2856,7 +2888,11 @@
       "Enter the exact filename.": "Voer de exacte bestandsnaam in.",
       "Download": "Downloaden",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Tijdens gebruik blijven zeven geplande kopieën bewaard. Andere blijven tot verwijdering.",
-      "Cancelled": "Geannuleerd"
+      "Cancelled": "Geannuleerd",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Standaard uit. Controle bij opstarten en dagelijks. Geen automatische downloads of installaties.",
+      "Updates preserve data and keys.": "Updates behouden gegevens en sleutels.",
+      "Installation closes the desktop app.": "De installatie sluit de desktopapp.",
+      "Test feed": "Testkanaal"
     },
     "requests": {
       "one": "{count} verzoek",
@@ -3174,7 +3210,11 @@
       "Enter the exact filename.": "Wpisz dokładną nazwę pliku.",
       "Download": "Pobierz",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Podczas działania zachowuje siedem zaplanowanych kopii. Pozostałe zostają do usunięcia.",
-      "Cancelled": "Anulowano"
+      "Cancelled": "Anulowano",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Domyślnie wyłączone. Sprawdza przy starcie i codziennie. Bez automatycznego pobierania i instalacji.",
+      "Updates preserve data and keys.": "Aktualizacje zachowują dane i klucze.",
+      "Installation closes the desktop app.": "Instalacja zamyka aplikację komputerową.",
+      "Test feed": "Kanał testowy"
     },
     "requests": {
       "one": "{count} żądanie",
@@ -3494,7 +3534,11 @@
       "Enter the exact filename.": "Введіть точну назву файлу.",
       "Download": "Завантажити",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Під час роботи зберігаються сім планових копій. Решта зберігається до видалення.",
-      "Cancelled": "Скасовано"
+      "Cancelled": "Скасовано",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Типово вимкнено. Перевірка під час запуску та щодня. Автоматичного завантаження чи встановлення немає.",
+      "Updates preserve data and keys.": "Оновлення зберігають дані та ключі.",
+      "Installation closes the desktop app.": "Встановлення закриває настільну програму.",
+      "Test feed": "Тестовий канал"
     },
     "requests": {
       "one": "{count} запит",
@@ -3814,7 +3858,11 @@
       "Enter the exact filename.": "Dosya adını aynen girin.",
       "Download": "İndir",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Çalışırken yedi zamanlanmış kopya tutulur. Diğerleri silinene kadar kalır.",
-      "Cancelled": "İptal edildi"
+      "Cancelled": "İptal edildi",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Varsayılan olarak kapalı. Başlangıçta ve her gün denetler. Otomatik indirme veya kurulum yapmaz.",
+      "Updates preserve data and keys.": "Güncellemeler verileri ve anahtarları korur.",
+      "Installation closes the desktop app.": "Kurulum masaüstü uygulamasını kapatır.",
+      "Test feed": "Test akışı"
     },
     "requests": {
       "one": "{count} istek",
@@ -4132,7 +4180,11 @@
       "Enter the exact filename.": "أدخل اسم الملف بدقة.",
       "Download": "تنزيل",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "أثناء التشغيل تُحفظ سبع نسخ مجدولة. تبقى النسخ الأخرى حتى حذفها.",
-      "Cancelled": "أُلغي"
+      "Cancelled": "أُلغي",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "معطّل افتراضيًا. يتحقق عند بدء التشغيل ويوميًا. لا ينزّل أو يثبّت تلقائيًا.",
+      "Updates preserve data and keys.": "تحافظ التحديثات على البيانات والمفاتيح.",
+      "Installation closes the desktop app.": "يُغلق التثبيت تطبيق سطح المكتب.",
+      "Test feed": "قناة اختبار"
     },
     "requests": {
       "one": "طلب واحد",
@@ -4454,7 +4506,11 @@
       "Enter the exact filename.": "יש להזין את שם הקובץ המדויק.",
       "Download": "הורדה",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "בזמן הפעולה נשמרים שבעה עותקים מתוזמנים. האחרים נשמרים עד למחיקה.",
-      "Cancelled": "בוטל"
+      "Cancelled": "בוטל",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "כבוי כברירת מחדל. בדיקה בהפעלה ובכל יום. אין הורדה או התקנה אוטומטית.",
+      "Updates preserve data and keys.": "עדכונים שומרים על הנתונים והמפתחות.",
+      "Installation closes the desktop app.": "ההתקנה סוגרת את יישום שולחן העבודה.",
+      "Test feed": "ערוץ בדיקה"
     },
     "requests": {
       "one": "בקשה אחת",
@@ -4773,7 +4829,11 @@
       "Enter the exact filename.": "फ़ाइल का सटीक नाम लिखें।",
       "Download": "डाउनलोड",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "चलते समय सात निर्धारित प्रतियाँ रखी जाती हैं। बाकी हटाए जाने तक रहती हैं।",
-      "Cancelled": "रद्द हुआ"
+      "Cancelled": "रद्द हुआ",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "डिफ़ॉल्ट रूप से बंद। शुरू होते समय और रोज़ जाँच होती है। अपने आप डाउनलोड या इंस्टॉल नहीं होता।",
+      "Updates preserve data and keys.": "अपडेट से डेटा और कुंजियाँ सुरक्षित रहती हैं।",
+      "Installation closes the desktop app.": "इंस्टॉल करने पर डेस्कटॉप ऐप बंद होगा।",
+      "Test feed": "परीक्षण फ़ीड"
     },
     "requests": {
       "one": "{count} अनुरोध",
@@ -5091,7 +5151,11 @@
       "Enter the exact filename.": "ফাইলের সঠিক নাম লিখুন।",
       "Download": "ডাউনলোড",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "চালু থাকলে সাতটি নির্ধারিত কপি রাখা হয়। অন্যগুলো মোছা পর্যন্ত থাকে।",
-      "Cancelled": "বাতিল হয়েছে"
+      "Cancelled": "বাতিল হয়েছে",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "ডিফল্টে বন্ধ। চালুর সময় ও প্রতিদিন পরীক্ষা করে। কখনও স্বয়ংক্রিয়ভাবে ডাউনলোড বা ইনস্টল করে না।",
+      "Updates preserve data and keys.": "আপডেটে ডেটা ও কী অক্ষুণ্ণ থাকে।",
+      "Installation closes the desktop app.": "ইনস্টলের সময় ডেস্কটপ অ্যাপ বন্ধ হয়।",
+      "Test feed": "পরীক্ষামূলক ফিড"
     },
     "requests": {
       "one": "{count}টি অনুরোধ",
@@ -5409,7 +5473,11 @@
       "Enter the exact filename.": "فائل کا عین نام درج کریں۔",
       "Download": "ڈاؤن لوڈ",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "چلتے وقت سات طے شدہ نقول رکھی جاتی ہیں۔ باقی حذف ہونے تک رہتی ہیں۔",
-      "Cancelled": "منسوخ ہوا"
+      "Cancelled": "منسوخ ہوا",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "ابتدا میں بند۔ آغاز پر اور روزانہ جانچ ہوتی ہے۔ خودکار ڈاؤن لوڈ یا تنصیب نہیں ہوتی۔",
+      "Updates preserve data and keys.": "تازہ کاری ڈیٹا اور کلیدیں محفوظ رکھتی ہے۔",
+      "Installation closes the desktop app.": "تنصیب ڈیسک ٹاپ ایپ بند کر دیتی ہے۔",
+      "Test feed": "آزمائشی فیڈ"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -5727,7 +5795,11 @@
       "Enter the exact filename.": "请输入准确的文件名。",
       "Download": "下载",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "运行时保留七份定时备份。其他备份会保留到手动删除。",
-      "Cancelled": "已取消"
+      "Cancelled": "已取消",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "默认关闭。启动时和每天检查。不会自动下载或安装。",
+      "Updates preserve data and keys.": "更新会保留数据和密钥。",
+      "Installation closes the desktop app.": "安装将关闭桌面应用。",
+      "Test feed": "测试源"
     },
     "requests": {
       "one": "{count} 个请求",
@@ -6045,7 +6117,11 @@
       "Enter the exact filename.": "請輸入完整正確的檔名。",
       "Download": "下載",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "執行時保留七份排程備份。其他備份保留至刪除為止。",
-      "Cancelled": "已取消"
+      "Cancelled": "已取消",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "預設關閉。啟動時及每天檢查。不會自動下載或安裝。",
+      "Updates preserve data and keys.": "更新會保留資料和金鑰。",
+      "Installation closes the desktop app.": "安裝將關閉桌面應用程式。",
+      "Test feed": "測試來源"
     },
     "requests": {
       "one": "{count} 個請求",
@@ -6363,7 +6439,11 @@
       "Enter the exact filename.": "正確なファイル名を入力してください。",
       "Download": "ダウンロード",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "実行中に定期バックアップを7件保持します。他のコピーは削除するまで残ります。",
-      "Cancelled": "キャンセル済み"
+      "Cancelled": "キャンセル済み",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "初期設定ではオフです。起動時と毎日確認します。自動ダウンロードや自動インストールは行いません。",
+      "Updates preserve data and keys.": "更新時にデータとキーは保持されます。",
+      "Installation closes the desktop app.": "インストール時にデスクトップアプリが終了します。",
+      "Test feed": "テスト用フィード"
     },
     "requests": {
       "one": "リクエスト {count} 件",
@@ -6681,7 +6761,11 @@
       "Enter the exact filename.": "정확한 파일 이름을 입력하세요.",
       "Download": "다운로드",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "실행 중 예약 사본 7개를 보관합니다. 나머지는 삭제할 때까지 유지됩니다.",
-      "Cancelled": "취소됨"
+      "Cancelled": "취소됨",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "기본적으로 꺼져 있습니다. 시작 시와 매일 확인합니다. 자동으로 다운로드하거나 설치하지 않습니다.",
+      "Updates preserve data and keys.": "업데이트 시 데이터와 키가 유지됩니다.",
+      "Installation closes the desktop app.": "설치 시 데스크톱 앱이 닫힙니다.",
+      "Test feed": "테스트 피드"
     },
     "requests": {
       "one": "요청 {count}건",
@@ -6999,7 +7083,11 @@
       "Enter the exact filename.": "Masukkan nama berkas persis.",
       "Download": "Unduh",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Saat berjalan menyimpan tujuh salinan terjadwal. Salinan lain tetap ada sampai dihapus.",
-      "Cancelled": "Dibatalkan"
+      "Cancelled": "Dibatalkan",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Secara bawaan nonaktif. Memeriksa saat mulai dan setiap hari. Tidak pernah mengunduh atau memasang otomatis.",
+      "Updates preserve data and keys.": "Pembaruan mempertahankan data dan kunci.",
+      "Installation closes the desktop app.": "Pemasangan menutup aplikasi desktop.",
+      "Test feed": "Sumber uji"
     },
     "requests": {
       "one": "{count} permintaan",
@@ -7317,7 +7405,11 @@
       "Enter the exact filename.": "Masukkan nama fail yang tepat.",
       "Download": "Muat turun",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Semasa berjalan tujuh salinan berjadual disimpan. Yang lain kekal sehingga dipadam.",
-      "Cancelled": "Dibatalkan"
+      "Cancelled": "Dibatalkan",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Dimatikan secara lalai. Semakan semasa mula dan setiap hari. Tiada muat turun atau pemasangan automatik.",
+      "Updates preserve data and keys.": "Kemas kini mengekalkan data dan kunci.",
+      "Installation closes the desktop app.": "Pemasangan menutup aplikasi desktop.",
+      "Test feed": "Suapan ujian"
     },
     "requests": {
       "one": "{count} permintaan",
@@ -7635,7 +7727,11 @@
       "Enter the exact filename.": "Andika jina kamili la faili.",
       "Download": "Pakua",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Inapofanya kazi huhifadhi nakala saba zilizoratibiwa. Nyingine hubaki hadi zifutwe.",
-      "Cancelled": "Imeghairiwa"
+      "Cancelled": "Imeghairiwa",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Huzimwa kwa chaguo-msingi. Hukagua wakati wa kuanza na kila siku. Haipakui wala kusakinisha kiotomatiki.",
+      "Updates preserve data and keys.": "Masasisho huhifadhi data na funguo.",
+      "Installation closes the desktop app.": "Usakinishaji hufunga programu ya kompyuta.",
+      "Test feed": "Chanzo cha majaribio"
     },
     "requests": {
       "one": "Ombi {count}",
@@ -7953,7 +8049,11 @@
       "Enter the exact filename.": "Nhập chính xác tên tệp.",
       "Download": "Tải xuống",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Khi chạy, giữ bảy bản sao theo lịch. Các bản khác được giữ đến khi xóa.",
-      "Cancelled": "Đã hủy"
+      "Cancelled": "Đã hủy",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Mặc định tắt. Kiểm tra khi khởi động và hằng ngày. Không tự tải hay cài đặt.",
+      "Updates preserve data and keys.": "Bản cập nhật giữ lại dữ liệu và khóa.",
+      "Installation closes the desktop app.": "Cài đặt sẽ đóng ứng dụng máy tính.",
+      "Test feed": "Nguồn thử nghiệm"
     },
     "requests": {
       "one": "{count} yêu cầu",
@@ -8271,7 +8371,11 @@
       "Enter the exact filename.": "Tinye aha faịlụ ahụ kpọmkwem.",
       "Download": "Budata",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Mgbe ọ na-arụ ọrụ ọ na-edobe oyiri asaa e mere n’oge a kara aka. Ndị ọzọ na-adị ruo mgbe ehichara ha.",
-      "Cancelled": "Akagbuola"
+      "Cancelled": "Akagbuola",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Ọ na-amalite na ngbanyụ. Ọ na-enyocha mgbe mmalite na kwa ụbọchị. Ọ naghị ebudata ma ọ bụ wụnye n’onwe ya.",
+      "Updates preserve data and keys.": "Mmelite na-echekwa data na igodo.",
+      "Installation closes the desktop app.": "Nwụnye na-emechi ngwa kọmputa.",
+      "Test feed": "Isi iyi ule"
     },
     "requests": {
       "one": "Arịrịọ {count}",
@@ -8589,7 +8693,11 @@
       "Enter the exact filename.": "Shigar da ainihin sunan fayil.",
       "Download": "Sauke",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Yayin aiki ana adana kwafi bakwai na jadawali. Sauran suna nan sai an goge su.",
-      "Cancelled": "An soke"
+      "Cancelled": "An soke",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "A kashe yake tun farko. Ana dubawa a farawa da kullum. Ba a saukewa ko girkawa kai tsaye.",
+      "Updates preserve data and keys.": "Sabuntawa yana kiyaye bayanai da maɓallai.",
+      "Installation closes the desktop app.": "Girkawa yana rufe manhajar kwamfuta.",
+      "Test feed": "Tushen gwaji"
     },
     "requests": {
       "one": "Buƙata {count}",
@@ -8907,7 +9015,11 @@
       "Enter the exact filename.": "Faka igama lefayela ngqo.",
       "Download": "Landa",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Uma isebenza igcina amakhophi ayisikhombisa ahleliwe. Amanye ahlala aze asuswe.",
-      "Cancelled": "Kukhanseliwe"
+      "Cancelled": "Kukhanseliwe",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Kuvaliwe ngokuzenzakalela. Kuhlola ekuqaleni nansuku zonke. Akulandi noma kufake ngokuzenzakalela.",
+      "Updates preserve data and keys.": "Izibuyekezo zigcina idatha nokhiye.",
+      "Installation closes the desktop app.": "Ukufaka kuvala uhlelo lwekhompyutha.",
+      "Test feed": "Umthombo wokuhlola"
     },
     "requests": {
       "one": "Isicelo esisodwa",
@@ -9225,7 +9337,11 @@
       "Enter the exact filename.": "Faka igama lefayile kanye.",
       "Download": "Khuphela",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Xa isebenza igcina iikopi ezisixhenxe ezicwangcisiweyo. Ezinye zihlala de zicinywe.",
-      "Cancelled": "Irhoxisiwe"
+      "Cancelled": "Irhoxisiwe",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Kucinyiwe ngokwendalo. Kujongwa ekuqaleni nasemihleni. Akukhutshelwa okanye kufakwe ngokuzenzekelayo.",
+      "Updates preserve data and keys.": "Uhlaziyo lugcina idatha nezitshixo.",
+      "Installation closes the desktop app.": "Ukufaka kuvala usetyenziso lwekhompyutha.",
+      "Test feed": "Umthombo wovavanyo"
     },
     "requests": {
       "one": "Isicelo esinye",
@@ -9543,7 +9659,11 @@
       "Enter the exact filename.": "Voer die presiese lêernaam in.",
       "Download": "Laai af",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Terwyl dit loop word sewe geskeduleerde kopieë gehou. Ander bly tot uitvee.",
-      "Cancelled": "Gekanselleer"
+      "Cancelled": "Gekanselleer",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "By verstek af. Kontroleer by aanskakeling en daagliks. Geen outomatiese aflaai of installasie nie.",
+      "Updates preserve data and keys.": "Opdaterings behou data en sleutels.",
+      "Installation closes the desktop app.": "Installasie sluit die rekenaartoepassing.",
+      "Test feed": "Toetsvoer"
     },
     "requests": {
       "one": "{count} versoek",
@@ -9861,7 +9981,11 @@
       "Enter the exact filename.": "ትክክለኛውን የፋይል ስም ያስገቡ።",
       "Download": "አውርድ",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "ሲሠራ ሰባት የታቀዱ ቅጂዎችን ያቆያል። ሌሎች እስኪሰረዙ ይቆያሉ።",
-      "Cancelled": "ተሰርዟል"
+      "Cancelled": "ተሰርዟል",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "በነባሪ ጠፍቷል። ሲጀምርና በየቀኑ ይፈትሻል። በራሱ አያወርድም ወይም አይጭንም።",
+      "Updates preserve data and keys.": "ዝማኔዎች ውሂብና ቁልፎችን ያቆያሉ።",
+      "Installation closes the desktop app.": "መጫን የዴስክቶፕ መተግበሪያውን ይዘጋል።",
+      "Test feed": "የሙከራ ምንጭ"
     },
     "requests": {
       "one": "{count} ጥያቄ",
@@ -10179,7 +10303,11 @@
       "Enter the exact filename.": "نام دقیق پرونده را وارد کنید.",
       "Download": "دریافت",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "هنگام اجرا هفت نسخهٔ زمان‌بندی‌شده نگه داشته می‌شود. بقیه تا حذف باقی می‌مانند.",
-      "Cancelled": "لغو شد"
+      "Cancelled": "لغو شد",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "پیش‌فرض خاموش است. هنگام شروع و هر روز بررسی می‌کند. دریافت و نصب خودکار انجام نمی‌شود.",
+      "Updates preserve data and keys.": "به‌روزرسانی داده‌ها و کلیدها را حفظ می‌کند.",
+      "Installation closes the desktop app.": "نصب، برنامهٔ دسکتاپ را می‌بندد.",
+      "Test feed": "خوراک آزمایشی"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -10497,7 +10625,11 @@
       "Enter the exact filename.": "ป้อนชื่อไฟล์ให้ตรงทุกตัว",
       "Download": "ดาวน์โหลด",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "เก็บสำเนาตามกำหนดเจ็ดชุดขณะทำงาน ชุดอื่นอยู่จนกว่าจะลบ",
-      "Cancelled": "ยกเลิกแล้ว"
+      "Cancelled": "ยกเลิกแล้ว",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "ปิดไว้ตามค่าเริ่มต้น ตรวจเมื่อเริ่มและทุกวัน ไม่ดาวน์โหลดหรือติดตั้งอัตโนมัติ",
+      "Updates preserve data and keys.": "การอัปเดตเก็บข้อมูลและคีย์ไว้",
+      "Installation closes the desktop app.": "การติดตั้งจะปิดแอปเดสก์ท็อป",
+      "Test feed": "ฟีดทดสอบ"
     },
     "requests": {
       "one": "{count} คำขอ",
@@ -10815,7 +10947,11 @@
       "Enter the exact filename.": "Εισαγάγετε το ακριβές όνομα αρχείου.",
       "Download": "Λήψη",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Κατά τη λειτουργία διατηρούνται επτά προγραμματισμένα αντίγραφα. Τα υπόλοιπα μένουν μέχρι τη διαγραφή.",
-      "Cancelled": "Ακυρώθηκε"
+      "Cancelled": "Ακυρώθηκε",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Αρχικά ανενεργό. Έλεγχος στην εκκίνηση και καθημερινά. Καμία αυτόματη λήψη ή εγκατάσταση.",
+      "Updates preserve data and keys.": "Οι ενημερώσεις διατηρούν δεδομένα και κλειδιά.",
+      "Installation closes the desktop app.": "Η εγκατάσταση κλείνει την εφαρμογή υπολογιστή.",
+      "Test feed": "Δοκιμαστική ροή"
     },
     "requests": {
       "one": "{count} αίτημα",
@@ -11133,7 +11269,11 @@
       "Enter the exact filename.": "Introdu numele exact al fișierului.",
       "Download": "Descarcă",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "În timpul funcționării păstrează șapte copii programate. Celelalte rămân până la ștergere.",
-      "Cancelled": "Anulat"
+      "Cancelled": "Anulat",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Dezactivat implicit. Verifică la pornire și zilnic. Nu descarcă sau instalează automat.",
+      "Updates preserve data and keys.": "Actualizările păstrează datele și cheile.",
+      "Installation closes the desktop app.": "Instalarea închide aplicația desktop.",
+      "Test feed": "Flux de test"
     },
     "requests": {
       "one": "{count} cerere",
@@ -11452,7 +11592,11 @@
       "Enter the exact filename.": "Zadejte přesný název souboru.",
       "Download": "Stáhnout",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Za běhu uchovává sedm plánovaných kopií. Ostatní zůstanou až do smazání.",
-      "Cancelled": "Zrušeno"
+      "Cancelled": "Zrušeno",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Ve výchozím stavu vypnuto. Kontrola při spuštění a denně. Bez automatického stažení či instalace.",
+      "Updates preserve data and keys.": "Aktualizace zachovají data a klíče.",
+      "Installation closes the desktop app.": "Instalace zavře desktopovou aplikaci.",
+      "Test feed": "Testovací zdroj"
     },
     "requests": {
       "one": "{count} požadavek",
@@ -11771,7 +11915,11 @@
       "Enter the exact filename.": "Ange exakt filnamn.",
       "Download": "Hämta",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Under drift sparas sju schemalagda kopior. Övriga finns kvar tills de raderas.",
-      "Cancelled": "Avbruten"
+      "Cancelled": "Avbruten",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Av som standard. Kontrollerar vid start och dagligen. Ingen automatisk hämtning eller installation.",
+      "Updates preserve data and keys.": "Uppdateringar behåller data och nycklar.",
+      "Installation closes the desktop app.": "Installationen stänger skrivbordsappen.",
+      "Test feed": "Testflöde"
     },
     "requests": {
       "one": "{count} förfrågan",
@@ -12089,7 +12237,11 @@
       "Enter the exact filename.": "Angiv det nøjagtige filnavn.",
       "Download": "Hent",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Under drift gemmes syv planlagte kopier. Andre beholdes, indtil de slettes.",
-      "Cancelled": "Annulleret"
+      "Cancelled": "Annulleret",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Som standard slået fra. Kontrol ved start og dagligt. Ingen automatisk download eller installation.",
+      "Updates preserve data and keys.": "Opdateringer bevarer data og nøgler.",
+      "Installation closes the desktop app.": "Installationen lukker skrivebordsappen.",
+      "Test feed": "Testkilde"
     },
     "requests": {
       "one": "{count} anmodning",
@@ -12407,7 +12559,11 @@
       "Enter the exact filename.": "Anna tarkka tiedostonimi.",
       "Download": "Lataa",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Käytön aikana säilytetään seitsemän ajastettua kopiota. Muut säilyvät poistoon asti.",
-      "Cancelled": "Peruttu"
+      "Cancelled": "Peruttu",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Oletuksena pois. Tarkistus käynnistettäessä ja päivittäin. Ei automaattista latausta tai asennusta.",
+      "Updates preserve data and keys.": "Päivitys säilyttää tiedot ja avaimet.",
+      "Installation closes the desktop app.": "Asennus sulkee työpöytäsovelluksen.",
+      "Test feed": "Testisyöte"
     },
     "requests": {
       "one": "{count} pyyntö",
@@ -12725,7 +12881,11 @@
       "Enter the exact filename.": "Skriv inn det nøyaktige filnavnet.",
       "Download": "Last ned",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Under drift lagres sju planlagte kopier. Andre beholdes til de slettes.",
-      "Cancelled": "Avbrutt"
+      "Cancelled": "Avbrutt",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Av som standard. Sjekker ved oppstart og daglig. Ingen automatisk nedlasting eller installasjon.",
+      "Updates preserve data and keys.": "Oppdateringer beholder data og nøkler.",
+      "Installation closes the desktop app.": "Installasjon lukker skrivebordsappen.",
+      "Test feed": "Testkilde"
     },
     "requests": {
       "one": "{count} forespørsel",
@@ -13043,7 +13203,11 @@
       "Enter the exact filename.": "Унесите тачан назив датотеке.",
       "Download": "Преузми",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Током рада чува се седам заказаних копија. Остале остају до брисања.",
-      "Cancelled": "Отказано"
+      "Cancelled": "Отказано",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Подразумевано искључено. Провера при покретању и сваког дана. Без аутоматског преузимања или инсталације.",
+      "Updates preserve data and keys.": "Ажурирања чувају податке и кључеве.",
+      "Installation closes the desktop app.": "Инсталација затвара рачунарску апликацију.",
+      "Test feed": "Пробни канал"
     },
     "requests": {
       "one": "{count} захтев",
@@ -13362,7 +13526,11 @@
       "Enter the exact filename.": "Unesite točan naziv datoteke.",
       "Download": "Preuzmi",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Tijekom rada čuva se sedam zakazanih kopija. Ostale ostaju do brisanja.",
-      "Cancelled": "Otkazano"
+      "Cancelled": "Otkazano",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Zadano isključeno. Provjera pri pokretanju i svakodnevno. Nema automatskog preuzimanja ni instalacije.",
+      "Updates preserve data and keys.": "Ažuriranja čuvaju podatke i ključeve.",
+      "Installation closes the desktop app.": "Instalacija zatvara računalnu aplikaciju.",
+      "Test feed": "Probni kanal"
     },
     "requests": {
       "one": "{count} zahtjev",
@@ -13681,7 +13849,11 @@
       "Enter the exact filename.": "Adja meg a pontos fájlnevet.",
       "Download": "Letöltés",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Futás közben hét ütemezett másolat marad meg. A többi törlésig megmarad.",
-      "Cancelled": "Megszakítva"
+      "Cancelled": "Megszakítva",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Alapból kikapcsolva. Induláskor és naponta ellenőriz. Nincs automatikus letöltés vagy telepítés.",
+      "Updates preserve data and keys.": "A frissítések megőrzik az adatokat és kulcsokat.",
+      "Installation closes the desktop app.": "A telepítés bezárja az asztali alkalmazást.",
+      "Test feed": "Tesztcsatorna"
     },
     "requests": {
       "one": "{count} kérés",
@@ -13999,7 +14171,11 @@
       "Enter the exact filename.": "Ilagay ang eksaktong pangalan ng file.",
       "Download": "I-download",
       "While running, keeps seven scheduled copies. Other copies stay until deleted.": "Habang tumatakbo, pitong nakaiskedyul na kopya ang itinatago. Ang iba ay nananatili hanggang burahin.",
-      "Cancelled": "Kinansela"
+      "Cancelled": "Kinansela",
+      "Off by default. Checks at startup and daily. Never downloads or installs automatically.": "Naka-off bilang default. Nagsusuri sa pagsisimula at araw-araw. Walang awtomatikong pag-download o pag-install.",
+      "Updates preserve data and keys.": "Nananatili ang datos at mga key sa pag-update.",
+      "Installation closes the desktop app.": "Isinasara ng pag-install ang desktop app.",
+      "Test feed": "Pansubok na feed"
     },
     "requests": {
       "one": "{count} kahilingan",

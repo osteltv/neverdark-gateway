@@ -67,19 +67,19 @@ export function GatewayCard({
               icon: Waypoints,
               label: t('Local AI gateway'),
               value: runtime ? `${runtime.host}:${runtime.port}` : '—',
-              note: 'Set by HOST and PORT; change them in the environment and restart.',
+              note: 'HOST · PORT → ' + t('Restarting the application'),
             },
             {
               icon: Database,
               label: t('Data'),
               value: runtime ? `${formatBytes(runtime.dbBytes)} · ${runtime.dbPath}` : '—',
-              note: runtime && runtime.walBytes > 0 ? `${formatBytes(runtime.walBytes)} write-ahead log` : 'SQLite, local file',
+              note: runtime && runtime.walBytes > 0 ? `${formatBytes(runtime.walBytes)} WAL` : 'SQLite',
             },
             {
               icon: Server,
               label: t('System'),
               value: runtime ? `Node ${runtime.node} · ${runtime.platform}/${runtime.arch}` : '—',
-              note: info ? `${formatDuration(info.uptimeMs)} uptime` : '',
+              note: info ? `${formatDuration(info.uptimeMs)} ${t('Uptime')}` : '',
             },
           ].map((row) => (
             <div key={row.label} className="flex items-start gap-3 px-4 py-3">

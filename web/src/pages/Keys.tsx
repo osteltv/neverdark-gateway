@@ -184,7 +184,7 @@ export default function Keys() {
                   </div>
                   <div className="flex items-center gap-2">
                     <Button size="sm" variant="secondary" disabled={saving} onClick={() => void rotate(key)}>Rotate</Button>
-                    <Switch checked={key.enabled} onChange={(value) => void update(key, { enabled: value })} />
+                    <Switch label={t('Enabled') + ' · ' + key.name} checked={key.enabled} onChange={(value) => void update(key, { enabled: value })} />
                     <Button size="sm" variant="ghost" onClick={() => void resetSpend(key)}>
                       <RotateCcw className="h-3.5 w-3.5" />
                       Reset spend

@@ -152,7 +152,7 @@ export function Switch({
 }: {
   checked: boolean;
   onChange: (value: boolean) => void;
-  label?: string;
+  label: string;
   disabled?: boolean;
 }) {
   return (
@@ -160,7 +160,7 @@ export function Switch({
       type="button"
       role="switch"
       aria-checked={checked}
-      aria-label={label ?? 'Toggle'}
+      aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(

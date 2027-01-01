@@ -36,19 +36,10 @@ const STAGE_LABEL: Record<UpdateState, import('../../i18n/messages.ts').Message>
 };
 
 /** The stages an update passes through, in order, for the tracker. */
-const STAGES: { id: UpdateState; label: string }[] = [
-  { id: 'checking', label: 'Checking for updates' },
-  { id: 'available', label: 'Update available' },
-  { id: 'downloading', label: 'Downloading the installer' },
-  { id: 'downloaded', label: 'Download complete' },
-  { id: 'verifying', label: 'Verifying the signed checksum' },
-  { id: 'preparing', label: 'Preparing installation' },
-  { id: 'installing', label: 'Installing' },
-  { id: 'restarting', label: 'Restarting the application' },
-  { id: 'updated', label: 'Successfully updated' },
+const STAGE_ORDER: UpdateState[] = [
+  'checking', 'available', 'downloading', 'downloaded', 'verifying',
+  'preparing', 'installing', 'restarting', 'updated',
 ];
-
-const STAGE_ORDER: UpdateState[] = STAGES.map((stage) => stage.id);
 
 const IN_FLIGHT: UpdateState[] = ['checking', 'downloading', 'verifying', 'preparing', 'installing'];
 
@@ -193,11 +184,11 @@ export function UpdateCard({
     <Card>
       <CardHeader
         title={t('Version and updates')}
-        subtitle="The build you are running, and how a newer one is discovered, downloaded and installed."
+        subtitle={t('Check for updates') + ' · ' + t('Download and Install')}
         action={
           <div className="flex items-center gap-2">
             <Badge tone="neutral">{status ? `v${status.installedVersion}` : '—'}</Badge>
-            {status?.testFeed ? <Badge tone="warning">Test feed</Badge> : null}
+            {status?.testFeed ? <Badge tone="warning">{t('Test feed')}</Badge> : null}
             {loading ? <Spinner /> : null}
           </div>
         }
@@ -223,25 +214,24 @@ export function UpdateCard({
                 label={t('Last checked')}
                 value={status.lastCheckedAt ? relativeTime(status.lastCheckedAt) : t('Never')}
               />
-              {available?.releasedAt ? <Fact label="Released" value={relativeTime(Date.parse(available.releasedAt))} /> : null}
-              {available?.size ? <Fact label="Installer size" value={formatBytes(available.size)} mono /> : null}
+              {available?.releasedAt ? <Fact label={t('Available version') + ' · ' + t('Time')} value={relativeTime(Date.parse(available.releasedAt))} /> : null}
+              {available?.size ? <Fact label={t('Download installer')} value={formatBytes(available.size)} mono /> : null}
               <Fact
-                label="Update signing key"
+                label={'Ed25519 · ' + t('Key')}
                 value={
                   status.trustKeyConfigured
-                    ? `Configured · ${status.trustKeyFingerprint ?? 'unknown'}`
-                    : 'No signing key configured in this build'
+                    ? status.trustKeyFingerprint ?? t('Unavailable')
+                    : t('Unavailable')
                 }
               />
-              <Fact label="Platform" value={status.platform} mono />
+              <Fact label={t('System')} value={status.platform} mono />
             </div>
 
             {state === 'not-configured' ? (
               <div className="flex gap-2 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-[12px] leading-relaxed text-amber-400">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>
-                  This build has no update signing key, so it will not trust any update manifest. Updates stay disabled until the
-                  public half of the signing key is included in the build. Nothing has been downloaded.
+                  {t('Updates cannot be verified')} · Ed25519 · {t('Key')} · {t('Unavailable')} → {t('Disabled')}
                 </span>
               </div>
             ) : null}
@@ -249,14 +239,13 @@ export function UpdateCard({
             {available ? (
               <div className="rounded-lg border border-line/70 bg-ink/[0.02] px-3 py-2.5">
                 <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
-                  <span className="font-medium text-ink">Version {available.version} is available</span>
-                  <Badge tone="accent">Signed</Badge>
+                  <span className="font-medium text-ink">{t('Update available')} · <bdi>v{available.version}</bdi></span>
+                  <Badge tone="accent">Ed25519 · {t('Verified')}</Badge>
                   <Badge tone="neutral">SHA-256 {available.sha256.slice(0, 12)}…</Badge>
                 </div>
                 {available.notes ? <p className="mt-1 text-[12px] leading-relaxed text-slate-500">{available.notes}</p> : null}
                 <p className="mt-1 text-[11.5px] leading-relaxed text-slate-600">
-                  This update can be applied over {available.minimumVersion} or newer. Your database, encryption key, administrator
-                  account, providers, keys, routes and history stay where they are — they are never part of the installer.
+                  {t('Installed version')} <bdi>≥ v{available.minimumVersion}</bdi> · {t('Updates preserve data and keys.')}
                 </p>
               </div>
             ) : null}
@@ -268,7 +257,7 @@ export function UpdateCard({
                   {progress && progress.percent !== null ? (
                     <span className="font-mono text-slate-400">{progress.percent.toLocaleString(locale, {minimumFractionDigits:1, maximumFractionDigits:1})}%</span>
                   ) : (
-                    <span className="text-slate-500">size unknown</span>
+                    <span className="text-slate-500">{t('Unavailable')}</span>
                   )}
                 </div>
                 {progress && progress.percent !== null ? (
@@ -283,16 +272,16 @@ export function UpdateCard({
                     <>
                       <span className="font-mono">
                         {formatBytes(progress.receivedBytes)}
-                        {progress.totalBytes ? ` of ${formatBytes(progress.totalBytes)}` : ''}
+                        {progress.totalBytes ? ` / ${formatBytes(progress.totalBytes)}` : ''}
                       </span>
                       {progress.bytesPerSecond ? (
                         <span className="font-mono">{formatBytes(progress.bytesPerSecond)}/s</span>
                       ) : null}
                     </>
                   ) : null}
-                  {state === 'verifying' ? <span>Checking the SHA-256 against the signed manifest…</span> : null}
+                  {state === 'verifying' ? <span>{t('Verifying the downloaded file')} · SHA-256…</span> : null}
                   {state === 'installing' || state === 'restarting' ? (
-                    <span>The application closes and the installer takes over; it shows its own progress.</span>
+                    <span>{t('Installation closes the desktop app.')}</span>
                   ) : null}
                 </div>
               </div>
@@ -300,12 +289,12 @@ export function UpdateCard({
 
             {showStages ? (
               <ol className="space-y-1.5 border-t border-line/70 pt-3">
-                {STAGES.map((stage, index) => {
+                {STAGE_ORDER.map((stage, index) => {
                   const reached = currentStage >= index && state !== 'failed';
                   const active = currentStage === index && IN_FLIGHT.includes(state);
                   const failed = state === 'failed' && index === Math.max(0, currentStage);
                   return (
-                    <li key={stage.id} className="flex items-center gap-2 text-[12px]">
+                    <li key={stage} className="flex items-center gap-2 text-[12px]">
                       {failed ? (
                         <XCircle className="h-3.5 w-3.5 shrink-0 text-rose-400" />
                       ) : reached ? (
@@ -313,7 +302,7 @@ export function UpdateCard({
                       ) : (
                         <span className="h-3.5 w-3.5 shrink-0 rounded-full border border-line" />
                       )}
-                      <span className={reached || failed ? 'text-slate-300' : 'text-slate-600'}>{locale==='en' ? stage.label : t(STAGE_LABEL[stage.id])}</span>
+                      <span className={reached || failed ? 'text-slate-300' : 'text-slate-600'}>{t(STAGE_LABEL[stage])}</span>
                       {active ? <Spinner className="h-3 w-3" /> : null}
                     </li>
                   );
@@ -325,7 +314,7 @@ export function UpdateCard({
               <div className="flex gap-2 rounded-lg border border-mint-500/30 bg-mint-500/10 px-3 py-2 text-[12px] leading-relaxed text-mint-400">
                 <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>
-                  Updated and confirmed: this application restarted on version {status.confirmed.version} on{' '}
+                  {t('Successfully updated')} · <bdi>v{status.confirmed.version}</bdi> ·{' '}
                   {new Date(status.confirmed.at).toLocaleString(locale)}.
                 </span>
               </div>
@@ -345,9 +334,7 @@ export function UpdateCard({
               <div className="flex gap-2 rounded-lg border border-line/70 bg-ink/[0.02] px-3 py-2 text-[12px] leading-relaxed text-slate-500">
                 <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-mint-400" />
                 <span>
-                  Verified and kept at <span className="font-mono text-[11.5px] text-slate-400">{status.downloadPath}</span>. Installing
-                  from inside the interface needs the Neverdark Gateway desktop application; this gateway was started from a terminal or a
-                  browser.
+                  {t('Verified')} · <span className="font-mono text-[11.5px] text-slate-400">{status.downloadPath}</span> · Neverdark Gateway Desktop → {t('Install verified update')}
                 </span>
               </div>
             ) : null}
@@ -395,8 +382,7 @@ export function UpdateCard({
               <div className="min-w-0">
                 <div className="text-[12px] font-medium text-ink">{t('Check for updates automatically')}</div>
                 <p className="mt-0.5 text-[11.5px] leading-relaxed text-slate-500">
-                  Off by default. When on, the gateway asks the release feed once a day and on startup, and shows a notification when a
-                  newer signed version exists. It never downloads or installs anything on its own.
+                  {t('Off by default. Checks at startup and daily. Never downloads or installs automatically.')}
                 </p>
               </div>
               <Switch
@@ -407,9 +393,8 @@ export function UpdateCard({
             </div>
 
             <p className="text-[11px] leading-relaxed text-slate-600">
-              Updates come from a signed manifest at{' '}
-              <span className="font-mono break-all text-[10.5px] text-slate-500">{status.feedUrl}</span>. The signature and the
-              installer's SHA-256 are checked before anything is run; an unsigned, tampered or incomplete download is discarded.
+              {t('Check for updates')} · Ed25519 + SHA-256 ·{' '}
+              <span className="font-mono break-all text-[10.5px] text-slate-500">{status.feedUrl}</span>
             </p>
           </>
         ) : loading ? (

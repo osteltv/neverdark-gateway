@@ -1696,3 +1696,6 @@ The test greeting follows locale until edited. Localized pricing and connection 
 
 ### 13.73 Backup and restore
 Translated retention, file confirmation and recovery warnings. The restore view recognizes persisted server outcomes and validates displayed backup names. Local suite 9/9, typechecks and build passed.
+
+### 13.74 Update settings and accessibility
+Localize update stages and About, require explicit switch labels, and check technical-only JSX exceptions in settings and setup. Edge exercises privacy, retention and update guidance. Local suite 9/9, both typechecks and production web build passed. Native-language review remains pending.

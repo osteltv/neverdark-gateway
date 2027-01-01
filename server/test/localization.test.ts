@@ -141,8 +141,14 @@ it('requires translated JSX for catalog labels and control descriptions', () => 
     'https://api.openai.com/v1','https://api.anthropic.com','https://generativelanguage.googleapis.com',
     'sk-…','· USD /','ID','ctx','USD /','USD / 1M','· API','/v1/','USD',
     'A–Z a–z 0–9 . : - _','fast','default','· Enter ↵','· Shift+Enter ↵',
+    '· Ollama', '· LM Studio', 'http://127.0.0.1:11434/v1', 'http://127.0.0.1:1234/v1',
+    'A–Z a–z 0–9 - _', 'openai', 'Anthropic', 'finish_reason ·', 'Neverdark Gateway',
+    'v{}', '.db + .db.mac', 'http://localhost:8787', '/ min ·', 'SQLite ·', 'SQLite',
+    '{} SQLite · {} WAL', '· NDG_DATA_DIR', '· SQLite', 'Ed25519 ·', '· Ed25519 ·',
+    'v', 'SHA-256', '≥ v', '/s', '· SHA-256…', '· Neverdark Gateway Desktop →', '· Ed25519 + SHA-256 ·',
   ]);
-  for (const file of ['pages/Providers.tsx','pages/Routes.tsx','pages/Playground.tsx','components/onboarding/StepRoute.tsx']) {
+  for (const file of Object.keys(remaining)) {
+    if (!/^(pages\/(Providers|Routes|Playground|Settings)\.tsx|components\/(settings\/.*|onboarding\/Step(Provider|Models|Request|Route)\.tsx))$/.test(file)) continue;
     expect((remaining[file] ?? []).filter(value => !technical.has(value)), file).toEqual([]);
   }
   // Temporary inventory of existing literals including product and protocol names.

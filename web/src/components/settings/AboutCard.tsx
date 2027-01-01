@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.ts';
 import { Info, RefreshCw } from 'lucide-react';
 import { Badge, Card, CardHeader } from '../ui.tsx';
 import type { SystemInfo } from '../../lib/types.ts';
@@ -13,8 +14,8 @@ export function AboutCard({ info }: { info: SystemInfo | null }) {
   return (
     <Card>
       <CardHeader
-        title="This build"
-        subtitle="What the running build implements, and what it deliberately does not."
+        title={t('Installed version')}
+        subtitle="Neverdark Gateway"
         action={
           <div className="flex items-center gap-2">
             <Badge tone="neutral">{info ? `v${info.version}` : '—'}</Badge>
@@ -24,40 +25,30 @@ export function AboutCard({ info }: { info: SystemInfo | null }) {
       />
       <div className="space-y-4 px-5 py-4">
         <p className="text-[12px] leading-relaxed text-slate-500">
-          Updates are discovered, downloaded, verified and installed from inside the application — see the card above. Your data
-          directory is never part of an installer: it is kept across an update and an uninstall, and the master key stays with it,
-          because stored provider credentials cannot be decrypted without it.
+          {t('Updates preserve data and keys.')} {t('Provider keys are encrypted on this device.')} {t('Keep the master key to decrypt credentials. Restore requires both local files.')} <bdi>.db + .db.mac</bdi>
         </p>
 
         <div className="space-y-2 border-t border-line/70 pt-4">
           <div className="flex items-center gap-2 text-[12px] font-medium uppercase tracking-[0.1em] text-slate-500">
             <Info className="h-3.5 w-3.5" />
-            Scope and known limits
+            {t('Integrations')} · {t('Usage and limits')}
           </div>
           <div className="grid gap-x-6 gap-y-2 text-[12px] leading-relaxed text-slate-500">
             {[
-              ['Implemented', 'OpenAI Chat Completions and Anthropic Messages ingress, including streaming and tool calls.'],
-              ['Implemented', 'Anthropic, Google Gemini and any OpenAI-compatible upstream, with model discovery and failover.'],
-              ['Implemented', 'Circuit breaking, budget enforcement, per-request audit trail and MCP tool discovery.'],
-              ['Implemented', 'Signed in-app updates: Ed25519 manifest, SHA-256 verification and the installer in the desktop application.'],
-              ['Implemented', 'Opt-in native embeddings, streaming Responses, image generation, edits, variations, speech, transcription and translation for compatible models.'],
-              ['Implemented', 'Administrator-confirmed MCP calls for supported schemas and text results.'],
-              ['Implemented', 'Per-key request limits, scheduled backups and authenticated restore on restart.'],
-              ['Cost estimates', 'Token counts come from the provider. Prices are editable list-price references, not invoices.'],
+              ['API', 'OpenAI Chat Completions · Anthropic Messages · ' + t('Streaming')],
+              [t('Providers'), 'OpenAI API · Google Gemini · ' + t('Provider models')],
+              [t('Routing'), t('On failure, try the next target.')],
+              [t('Version and updates'), 'Ed25519 · SHA-256 · Neverdark Gateway Desktop'],
+              [t('Access control'), '/v1/responses · /v1/embeddings · /v1/images/generations · /v1/images/edits · /v1/images/variations · /v1/audio/speech · /v1/audio/transcriptions · /v1/audio/translations · ' + t('Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.')],
+              [t('MCP servers'), [t('Administrator'), t('Discover tools'), t('Run tool')].join(' · ')],
+              [t('Backups'), t('Scheduled backups') + ' · ' + t('Restore on next start')],
+              [t('Estimated spend'), t('Provider') + ' · ' + t('Tokens') + ' · ' + t('Discover models. Prices stay unknown until configured.')],
             ].map(([tag, text]) => (
               <div key={text} className="flex gap-2">
-                <span
-                  className={
-                    tag === 'Implemented'
-                      ? 'mt-0.5 shrink-0 text-[10px] font-semibold uppercase tracking-wide text-mint-400'
-                      : tag === 'Not implemented'
-                        ? 'mt-0.5 shrink-0 text-[10px] font-semibold uppercase tracking-wide text-amber-400'
-                        : 'mt-0.5 shrink-0 text-[10px] font-semibold uppercase tracking-wide text-slate-500'
-                  }
-                >
+                <span className="mt-0.5 max-w-[40%] break-words text-[10px] font-semibold uppercase tracking-wide text-slate-500">
                   {tag}
                 </span>
-                <span>{text}</span>
+                <span className="min-w-0 break-words">{text}</span>
               </div>
             ))}
           </div>

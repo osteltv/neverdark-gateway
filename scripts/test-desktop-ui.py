@@ -171,6 +171,12 @@ def exercise(browser, base):
             expect(page.locator("main").get_by_text(catalog[code]["messages"][key], exact=True).first).to_be_visible()
         page.locator("main").get_by_role("button", name=catalog[code]["messages"]["Add a provider"], exact=True).first.click()
         expect(page.get_by_text(catalog[code]["messages"]["Fetch models from the provider after saving."], exact=True)).to_be_visible()
+        page.goto("/settings?section=privacy")
+        for key in ("Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.",
+                    "While running, keeps seven scheduled copies. Other copies stay until deleted."):
+            expect(page.get_by_text(catalog[code]["messages"][key], exact=True)).to_be_visible()
+        page.goto("/settings?section=system")
+        expect(page.get_by_text(catalog[code]["messages"]["Updates preserve data and keys."], exact=False).first).to_be_visible()
     dialogs = []
     def dismiss_clear(dialog):
         dialogs.append(dialog.message)

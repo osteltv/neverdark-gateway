@@ -426,7 +426,7 @@ export default function Providers() {
 
           {!editing ? (
             <label className="flex items-center gap-3 rounded-xl border border-line bg-panel-2 px-3.5 py-3">
-              <Switch checked={form.syncModels} onChange={(value) => setForm({ ...form, syncModels: value })} />
+              <Switch label={t('Fetch models from the provider after saving.')} checked={form.syncModels} onChange={(value) => setForm({ ...form, syncModels: value })} />
               <span className="text-[12.5px] text-slate-300">
                 {t('Sync')} · {t('Models')}
                 <span className="mt-0.5 block text-[11.5px] text-slate-500">{t('Fetch models from the provider after saving.')}</span>
@@ -578,7 +578,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <Switch checked={model.enabled} onChange={(value) => void update(model, { enabled: value })} />
+                  <Switch label={t('Enabled') + ' · ' + model.modelId} checked={model.enabled} onChange={(value) => void update(model, { enabled: value })} />
                   <button onClick={() => void remove(model)} className="text-slate-600 transition-colors hover:text-rose-400">
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
