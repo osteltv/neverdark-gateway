@@ -1711,3 +1711,6 @@ Safe localized errors for discovery and invocation, credential storage guidance 
 
 ### 13.78 Client registration and global JSX guard
 Translated registration, detection, credential and verification labels. Technical JSX exceptions are checked throughout web/src. Edge checks registration in three locales. Local suite 10/10, typechecks and build passed. Server-provided integration notes and external content remain separate from the web catalog. Native review still pending.
+
+### 13.79 Hosted tool policy
+Only client-side functions and function namespaces are forwarded. Hosted tools lack per-model authorization and cost bounds. Gateway tests 23/23 and server typecheck passed.

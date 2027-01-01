@@ -80,7 +80,7 @@ function startUpstream(): Promise<{ server: http.Server; port: number }> {
         const tool = parsed.tool_choice?.name;
         const output = tool ? [{id:'fc_retained',type:'function_call',name:tool,arguments:'{}',call_id:'call1'}] : [];
         return res.end(JSON.stringify({ object:'response', id:tool?'resp_call':'resp_next',status:'completed',store:parsed.store,output,
-          metadata:{tags:parsed.metadata,text:parsed.text,top_logprobs:parsed.top_logprobs,input:parsed.input,previous:parsed.previous_response_id,instructions:parsed.instructions} }));
+          metadata:{tools:parsed.tools,choice:parsed.tool_choice,tags:parsed.metadata,text:parsed.text,top_logprobs:parsed.top_logprobs,input:parsed.input,previous:parsed.previous_response_id,instructions:parsed.instructions} }));
       }
       if (url.pathname === '/v1/images/generations') return res.end(JSON.stringify({ data: [{ b64_json: 'dGVzdA==' }] }));
       return res.end(JSON.stringify({ data: [{ embedding: [1, 2] }], usage: { prompt_tokens: 3, total_tokens: 3 } }));
@@ -496,6 +496,17 @@ describe('gateway end to end', () => {
       const turn = async (body:object,token=apiKey) => fetch(base+'/v1/responses',{method:'POST',
         headers:{authorization:'Bearer '+token,'content-type':'application/json','x-ndg-local-continuation':'true'},
         body:JSON.stringify({model:'mock/beta',...body})});
+      const scoped = [{type:'namespace',name:'local',description:'Local operations',
+        tools:[{type:'function',name:'lookup',parameters:{type:'object'},strict:false}]}];
+      const forwarded=await send('responses',{input:'test',tools:scoped,tool_choice:'auto'});
+      expect(forwarded.json.metadata).toMatchObject({tools:scoped,choice:'auto'});
+      for (const type of ['web_search','file_search','computer_use_preview','code_interpreter','image_generation','mcp','custom']) {
+        for (const fields of [{tools:[{type}]},{tools:[{...scoped[0],tools:[{type}]}]},{tool_choice:{type}}]) {
+          const rejected=await send('responses',{input:'test',...fields});
+          expect(rejected.status).toBe(400);
+          expect(rejected.json.error.code).toBe('unsupported_capability');
+        }
+      }
       const first = await turn({input:'lookup',instructions:'test',tools:[{type:'function',name:'lookup',parameters:{type:'object'}}],
         tool_choice:{type:'function',name:'lookup'}});
       const result = await first.json() as any;

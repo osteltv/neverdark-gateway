@@ -131,12 +131,18 @@ export function prepareResponse(body:Record<string,any>,owner:string,scope:strin
   if (body.truncation != null && !['auto','disabled'].includes(body.truncation)) invalid('Unknown truncation mode.');
   const tools = body.tools ?? [];
   if (!Array.isArray(tools)) invalid('Expected tools array.');
+  const unsupportedTool = ():never => {
+    throw new ApiError(400,'unsupported_capability',
+      'Hosted and custom tools are unavailable. Use client-executed function tools only.');
+  };
   const functions = tools.flatMap(tool=>{
     if (tool?.type !== 'namespace') return [tool];
-    if (typeof tool.name!=='string' || !tool.name || !Array.isArray(tool.tools) || !tool.tools.length)
+    if (typeof tool.name!=='string' || !/^[a-z0-9_-]{1,64}$/i.test(tool.name) ||
+        (tool.description != null && typeof tool.description !== 'string') || !Array.isArray(tool.tools) || !tool.tools.length)
       invalid('Invalid tool namespace.');
     return tool.tools;
   });
+  if (functions.some(t=>typeof t?.type==='string' && t.type!=='function')) unsupportedTool();
   if (functions.some(t=>t?.type !== 'function' || typeof t.name !== 'string' ||
       !/^[a-z0-9_-]{1,64}$/i.test(t.name) || (t.parameters != null && (typeof t.parameters !== 'object' || Array.isArray(t.parameters)))))
     invalid('Only named function tools are supported.');
@@ -149,7 +155,10 @@ export function prepareResponse(body:Record<string,any>,owner:string,scope:strin
     if (new Set(group.tools.map((t:any)=>t.name)).size!==group.tools.length) invalid('Duplicate namespaced function.');
   }
   const choice = body.tool_choice ?? 'auto';
+  if (typeof choice.type==='string' && !['allowed_tools','function'].includes(choice.type)) unsupportedTool();
   if (choice.type==='allowed_tools') {
+    if (Array.isArray(choice.tools) && choice.tools.some((t:any)=>typeof t?.type==='string' && t.type!=='function'))
+      unsupportedTool();
     if (!['auto','required'].includes(choice.mode) || !Array.isArray(choice.tools) || !choice.tools.length ||
         new Set(choice.tools.map((tool:any)=>tool?.name)).size!==choice.tools.length ||
         choice.tools.some((tool:any)=>tool?.type!=='function' || !standalone.has(tool.name))) invalid('Choose only declared functions.');
