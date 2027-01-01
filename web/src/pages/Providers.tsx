@@ -104,8 +104,16 @@ export default function Providers() {
     setModalOpen(true);
   };
 
+  const needsReplacement = editing?.hasApiKey && URL.canParse(editing.baseUrl) &&
+    URL.canParse(form.baseUrl) && new URL(editing.baseUrl).origin !== new URL(form.baseUrl).origin;
+
+  const closeForm = () => {
+    setForm(EMPTY_FORM);
+    setModalOpen(false);
+  };
+
   const applyPreset = (preset: Preset) => {
-    setForm((current) => ({ ...current, name: preset.name, kind: preset.kind, baseUrl: preset.baseUrl }));
+    setForm((current) => ({ ...current, name: preset.name, kind: preset.kind, apiKey: '', baseUrl: preset.baseUrl }));
   };
 
   const save = async () => {
@@ -130,7 +138,7 @@ export default function Providers() {
           toast.push(`Provider added with ${result.modelsSynced} models.`, 'success');
         }
       }
-      setModalOpen(false);
+      closeForm();
       await load();
     } catch (error) {
       toast.push(error instanceof Error ? error.message : 'Could not save provider', 'error');
@@ -335,7 +343,7 @@ export default function Providers() {
 
       <Modal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={closeForm}
         title={editing ? `Edit ${editing.name}` : t('Add a provider')}
         description={
           editing
@@ -345,10 +353,10 @@ export default function Providers() {
         width="max-w-xl"
         footer={
           <>
-            <Button variant="ghost" onClick={() => setModalOpen(false)}>
+            <Button variant="ghost" onClick={closeForm}>
               {t('Cancel')}
             </Button>
-            <Button variant="primary" onClick={() => void save()} loading={saving} disabled={!form.name || !form.baseUrl}>
+            <Button variant="primary" onClick={() => void save()} loading={saving} disabled={!form.name || !form.baseUrl || Boolean(needsReplacement && !form.apiKey.trim())}>
               {editing ? 'Save changes' : 'Add provider'}
             </Button>
           </>
@@ -400,15 +408,16 @@ export default function Providers() {
                   : 'Host only, e.g. https://generativelanguage.googleapis.com'
             }
           >
-            <Input value={form.baseUrl} onChange={(event) => setForm({ ...form, baseUrl: event.target.value })} placeholder="https://api.openai.com/v1" />
+            <Input value={form.baseUrl} onChange={(event) => setForm({ ...form, apiKey: '', baseUrl: event.target.value })} placeholder="https://api.openai.com/v1" />
           </Field>
 
-          <Field label={t('API key')} hint="Stored encrypted with AES-256-GCM. It is never returned to the browser.">
+          <Field label={t('API key')} hint={needsReplacement ? t('API key')+' → '+new URL(form.baseUrl).origin : t('Provider keys are encrypted on this device.')}>
             <Input
               type="password"
               value={form.apiKey}
               onChange={(event) => setForm({ ...form, apiKey: event.target.value })}
-              placeholder={editing?.apiKeyHint ? `Stored: ${editing.apiKeyHint}` : 'sk-…'}
+              required={Boolean(needsReplacement)}
+              placeholder={!needsReplacement && editing?.apiKeyHint ? `Stored: ${editing.apiKeyHint}` : 'sk-…'}
               autoComplete="off"
             />
           </Field>

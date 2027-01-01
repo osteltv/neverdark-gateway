@@ -148,7 +148,7 @@ export function StepProvider({ data, refresh }: StepProps) {
               {presets.map((preset) => (
                 <button
                   key={`${preset.name}-${preset.baseUrl}`}
-                  onClick={() => setForm({ ...form, name: preset.name, kind: preset.kind, baseUrl: preset.baseUrl })}
+                  onClick={() => setForm({ ...form, name: preset.name, kind: preset.kind, apiKey: '', baseUrl: preset.baseUrl })}
                   className={cn(
                     'rounded-lg border px-2.5 py-1 text-[11.5px] transition-colors',
                     form.baseUrl === preset.baseUrl && form.name === preset.name
@@ -178,7 +178,7 @@ export function StepProvider({ data, refresh }: StepProps) {
             <Field label={t('Base URL')} hint="The endpoint the gateway calls. Nothing is sent anywhere until you test it.">
               <Input
                 value={form.baseUrl}
-                onChange={(event) => setForm({ ...form, baseUrl: event.target.value })}
+                onChange={(event) => setForm({ ...form, apiKey: '', baseUrl: event.target.value })}
                 placeholder="https://api.openai.com/v1"
                 autoComplete="off"
                 spellCheck={false}
@@ -186,12 +186,12 @@ export function StepProvider({ data, refresh }: StepProps) {
             </Field>
           </div>
           <div className="mt-3">
-            <Field label={t('API key')} hint="Optional for a local endpoint. It is encrypted at rest and only ever shown as a masked hint.">
+            <Field label={t('API key')} hint={t('Provider keys are encrypted on this device.')}>
               <Input
                 type="password"
                 value={form.apiKey}
                 onChange={(event) => setForm({ ...form, apiKey: event.target.value })}
-                placeholder="sk-… (optional)"
+                placeholder={t('optional')}
                 autoComplete="off"
               />
             </Field>
@@ -203,7 +203,7 @@ export function StepProvider({ data, refresh }: StepProps) {
               {t('Add and test')}
             </Button>
             {providers.length > 0 ? (
-              <Button variant="ghost" size="sm" onClick={() => setAdding(false)} disabled={saving}>
+              <Button variant="ghost" size="sm" onClick={() => {setForm(EMPTY_FORM); setAdding(false);}} disabled={saving}>
                 {t('Cancel')}
               </Button>
             ) : null}

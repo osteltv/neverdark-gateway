@@ -1579,3 +1579,6 @@ Refresh old tool listings once to record full definition digests. Dispatch reche
 
 ### 13.34 MCP credentials and consent
 Authenticated MCP endpoints must use HTTPS, including existing registrations. No credential is sent on a plaintext retry. The form drops abandoned token input and uses a public URL example. Localized the tool charge warning. MCP tests passed 11/11, both typechecks and web build passed.
+
+### 13.35 Provider destination edits
+Changing protocol, host or port requires replacement of existing credentials and custom headers. Same-origin path edits retain stored credentials. Use plain base URLs without credentials, query or fragment. Provider tests passed 18/18, with both typechecks and build.

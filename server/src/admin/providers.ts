@@ -18,6 +18,13 @@ import {
 import type { ModelRow, ProviderKind, ProviderRow, RouteRow, RouteTarget } from '../types.ts';
 import { circuitStatus, listCircuits, validateTargets } from '../routing.ts';
 
+function providerOrigin(value:unknown):string | null {
+  if (typeof value!=='string' || !/^https?:\/\//.test(value) || !URL.canParse(value)) return null;
+  const url=new URL(value);
+  if (url.username || url.password || url.search || url.hash || /[\r\n\\]/.test(value)) return null;
+  return url.origin;
+}
+
 function publicProvider(provider: ProviderRow) {
   const models = listModels(provider.id);
   return {
@@ -109,8 +116,8 @@ export async function registerProviderRoutes(app: FastifyInstance): Promise<void
     if (!VALID_KINDS.includes(kind)) {
       return reply.code(400).send({ error: { message: `Provider kind must be one of ${VALID_KINDS.join(', ')}.` } });
     }
-    if (!/^https?:\/\//.test(baseUrl)) {
-      return reply.code(400).send({ error: { message: 'Base URL must start with http:// or https://' } });
+    if (!providerOrigin(baseUrl)) {
+      return reply.code(400).send({ error: { message: 'Use an HTTP or HTTPS base URL without embedded credentials, query or fragment.' } });
     }
     if (listProviders().some((provider) => provider.name.toLowerCase() === name.toLowerCase())) {
       return reply.code(409).send({ error: { message: `A provider named "${name}" already exists.` } });
@@ -160,8 +167,16 @@ export async function registerProviderRoutes(app: FastifyInstance): Promise<void
     if (body.kind && !VALID_KINDS.includes(body.kind)) {
       return reply.code(400).send({ error: { message: `Provider kind must be one of ${VALID_KINDS.join(', ')}.` } });
     }
-    if (body.baseUrl && !/^https?:\/\//.test(String(body.baseUrl))) {
-      return reply.code(400).send({ error: { message: 'Base URL must start with http:// or https://' } });
+    if (body.baseUrl !== undefined) {
+      const destination=providerOrigin(body.baseUrl);
+      if (!destination) return reply.code(400).send({error:{message:'Use an HTTP or HTTPS base URL without embedded credentials, query or fragment.'}});
+      const existing=getProvider(providerId)!;
+      if (destination!==providerOrigin(existing.base_url)) {
+        const missingKey=existing.api_key_enc && !(typeof body.apiKey==='string' && body.apiKey.trim());
+        const missingHeaders=existing.headers_enc && (!body.headers || typeof body.headers!=='object' || Array.isArray(body.headers));
+        if (missingKey || missingHeaders)
+          return reply.code(409).send({error:{code:'credentials_required',message:'The destination changed. Supply credentials for the new server.'}});
+      }
     }
     const updated = updateProvider(providerId, {
       name,

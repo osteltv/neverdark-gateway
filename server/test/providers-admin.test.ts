@@ -358,6 +358,24 @@ describe('provider administration over HTTP', () => {
     });
   });
 
+  it('never carries credentials to a different provider origin without replacement',async()=>{
+    const created=await createProvider('origin-guard',{baseUrl:'https://first.example/v1'});
+    const {getProvider}=await import('../src/providers/index.ts');
+    const patch=(body:object)=>call(base,'/api/providers/'+created.id,{method:'PATCH',jar,body});
+    const original=getProvider(created.id)!;
+    for(const baseUrl of ['https://second.example','http://first.example','https://first.example:8443'])
+      expect((await patch({baseUrl})).status).toBe(409);
+    for(const baseUrl of ['https://user:pw@first.example','https://first.example/?token=fixture','','https://'])
+      expect((await patch({baseUrl})).status).toBe(400);
+    expect(getProvider(created.id)).toEqual(original);
+    expect((await patch({baseUrl:'https://FIRST.example:443/v2',headers:{'X-Test':'fixture'}})).status).toBe(200);
+    expect(getProvider(created.id)?.api_key_enc).toBe(original.api_key_enc);
+    const next={baseUrl:'https://second.example/v1',apiKey:'other-fixture'};
+    expect((await patch(next)).status).toBe(409);
+    expect((await patch({...next,headers:{}})).status).toBe(200);
+    expect(getProvider(created.id)?.api_key_enc).not.toBe(original.api_key_enc);
+  });
+
   describe('discovered prices', () => {
     it('rejects stale discovery after a configuration change without inserting old models', async () => {
       const created = await createProvider('stale-catalogue', {baseUrl:upstreamBase+'/good/v1'});
