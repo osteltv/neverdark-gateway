@@ -47,11 +47,20 @@ function startUpstream(): Promise<{ server: http.Server; port: number }> {
       }
       if (url.pathname === '/v1/responses' && parsed.stream) {
         res.writeHead(200, {'content-type':'text/event-stream'});
+        if (['incomplete','failed','cancelled','unordered'].includes(parsed.input)) {
+          res.write('data: {"type":"response.created","sequence_number":0,"response":{"id":"resp_status"}}\n\n');
+          return res.end('data: '+JSON.stringify({type:'response.'+parsed.input,sequence_number:parsed.input==='unordered'?0:1,
+            response:{id:'resp_status',object:'response',status:parsed.input,output:[],usage:null}})+'\n\n');
+        }
         res.write('data: {"type":"response.output_text.delta","delta":"ok"}\r\n\r\n');
-        return res.end('data: {"type":"response.completed","response":{"object":"response","usage":{"input_tokens":1,"output_tokens":2}}}\n\n');
+        return res.end('data: {"type":"response.completed","response":{"object":"response","id":"resp_stream","status":"completed","output":[],"usage":{"input_tokens":1,"output_tokens":2}}}\n\n');
       }
-      if (url.pathname === '/v1/responses')
-        return res.end(JSON.stringify({ object: 'response', store: parsed.store, output: [] }));
+      if (url.pathname === '/v1/responses') {
+        const tool = parsed.tool_choice?.name;
+        const output = tool ? [{type:'function_call',name:tool,arguments:'{}',call_id:'call1'}] : [];
+        return res.end(JSON.stringify({ object:'response', id:tool?'resp_call':'resp_next',status:'completed',store:parsed.store,output,
+          metadata:{input:parsed.input,previous:parsed.previous_response_id,instructions:parsed.instructions} }));
+      }
       if (url.pathname === '/v1/images/generations') return res.end(JSON.stringify({ data: [{ b64_json: 'dGVzdA==' }] }));
       return res.end(JSON.stringify({ data: [{ embedding: [1, 2] }], usage: { prompt_tokens: 3, total_tokens: 3 } }));
     }
@@ -423,6 +432,31 @@ describe('gateway end to end', () => {
       expect((await send('embeddings', { input: 'test' }, limited.json.key)).status).toBe(402);
       expect((await send('responses', { input: 'test', store: true })).status).toBe(400);
       expect((await send('responses', { input: 'test' })).json.store).toBe(false);
+      const turn = async (body:object,token=apiKey) => fetch(base+'/v1/responses',{method:'POST',
+        headers:{authorization:'Bearer '+token,'content-type':'application/json','x-ndg-local-continuation':'true'},
+        body:JSON.stringify({model:'mock/beta',...body})});
+      const first = await turn({input:'lookup',instructions:'test',tools:[{type:'function',name:'lookup',parameters:{type:'object'}}],
+        tool_choice:{type:'function',name:'lookup'}});
+      const result = await first.json() as any;
+      expect(result.metadata.instructions).toBe('test');
+      expect(result.store).toBe(false);
+      const follow = {previous_response_id:result.id,input:[{type:'function_call_output',call_id:'call1',output:'ok'}]};
+      const next = await (await turn(follow)).json() as any;
+      expect(next.metadata.input.map((i:any)=>i.type)).toEqual([undefined,'function_call','function_call_output']);
+      expect(next.metadata.previous).toBeUndefined();
+      expect(next.previous_response_id).toBe(result.id);
+      const other = await call(base,'/api/keys',{method:'POST',jar,body:{name:'separate',budgetUsd:'unlimited'}});
+      expect((await turn(follow,other.json.key)).status).toBe(404);
+      expect((await turn({input:follow.input})).status).toBe(400);
+      expect((await turn({input:'test',unsupported:true})).status).toBe(400);
+      expect((await turn({input:'test',tool_choice:'required'})).status).toBe(400);
+      for (const input of ['failed','cancelled','incomplete','unordered']) {
+        const events = (await send('responses',{stream:true,input})).text;
+        expect(events).toContain('event: response.created');
+        expect(events).toContain(input==='unordered'?'event: error':'event: response.'+input);
+        expect(events).not.toContain('response.completed');
+        expect(events).not.toContain('total_tokens');
+      }
       const streamed = await send('responses',{stream:true,input:[{role:'user',content:'test'}]});
       expect(streamed.text).toContain('response.output_text.delta');
       expect(streamed.text).toContain('response.completed');

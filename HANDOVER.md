@@ -1507,3 +1507,6 @@ web/src/i18n/catalog.json contains 47 shared labels plus request count forms for
 
 ### 13.11 Request and model terminology
 81 web messages per locale plus plural request counts. Added request table columns, provider and route fields and Playground parameters. Form values and provider identifiers remain unchanged. Typechecks, production build and three localization tests passed. Catalog parity does not establish full UI coverage.
+
+### 13.12 Responses
+POST /v1/responses defaults to stateless. X-NDG-Local-Continuation: true on a turn retains completed input/output for previous_response_id, scoped to credential, alias and target. Memory only, 15 minutes, 32 entries, 1 MiB per chain. Prior instructions are not carried. No upstream storage, hosted tools, remote attachments, background or management endpoints. Four focused gateway tests passed with loopback fixtures.

@@ -1,3 +1,5 @@
+import { sha256 } from '../crypto.ts';
+import { prepareResponse } from './responses.ts';
 import { once } from 'node:events';
 import type { FastifyInstance } from 'fastify';
 import { config } from '../env.ts';
@@ -74,20 +76,16 @@ export async function registerExtensions(app: FastifyInstance) {
         if (key.budgetUsd !== -1 && (endpoint !== 'embeddings' || !model.priced))
           throw new ApiError(402, 'unpriced_model', 'This operation cannot be billed safely against a key budget.');
         const streaming = endpoint === 'responses' && body.stream === true;
-        if ((body.stream !== undefined && body.stream !== false && !streaming) ||
-            (body.background !== undefined && body.background !== false) ||
-            (body.store !== undefined && body.store !== false) || body.previous_response_id != null ||
-            body.conversation != null || body.include || (body.prompt && endpoint === 'responses') ||
-            (body.tools !== undefined && (endpoint !== 'responses' || !Array.isArray(body.tools) ||
-              body.tools.some(tool => tool?.type !== 'function'))))
-          throw unsupported('Use stateless foreground requests. Only local function definitions are supported.');
-        if (endpoint === 'responses' && typeof body.input !== 'string' &&
-            !(Array.isArray(body.input) && body.input.length && body.input.every(item =>
-              item && typeof item === 'object' && ['message','function_call','function_call_output'].includes(item.type ?? 'message'))))
-          throw unsupported('Supply text or a list of input messages and function calls.');
+        if ((body.stream != null && body.stream !== false && !streaming) ||
+            (body.background != null && body.background !== false) || (body.store != null && body.store !== false) ||
+            (endpoint !== 'responses' && (body.tools || body.include || body.conversation || body.previous_response_id)))
+          throw unsupported('Only foreground requests without remote storage are supported.');
+        const lifecycle = endpoint === 'responses' ? prepareResponse(body,
+          JSON.stringify([key.id,sha256(String(request.headers.authorization ?? request.headers['x-api-key'])),provider.id,provider.base_url,model.model_id,body.model]),
+          request.headers['x-ndg-local-continuation'] === 'true') : null;
         if (endpoint === 'audio/speech' && typeof body.voice !== 'string')
           throw unsupported('Choose a named voice.');
-        const payload = { ...body, model: model.model_id, ...(endpoint === 'responses' ? { store: false } : {}) };
+        const payload = { ...(lifecycle?.payload ?? body), model: model.model_id };
         const upstreamHeaders = headers(provider);
         if (endpoint === 'audio/speech') upstreamHeaders.accept = 'audio/*, application/octet-stream';
         if (form) {
@@ -118,6 +116,8 @@ export async function registerExtensions(app: FastifyInstance) {
             const secrets = Object.entries(upstreamHeaders).filter(([k,v]) => v && !['accept','content-type'].includes(k.toLowerCase()))
               .map(([,v]) => v.replace(/^Bearer /i,''));
             let pending = '';
+            let sequence = -1;
+            let responseId: string | undefined;
             reply.hijack();
             reply.raw.writeHead(200, {'content-type':'text/event-stream', 'cache-control':'no-store'});
             try {
@@ -130,19 +130,27 @@ export async function registerExtensions(app: FastifyInstance) {
                   const json = frame.split(/\r?\n/).filter(line => line.startsWith('data:')).map(line => line.slice(5)).join('\n');
                   if (!json) continue;
                   const event = JSON.parse(json);
-                  if (!/^response\.[a-z0-9_.]+$/.test(event.type) || event.type === 'response.failed' ||
+                  if (!/^(response\.[a-z0-9_.]+|error)$/.test(event.type) ||
                       secrets.some(secret => JSON.stringify(event).includes(secret))) throw new Error('Invalid stream');
-                  const terminal = ['response.completed','response.incomplete'].includes(event.type);
+                  if (event.sequence_number != null) {
+                    if (!Number.isSafeInteger(event.sequence_number) || event.sequence_number <= sequence) throw new Error('Out of order');
+                    sequence = event.sequence_number;
+                  }
+                  if (event.response?.id) {
+                    if (responseId && responseId !== event.response.id) throw new Error('Changed response');
+                    responseId = event.response.id;
+                  }
+                  const terminal = ['response.completed','response.incomplete','response.failed','response.cancelled'].includes(event.type);
                   if (terminal) {
-                    if (event.response?.object !== 'response') throw new Error('Invalid response');
+                    if (event.type !== 'response.'+event.response?.status) throw new Error('Mismatched status');
+                    status = lifecycle!.finish(event.response);
                     const {input_tokens:a,output_tokens:b} = event.response.usage ?? {};
                     if ([a,b].every(n => Number.isSafeInteger(n) && n >= 0))
                       usage = {prompt_tokens:a,completion_tokens:b,total_tokens:a+b};
-                    status = 200;
                   }
                   if (!reply.raw.write('event: '+event.type+'\ndata: '+JSON.stringify(event)+'\n\n'))
                     await once(reply.raw,'drain',{signal});
-                  if (terminal) return;
+                  if (terminal || event.type==='error') return;
                 }
               }
               throw new Error('Incomplete stream');
@@ -170,14 +178,17 @@ export async function registerExtensions(app: FastifyInstance) {
             return reply.type('text/plain; charset=utf-8').send(data);
           }
           const result = JSON.parse(data.toString('utf8'));
+          if (lifecycle && Object.entries(upstreamHeaders).some(([name,value]) =>
+            value && !['accept','content-type'].includes(name.toLowerCase()) && JSON.stringify(result).includes(value.replace(/^Bearer /i,''))))
+            throw new Error('Unsafe response');
           if (endpoint === 'responses' ? result?.object !== 'response' : transcript ? typeof result?.text !== 'string' : !Array.isArray(result?.data))
             throw new Error('Invalid upstream response');
           const prompt = endpoint === 'embeddings' ? result.usage?.prompt_tokens : result.usage?.input_tokens;
           const completion = endpoint === 'embeddings' ? 0 : result.usage?.output_tokens;
           if (!media && endpoint !== 'images/generations' && [prompt, completion].every(n => Number.isSafeInteger(n) && n >= 0))
             usage = { prompt_tokens: prompt, completion_tokens: completion, total_tokens: prompt + completion };
-          status = 200;
-          return reply.send(result);
+          status = lifecycle ? lifecycle.finish(result) : 200;
+          return reply.header('Cache-Control','no-store').send(result);
         } finally {
           const latencyMs = Date.now() - started;
           recordRequest(request, {
