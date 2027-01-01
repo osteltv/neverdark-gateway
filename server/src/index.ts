@@ -11,6 +11,8 @@ import { registerMcpRoutes } from './admin/mcp.ts';
 import { registerSystemRoutes } from './admin/system.ts';
 import { registerPlaygroundRoutes } from './admin/playground.ts';
 import { registerClientRoutes } from './admin/clients.ts';
+import { registerUpdateRoutes } from './admin/updates.ts';
+import { getUpdateManager, startUpdateAutoCheck } from './updates/index.ts';
 import { reconcileClientRegistrations } from './clients/store.ts';
 import { registerCapabilitiesRoute } from './gateway/capabilities.ts';
 import { registerOpenAiRoutes } from './gateway/openai.ts';
@@ -61,6 +63,7 @@ export async function buildServer() {
   await registerSystemRoutes(app);
   await registerPlaygroundRoutes(app);
   await registerClientRoutes(app);
+  await registerUpdateRoutes(app);
   await registerCapabilitiesRoute(app);
   await registerOpenAiRoutes(app);
   await registerAnthropicRoutes(app);
@@ -95,6 +98,17 @@ if (isMain || process.env.NDG_START === '1') {
     const pruned = pruneRequests();
     if (pruned > 0) app.log.info(`retention removed ${pruned} request records older than the configured window`);
     startRetentionSweep((message, removed) => app.log.info(removed > 0 ? `${message}: ${removed}` : message));
+
+    // A pending installation becomes a confirmed one only here, in the process
+    // that actually came back on the new version.
+    const update = getUpdateManager().reconcileOnStart();
+    if (update.state === 'updated' && update.confirmed) {
+      app.log.info(`updated to ${update.confirmed.version}`);
+    } else if (update.state === 'failed' && update.error?.code === 'install_interrupted') {
+      app.log.warn(update.error.message);
+    }
+    // Off unless the operator enabled it; a check never downloads or installs.
+    startUpdateAutoCheck({ info: (message) => app.log.info(message), warn: (message) => app.log.warn(message) });
 
     // The desktop application keeps this process alive for as long as its window is
     // open and asks it to stop through stdin. If that application ever disappears,

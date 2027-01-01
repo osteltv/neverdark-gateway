@@ -181,8 +181,13 @@ Settings is the configuration centre, and every control in it has a real effect:
 | Default budget for a new key | Applied when a key is created without an explicit budget. |
 | Backups | A consistent copy of the SQLite database written to `<data dir>/backups`, listed and downloadable. Restoring is a documented manual step, not a button. |
 
-Listening address and port are shown, not editable: they come from `HOST`/`PORT` and changing them needs a restart. The
-build has no update checker and no release channel, and Settings says so instead of offering a control that does nothing.
+Listening address and port are shown, not editable: they come from `HOST`/`PORT` and changing them needs a restart.
+
+**Updates** live in the same category: the installed version, a **Check for updates** action, the available version, and a
+**Download and Install** step that downloads the installer from the signed release manifest, shows the real bytes and speed,
+verifies the Ed25519 signature and the SHA-256, and then hands the verified installer to the desktop application. Automatic
+checking is off by default and never downloads anything by itself. The production feed is this repository's GitHub Releases
+and no release has been published, so a build will report that no update feed was found rather than inventing one.
 
 The Overview page carries a **Getting started** checklist: administrator account, provider, models, route, client key,
 first successful request. Each step is derived from stored state — a provider row, discovered models, a route, a key bound
@@ -266,15 +271,18 @@ Stated plainly, because a gateway that overstates itself is worse than a small o
 - Prompt/response content storage or replay. Only metadata is retained.
 - Streaming usage accounting for upstreams that never send a usage block (some OpenAI-compatible servers). Those requests
   record zero tokens and therefore zero cost.
-- Verified configuration for Jael, Grok Build or Antigravity. Jael is a declared flagship client with no verified
-  configuration; the other two are not listed.
+- Verified configuration for Jael, Grok Build or Antigravity. Jael is a separate application, still in development, with no
+  verified configuration here; the other two are not listed.
 - Cost for models the operator has not priced is *unknown*, not measured. The gateway records those requests as `unpriced`
   and refuses them for budgeted keys, but it cannot tell you what they would have cost.
 - No request rate limiting or concurrency cap. Budgets are spend limits, not rate limits, and Settings offers no control
   for something the gateway cannot enforce.
 - No scheduled backups and no in-app restore. A backup is created when you ask for one; restoring means stopping the
   gateway and replacing the database file.
-- No update checker or release channel. Settings shows the running version and describes how to update instead.
+- No published release feed. The in-app updater is implemented and tested against a local feed, but the production feed is
+  this repository's GitHub Releases and no release has been published: until one is, a check reports that no feed was found.
+  Installing from inside the interface also needs the desktop application; a gateway started from a terminal can download and
+  verify an installer but not run it.
 - No per-user preferences. The appearance choice belongs to the browser it was made in; every other setting is
   instance-wide, because there is exactly one administrator.
 
@@ -338,6 +346,35 @@ not used here.
 
 ---
 
+## Updates
+
+Neverdark Gateway updates itself from a **signed manifest**, and only when you ask it to.
+
+- **Discovery.** *Settings → System and diagnostics* shows the installed version and a **Check for updates** action. The
+  gateway fetches `update-manifest.json` from the latest GitHub Release of this repository, verifies its **Ed25519
+  signature** against the public key built into the application, and only then reads the version, platform, download URL and
+  SHA-256 it names. A newer, compatible version becomes an offer — in the card and in a notification at the top of the app.
+  Nothing is downloaded by checking. Automatic checking is a setting and is **off by default**.
+- **Download.** **Download and Install** streams the installer to `<data dir>/updates` and reports the bytes it actually
+  received, the percentage against the size the server or manifest states, and the measured transfer speed. If no size is
+  known the interface shows an indeterminate bar instead of an invented percentage. The SHA-256 is computed while the bytes
+  arrive and checked against the signed manifest; a mismatch, a truncated file or an interrupted transfer is discarded.
+- **Install.** The verified installer is launched by the desktop application, which closes itself first so the files can be
+  replaced and lets the installer show its own real progress. The installer's finish page starts the new version, and the
+  application confirms the update on the next start by comparing the running version with the installation it recorded
+  before launching. A failed or interrupted installation leaves the previous version and all user data in place and is
+  reported as such.
+- **Your data is never part of an installer.** The database, master key, administrator account, providers, keys, routes,
+  settings and request history live in `%APPDATA%\Neverdark Gateway\data` and are untouched by an update.
+- **The signing key is the owner's.** `npm run update:keygen` creates the Ed25519 pair outside the repository; only the
+  public half is ever built into the application. `npm run update:sign` signs a manifest with the private half, which stays
+  offline. Until a public key is configured the application reports that it cannot verify updates and trusts nothing.
+- **Production feed status.** The feed is this repository's GitHub Releases and **no release has been published**, so an
+  installed build reports that no update feed was found. The update tests run against a local feed with a test key pair;
+  that feed is never the default and is never packaged. See `HANDOVER.md` §12 for the publishing procedure.
+
+---
+
 ## Clients
 
 The **Clients** screen is the integration surface. Every client — a coding agent, an SDK, an editor — reaches the gateway
@@ -357,10 +394,10 @@ Each client carries a verification status that says what has actually been done:
 | `documented` | configuration taken from the client's own documentation; not run here |
 | `unverified` | declared, but no verified configuration exists yet |
 
-**Jael** is the flagship integration: it is listed first and treated as the product this gateway is developed alongside. It
-is also `unverified`. No Jael build has been tested against this gateway, so no environment variables, endpoints, credential
-format or model-routing mechanism are claimed for it. The entry states that plainly instead of shipping invented
-configuration. Grok Build and Antigravity are not listed at all for the same reason.
+**Jael** is a separate application, still in development, and its integration is `unverified`: no Jael build has been tested
+against this gateway, so no environment variables, endpoints, credential format or model-routing mechanism is claimed for it.
+Jael is not this product and is not presented as a completed or flagship integration — the entry states that plainly instead
+of shipping invented configuration. Grok Build and Antigravity are not listed at all for the same reason.
 
 Any client holding a key can read what this gateway actually supports from `GET /v1/gateway/capabilities` — the same
 descriptor for every client, with no client-specific branch.

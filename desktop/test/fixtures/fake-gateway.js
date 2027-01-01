@@ -35,6 +35,11 @@ const server = http.createServer((request, response) => {
 
 server.listen(port, '127.0.0.1', () => {
   process.stdout.write(`fake gateway listening on ${port}\n`);
+  // FAKE_GATEWAY_INSTALL=<path> makes the fixture ask the shell to run an
+  // installer, exactly as the real gateway does after verifying one.
+  if (process.env.FAKE_GATEWAY_INSTALL) {
+    process.stdout.write(`NDG_UPDATE_INSTALL ${process.env.FAKE_GATEWAY_INSTALL}\n`);
+  }
 });
 
 let stopping = false;

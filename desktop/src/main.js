@@ -9,6 +9,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawn } = require('node:child_process');
 const { app, BrowserWindow, Menu, dialog, session, shell } = require('electron');
 const { Gateway } = require('./gateway.js');
 
@@ -27,6 +28,9 @@ const payloadDir = app.isPackaged ? path.join(process.resourcesPath, 'payload') 
 const userDataDir = path.join(app.getPath('appData'), APP_NAME);
 const dataDir = path.join(userDataDir, 'data');
 const logFile = path.join(userDataDir, 'logs', 'gateway.log');
+// Where the gateway keeps an installer it has downloaded and verified. Nothing
+// outside this folder is ever launched as an update.
+const updatesDir = path.join(dataDir, 'updates');
 
 let window = null;
 let gateway = null;
@@ -199,9 +203,98 @@ async function startGateway() {
     }
   }
 
-  gateway = new Gateway({ ...paths, dataDir, logFile, onUnexpectedExit: onGatewayCrash });
+  // The staged public verification key, when this build ships one. It is a public
+  // key: it lets the gateway verify a signed update manifest and nothing else.
+  const keyFile = path.join(payloadDir, 'update-public-key.txt');
+  gateway = new Gateway({
+    ...paths,
+    dataDir,
+    logFile,
+    onUnexpectedExit: onGatewayCrash,
+    onUpdateInstall: installUpdate,
+    extraEnv: {
+      // Tells the gateway it is running inside this application, which is the
+      // only place an update can be installed from.
+      NDG_DESKTOP_SHELL: '1',
+      ...(fs.existsSync(keyFile) ? { NDG_UPDATE_PUBLIC_KEY_FILE: keyFile } : {}),
+    },
+  });
   const url = await gateway.start();
   if (window) await window.loadURL(url);
+}
+
+/**
+ * Runs the installer the gateway downloaded and verified.
+ *
+ * The request arrives on the gateway's stdout, so the path is checked again
+ * here: only a `.exe` inside this installation's own updates folder is ever
+ * launched. The application then closes itself — the installer needs its files
+ * unlocked — and the installer's own finish page starts the new version, which
+ * confirms the update on the next launch.
+ */
+async function installUpdate(installerPath) {
+  const resolved = path.resolve(installerPath);
+  const insideUpdates = resolved.startsWith(`${path.resolve(updatesDir)}${path.sep}`);
+  if (!insideUpdates || path.extname(resolved).toLowerCase() !== '.exe') {
+    await dialog.showMessageBox({
+      type: 'error',
+      title: `${APP_NAME} update`,
+      message: 'The update could not be installed.',
+      detail: `The gateway asked to run an installer that is not a verified download (${installerPath}). Nothing was started and the current installation is unchanged.`,
+      buttons: ['Close'],
+      noLink: true,
+    });
+    return;
+  }
+
+  let child;
+  try {
+    // Detached: the installer outlives this application, which is about to close.
+    child = spawn(resolved, [], { detached: true, stdio: 'ignore', windowsHide: false });
+  } catch (error) {
+    await dialog.showMessageBox({
+      type: 'error',
+      title: `${APP_NAME} update`,
+      message: 'The installer could not be started.',
+      detail: `${error.message}\n\nThe current installation is unchanged.`,
+      buttons: ['Close'],
+      noLink: true,
+    });
+    return;
+  }
+  child.unref();
+
+  // A spawn failure (missing file, no permission) arrives as an event, not a
+  // throw. Give it a moment so a failed launch is reported instead of closing
+  // the application on top of a broken update.
+  const launchError = await new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(null), 500);
+    child.once('error', (error) => {
+      clearTimeout(timer);
+      resolve(error);
+    });
+  });
+  if (launchError) {
+    await dialog.showMessageBox({
+      type: 'error',
+      title: `${APP_NAME} update`,
+      message: 'The installer could not be started.',
+      detail: `${launchError.message}\n\nThe current installation is unchanged; the download can be retried from Settings.`,
+      buttons: ['Close'],
+      noLink: true,
+    });
+    return;
+  }
+
+  // Close cleanly: the gateway stops through its stdin contract, so the database
+  // is checkpointed and the installer finds its files unlocked.
+  shuttingDown = true;
+  try {
+    if (gateway) await gateway.stop();
+  } catch {
+    /* the gateway is already gone; the installer's own taskkill is the fallback */
+  }
+  app.quit();
 }
 
 async function boot() {

@@ -59,4 +59,16 @@ tar xzf "$BUILD_DIR/bsq.tar.gz" -C "$STAGE/app/node_modules/better-sqlite3"
 VERSION=$(node -p "require('$ROOT/package.json').version")
 sed "s/__VERSION__/$VERSION/" "$ROOT/packaging/windows/README.txt" > "$STAGE/README.txt"
 
+# The update trust anchor: the PUBLIC half of the Ed25519 signing key. The desktop
+# application passes its path to the gateway, which verifies signed update
+# manifests with it. Without this file the application says it cannot verify
+# updates instead of trusting an unsigned one. A private key never goes here.
+KEY_FILE=${NDG_UPDATE_PUBLIC_KEY_FILE:-$ROOT/packaging/update-public-key.txt}
+if [ -f "$KEY_FILE" ]; then
+  cp "$KEY_FILE" "$STAGE/update-public-key.txt"
+  echo "==> Update signing key staged from $KEY_FILE"
+else
+  echo "==> No update signing key at $KEY_FILE: this build will report that it cannot verify updates."
+fi
+
 echo "==> Staged: $(du -sh "$STAGE" | cut -f1) in $STAGE"

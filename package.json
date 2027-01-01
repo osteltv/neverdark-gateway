@@ -18,7 +18,9 @@
     "test": "npm run test -w server && npm run test:desktop",
     "acceptance": "node scripts/acceptance.mjs",
     "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
-    "test:desktop": "node --test desktop/test/gateway.test.js"
+    "test:desktop": "node --test desktop/test/gateway.test.js",
+    "update:keygen": "node scripts/update-keygen.mjs",
+    "update:sign": "node --import tsx scripts/update-sign.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

@@ -182,3 +182,28 @@ test('tells the application when the gateway dies unexpectedly', async () => {
   assert.equal(typeof info.uptimeMs, 'number');
   assert.equal(fs.existsSync(gateway.pidFile), false, 'a gateway that died is not recorded as running');
 });
+
+test('asks the application to run an installer the gateway has verified', async () => {
+  const { dir, options } = workspace();
+  const installer = path.join(dir, 'updates', 'Neverdark-Gateway-Setup-0.2.3.exe');
+  fs.mkdirSync(path.dirname(installer), { recursive: true });
+  fs.writeFileSync(installer, 'installer');
+
+  const requested = [];
+  const gateway = new Gateway({
+    ...options,
+    // The fixture prints the request line the real gateway prints after it has
+    // downloaded and verified an installer.
+    extraEnv: { FAKE_GATEWAY_INSTALL: installer },
+    onUpdateInstall: (installerPath) => requested.push(installerPath),
+  });
+  try {
+    await gateway.start();
+    assert.ok(await waitFor(() => requested.length > 0), 'the application was asked to run the installer');
+    assert.deepEqual(requested, [installer], 'the verified path is passed through unchanged');
+    assert.equal(gateway.updateInstallPath, installer);
+    assert.match(gateway.recent.join('\n'), /NDG_UPDATE_INSTALL/);
+  } finally {
+    await gateway.stop();
+  }
+});

@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { cn } from './ui.tsx';
+import { UpdateBanner } from './UpdateBanner.tsx';
 import type { SystemInfo } from '../lib/types.ts';
 import { get } from '../lib/api.ts';
 import { formatDuration } from '../lib/format.ts';
@@ -189,7 +190,10 @@ export function Shell({ children, username, onSignOut }: { children: React.React
           <Mark />
         </div>
         <div className="grid-noise min-h-[calc(100vh-3.5rem)] lg:min-h-screen">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</div>
+          <div className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+            <UpdateBanner />
+            {children}
+          </div>
         </div>
       </main>
     </div>

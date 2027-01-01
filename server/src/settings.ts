@@ -24,6 +24,12 @@ export interface SettingsValues {
   /** Whether the first-run checklist has been dismissed. */
   onboardingDismissed: boolean;
   /**
+   * Whether the gateway checks the release feed for a newer version by itself.
+   * Off unless the operator turns it on; a check never downloads or installs
+   * anything, and the manual "Check for updates" action works regardless.
+   */
+  updateAutoCheck: boolean;
+  /**
    * Where the guided setup wizard was left. It records only the operator's own
    * decisions — which screen they were on, what they deferred, whether they
    * finished — never whether a step is complete: completion is always derived
@@ -102,6 +108,11 @@ export function readOnboardingDismissed(): boolean {
   return getSetting('onboardingDismissed') === '1';
 }
 
+/** Automatic update checking is opt-in; an existing installation keeps it off. */
+export function readUpdateAutoCheck(): boolean {
+  return getSetting('updateAutoCheck') === '1';
+}
+
 function isWizardStep(value: unknown): value is OnboardingWizardStepId {
   return typeof value === 'string' && (WIZARD_STEP_IDS as readonly string[]).includes(value);
 }
@@ -131,6 +142,7 @@ export function readSettings(): SettingsValues {
     sessionTtlHours: readSessionTtlHours(),
     defaultKeyBudgetUsd: readDefaultKeyBudgetUsd(),
     onboardingDismissed: readOnboardingDismissed(),
+    updateAutoCheck: readUpdateAutoCheck(),
     onboardingWizard: readOnboardingWizard(),
   };
 }
@@ -184,6 +196,11 @@ export function validateSettingsPatch(body: unknown): { values: Partial<Settings
     values.onboardingDismissed = input.onboardingDismissed;
   }
 
+  if (input.updateAutoCheck !== undefined) {
+    if (typeof input.updateAutoCheck !== 'boolean') return { values, error: 'Automatic update checking must be true or false.' };
+    values.updateAutoCheck = input.updateAutoCheck;
+  }
+
   if (input.onboardingWizard !== undefined) {
     const raw = input.onboardingWizard as Record<string, unknown> | null;
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
@@ -231,5 +248,6 @@ export function writeSettings(values: Partial<SettingsValues>): void {
   if (values.sessionTtlHours !== undefined) setSetting('sessionTtlHours', String(values.sessionTtlHours));
   if (values.defaultKeyBudgetUsd !== undefined) setSetting('defaultKeyBudgetUsd', String(values.defaultKeyBudgetUsd));
   if (values.onboardingDismissed !== undefined) setSetting('onboardingDismissed', values.onboardingDismissed ? '1' : '0');
+  if (values.updateAutoCheck !== undefined) setSetting('updateAutoCheck', values.updateAutoCheck ? '1' : '0');
   if (values.onboardingWizard !== undefined) setSetting('onboardingWizard', JSON.stringify(values.onboardingWizard));
 }

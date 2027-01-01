@@ -19,6 +19,15 @@ const DEFAULT_READY_TIMEOUT_MS = 60_000;
 const STOP_TIMEOUT_MS = 5_000;
 const RECENT_LOG_LINES = 60;
 
+/**
+ * The line the gateway writes when it has downloaded and verified an installer
+ * and needs this application to hand over to it. It is the one message that
+ * travels gateway → shell, the mirror of the `shutdown` line the shell sends the
+ * other way; the gateway never launches an installer itself, because the shell
+ * owns the process tree and the window that has to close.
+ */
+const INSTALL_REQUEST_PREFIX = 'NDG_UPDATE_INSTALL ';
+
 class GatewayError extends Error {
   constructor(message, { detail = '', logLines = [] } = {}) {
     super(message);
@@ -116,6 +125,13 @@ class Gateway {
     this.logFile = options.logFile;
     this.readyTimeoutMs = options.readyTimeoutMs ?? DEFAULT_READY_TIMEOUT_MS;
     this.onUnexpectedExit = options.onUnexpectedExit ?? null;
+    // Called with the path of an installer the gateway has verified and wants
+    // this application to run.
+    this.onUpdateInstall = options.onUpdateInstall ?? null;
+    // Environment this application adds for the gateway (it identifies itself as
+    // the desktop shell and points at the staged update signing key).
+    this.extraEnv = options.extraEnv ?? {};
+    this.updateInstallPath = null;
     // The shipped application always uses the default range; the tests narrow it
     // so they never adopt a gateway that happens to be running on this machine.
     this.firstPort = options.firstPort ?? FIRST_PORT;
@@ -264,6 +280,7 @@ class Gateway {
       NDG_ADMIN_ORIGIN: this.url,
       NDG_SHUTDOWN_ON_STDIN: '1',
     });
+    Object.assign(env, this.extraEnv);
 
     this.note(`starting the gateway on ${this.url}`);
     const child = spawn(this.nodeBinary, [this.serverEntry], {
@@ -285,6 +302,12 @@ class Gateway {
         this.recent.push(line);
         if (this.recent.length > RECENT_LOG_LINES) this.recent.shift();
         if (this.logStream) this.logStream.write(`${line}\n`);
+        if (line.startsWith(INSTALL_REQUEST_PREFIX)) {
+          // The gateway has downloaded and verified the installer; running it is
+          // this application's job, and only for a path the gateway itself sent.
+          this.updateInstallPath = line.slice(INSTALL_REQUEST_PREFIX.length).trim();
+          if (this.onUpdateInstall) this.onUpdateInstall(this.updateInstallPath);
+        }
       }
     };
     child.stdout.setEncoding('utf8');
@@ -387,4 +410,13 @@ class Gateway {
   }
 }
 
-module.exports = { Gateway, GatewayError, probeHealth, portIsFree, pidAlive, FIRST_PORT, LAST_PORT };
+module.exports = {
+  Gateway,
+  GatewayError,
+  probeHealth,
+  portIsFree,
+  pidAlive,
+  INSTALL_REQUEST_PREFIX,
+  FIRST_PORT,
+  LAST_PORT,
+};

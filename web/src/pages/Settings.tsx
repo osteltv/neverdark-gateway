@@ -12,6 +12,7 @@ import { PrivacyCard } from '../components/settings/PrivacyCard.tsx';
 import { LimitsCard } from '../components/settings/LimitsCard.tsx';
 import { StorageCard } from '../components/settings/StorageCard.tsx';
 import { DiagnosticsCard } from '../components/settings/DiagnosticsCard.tsx';
+import { UpdateCard } from '../components/settings/UpdateCard.tsx';
 import { AboutCard } from '../components/settings/AboutCard.tsx';
 import {
   DEFAULT_SETTINGS_CATEGORY,
@@ -248,6 +249,7 @@ export default function Settings() {
             </SettingsSection>
 
             <SettingsSection category={category('system')} active={active === 'system'}>
+              <UpdateCard settings={settings} onSave={saveSettings} />
               <DiagnosticsCard
                 diagnostics={diagnostics}
                 loading={diagnosticsLoading}

@@ -3,18 +3,18 @@ import { Badge, Card, CardHeader } from '../ui.tsx';
 import type { SystemInfo } from '../../lib/types.ts';
 
 /**
- * Version, updates and scope.
+ * What this build is, and what it does and does not implement.
  *
- * The update mechanism is stated honestly: this build has no updater and no
- * release channel, so there is no "check for updates" control to press. What an
- * operator actually does to update is written down instead.
+ * Version and updates live in their own card (`UpdateCard`), which reports the
+ * installed version, the signed manifest and the real download and installation
+ * stages. This card keeps the scope list honest.
  */
 export function AboutCard({ info }: { info: SystemInfo | null }) {
   return (
     <Card>
       <CardHeader
-        title="Version and updates"
-        subtitle="What this build is, and how to move to another one."
+        title="This build"
+        subtitle="What the running build implements, and what it deliberately does not."
         action={
           <div className="flex items-center gap-2">
             <Badge tone="neutral">{info ? `v${info.version}` : '—'}</Badge>
@@ -24,9 +24,9 @@ export function AboutCard({ info }: { info: SystemInfo | null }) {
       />
       <div className="space-y-4 px-5 py-4">
         <p className="text-[12px] leading-relaxed text-slate-500">
-          This build does not check for updates: there is no release channel or updater in the application. To move to a newer
-          build, install a newer package or pull the branch and rebuild. Your data directory is kept — back it up first, and keep
-          the master key with it, or stored provider credentials cannot be decrypted.
+          Updates are discovered, downloaded, verified and installed from inside the application — see the card above. Your data
+          directory is never part of an installer: it is kept across an update and an uninstall, and the master key stays with it,
+          because stored provider credentials cannot be decrypted without it.
         </p>
 
         <div className="space-y-2 border-t border-line/70 pt-4">
@@ -39,6 +39,7 @@ export function AboutCard({ info }: { info: SystemInfo | null }) {
               ['Implemented', 'OpenAI Chat Completions and Anthropic Messages ingress, including streaming and tool calls.'],
               ['Implemented', 'Anthropic, Google Gemini and any OpenAI-compatible upstream, with model discovery and failover.'],
               ['Implemented', 'Circuit breaking, budget enforcement, per-request audit trail and MCP tool discovery.'],
+              ['Implemented', 'Signed in-app updates: Ed25519 manifest, SHA-256 verification and the installer in the desktop application.'],
               ['Not implemented', 'OpenAI Responses API, embeddings, image and audio endpoints are not proxied.'],
               ['Not implemented', 'MCP tool invocation — the gateway discovers capabilities but does not execute tools.'],
               ['Not implemented', 'Request rate limiting, scheduled backups and in-app restore.'],

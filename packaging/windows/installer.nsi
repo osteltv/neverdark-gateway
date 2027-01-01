@@ -68,6 +68,22 @@ Section "Neverdark Gateway" SEC_APP
   nsExec::Exec 'taskkill /F /IM "${APP_EXE}"'
   Sleep 500
 
+  ; An in-app update closes the application and then starts this installer, so it
+  ; may still be shutting down. Wait (up to ~20 s) until the executable is no
+  ; longer locked rather than writing over a file Windows still has open.
+  StrCpy $1 0
+  LockWait:
+    ClearErrors
+    FileOpen $0 "$INSTDIR\${APP_EXE}" a
+    IfErrors 0 LockFree
+    Sleep 500
+    IntOp $1 $1 + 1
+    IntCmp $1 40 LockFree LockWait LockFree
+  LockFree:
+    ClearErrors
+    FileClose $0
+    ClearErrors
+
   ; Files left by the 0.1.0 console launcher, which installed into this same
   ; directory and started the gateway in a terminal. User data is not here.
   Delete "$INSTDIR\node.exe"

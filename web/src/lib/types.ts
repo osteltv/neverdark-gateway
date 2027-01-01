@@ -213,6 +213,8 @@ export interface SettingsValues {
   sessionTtlHours: number;
   defaultKeyBudgetUsd: number;
   onboardingDismissed: boolean;
+  /** Whether the gateway checks the release feed for a newer version by itself. */
+  updateAutoCheck: boolean;
   onboardingWizard: {
     step: WizardStepId;
     skipped: WizardStepId[];
