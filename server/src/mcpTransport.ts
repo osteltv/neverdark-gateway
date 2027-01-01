@@ -23,14 +23,14 @@ export async function destination(raw: string) {
   return {url, address: answers[0].address};
 }
 
-export async function postMcp(raw: string, headers: Record<string,string>, body: string, signal: AbortSignal) {
+export async function postMcp(raw: string, headers: Record<string,string>, body: string, signal: AbortSignal, method: 'POST'|'DELETE' = 'POST') {
   const {url,address} = await destination(raw);
   signal.throwIfAborted();
   const transport = url.protocol === 'https:' ? https : http;
   // Retain the original hostname for TLS and Host. No second DNS lookup, pooling or redirects.
   return new Promise<Response>((resolve,reject) => {
     const req = transport.request(url, {
-      method:'POST', signal, agent:false, family:address.includes(':') ? 6 : 4,
+      method, signal, agent:false, family:address.includes(':') ? 6 : 4,
       lookup: (_, _options, done) => done(null,address,address.includes(':') ? 6 : 4),
       headers: {...headers, host:url.host, 'content-length': Buffer.byteLength(body)},
     }, res => {

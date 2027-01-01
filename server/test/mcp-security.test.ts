@@ -3,7 +3,8 @@ import dns from 'node:dns/promises';
 import http from 'node:http';
 import { EventEmitter } from 'node:events';
 import {destination,postMcp} from '../src/mcpTransport.ts';
-import {validator,toolResult} from '../src/mcp.ts';
+import * as transport from '../src/mcpTransport.ts';
+import {discoverMcpServer,invokeTool,validator,toolResult} from '../src/mcp.ts';
 
 afterEach(() => { vi.restoreAllMocks(); });
 it('rejects local, special, metadata and mapped addresses', async () => {
@@ -62,4 +63,32 @@ it('rejects malformed, sensitive or oversized output without affecting later cal
     {type:'text',text:'fixture-secret'},{type:'text',text:'x'.repeat(1048577)}])
     expect(()=>toolResult({content:[block]},undefined,['Bearer fixture-secret'])).toThrow();
   expect(toolResult({content:[{type:'text',text:'safe'}]}).text).toBe('safe');
+});
+
+it('pages discovery, rechecks definitions and closes pinned sessions even on a cursor loop',async()=>{
+  let loop=false, closed=0, calls=0;
+  vi.spyOn(transport,'postMcp').mockImplementation(async (_,headers,body,_signal,method)=>{
+    if(method==='DELETE') {
+      expect(headers['mcp-session-id']).toBe('session-1');
+      closed++;
+      return new Response(null,{status:204});
+    }
+    const msg=JSON.parse(body);
+    if(msg.method!=='initialize') expect(headers['mcp-session-id']).toBe('session-1');
+    if(!msg.id) return new Response(null,{status:202});
+    if(msg.method==='tools/call') calls++;
+    const result=msg.method==='initialize'?{protocolVersion:'2025-06-18'}:
+      msg.method==='tools/list'?{tools:[{name:msg.params.cursor?'second':'first',inputSchema:{type:'object'}}],
+        nextCursor:!msg.params.cursor||loop?'next':undefined}:{content:[{type:'text',text:'ok'}]};
+    return new Response('event: message\r\ndata: {"jsonrpc":"2.0",\r\ndata: "id":'+msg.id+',"result":'+JSON.stringify(result)+'}\r\n\r\n',
+      {headers:{'content-type':'text/event-stream','mcp-session-id':'session-1'}});
+  });
+  const url='https://fixture.example', signal=new AbortController().signal;
+  const list=await discoverMcpServer(url,{},signal);
+  expect(list.tools.map(t=>t.name)).toEqual(['first','second']);
+  expect((await invokeTool(url,{},list.tools[1],{},signal)).text).toBe('ok');
+  loop=true;
+  await expect(invokeTool(url,{},list.tools[1],{},signal)).rejects.toThrow('pagination');
+  expect(calls).toBe(1);
+  expect(closed).toBe(3);
 });

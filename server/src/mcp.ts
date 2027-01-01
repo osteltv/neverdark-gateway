@@ -33,19 +33,11 @@ interface RpcResponse {
 }
 
 function parseSsePayload(body: string, id: unknown): any {
-  for (const block of body.split('\n\n')) {
-    for (const line of block.split('\n')) {
-      const trimmed = line.trim();
-      if (trimmed.startsWith('data:')) {
-        const data = trimmed.slice(5).trim();
-        try {
-          const message = JSON.parse(data);
-          if (message.id === id) return message;
-        } catch {
-          /* keep looking */
-        }
-      }
-    }
+  for (const block of body.split('\n\n').slice(0,-1)) {
+    const data = block.split('\n').filter(line=>line.startsWith('data:')).map(line=>line.slice(5).trimStart()).join('\n');
+    if (!data) continue;
+    const message = JSON.parse(data);
+    if (message?.id === id) return message;
   }
   return null;
 }
@@ -67,6 +59,11 @@ async function rpc(
   if (payload.method !== 'initialize') requestHeaders['mcp-protocol-version'] = headers['mcp-protocol-version'] ?? PROTOCOL_VERSION;
   const res = await postMcp(url, requestHeaders, JSON.stringify(payload), signal);
   const returnedSession = res.headers.get('mcp-session-id') ?? sessionId;
+  if (returnedSession !== null && (!/^[!-~]{1,256}$/.test(returnedSession) ||
+      sessionId !== null && returnedSession !== sessionId)) {
+    await res.body?.cancel();
+    throw new Error('Invalid MCP session');
+  }
   if (!res.ok || payload.id == null) {
     await res.body?.cancel();
     if (!res.ok) throw new Error('MCP HTTP status ' + res.status);
@@ -115,31 +112,53 @@ async function openSession(
   if (!['2024-11-05', '2025-03-26', PROTOCOL_VERSION, '2025-11-25'].includes(init.json?.result?.protocolVersion)) throw new Error('Unsupported MCP protocol version');
 
   headers = { ...headers, 'mcp-protocol-version': init.json.result.protocolVersion };
-  await rpc(url, headers, { jsonrpc: '2.0', method: 'notifications/initialized' }, init.sessionId, signal);
-
-  const listed = await rpc(url, headers, { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }, init.sessionId, signal);
-  if (!Array.isArray(listed.json?.result?.tools)) throw new Error('Invalid tools list');
-
-  const tools: McpTool[] = Array.isArray(listed.json?.result?.tools)
-    ? listed.json.result.tools.map((tool: any) => ({
+  const close = async () => {
+    if (!init.sessionId) return;
+    try {
+      const response = await postMcp(url,{...headers,'mcp-session-id':init.sessionId},'',AbortSignal.timeout(1500),'DELETE');
+      await response.body?.cancel();
+    } catch { /* Optional session termination. Never retry the tool. */ }
+  };
+  try {
+    await rpc(url, headers, { jsonrpc: '2.0', method: 'notifications/initialized' }, init.sessionId, signal);
+    const all:any[]=[];
+    const seen=new Set<string>();
+    let cursor:string|undefined;
+    let bytes=0;
+    let id=2;
+    do {
+      const page=await rpc(url,headers,{jsonrpc:'2.0',id:id++,method:'tools/list',params:cursor ? {cursor} : {}},init.sessionId,signal);
+      const result=page.json.result;
+      bytes+=Buffer.byteLength(JSON.stringify(result));
+      if (!Array.isArray(result.tools) || bytes>1024*1024 || all.length+result.tools.length>1024)
+        throw new Error('Invalid or oversized tools list');
+      all.push(...result.tools);
+      cursor=result.nextCursor;
+      if (cursor == null) break;
+      if (typeof cursor!=='string' || !cursor || cursor.length>4096 || seen.has(cursor) || seen.size>=31)
+        throw new Error('Invalid MCP pagination');
+      seen.add(cursor);
+    } while (true);
+    if (all.some(tool=>typeof tool?.name!=='string'||!tool.name.trim()) ||
+        new Set(all.map(tool=>tool.name)).size!==all.length) throw new Error('Ambiguous tool catalogue');
+    const tools: McpTool[] = all.map((tool: any) => ({
         name: String(tool?.name ?? ''),
         description: String(tool?.description ?? ''),
         inputSchema: tool?.inputSchema ?? null,
         outputSchema: tool?.outputSchema,
         executable: supported(tool),
-      })).filter((tool: McpTool) => tool.name.length > 0)
-    : [];
-
-  return {
-    sessionId: listed.sessionId,
-    serverInfo: init.json?.result?.serverInfo ?? null,
-    protocolVersion: init.json?.result?.protocolVersion ?? null,
-    tools,
-  };
+    }));
+    return {close, id, sessionId:init.sessionId,serverInfo:init.json.result.serverInfo ?? null,
+      protocolVersion:init.json.result.protocolVersion,tools};
+  } catch (error) {
+    await close();
+    throw error;
+  }
 }
 
 export async function discoverMcpServer(url: string, headers: Record<string, string>, signal: AbortSignal): Promise<McpDiscoveryResult> {
-  const { serverInfo, protocolVersion, tools } = await openSession(url, headers, signal);
+  const { serverInfo, protocolVersion, tools, close } = await openSession(url, headers, signal);
+  await close();
   return { serverInfo, protocolVersion, tools };
 }
 
@@ -211,12 +230,14 @@ function supported(tool: any): boolean {
 export async function invokeTool(url: string, headers: Record<string, string>, tool: McpTool, args: unknown, signal: AbortSignal) {
   const input = validator(tool.inputSchema).parse(args);
   const session = await openSession(url, headers, signal);
-  const matches = session.tools.filter(item => item.name === tool.name);
-  if (matches.length !== 1 || !matches[0].executable || JSON.stringify(matches[0]) !== JSON.stringify(tool))
-    throw new Error('Tool changed. Refresh discovery.');
-  const called = await rpc(url, { ...headers, 'mcp-protocol-version': session.protocolVersion }, { jsonrpc: '2.0', id: 3, method: 'tools/call',
-    params: { name: tool.name, arguments: input } }, session.sessionId, signal);
-  return toolResult(called.json.result, tool.outputSchema, [...Object.values(headers),session.sessionId ?? '']);
+  try {
+    const matches = session.tools.filter(item => item.name === tool.name);
+    if (matches.length !== 1 || !matches[0].executable || JSON.stringify(matches[0]) !== JSON.stringify(tool))
+      throw new Error('Tool changed. Refresh discovery.');
+    const called = await rpc(url, { ...headers, 'mcp-protocol-version': session.protocolVersion }, { jsonrpc: '2.0', id: session.id, method: 'tools/call',
+      params: { name: tool.name, arguments: input } }, session.sessionId, signal);
+    return toolResult(called.json.result, tool.outputSchema, [...Object.values(headers),session.sessionId ?? '']);
+  } finally { await session.close(); }
 }
 
 const metadata = z.record(z.string(),z.unknown());

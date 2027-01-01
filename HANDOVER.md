@@ -1522,3 +1522,6 @@ Clients exports neverdark.config.toml without secrets for an enabled Responses m
 
 ### 13.16 Responses state
 X-NDG-Local-Continuation opt-in now retains terminal objects for GET and DELETE /v1/responses/{id}. Authenticated credential scope and expiry apply. Local continuation allows completed and incomplete turns with matching targets. No hosted storage or background operations. Seven selected gateway tests passed.
+
+### 13.17 MCP sessions
+Discovery and pre-call checks page up to 32 responses, 1024 tools and 1 MiB aggregate. Repeated cursors and duplicate names fail closed. Multiline SSE is supported. Negotiated sessions receive a best-effort pinned DELETE after use. Nine focused checks passed.
