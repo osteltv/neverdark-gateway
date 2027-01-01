@@ -1,7 +1,7 @@
 import { budgetHelp, MessageError } from '../i18n/messages.ts';
 import { terminalSession } from '../lib/terminalSession.ts';
 import { requestCount } from '../i18n/index.ts';
-import { t, locale } from '../i18n/index.ts';
+import { t, locale, dialogText } from '../i18n/index.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BadgeCheck, FileQuestion, Info, KeyRound, Plus, RefreshCw, ShieldAlert, Trash2, TriangleAlert } from 'lucide-react';
@@ -117,7 +117,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
   };
 
   const revoke = async () => {
-    if (!window.confirm(`Revoke the key held by ${client.name}? Requests with it are rejected immediately.`)) return;
+    if (!window.confirm(dialogText('Revoke key',client.name,'The current key will stop working immediately.'))) return;
     setBusy('revoke');
     try {
       await del(`/api/clients/${encodeURIComponent(client.id)}`);
@@ -131,7 +131,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
   };
 
   const remove = async () => {
-    if (!window.confirm(`Remove ${client.name}? Its key is revoked and the registration is deleted. Its recorded requests are kept.`)) return;
+    if (!window.confirm(dialogText('Delete',client.name,'The key will be revoked and the registration deleted. Request history will be kept.','Client'))) return;
     setBusy('remove');
     try {
       await del(`/api/clients/${encodeURIComponent(client.id)}/registration`);

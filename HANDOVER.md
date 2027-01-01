@@ -1663,3 +1663,6 @@ Shared localized guidance and typed validation errors. Zero and the ASCII unlimi
 
 ### 13.62 Counts and status
 Localized live model notices, session and setup counters, route controls and request usage details. Removed 56 raw JSX inventory lines. Nine tests, both typechecks and production build passed locally.
+
+### 13.63 Sensitive confirmations
+Translated rotation, revocation, deletion, history clearing and spending reset prompts. Display names are directionally isolated. Web typecheck and nine localization tests passed.

@@ -49,7 +49,7 @@ export function PrivacyCard({
   };
 
   const clearLog = async () => {
-    if (!window.confirm('Delete every recorded request? Spend already charged to API keys is kept.')) return;
+    if (!window.confirm(t('Delete all requests? Spending recorded against keys will be kept.'))) return;
     setClearing(true);
     try {
       await del('/api/requests');

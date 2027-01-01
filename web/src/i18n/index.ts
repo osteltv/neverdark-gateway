@@ -54,3 +54,11 @@ export function requestCount(count: number) {
 export function metric(key:Message, count:number) {
   return t(key)+' · '+new Intl.NumberFormat(locale).format(count);
 }
+
+// The browser's native confirm dialog cannot render <bdi>. Keep an untrusted
+// display name on its own isolated line, outside the translated warning.
+export function dialogText(action:Message, name:string, warning?:Message, subject?:Message) {
+  const safe=name.replace(/[\u0000-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069]/g,
+    c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+  return [subject && t(subject),t(action),'\u2068'+safe+'\u2069',warning && t(warning)].filter(Boolean).join('\n');
+}

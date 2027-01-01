@@ -249,7 +249,11 @@
       "Message": "Message",
       "Answer": "Answer",
       "Remove target": "Remove target",
-      "Issue key": "Issue key"
+      "Issue key": "Issue key",
+      "The current key will stop working immediately.": "The current key will stop working immediately.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "The key will be revoked and the registration deleted. Request history will be kept.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Delete all requests? Spending recorded against keys will be kept.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Release all reservations? Check that requests have finished and verify provider charges first."
     },
     "requests": {
       "one": "{count} request",
@@ -506,7 +510,11 @@
       "Message": "Ìránṣẹ́",
       "Answer": "Ìdáhùn",
       "Remove target": "Yọ ibi ìráníṣẹ́",
-      "Issue key": "Pèsè kọ́kọ́rọ́"
+      "Issue key": "Pèsè kọ́kọ́rọ́",
+      "The current key will stop working immediately.": "Kọ́kọ́rọ́ tó wà báyìí yóò dá iṣẹ́ dúró lẹ́sẹ̀kẹsẹ̀.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "A ó fagilé kọ́kọ́rọ́, a ó sì pa ìforúkọsílẹ̀ rẹ́. Àkọsílẹ̀ ìbéèrè yóò wà.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Pa gbogbo ìbéèrè rẹ́? Ìnáwó tí a kọ sí àwọn kọ́kọ́rọ́ yóò wà.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Tú gbogbo owó tí a dá dúró sílẹ̀? Rí i pé àwọn ìbéèrè ti parí, kí o sì ṣàyẹ̀wò owó tí olùpèsè gbà kọ́kọ́."
     },
     "requests": {
       "one": "Ìbéèrè {count}",
@@ -763,7 +771,11 @@
       "Message": "Сообщение",
       "Answer": "Ответ",
       "Remove target": "Убрать цель",
-      "Issue key": "Выдать ключ"
+      "Issue key": "Выдать ключ",
+      "The current key will stop working immediately.": "Текущий ключ сразу перестанет работать.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Ключ будет отозван, а регистрация удалена. История запросов сохранится.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Удалить все запросы? Расходы по ключам сохранятся.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Снять все резервы? Сначала убедитесь, что запросы завершены, и проверьте списания провайдера."
     },
     "requests": {
       "one": "{count} запрос",
@@ -1022,7 +1034,11 @@
       "Message": "Message",
       "Answer": "Réponse",
       "Remove target": "Retirer la cible",
-      "Issue key": "Émettre une clé"
+      "Issue key": "Émettre une clé",
+      "The current key will stop working immediately.": "La clé actuelle cessera immédiatement de fonctionner.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "La clé sera révoquée et l’inscription supprimée. L’historique des requêtes sera conservé.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Supprimer toutes les requêtes ? Les dépenses par clé seront conservées.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Libérer toutes les réservations ? Vérifiez d’abord que les requêtes sont terminées et contrôlez les frais du fournisseur."
     },
     "requests": {
       "one": "{count} requête",
@@ -1279,7 +1295,11 @@
       "Message": "Mensaje",
       "Answer": "Respuesta",
       "Remove target": "Quitar destino",
-      "Issue key": "Emitir clave"
+      "Issue key": "Emitir clave",
+      "The current key will stop working immediately.": "La clave actual dejará de funcionar de inmediato.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Se revocará la clave y se eliminará el registro del cliente. Se conservará el historial de solicitudes.",
+      "Delete all requests? Spending recorded against keys will be kept.": "¿Eliminar todas las solicitudes? Se conservará el gasto por clave.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "¿Liberar todas las reservas? Comprueba primero que las solicitudes hayan terminado y revisa los cargos del proveedor."
     },
     "requests": {
       "one": "{count} solicitud",
@@ -1536,7 +1556,11 @@
       "Message": "Mensagem",
       "Answer": "Resposta",
       "Remove target": "Remover destino",
-      "Issue key": "Emitir chave"
+      "Issue key": "Emitir chave",
+      "The current key will stop working immediately.": "A chave atual deixará de funcionar imediatamente.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "A chave será revogada e o cadastro excluído. O histórico de solicitações será mantido.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Excluir todas as solicitações? Os gastos por chave serão mantidos.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Liberar todas as reservas? Confirme antes que as solicitações terminaram e confira as cobranças do provedor."
     },
     "requests": {
       "one": "{count} pedido",
@@ -1793,7 +1817,11 @@
       "Message": "Nachricht",
       "Answer": "Antwort",
       "Remove target": "Ziel entfernen",
-      "Issue key": "Schlüssel ausstellen"
+      "Issue key": "Schlüssel ausstellen",
+      "The current key will stop working immediately.": "Der aktuelle Schlüssel wird sofort ungültig.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Der Schlüssel wird widerrufen und die Registrierung gelöscht. Der Anfrageverlauf bleibt erhalten.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Alle Anfragen löschen? Ausgaben je Schlüssel bleiben erhalten.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Alle Reservierungen freigeben? Prüfen Sie zuerst, ob alle Anfragen beendet sind, und kontrollieren Sie die Anbietergebühren."
     },
     "requests": {
       "one": "{count} Anfrage",
@@ -2050,7 +2078,11 @@
       "Message": "Messaggio",
       "Answer": "Risposta",
       "Remove target": "Rimuovi destinazione",
-      "Issue key": "Emetti chiave"
+      "Issue key": "Emetti chiave",
+      "The current key will stop working immediately.": "La chiave attuale smetterà di funzionare subito.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "La chiave sarà revocata e la registrazione eliminata. La cronologia delle richieste verrà conservata.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Eliminare tutte le richieste? La spesa per chiave verrà conservata.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Liberare tutte le prenotazioni? Prima verifica che le richieste siano terminate e controlla gli addebiti del fornitore."
     },
     "requests": {
       "one": "{count} richiesta",
@@ -2307,7 +2339,11 @@
       "Message": "Bericht",
       "Answer": "Antwoord",
       "Remove target": "Doel verwijderen",
-      "Issue key": "Sleutel uitgeven"
+      "Issue key": "Sleutel uitgeven",
+      "The current key will stop working immediately.": "De huidige sleutel werkt direct niet meer.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "De sleutel wordt ingetrokken en de registratie verwijderd. De verzoekgeschiedenis blijft bewaard.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Alle verzoeken verwijderen? Uitgaven per sleutel blijven bewaard.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Alle reserveringen vrijgeven? Controleer eerst of de verzoeken zijn voltooid en bekijk de kosten van de aanbieder."
     },
     "requests": {
       "one": "{count} verzoek",
@@ -2564,7 +2600,11 @@
       "Message": "Wiadomość",
       "Answer": "Odpowiedź",
       "Remove target": "Usuń cel",
-      "Issue key": "Wydaj klucz"
+      "Issue key": "Wydaj klucz",
+      "The current key will stop working immediately.": "Obecny klucz natychmiast przestanie działać.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Klucz zostanie unieważniony, a rejestracja usunięta. Historia żądań pozostanie.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Usunąć wszystkie żądania? Wydatki przypisane do kluczy pozostaną.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Zwolnić wszystkie rezerwacje? Najpierw sprawdź, czy żądania zakończono, i zweryfikuj opłaty dostawcy."
     },
     "requests": {
       "one": "{count} żądanie",
@@ -2823,7 +2863,11 @@
       "Message": "Повідомлення",
       "Answer": "Відповідь",
       "Remove target": "Видалити ціль",
-      "Issue key": "Видати ключ"
+      "Issue key": "Видати ключ",
+      "The current key will stop working immediately.": "Поточний ключ одразу перестане діяти.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Ключ буде відкликано, а реєстрацію видалено. Історія запитів збережеться.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Видалити всі запити? Витрати за ключами збережуться.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Зняти всі резерви? Спершу переконайтеся, що запити завершені, і перевірте списання постачальника."
     },
     "requests": {
       "one": "{count} запит",
@@ -3082,7 +3126,11 @@
       "Message": "Mesaj",
       "Answer": "Yanıt",
       "Remove target": "Hedefi kaldır",
-      "Issue key": "Anahtar ver"
+      "Issue key": "Anahtar ver",
+      "The current key will stop working immediately.": "Geçerli anahtar hemen devre dışı kalacak.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Anahtar iptal edilecek ve kayıt silinecek. İstek geçmişi korunacak.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Tüm istekler silinsin mi? Anahtar harcamaları korunacak.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Tüm ayrılan tutarlar serbest bırakılsın mı? Önce isteklerin tamamlandığını ve sağlayıcının ücretlerini kontrol edin."
     },
     "requests": {
       "one": "{count} istek",
@@ -3339,7 +3387,11 @@
       "Message": "رسالة",
       "Answer": "إجابة",
       "Remove target": "إزالة الوجهة",
-      "Issue key": "إصدار مفتاح"
+      "Issue key": "إصدار مفتاح",
+      "The current key will stop working immediately.": "سيتوقف المفتاح الحالي عن العمل فورًا.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "سيُلغى المفتاح ويُحذف التسجيل. سيبقى سجل الطلبات.",
+      "Delete all requests? Spending recorded against keys will be kept.": "حذف كل الطلبات؟ ستبقى النفقات المسجلة على المفاتيح.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "تحرير جميع المبالغ المحجوزة؟ تأكد أولًا من انتهاء الطلبات وراجع رسوم المزوّد."
     },
     "requests": {
       "one": "طلب واحد",
@@ -3600,7 +3652,11 @@
       "Message": "הודעה",
       "Answer": "תשובה",
       "Remove target": "הסרת יעד",
-      "Issue key": "הנפקת מפתח"
+      "Issue key": "הנפקת מפתח",
+      "The current key will stop working immediately.": "המפתח הנוכחי יפסיק לפעול מיד.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "המפתח יבוטל והרישום יימחק. היסטוריית הבקשות תישמר.",
+      "Delete all requests? Spending recorded against keys will be kept.": "למחוק את כל הבקשות? ההוצאות לפי מפתח יישמרו.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "לשחרר את כל הסכומים השמורים? תחילה ודאו שהבקשות הסתיימו ובדקו את חיובי הספק."
     },
     "requests": {
       "one": "בקשה אחת",
@@ -3858,7 +3914,11 @@
       "Message": "संदेश",
       "Answer": "उत्तर",
       "Remove target": "लक्ष्य हटाएँ",
-      "Issue key": "कुंजी जारी करें"
+      "Issue key": "कुंजी जारी करें",
+      "The current key will stop working immediately.": "वर्तमान कुंजी तुरंत काम करना बंद कर देगी।",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "कुंजी रद्द होगी और पंजीकरण हट जाएगा। अनुरोध इतिहास सुरक्षित रहेगा।",
+      "Delete all requests? Spending recorded against keys will be kept.": "सभी अनुरोध हटाएँ? कुंजियों पर दर्ज खर्च बना रहेगा।",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "सभी आरक्षित राशियाँ छोड़ें? पहले अनुरोध पूरे होने और प्रदाता के शुल्क की जाँच करें।"
     },
     "requests": {
       "one": "{count} अनुरोध",
@@ -4115,7 +4175,11 @@
       "Message": "বার্তা",
       "Answer": "উত্তর",
       "Remove target": "গন্তব্য সরান",
-      "Issue key": "কী দিন"
+      "Issue key": "কী দিন",
+      "The current key will stop working immediately.": "বর্তমান কী সঙ্গে সঙ্গে কাজ বন্ধ করবে।",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "কী বাতিল হবে এবং নিবন্ধন মুছে যাবে। অনুরোধের ইতিহাস থাকবে।",
+      "Delete all requests? Spending recorded against keys will be kept.": "সব অনুরোধ মুছবেন? কীর বিপরীতে নথিভুক্ত খরচ থাকবে।",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "সব সংরক্ষিত অর্থ ছেড়ে দেবেন? আগে অনুরোধ শেষ হয়েছে কি না ও প্রদানকারীর চার্জ যাচাই করুন।"
     },
     "requests": {
       "one": "{count}টি অনুরোধ",
@@ -4372,7 +4436,11 @@
       "Message": "پیغام",
       "Answer": "جواب",
       "Remove target": "منزل ہٹائیں",
-      "Issue key": "کلید جاری کریں"
+      "Issue key": "کلید جاری کریں",
+      "The current key will stop working immediately.": "موجودہ کلید فوراً کام کرنا بند کر دے گی۔",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "کلید منسوخ اور رجسٹریشن حذف ہوگی۔ درخواستوں کی تاریخ محفوظ رہے گی۔",
+      "Delete all requests? Spending recorded against keys will be kept.": "تمام درخواستیں حذف کریں؟ کلیدوں پر درج خرچ برقرار رہے گا۔",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "تمام محفوظ رقم جاری کریں؟ پہلے درخواستوں کی تکمیل اور فراہم کنندہ کے چارجز کی تصدیق کریں۔"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -4629,7 +4697,11 @@
       "Message": "消息",
       "Answer": "回答",
       "Remove target": "移除目标",
-      "Issue key": "签发密钥"
+      "Issue key": "签发密钥",
+      "The current key will stop working immediately.": "当前密钥将立即失效。",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "将撤销密钥并删除注册信息。请求历史将保留。",
+      "Delete all requests? Spending recorded against keys will be kept.": "删除所有请求？将保留密钥的支出记录。",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "释放所有预留款项？请先确认请求已结束并核对提供商的收费。"
     },
     "requests": {
       "one": "{count} 个请求",
@@ -4886,7 +4958,11 @@
       "Message": "訊息",
       "Answer": "回答",
       "Remove target": "移除目標",
-      "Issue key": "核發金鑰"
+      "Issue key": "核發金鑰",
+      "The current key will stop working immediately.": "目前的金鑰將立即失效。",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "將撤銷金鑰並刪除註冊資訊。請求歷程將保留。",
+      "Delete all requests? Spending recorded against keys will be kept.": "刪除所有請求？將保留金鑰的支出記錄。",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "釋放所有預留金額？請先確認請求已結束並核對供應商的收費。"
     },
     "requests": {
       "one": "{count} 個請求",
@@ -5143,7 +5219,11 @@
       "Message": "メッセージ",
       "Answer": "回答",
       "Remove target": "送信先を削除",
-      "Issue key": "キーを発行"
+      "Issue key": "キーを発行",
+      "The current key will stop working immediately.": "現在のキーは直ちに無効になります。",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "キーを失効させ、登録を削除します。リクエスト履歴は保持されます。",
+      "Delete all requests? Spending recorded against keys will be kept.": "すべてのリクエストを削除しますか？キー別の支出は保持されます。",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "予約額をすべて解放しますか？先にリクエストの完了とプロバイダーの請求額を確認してください。"
     },
     "requests": {
       "one": "リクエスト {count} 件",
@@ -5400,7 +5480,11 @@
       "Message": "메시지",
       "Answer": "답변",
       "Remove target": "대상 제거",
-      "Issue key": "키 발급"
+      "Issue key": "키 발급",
+      "The current key will stop working immediately.": "현재 키는 즉시 무효화됩니다.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "키가 폐기되고 등록 정보가 삭제됩니다. 요청 기록은 유지됩니다.",
+      "Delete all requests? Spending recorded against keys will be kept.": "모든 요청을 삭제할까요? 키별 지출 기록은 유지됩니다.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "모든 예약 금액을 해제할까요? 먼저 요청이 완료되었는지 확인하고 공급자 청구액을 검토하세요."
     },
     "requests": {
       "one": "요청 {count}건",
@@ -5657,7 +5741,11 @@
       "Message": "Pesan",
       "Answer": "Jawaban",
       "Remove target": "Hapus tujuan",
-      "Issue key": "Terbitkan kunci"
+      "Issue key": "Terbitkan kunci",
+      "The current key will stop working immediately.": "Kunci saat ini akan segera berhenti berfungsi.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Kunci akan dicabut dan pendaftaran dihapus. Riwayat permintaan tetap disimpan.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Hapus semua permintaan? Pengeluaran per kunci tetap disimpan.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Lepaskan semua dana yang dicadangkan? Pastikan permintaan selesai dan periksa tagihan penyedia terlebih dahulu."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -5914,7 +6002,11 @@
       "Message": "Mesej",
       "Answer": "Jawapan",
       "Remove target": "Buang sasaran",
-      "Issue key": "Keluarkan kunci"
+      "Issue key": "Keluarkan kunci",
+      "The current key will stop working immediately.": "Kunci semasa akan berhenti berfungsi serta-merta.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Kunci akan dibatalkan dan pendaftaran dipadam. Sejarah permintaan dikekalkan.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Padam semua permintaan? Perbelanjaan setiap kunci dikekalkan.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Lepaskan semua amaun yang dikhaskan? Pastikan permintaan selesai dan semak caj penyedia dahulu."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -6171,7 +6263,11 @@
       "Message": "Ujumbe",
       "Answer": "Jibu",
       "Remove target": "Ondoa lengwa",
-      "Issue key": "Toa ufunguo"
+      "Issue key": "Toa ufunguo",
+      "The current key will stop working immediately.": "Ufunguo wa sasa utaacha kufanya kazi mara moja.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Ufunguo utabatilishwa na usajili kufutwa. Historia ya maombi itahifadhiwa.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Futa maombi yote? Matumizi ya kila ufunguo yatahifadhiwa.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Achilia fedha zote zilizotengwa? Kwanza hakikisha maombi yamekamilika na ukague gharama za mtoa huduma."
     },
     "requests": {
       "one": "Ombi {count}",
@@ -6428,7 +6524,11 @@
       "Message": "Tin nhắn",
       "Answer": "Câu trả lời",
       "Remove target": "Xóa đích",
-      "Issue key": "Cấp khóa"
+      "Issue key": "Cấp khóa",
+      "The current key will stop working immediately.": "Khóa hiện tại sẽ ngừng hoạt động ngay lập tức.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Khóa sẽ bị thu hồi và đăng ký sẽ bị xóa. Lịch sử yêu cầu được giữ lại.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Xóa tất cả yêu cầu? Chi tiêu theo khóa vẫn được giữ lại.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Giải phóng mọi khoản tạm giữ? Trước tiên hãy xác nhận các yêu cầu đã kết thúc và kiểm tra phí của nhà cung cấp."
     },
     "requests": {
       "one": "{count} yêu cầu",
@@ -6685,7 +6785,11 @@
       "Message": "Ozi",
       "Answer": "Azịza",
       "Remove target": "Wepụ ebe a ga-eziga",
-      "Issue key": "Nye igodo"
+      "Issue key": "Nye igodo",
+      "The current key will stop working immediately.": "Igodo ugbu a ga-akwụsị ịrụ ọrụ ozugbo.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "A ga-akagbu igodo ma hichapụ ndebanye aha. Akụkọ arịrịọ ga-adịgide.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Hichapụ arịrịọ niile? A ga-edobe mmefu e dekọrọ maka igodo.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Hapụ ego niile e debere? Buru ụzọ hụ na arịrịọ niile agwụla ma lelee ụgwọ onye na-eweta ọrụ."
     },
     "requests": {
       "one": "Arịrịọ {count}",
@@ -6942,7 +7046,11 @@
       "Message": "Saƙo",
       "Answer": "Amsa",
       "Remove target": "Cire manufa",
-      "Issue key": "Bayar da maɓalli"
+      "Issue key": "Bayar da maɓalli",
+      "The current key will stop working immediately.": "Maɓallin yanzu zai daina aiki nan take.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Za a soke maɓalli kuma a goge rajista. Za a adana tarihin buƙatu.",
+      "Delete all requests? Spending recorded against keys will be kept.": "A goge duk buƙatu? Za a adana kuɗin da aka rubuta kan maɓallai.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "A saki duk kuɗin da aka riƙe? Da farko a tabbatar an kammala buƙatu kuma a duba cajin mai samarwa."
     },
     "requests": {
       "one": "Buƙata {count}",
@@ -7199,7 +7307,11 @@
       "Message": "Umlayezo",
       "Answer": "Impendulo",
       "Remove target": "Susa okuqondiwe",
-      "Issue key": "Khipha ukhiye"
+      "Issue key": "Khipha ukhiye",
+      "The current key will stop working immediately.": "Ukhiye wamanje uzoyeka ukusebenza ngokushesha.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Ukhiye uzohoxiswa futhi ukubhaliswa kususwe. Umlando wezicelo uzogcinwa.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Susa zonke izicelo? Izindleko ezirekhodwe kokhiye zizogcinwa.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Khulula yonke imali ebekelwe eceleni? Qinisekisa kuqala ukuthi izicelo seziphelile bese uhlola izindleko zomhlinzeki."
     },
     "requests": {
       "one": "Isicelo esisodwa",
@@ -7456,7 +7568,11 @@
       "Message": "Umyalezo",
       "Answer": "Impendulo",
       "Remove target": "Susa ekujoliswe kuko",
-      "Issue key": "Khupha isitshixo"
+      "Issue key": "Khupha isitshixo",
+      "The current key will stop working immediately.": "Isitshixo sangoku siza kuyeka ukusebenza ngoko nangoko.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Isitshixo siza kurhoxiswa nobhaliso lucinywe. Imbali yezicelo iya kugcinwa.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Ucime zonke izicelo? Inkcitho erekhodiweyo kwizitshixo iya kugcinwa.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Khulula yonke imali ebekelwe bucala? Qala uqinisekise ukuba izicelo zigqityiwe uze ujonge iintlawulo zomboneleli."
     },
     "requests": {
       "one": "Isicelo esinye",
@@ -7713,7 +7829,11 @@
       "Message": "Boodskap",
       "Answer": "Antwoord",
       "Remove target": "Verwyder teiken",
-      "Issue key": "Reik sleutel uit"
+      "Issue key": "Reik sleutel uit",
+      "The current key will stop working immediately.": "Die huidige sleutel sal onmiddellik ophou werk.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Die sleutel word herroep en die registrasie uitgevee. Die versoekgeskiedenis bly behoue.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Vee alle versoeke uit? Besteding per sleutel bly behoue.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Stel alle gereserveerde bedrae vry? Maak eers seker dat versoeke klaar is en gaan die verskaffer se koste na."
     },
     "requests": {
       "one": "{count} versoek",
@@ -7970,7 +8090,11 @@
       "Message": "መልዕክት",
       "Answer": "መልስ",
       "Remove target": "መድረሻ አስወግድ",
-      "Issue key": "ቁልፍ ስጥ"
+      "Issue key": "ቁልፍ ስጥ",
+      "The current key will stop working immediately.": "የአሁኑ ቁልፍ ወዲያውኑ መሥራት ያቆማል።",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "ቁልፉ ይሰረዛል፣ ምዝገባውም ይወገዳል። የጥያቄ ታሪክ ይቀመጣል።",
+      "Delete all requests? Spending recorded against keys will be kept.": "ሁሉንም ጥያቄዎች ይሰርዙ? በቁልፎች የተመዘገበው ወጪ ይቀመጣል።",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "የተያዙ ገንዘቦችን በሙሉ ይልቀቁ? መጀመሪያ ጥያቄዎቹ ማለቃቸውን ያረጋግጡ እና የአቅራቢውን ክፍያ ያረጋግጡ።"
     },
     "requests": {
       "one": "{count} ጥያቄ",
@@ -8227,7 +8351,11 @@
       "Message": "پیام",
       "Answer": "پاسخ",
       "Remove target": "حذف مقصد",
-      "Issue key": "صدور کلید"
+      "Issue key": "صدور کلید",
+      "The current key will stop working immediately.": "کلید فعلی فوراً از کار می‌افتد.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "کلید لغو و ثبت‌نام حذف می‌شود. سابقهٔ درخواست‌ها حفظ می‌شود.",
+      "Delete all requests? Spending recorded against keys will be kept.": "همه درخواست‌ها حذف شوند؟ هزینه‌های ثبت‌شده برای کلیدها باقی می‌مانند.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "همه مبالغ رزروشده آزاد شوند؟ ابتدا اتمام درخواست‌ها و هزینه‌های ارائه‌دهنده را بررسی کنید."
     },
     "requests": {
       "one": "{count} درخواست",
@@ -8484,7 +8612,11 @@
       "Message": "ข้อความ",
       "Answer": "คำตอบ",
       "Remove target": "นำปลายทางออก",
-      "Issue key": "ออกคีย์"
+      "Issue key": "ออกคีย์",
+      "The current key will stop working immediately.": "คีย์ปัจจุบันจะหยุดทำงานทันที",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "จะเพิกถอนคีย์และลบการลงทะเบียน แต่เก็บประวัติคำขอไว้",
+      "Delete all requests? Spending recorded against keys will be kept.": "ลบคำขอทั้งหมดหรือไม่ จะเก็บค่าใช้จ่ายที่บันทึกไว้ตามคีย์",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "คืนวงเงินที่กันไว้ทั้งหมดหรือไม่ ตรวจสอบก่อนว่าคำขอเสร็จสิ้นแล้วและตรวจสอบยอดเรียกเก็บของผู้ให้บริการ"
     },
     "requests": {
       "one": "{count} คำขอ",
@@ -8741,7 +8873,11 @@
       "Message": "Μήνυμα",
       "Answer": "Απάντηση",
       "Remove target": "Αφαίρεση στόχου",
-      "Issue key": "Έκδοση κλειδιού"
+      "Issue key": "Έκδοση κλειδιού",
+      "The current key will stop working immediately.": "Το τρέχον κλειδί θα πάψει να λειτουργεί αμέσως.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Το κλειδί θα ανακληθεί και η εγγραφή θα διαγραφεί. Το ιστορικό αιτημάτων θα διατηρηθεί.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Διαγραφή όλων των αιτημάτων; Οι δαπάνες ανά κλειδί θα διατηρηθούν.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Αποδέσμευση όλων των ποσών; Ελέγξτε πρώτα ότι ολοκληρώθηκαν τα αιτήματα και επαληθεύστε τις χρεώσεις του παρόχου."
     },
     "requests": {
       "one": "{count} αίτημα",
@@ -8998,7 +9134,11 @@
       "Message": "Mesaj",
       "Answer": "Răspuns",
       "Remove target": "Elimină destinația",
-      "Issue key": "Emite cheie"
+      "Issue key": "Emite cheie",
+      "The current key will stop working immediately.": "Cheia curentă va înceta imediat să funcționeze.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Cheia va fi revocată, iar înregistrarea ștearsă. Istoricul cererilor se păstrează.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Ștergi toate cererile? Cheltuielile pe chei se păstrează.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Eliberezi toate sumele rezervate? Verifică întâi finalizarea cererilor și taxele furnizorului."
     },
     "requests": {
       "one": "{count} cerere",
@@ -9256,7 +9396,11 @@
       "Message": "Zpráva",
       "Answer": "Odpověď",
       "Remove target": "Odebrat cíl",
-      "Issue key": "Vydat klíč"
+      "Issue key": "Vydat klíč",
+      "The current key will stop working immediately.": "Současný klíč přestane okamžitě fungovat.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Klíč bude zneplatněn a registrace odstraněna. Historie požadavků zůstane zachována.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Smazat všechny požadavky? Útrata za klíče zůstane zachována.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Uvolnit všechny rezervace? Nejprve ověřte dokončení požadavků a poplatky poskytovatele."
     },
     "requests": {
       "one": "{count} požadavek",
@@ -9514,7 +9658,11 @@
       "Message": "Meddelande",
       "Answer": "Svar",
       "Remove target": "Ta bort mål",
-      "Issue key": "Utfärda nyckel"
+      "Issue key": "Utfärda nyckel",
+      "The current key will stop working immediately.": "Den nuvarande nyckeln slutar fungera direkt.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Nyckeln återkallas och registreringen tas bort. Begäranshistoriken sparas.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Ta bort alla förfrågningar? Utgifter per nyckel sparas.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Frigöra alla reservationer? Kontrollera först att förfrågningarna har slutförts och granska leverantörens avgifter."
     },
     "requests": {
       "one": "{count} förfrågan",
@@ -9771,7 +9919,11 @@
       "Message": "Besked",
       "Answer": "Svar",
       "Remove target": "Fjern mål",
-      "Issue key": "Udsted nøgle"
+      "Issue key": "Udsted nøgle",
+      "The current key will stop working immediately.": "Den nuværende nøgle holder straks op med at fungere.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Nøglen tilbagekaldes, og registreringen slettes. Anmodningshistorikken bevares.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Slet alle anmodninger? Udgifter pr. nøgle bevares.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Frigiv alle reservationer? Kontrollér først, at anmodningerne er afsluttet, og gennemgå udbyderens gebyrer."
     },
     "requests": {
       "one": "{count} anmodning",
@@ -10028,7 +10180,11 @@
       "Message": "Viesti",
       "Answer": "Vastaus",
       "Remove target": "Poista kohde",
-      "Issue key": "Luo avain"
+      "Issue key": "Luo avain",
+      "The current key will stop working immediately.": "Nykyinen avain lakkaa toimimasta heti.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Avain perutaan ja rekisteröinti poistetaan. Pyyntöhistoria säilyy.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Poistetaanko kaikki pyynnöt? Avainkohtaiset kulut säilyvät.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Vapautetaanko kaikki varaukset? Tarkista ensin pyyntöjen valmistuminen ja palveluntarjoajan veloitukset."
     },
     "requests": {
       "one": "{count} pyyntö",
@@ -10285,7 +10441,11 @@
       "Message": "Melding",
       "Answer": "Svar",
       "Remove target": "Fjern mål",
-      "Issue key": "Utsted nøkkel"
+      "Issue key": "Utsted nøkkel",
+      "The current key will stop working immediately.": "Gjeldende nøkkel slutter å virke umiddelbart.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Nøkkelen tilbakekalles og registreringen slettes. Forespørselsloggen beholdes.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Slette alle forespørsler? Utgifter per nøkkel beholdes.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Frigi alle reservasjoner? Kontroller først at forespørslene er fullført og sjekk leverandørens kostnader."
     },
     "requests": {
       "one": "{count} forespørsel",
@@ -10542,7 +10702,11 @@
       "Message": "Порука",
       "Answer": "Одговор",
       "Remove target": "Уклони одредиште",
-      "Issue key": "Издај кључ"
+      "Issue key": "Издај кључ",
+      "The current key will stop working immediately.": "Тренутни кључ одмах престаје да ради.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Кључ ће бити опозван, а регистрација избрисана. Историја захтева се чува.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Обрисати све захтеве? Трошкови по кључу остају сачувани.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Ослободити сва резервисана средства? Прво проверите да ли су захтеви завршени и проверите трошкове добављача."
     },
     "requests": {
       "one": "{count} захтев",
@@ -10800,7 +10964,11 @@
       "Message": "Poruka",
       "Answer": "Odgovor",
       "Remove target": "Ukloni odredište",
-      "Issue key": "Izdaj ključ"
+      "Issue key": "Izdaj ključ",
+      "The current key will stop working immediately.": "Trenutačni ključ odmah prestaje raditi.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Ključ će se opozvati i registracija izbrisati. Povijest zahtjeva ostat će sačuvana.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Izbrisati sve zahtjeve? Troškovi po ključu ostaju sačuvani.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Osloboditi sve rezervacije? Prvo provjerite jesu li zahtjevi završeni i provjerite troškove pružatelja."
     },
     "requests": {
       "one": "{count} zahtjev",
@@ -11058,7 +11226,11 @@
       "Message": "Üzenet",
       "Answer": "Válasz",
       "Remove target": "Cél eltávolítása",
-      "Issue key": "Kulcs kiadása"
+      "Issue key": "Kulcs kiadása",
+      "The current key will stop working immediately.": "A jelenlegi kulcs azonnal érvényét veszti.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "A kulcs visszavonásra kerül, a regisztráció törlődik. A kéréselőzmények megmaradnak.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Törli az összes kérést? A kulcsonkénti költés megmarad.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Feloldja az összes foglalást? Előbb ellenőrizze a kérések befejezését és a szolgáltató díjait."
     },
     "requests": {
       "one": "{count} kérés",
@@ -11315,7 +11487,11 @@
       "Message": "Mensahe",
       "Answer": "Sagot",
       "Remove target": "Alisin ang target",
-      "Issue key": "Magbigay ng key"
+      "Issue key": "Magbigay ng key",
+      "The current key will stop working immediately.": "Hihinto agad sa paggana ang kasalukuyang key.",
+      "The key will be revoked and the registration deleted. Request history will be kept.": "Babawiin ang key at buburahin ang rehistrasyon. Mananatili ang kasaysayan ng kahilingan.",
+      "Delete all requests? Spending recorded against keys will be kept.": "Burahin ang lahat ng kahilingan? Mananatili ang gastos na naitala sa mga key.",
+      "Release all reservations? Check that requests have finished and verify provider charges first.": "Bitawan ang lahat ng nakalaang halaga? Tiyaking tapos na ang mga kahilingan at suriin muna ang singil ng provider."
     },
     "requests": {
       "one": "{count} kahilingan",

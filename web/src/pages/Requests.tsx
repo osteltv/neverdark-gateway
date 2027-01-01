@@ -131,7 +131,7 @@ export default function Requests() {
   }, [load, search]);
 
   const clearAll = async () => {
-    if (!window.confirm('Delete every recorded request? Spend totals already charged to API keys are kept.')) return;
+    if (!window.confirm(t('Delete all requests? Spending recorded against keys will be kept.'))) return;
     try {
       await del('/api/requests');
       toast.push({message:'Request log cleared.'}, 'success');

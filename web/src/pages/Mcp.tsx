@@ -1,4 +1,4 @@
-import { t } from '../i18n/index.ts';
+import { dialogText, t } from '../i18n/index.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { ChevronDown, Plug, Plus, RefreshCw, Trash2, TriangleAlert } from 'lucide-react';
 import { PageHeader } from '../components/Shell.tsx';
@@ -170,7 +170,7 @@ export default function Mcp() {
   };
 
   const remove = async (server: McpServer) => {
-    if (!window.confirm(`Remove ${server.name}?`)) return;
+    if (!window.confirm(dialogText('Delete',server.name,undefined,'MCP servers'))) return;
     try {
       await del(`/api/mcp/${server.id}`);
       await load();

@@ -1,6 +1,6 @@
 import { budgetHelp } from '../i18n/messages.ts';
 import { requestCount } from '../i18n/index.ts';
-import { t, locale } from '../i18n/index.ts';
+import { dialogText, t, locale } from '../i18n/index.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, KeyRound, Plus, RefreshCw, RotateCcw, ShieldCheck, Trash2 } from 'lucide-react';
 import { PageHeader } from '../components/Shell.tsx';
@@ -79,7 +79,7 @@ export default function Keys() {
   };
 
   const rotate = async (key: ApiKey) => {
-    if (!window.confirm('Replace ' + key.name + '? The previous key will stop working immediately.')) return;
+    if (!window.confirm(dialogText('Rotate key',key.name,'The current key will stop working immediately.'))) return;
     setSaving(true);
     try {
       const result = await post<{ key: string }>('/api/keys/' + key.id + '/rotate');
@@ -94,7 +94,7 @@ export default function Keys() {
   };
 
   const resetSpend = async (key: ApiKey) => {
-    if (!window.confirm('Reset recorded spend and release any reservation? Confirm that requests have finished and check provider charges first.')) return;
+    if (!window.confirm(dialogText('Reset spending',key.name,'Release all reservations? Check that requests have finished and verify provider charges first.'))) return;
     try {
       await post(`/api/keys/${key.id}/reset-spend`);
       toast.push({name:key.name,subject:'Reset spending',message:'Done'}, 'success');
@@ -105,7 +105,7 @@ export default function Keys() {
   };
 
   const remove = async (key: ApiKey) => {
-    if (!window.confirm(`Delete the key "${key.name}"? Clients using it will be rejected immediately.`)) return;
+    if (!window.confirm(dialogText('Delete',key.name,'The current key will stop working immediately.','API key'))) return;
     try {
       await del(`/api/keys/${key.id}`);
       toast.push({subject:'API key', message:'Deleted'}, 'success');
