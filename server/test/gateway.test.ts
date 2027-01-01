@@ -462,6 +462,10 @@ describe('gateway end to end', () => {
         const {db}=await import('../src/db.ts');
         const events=()=>db.prepare("SELECT model,provider_id,status,usage_reported FROM requests WHERE client_id='codex-cli' AND endpoint='/v1/responses'").all();
         expect(events()).toEqual([{model:'beta',provider_id:providerId,status:'success',usage_reported:0}]);
+        const listing=await call(base,'/api/clients',{jar});
+        const usage=listing.json.clients.find((c:any)=>c.id==='codex-cli').usage;
+        expect(usage.missingUsage).toBe(1);
+        expect(usage.lastSuccessAt).toBeGreaterThan(0);
         const setBudget=(budgetUsd:number|string)=>call(base,'/api/clients/codex-cli/provision',{jar,method:'POST',body:{budgetUsd}});
         expect((await setBudget(0)).status).toBe(200);
         expect((await send('responses',{input:'blocked'},issued.json.key)).status).toBe(402);

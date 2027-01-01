@@ -51,15 +51,21 @@ function usageForClient(clientId: string) {
               COALESCE(SUM(cost_usd), 0) AS cost,
               COALESCE(SUM(prompt_tokens), 0) AS prompt,
               COALESCE(SUM(completion_tokens), 0) AS completion,
+              COUNT(CASE WHEN usage_reported IS NOT 1 THEN 1 END) AS missingUsage,
+              COUNT(CASE WHEN unpriced=1 OR provider_id IS NULL THEN 1 END) AS missingPrice,
+              MAX(CASE WHEN status='success' THEN ts END) AS lastSuccess,
               MAX(ts) AS lastTs
        FROM requests
        WHERE client_id = ?
           OR (client_id IS NULL AND key_id IN (SELECT id FROM api_keys WHERE client = ?))`,
     )
-    .get(clientId, clientId) as { requests: number; errors: number; cost: number; prompt: number; completion: number; lastTs: number | null };
+    .get(clientId, clientId) as { requests: number; errors: number; cost: number; prompt: number; completion: number; missingUsage: number; missingPrice: number; lastSuccess: number | null; lastTs: number | null };
   return {
     requests: totals.requests,
     errors: totals.errors,
+    missingUsage: totals.missingUsage,
+    missingPrice: totals.missingPrice,
+    lastSuccessAt: totals.lastSuccess,
     costUsd: totals.cost,
     promptTokens: totals.prompt,
     completionTokens: totals.completion,

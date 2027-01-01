@@ -187,6 +187,9 @@ export interface ClientKey {
 }
 
 export interface ClientUsage {
+  missingUsage: number;
+  missingPrice: number;
+  lastSuccessAt: number | null;
   requests: number;
   errors: number;
   costUsd: number;

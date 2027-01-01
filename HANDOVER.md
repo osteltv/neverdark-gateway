@@ -1525,3 +1525,6 @@ X-NDG-Local-Continuation opt-in now retains terminal objects for GET and DELETE 
 
 ### 13.17 MCP sessions
 Discovery and pre-call checks page up to 32 responses, 1024 tools and 1 MiB aggregate. Repeated cursors and duplicate names fail closed. Multiline SSE is supported. Negotiated sessions receive a best-effort pinned DELETE after use. Nine focused checks passed.
+
+### 13.18 Client control
+Codex profile export requires an explicit model choice. Windows PowerShell session instructions use a masked prompt and restore the previous environment. Cursor terminal use is separate from Cursor Chat. Jael still exposes diagnostics only in the available Tauri source. Client totals no longer present missing measurements as zero. 23 client tests and the installed Codex fixture passed.

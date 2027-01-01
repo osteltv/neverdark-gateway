@@ -51,10 +51,10 @@ function UsageRow({ client }: { client: GatewayClient }) {
     );
   }
   const stats = [
-    { label: 'Requests', value: formatNumber(client.usage.requests) },
+    { label: t('Requests'), value: formatNumber(client.usage.requests) },
     { label: 'Errors', value: formatNumber(client.usage.errors) },
-    { label: 'Tokens', value: formatNumber(client.usage.promptTokens + client.usage.completionTokens) },
-    { label: 'Estimated spend', value: `${formatUsd(client.usage.costUsd)} est.` },
+    { label: t('Tokens'), value: client.usage.missingUsage ? '—' : formatNumber(client.usage.promptTokens + client.usage.completionTokens) },
+    { label: 'Estimated spend', value: client.usage.missingUsage || client.usage.missingPrice ? '—' : `${formatUsd(client.usage.costUsd)} est.` },
   ];
   return (
     <div>
@@ -67,6 +67,9 @@ function UsageRow({ client }: { client: GatewayClient }) {
         ))}
       </div>
       <p className="mt-2 text-[11.5px] text-slate-600">
+        {client.usage.missingUsage > 0 && <>Usage unavailable for {requestCount(client.usage.missingUsage)}. </>}
+        {client.usage.missingPrice > 0 && <>Price unavailable for {requestCount(client.usage.missingPrice)}. </>}
+        {client.usage.lastSuccessAt && <>Last recorded success for this registration {relativeTime(client.usage.lastSuccessAt)}. </>}
         Last request {relativeTime(client.usage.lastRequestAt)}.{' '}
         <Link to={`/requests?client=${encodeURIComponent(client.id)}`} className="text-slate-400 underline decoration-line hover:text-ember-400">
           View this client's requests
@@ -76,11 +79,27 @@ function UsageRow({ client }: { client: GatewayClient }) {
   );
 }
 
+const codexSession = [
+  '& {',
+  '$secret = $null',
+  '$prior = $env:NEVERDARK_API_KEY',
+  'try {',
+  '  $secret = Read-Host "Neverdark client key" -AsSecureString',
+  '  if (!$secret.Length) { throw "A client key is required" }',
+  '  $env:NEVERDARK_API_KEY = [System.Net.NetworkCredential]::new("", $secret).Password',
+  '  codex --profile neverdark',
+  '} finally {',
+  '  $env:NEVERDARK_API_KEY = $prior',
+  '  if ($secret) { $secret.Dispose() }',
+  '}',
+  '}',
+].join('\n');
+
 function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onChanged: () => Promise<void>; onKey: (name: string, key: string) => void }) {
   const [selectedModel, setSelectedModel] = useState('');
   const models = client.responseModels ?? [];
-  const selected = models.includes(selectedModel) ? selectedModel : models[0];
-  const configuration = client.id === 'codex-cli' && selected
+  const selected = models.includes(selectedModel) ? selectedModel : '';
+  const configuration = client.id === 'codex-cli' && !selected ? null : client.id === 'codex-cli' && selected
     ? client.body?.replace(/^model = .*$/m, () => 'model = '+JSON.stringify(selected)) : client.body;
   const [budget, setBudget] = useState(client.key?.budgetUsd !== undefined ? String(client.key.budgetUsd) : '');
   const [busy, setBusy] = useState<'provision' | 'rotate' | 'revoke' | 'remove' | null>(null);
@@ -230,12 +249,28 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
             {!client.detected && ' Check the launcher path and access permissions on the gateway host.'}
           </p>
         )}
-        {models.length > 0 && configuration && (
+        {client.id === 'cursor' && (
+          <p className="text-xs text-slate-400">
+            For a private terminal workflow, select Codex CLI under Coding agents and use its separate profile
+            in Cursor’s integrated terminal. This does not connect Cursor Chat or share a key with Cursor’s backend.
+          </p>
+        )}
+        {models.length > 0 && client.body && (
           <label className="block text-sm">{t('Model')}
             <select className="block max-w-full bg-panel" value={selected} onChange={e=>setSelectedModel(e.target.value)}>
+              <option value="">—</option>
               {models.map(name=><option key={name} value={name}>{name}</option>)}
             </select>
           </label>
+        )}
+        {client.id === 'codex-cli' && configuration && client.key?.enabled && client.key.budgetUsd === 'unlimited' && (
+          <details className="text-xs text-slate-400">
+            <summary>Start a private Windows terminal session</summary>
+            <p>Save the profile first. Check its URL and model. In a trusted PowerShell terminal run these commands.
+              The key prompt is masked. Sending a prompt may incur charges.</p>
+            <pre dir="ltr" className="overflow-auto p-2"><code>{codexSession}</code></pre>
+            <CopyButton value={codexSession} />
+          </details>
         )}
         {configuration ? (
           <div className="overflow-hidden rounded-xl border border-line">

@@ -219,6 +219,8 @@ describe('first-class clients', () => {
     const after = await call(base, '/api/clients', { jar });
     const jaelAfter = after.json.clients.find((client: { id: string }) => client.id === 'jael');
     expect(jaelAfter.usage.requests).toBe(1);
+    expect(jaelAfter.usage.missingUsage).toBe(0);
+    expect(jaelAfter.usage.lastSuccessAt).toBeGreaterThan(0);
     expect(jaelAfter.usage.promptTokens).toBe(10);
     expect(jaelAfter.usage.completionTokens).toBe(4);
     expect(jaelAfter.key.requestCount).toBe(1);
