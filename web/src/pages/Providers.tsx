@@ -460,7 +460,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
     } catch (loadError) {
       // Without this the drawer claimed "No models discovered" for a request
       // that never succeeded.
-      setError(loadError instanceof Error ? loadError.message : 'Could not load models');
+      setError(loadError instanceof Error ? loadError.message : t('Could not load models'));
     } finally {
       setLoading(false);
     }

@@ -89,7 +89,7 @@ export default function Playground() {
     } catch (error) {
       // A failed load is not an empty installation: say so and offer a retry
       // instead of telling the operator to add a provider they may already have.
-      setModelsError(error instanceof Error ? error.message : 'Could not load models');
+      setModelsError(error instanceof Error ? error.message : t('Could not load models'));
     } finally {
       setModelsLoading(false);
     }
@@ -246,7 +246,7 @@ export default function Playground() {
             </Button>
             <Button size="sm" variant="ghost" onClick={reset} disabled={messages.length === 0}>
               <Eraser className="h-3.5 w-3.5" />
-              Clear
+              {t('Clear')}
             </Button>
           </>
         }
@@ -255,7 +255,7 @@ export default function Playground() {
       {modelsLoading && models.length === 0 ? (
         <Card>
           <div className="flex items-center justify-center gap-2 px-6 py-14 text-[13px] text-slate-500">
-            <Spinner /> Loading models and route aliases…
+            <Spinner /> {t('Loading models and route aliases…')}
           </div>
         </Card>
       ) : modelsError ? (
@@ -264,7 +264,7 @@ export default function Playground() {
             <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-400">
               <TriangleAlert className="h-5 w-5" />
             </div>
-            <p className="text-sm font-medium text-slate-200">Could not load models</p>
+            <p className="text-sm font-medium text-slate-200">{t('Could not load models')}</p>
             <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-slate-500">{modelsError}</p>
             <p className="mt-1 max-w-sm text-[12px] leading-relaxed text-slate-600">
               The playground cannot tell whether a model is available until this succeeds.
@@ -280,7 +280,7 @@ export default function Playground() {
             <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-ember-500/30 bg-ember-500/10 text-ember-400">
               <Sparkles className="h-5 w-5" />
             </div>
-            <p className="text-sm font-medium text-slate-200">No models available yet</p>
+            <p className="text-sm font-medium text-slate-200">{t('No models available yet')}</p>
             <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-slate-500">
               Connect a provider so the playground has something to route to. Models and route aliases appear here automatically.
             </p>
@@ -295,7 +295,7 @@ export default function Playground() {
             <div className="flex items-center gap-2 border-b border-line/70 px-4 py-3">
               <Select value={model} onChange={(event) => setModel(event.target.value)} className="max-w-[260px]">
                 {modelGroups.aliases.length ? (
-                  <optgroup label="Route aliases">
+                  <optgroup label={t('Route aliases')}>
                     {modelGroups.aliases.map((option) => (
                       <option key={option} value={option}>
                         {option}
@@ -304,7 +304,7 @@ export default function Playground() {
                   </optgroup>
                 ) : null}
                 {modelGroups.direct.length ? (
-                  <optgroup label="Provider models">
+                  <optgroup label={t('Provider models')}>
                     {modelGroups.direct.map((option) => (
                       <option key={option} value={option}>
                         {option}
@@ -322,7 +322,7 @@ export default function Playground() {
                   <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-panel-2 text-slate-500">
                     <Terminal className="h-4 w-4" />
                   </div>
-                  <p className="text-[13px] text-slate-400">Send a message to test the gateway.</p>
+                  <p className="text-[13px] text-slate-400">{t('Send a message to test the gateway.')}</p>
                   <p className="mt-1 max-w-xs text-[12px] leading-relaxed text-slate-600">
                     The reply includes which provider served it, how long it took and what it cost.
                   </p>
@@ -413,7 +413,7 @@ export default function Playground() {
                 <div className="space-y-4">
                   <label className="block">
                     <span className="mb-1.5 flex items-center justify-between text-[12px] text-slate-400">
-                      Temperature
+                      {t('Temperature')}
                       <span className="font-mono text-slate-500">{temperature.toLocaleString(locale, {minimumFractionDigits:1, maximumFractionDigits:1})}</span>
                     </span>
                     <input
@@ -433,7 +433,7 @@ export default function Playground() {
                       min="1"
                       value={maxTokens}
                       onChange={(event) => setMaxTokens(event.target.value)}
-                      placeholder="provider default"
+                      placeholder={t('Provider default')}
                     />
                   </label>
                 </div>

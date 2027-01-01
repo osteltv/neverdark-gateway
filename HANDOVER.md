@@ -1630,3 +1630,6 @@ The inert fixture now reads the Start menu shortcut target and registered uninst
 
 ### 13.51 Localized measurements
 Nine display units use Intl with existing precision and thresholds. Six localization tests, both typechecks and the production web build passed. CI passed the Windows registration checks on 93cd554.
+
+### 13.52 Playground model selection
+Nine strings translated including model errors shared with Providers. Six localization tests, web typecheck and build passed. Native review outstanding.
