@@ -1,5 +1,5 @@
 import { formatMs } from '../lib/format.ts';
-import { MessageError } from '../i18n/messages.ts';
+import { safeFeedback } from '../i18n/failures.ts';
 import { t, locale, type Message } from '../i18n/index.ts';
 import {
   createContext,
@@ -418,6 +418,7 @@ type ToastMessage = {
 };
 
 function NotificationText({notice}: {notice:ToastMessage}) {
+  const detail = safeFeedback(notice.cause, t);
 
   return <>
     {notice.name && <><bdi>{notice.name}</bdi> · </>}
@@ -427,7 +428,7 @@ function NotificationText({notice}: {notice:ToastMessage}) {
     {notice.latency!=null && <> · {formatMs(notice.latency)}</>}
     {notice.note && <div>{t(notice.note)}</div>}
     {!!notice.disabled?.length && <div>{t('Disabled')} · <bdi>{new Intl.ListFormat(locale).format(notice.disabled)}</bdi></div>}
-    {notice.cause instanceof MessageError && <div className="mt-1 break-words">{t(notice.cause.key)}</div>}
+    {detail && <div className="mt-1 break-words">{detail}</div>}
   </>;
 }
 interface Toast {

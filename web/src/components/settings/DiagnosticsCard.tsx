@@ -1,3 +1,4 @@
+import { failureKey } from '../../i18n/failures.ts';
 import { t, metric, requestCount } from '../../i18n/index.ts';
 import { Activity, AlertTriangle, RefreshCw, ShieldAlert } from 'lucide-react';
 import { Badge, Button, Card, CardHeader, CopyButton, EmptyState } from '../ui.tsx';
@@ -136,7 +137,7 @@ export function DiagnosticsCard({
                   </div>
                   <div className="mt-0.5 line-clamp-2 text-[11.5px] text-rose-400">
                     {entry.httpStatus ? `${entry.httpStatus} · ` : ''}
-                    {entry.httpStatus === 401 || entry.httpStatus === 403 ? t('Check the key and base URL.') : entry.httpStatus === 402 ? t('Budget reached') : entry.httpStatus === 429 ? t('Usage and limits') : entry.httpStatus === 504 ? t('Timed out') : t('Failed')}
+                    {t(failureKey(entry.httpStatus))}
                   </div>
                 </div>
               ))}

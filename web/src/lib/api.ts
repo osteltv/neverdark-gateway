@@ -1,16 +1,9 @@
+import { ApiRequestError } from './api-error.ts';
+export { ApiRequestError } from './api-error.ts';
+
 export function csrfToken(): string {
   const match = document.cookie.match(/(?:^|;\s*)ndg_csrf=([^;]+)/);
   return match ? decodeURIComponent(match[1]) : '';
-}
-
-export class ApiRequestError extends Error {
-  status: number;
-  code: string;
-  constructor(message: string, status: number, code = 'request_failed') {
-    super(message);
-    this.status = status;
-    this.code = code;
-  }
 }
 
 async function parseError(res: Response): Promise<ApiRequestError> {

@@ -1,3 +1,4 @@
+import { failureKey } from '../i18n/failures.ts';
 import { locale } from '../i18n/index.ts';
 import { t, metric } from '../i18n/index.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -346,7 +347,7 @@ export default function Playground() {
                     {message.error ? (
                       <div className="mt-1.5 flex items-start gap-1.5 text-[11.5px] text-rose-400">
                         <TriangleAlert className="mt-0.5 h-3 w-3 shrink-0" />
-                        <span>{t('Failed')} · {message.status === 402 ? t('Budget reached') : message.status ?? t('Streaming')} · {t('Retry')}</span>
+                        <span>{t(failureKey(message.status))} · {message.status ?? t('Streaming')} · {t('Retry')}</span>
                       </div>
                     ) : null}
 

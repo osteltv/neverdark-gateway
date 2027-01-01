@@ -1699,3 +1699,6 @@ Translated retention, file confirmation and recovery warnings. The restore view 
 
 ### 13.74 Update settings and accessibility
 Localize update stages and About, require explicit switch labels, and check technical-only JSX exceptions in settings and setup. Edge exercises privacy, retention and update guidance. Local suite 9/9, both typechecks and production web build passed. Native-language review remains pending.
+
+### 13.75 Usage and safe error feedback
+Translated provider and traffic summaries, route failure details and validation feedback. Added cross-locale validation tests. Local suite 10/10, both typechecks and production build passed.

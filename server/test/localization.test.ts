@@ -1,3 +1,5 @@
+import { safeFeedback, failureKey } from '../../web/src/i18n/failures.ts';
+import { ApiRequestError } from '../../web/src/lib/api-error.ts';
 import ts from 'typescript';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -137,7 +139,7 @@ it('requires translated JSX for catalog labels and control descriptions', () => 
   expect(raw).toEqual([]);
   // Don't let a snapshot refresh silently bless new prose in localized views.
   const technical = new Set([
-    'API','/<model>','anthropic','OpenAI API','Anthropic Messages','Google Gemini',
+    'p95 ·', '· μ', '→ /v1', 'API','/<model>','anthropic','OpenAI API','Anthropic Messages','Google Gemini',
     'https://api.openai.com/v1','https://api.anthropic.com','https://generativelanguage.googleapis.com',
     'sk-…','· USD /','ID','ctx','USD /','USD / 1M','· API','/v1/','USD',
     'A–Z a–z 0–9 . : - _','fast','default','· Enter ↵','· Shift+Enter ↵',
@@ -148,7 +150,7 @@ it('requires translated JSX for catalog labels and control descriptions', () => 
     'v', 'SHA-256', '≥ v', '/s', '· SHA-256…', '· Neverdark Gateway Desktop →', '· Ed25519 + SHA-256 ·',
   ]);
   for (const file of Object.keys(remaining)) {
-    if (!/^(pages\/(Providers|Routes|Playground|Settings)\.tsx|components\/(settings\/.*|onboarding\/Step(Provider|Models|Request|Route)\.tsx))$/.test(file)) continue;
+    if (!/^(pages\/(Providers|Routes|Playground|Settings|Overview|Requests)\.tsx|components\/(settings\/.*|onboarding\/Step(Provider|Models|Request|Route)\.tsx))$/.test(file)) continue;
     expect((remaining[file] ?? []).filter(value => !technical.has(value)), file).toEqual([]);
   }
   // Temporary inventory of existing literals including product and protocol names.
@@ -209,5 +211,16 @@ it('retains the literal budget token and zero rule in every locale',()=>{
     expect(rule).toContain('\u2066unlimited\u2069');
     expect(rule).not.toContain('{keyword}');
     expect(budgetHelp(code,true)).toBe(catalog[code].messages['Leave blank for the default.']+' '+rule);
+  }
+});
+
+it('renders only localized validation guidance and safe status codes across languages', () => {
+  expect(failureKey(402, 'unknown_cost_bound')).not.toBe('Budget reached');
+  expect(failureKey(402, 'budget_exceeded')).toBe('Budget reached');
+  for (const code of Object.keys(catalog) as Array<keyof typeof catalog>) {
+    const t = (key: keyof typeof catalog.en.messages) => translate(code, key);
+    expect(safeFeedback(new ApiRequestError('An alias named private-value', 409), t)).toBe(t('Alias already in use.'));
+    expect(safeFeedback(new ApiRequestError('private-value', 504), t)).toBe(t('Timed out') + ' · HTTP 504');
+    expect(safeFeedback(new Error('private-value'), t)).toBe('');
   }
 });

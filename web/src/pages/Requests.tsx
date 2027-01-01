@@ -1,3 +1,5 @@
+import { failureKey } from '../i18n/failures.ts';
+import { strategyLabel } from '../i18n/strategy.ts';
 import { t, requestCount } from '../i18n/index.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -90,7 +92,7 @@ export default function Requests() {
     } catch (loadError) {
       if (seq !== pageSeq.current) return;
       // The rows already on screen stay: a failed request is not an empty log.
-      setError(loadError instanceof Error ? loadError.message : 'Could not load requests');
+      setError('failed');
       toast.push({subject:'Requests', message:'Loading failed', cause:loadError}, 'error');
     } finally {
       if (seq === pageSeq.current) setLoading(false);
@@ -118,7 +120,7 @@ export default function Requests() {
       setError(null);
     } catch (loadError) {
       if (seq !== pageSeq.current) return;
-      setError(loadError instanceof Error ? loadError.message : 'Could not load more requests');
+      setError('failed');
       toast.push({subject:'Requests', message:'Loading failed', cause:loadError}, 'error');
     } finally {
       if (seq === pageSeq.current) setLoadingMore(false);
@@ -190,7 +192,6 @@ export default function Requests() {
         <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-[12px] text-rose-400">
           <span className="min-w-0 flex-1">
             {requests.length > 0 ? t('Refresh failed. Displayed data may be outdated.') : t('Loading failed')}
-            {' · '}<bdi>{error}</bdi>
           </span>
           <Button size="sm" variant="subtle" onClick={() => void load()} loading={loading}>
             {t('Retry')}
@@ -319,7 +320,7 @@ export default function Requests() {
               {[
                 { label: t('Model'), value: selected.model ?? '—' },
                 { label: t('Provider'), value: selected.providerName ?? '—' },
-                { label: t('Strategy'), value: selected.strategy ?? '—' },
+                { label: t('Strategy'), value: selected.strategy ? strategyLabel(selected.strategy) : '—' },
                 { label: t('Client'), value: selected.clientName ?? '—' },
                 { label: t('Observed client'), value: selected.clientLabel ?? '—' },
                 { label: t('Tokens')+' · '+t('Input'), value: selected.usageReported ? formatNumber(selected.promptTokens) : t('Unavailable') },
@@ -353,12 +354,12 @@ export default function Requests() {
                         </div>
                         <div className="mt-0.5 text-[11.5px] text-slate-500">
                           {attempt.skipped
-                            ? `${t('Skipped')} · ${attempt.skipped}`
+                            ? `${t('Skipped')} · ${attempt.skipped === 'circuit open' ? t('Circuit open') : t('Unavailable')}`
                             : attempt.ok
                               ? `${t('Succeeded')} · ${formatMs(attempt.latencyMs)}`
                               : `${t('Failed')} · ${formatMs(attempt.latencyMs)}${attempt.status ? ` (${attempt.status})` : ''}`}
                         </div>
-                        {attempt.error ? <div className="mt-1 break-words font-mono text-[11px] text-rose-400">{attempt.error}</div> : null}
+                        {attempt.error ? <div className="mt-1 break-words font-mono text-[11px] text-rose-400">{t(failureKey(attempt.status))}</div> : null}
                       </div>
                       <StatusDot tone={attempt.ok ? 'success' : attempt.skipped ? 'warning' : 'danger'} />
                     </li>
@@ -371,7 +372,7 @@ export default function Requests() {
               <div>
                 <div className="mb-2 text-[12.5px] font-medium text-slate-300">{t('Error')}</div>
                 <pre className="overflow-x-auto rounded-lg border border-rose-500/25 bg-rose-500/5 px-3 py-2.5 font-mono text-[11.5px] leading-relaxed text-rose-400">
-                  {selected.error}
+                  {t(failureKey(selected.httpStatus))} · {t('Routing attempts')}
                 </pre>
               </div>
             ) : null}

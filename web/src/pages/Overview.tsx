@@ -1,4 +1,4 @@
-import { t } from '../i18n/index.ts';
+import { t, locale, metric, requestCount, type Message } from '../i18n/index.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CircleDollarSign, Clock3, Gauge, ListChecks, RefreshCw, Server, Sparkles, Waypoints } from 'lucide-react';
@@ -10,12 +10,7 @@ import { get, patch } from '../lib/api.ts';
 import { formatClock, formatMs, formatNumber, formatPercent, formatUsd, relativeTime } from '../lib/format.ts';
 import type { GatewayRequest, OnboardingState, Overview as OverviewData, Provider, SystemInfo } from '../lib/types.ts';
 
-const RANGES = [
-  { id: '1h', label: '1h' },
-  { id: '24h', label: '24h' },
-  { id: '7d', label: '7d' },
-  { id: '30d', label: '30d' },
-];
+const RANGES = ['1h', '24h', '7d', '30d'];
 
 export default function Overview() {
   const [range, setRange] = useState('24h');
@@ -25,7 +20,7 @@ export default function Overview() {
   const [onboarding, setOnboarding] = useState<OnboardingState | null>(null);
   const [onboardingLoading, setOnboardingLoading] = useState(true);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Message | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -45,7 +40,7 @@ export default function Overview() {
     } catch (loadError) {
       // Whatever was on screen stays: an API failure must not read as an
       // installation with no traffic.
-      setError(loadError instanceof Error ? loadError.message : 'Could not load the overview');
+      setError('Loading failed');
     } finally {
       setLoading(false);
       setOnboardingLoading(false);
@@ -63,7 +58,7 @@ export default function Overview() {
     } catch {
       // The checklist stays as it was, and the load error above reports the
       // failure — a swallowed rejection would look like a successful dismissal.
-      setError('The setup checklist preference could not be saved.');
+      setError('Save failed');
     }
   };
 
@@ -81,25 +76,27 @@ export default function Overview() {
     <>
       <PageHeader
         eyebrow={t('Control plane')}
-        title="Gateway overview"
-        description="Traffic, reliability and spend across every provider and route this gateway serves."
+        title={t('Overview')}
+        description={[t('Traffic'), t('Provider health'), t('Estimated spend')].join(' · ')}
         actions={
           <>
             {onboarding?.wizard.resumable ? (
               <Link to="/setup">
                 <Button size="sm" variant="secondary">
                   <Sparkles className="h-3.5 w-3.5" />
-                  {onboarding.wizard.completedAt === null && onboarding.wizard.dismissedAt !== null ? 'Resume guided setup' : t('Guided setup')}
+                  {onboarding.wizard.completedAt === null && onboarding.wizard.dismissedAt !== null ? t('Continue') + ' · ' + t('Guided setup') : t('Guided setup')}
                 </Button>
               </Link>
             ) : null}
             {onboarding?.dismissed ? (
               <Button size="sm" variant="ghost" onClick={() => void setOnboardingDismissed(false)}>
                 <ListChecks className="h-3.5 w-3.5" />
-                Setup checklist
+                {t('Checklist')}
               </Button>
             ) : null}
-            <Tabs tabs={RANGES} value={range} onChange={setRange} />
+            <Tabs tabs={RANGES.map((id) => ({ id, label: new Intl.NumberFormat(locale, {
+              style: 'unit', unit: id.endsWith('h') ? 'hour' : 'day', unitDisplay: 'short',
+            }).format(parseInt(id, 10)) }))} value={range} onChange={setRange} />
             <Button size="sm" variant="secondary" onClick={() => void load()} loading={loading}>
               <RefreshCw className="h-3.5 w-3.5" />
               {t('Refresh')}
@@ -112,14 +109,14 @@ export default function Overview() {
         state={onboarding}
         loading={onboardingLoading}
         onDismiss={() => setOnboardingDismissed(true)}
-        error={error}
+        error={error ? t(error) : null}
         onRetry={() => void load()}
       />
 
       {error ? (
         <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-[12px] text-rose-400">
           <span className="min-w-0 flex-1">
-            {data ? t('Refresh failed. Displayed data may be outdated.') : t('Loading failed')} · <bdi>{error}</bdi>
+            {error === 'Loading failed' && data ? t('Refresh failed. Displayed data may be outdated.') : t(error)}
           </span>
           <Button size="sm" variant="subtle" onClick={() => void load()} loading={loading}>
             {t('Retry')}
@@ -129,15 +126,15 @@ export default function Overview() {
 
       {data && (data.totals.missingUsage > 0 || data.totals.unpriced > 0) && (
         <p role="status" className="mb-3 text-xs text-amber-400">
-          Partial totals. {data.totals.missingUsage} successful requests lack usage and {data.totals.unpriced} lack prices.
-          Spend includes only measured, priced usage.
+          {t('Successful requests')} · {t('Tokens')} · {metric('Unavailable', data.totals.missingUsage)}
+          {' · '}{metric('Price unknown', data.totals.unpriced)} · {t('Estimated spend')} · {t('Unavailable')}
         </p>
       )}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile
           label={t('Requests')}
           value={data ? formatNumber(data.totals.requests) : '—'}
-          hint={data?.totals.missingUsage ? "Incomplete token usage" : data ? `${formatNumber(data.totals.promptTokens)} in · ${formatNumber(data.totals.completionTokens)} out tokens` : missing}
+          hint={data?.totals.missingUsage ? t('Tokens') + ' · ' + t('Unavailable') : data ? metric('Input', data.totals.promptTokens) + ' · ' + metric('Output', data.totals.completionTokens) : missing}
           icon={<Waypoints className="h-4 w-4" />}
         />
         <StatTile
@@ -158,7 +155,7 @@ export default function Overview() {
         <StatTile
           label={t('Estimated spend')}
           value={data && data.totals.requests && !data.totals.missingUsage && !data.totals.unpriced ? formatUsd(data.totals.costUsd) : '—'}
-          hint={data && (data.totals.unpriced || data.totals.missingUsage) ? t('Unavailable') : 'Estimated from list prices'}
+          hint={data && (data.totals.unpriced || data.totals.missingUsage) ? t('Unavailable') : t('Estimated spend')}
           tone="accent"
           icon={<CircleDollarSign className="h-4 w-4" />}
         />
@@ -167,9 +164,9 @@ export default function Overview() {
           value={hasLatency ? formatMs(data!.totals.p95LatencyMs) : '—'}
           hint={
             hasLatency
-              ? `${formatMs(data!.totals.avgTtftMs)} average time to first token`
+              ? t('First token') + ' · μ ' + formatMs(data!.totals.avgTtftMs)
               : data
-                ? 'No successful request to measure yet'
+                ? metric('Successful requests', 0)
                 : missing
           }
           icon={<Clock3 className="h-4 w-4" />}
@@ -179,14 +176,14 @@ export default function Overview() {
       <Card className="mt-4">
         <CardHeader
           title={t('Traffic')}
-          subtitle="Requests per bucket, with failures overlaid."
+          subtitle={t('Requests') + ' · ' + t('Errors')}
           action={
             <div className="flex items-center gap-3 text-[11.5px] text-slate-500">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-1.5 w-3 rounded-full bg-ember-500" /> requests
+                <span className="h-1.5 w-3 rounded-full bg-ember-500" /> {t('Requests')}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-1.5 w-3 rounded-full bg-rose-400" /> errors
+                <span className="h-1.5 w-3 rounded-full bg-rose-400" /> {t('Errors')}
               </span>
             </div>
           }
@@ -198,7 +195,7 @@ export default function Overview() {
             </div>
           ) : !data ? (
             <div className="flex h-[190px] items-center justify-center text-[12.5px] text-slate-500">
-              Traffic is unavailable until the overview loads.
+              {t('Traffic')} · {t('Unavailable')}
             </div>
           ) : (
             <AreaChart
@@ -207,8 +204,8 @@ export default function Overview() {
                 value: point.requests,
                 secondary: point.errors,
               }))}
-              primaryLabel="requests"
-              secondaryLabel="errors"
+              primaryLabel={t('Requests')}
+              secondaryLabel={t('Errors')}
             />
           )}
         </div>
@@ -221,7 +218,7 @@ export default function Overview() {
             subtitle={info ? t('Circuit open')+' · '+formatNumber(openCircuits.length) : missing}
             action={
               <Link to="/providers" className="text-[12px] text-slate-500 transition-colors hover:text-ember-400">
-                Manage
+                {t('Providers')}
               </Link>
             }
           />
@@ -230,10 +227,10 @@ export default function Overview() {
               <EmptyState
                 icon={<Server className="h-5 w-5" />}
                 title={t('Providers')+' · '+t('Unavailable')}
-                description="The provider list did not load, so this is not an empty installation. Use Retry above."
+                description={t('Loading failed') + ' · ' + t('Retry')}
               />
             ) : providers.length === 0 ? (
-              <EmptyState icon={<Server className="h-5 w-5" />} title={t('No providers connected')} description="Add a provider to start routing traffic." />
+              <EmptyState icon={<Server className="h-5 w-5" />} title={t('No providers connected')} description={t('Add a provider key or local server, then test the connection.')} />
             ) : (
               providers.map((provider) => {
                 const circuit = openCircuits.find((item) => item.target.startsWith(`${provider.id}:`));
@@ -261,7 +258,7 @@ export default function Overview() {
         </Card>
 
         <Card>
-          <CardHeader title={t('Top models')} subtitle="Most requested in this window." />
+          <CardHeader title={t('Top models')} subtitle={t('Requests')} />
           <div className="px-5 py-4">
             {data ? (
               <BarList
@@ -282,10 +279,10 @@ export default function Overview() {
       <Card className="mt-4">
         <CardHeader
           title={t('Recent requests')}
-          subtitle="Every call is recorded with its routing decision and outcome."
+          subtitle={t('Routing') + ' · ' + t('Status')}
           action={
             <Link to="/requests" className="text-[12px] text-slate-500 transition-colors hover:text-ember-400">
-              View all
+              {t('All')}
             </Link>
           }
         />
@@ -316,7 +313,7 @@ export default function Overview() {
                         )}
                       >
                         <StatusDot tone={request.status === 'success' ? 'success' : 'danger'} />
-                        {request.status === 'success' ? 'ok' : `error ${request.httpStatus ?? ''}`}
+                        {request.status === 'success' ? t('Succeeded') : t('Error') + ' ' + (request.httpStatus ?? '')}
                       </span>
                     </td>
                     <td className="px-3 py-2.5 text-right font-mono text-slate-400">{formatMs(request.latencyMs)}</td>
@@ -330,7 +327,7 @@ export default function Overview() {
           <EmptyState
             icon={<Waypoints className="h-5 w-5" />}
             title={t('No requests yet')}
-            description="Send a message from the Playground, or point an existing client at the gateway's /v1 endpoint."
+            description={t('Playground') + ' · ' + t('Clients') + ' → /v1'}
             action={
               <Link to="/playground">
                 <Button size="sm" variant="secondary">
@@ -343,14 +340,14 @@ export default function Overview() {
           <EmptyState
             icon={<Waypoints className="h-5 w-5" />}
             title={t('Requests')+' · '+t('Unavailable')}
-            description="The request log did not load, so this is not an empty installation. Retry above."
+            description={t('Loading failed') + ' · ' + t('Retry')}
           />
         )}
       </Card>
 
       {data && data.providers.length > 0 ? (
         <Card className="mt-4">
-          <CardHeader title="Reliability by provider" subtitle="Share of traffic each provider served in this window." />
+          <CardHeader title={t('Provider health')} subtitle={t('Traffic') + ' · ' + t('Provider')} />
           <div className="divide-y divide-line/60">
             {data.providers.map((provider) => (
               <div key={provider.providerName} className="flex items-center gap-4 px-5 py-3">
@@ -373,7 +370,7 @@ export default function Overview() {
                 <div className="w-16 shrink-0 text-right font-mono text-[12px] text-slate-400">
                   {provider.successRate === null ? '—' : formatPercent(provider.successRate)}
                 </div>
-                <div className="w-20 shrink-0 text-right font-mono text-[12px] text-slate-500">{formatNumber(provider.requests)} req</div>
+                <div className="min-w-0 break-words text-end font-mono text-[12px] text-slate-500">{requestCount(provider.requests)}</div>
                 <div className="hidden w-24 shrink-0 text-right font-mono text-[12px] text-slate-500 sm:block">{formatMs(provider.avgLatencyMs)}</div>
               </div>
             ))}
