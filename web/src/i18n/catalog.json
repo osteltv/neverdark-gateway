@@ -178,7 +178,9 @@
       "Choose local backup": "Choose local backup",
       "Cancel pending restore": "Cancel pending restore",
       "Record requests": "Record requests",
-      "Check for updates automatically": "Check for updates automatically"
+      "Check for updates automatically": "Check for updates automatically",
+      "Cannot reach the gateway API": "Cannot reach the gateway API",
+      "Restart Neverdark Gateway and try again.": "Restart Neverdark Gateway and try again."
     },
     "requests": {
       "one": "{count} request",
@@ -364,7 +366,9 @@
       "Choose local backup": "Yan ẹ̀dà ìpamọ́ lórí ẹ̀rọ",
       "Cancel pending restore": "Fagilé ìmúpadàbọ̀ tó ń dúró",
       "Record requests": "Ṣàkọsílẹ̀ àwọn ìbéèrè",
-      "Check for updates automatically": "Ṣàyẹ̀wò ìmúdójúìwọ̀n láìfọwọ́yí"
+      "Check for updates automatically": "Ṣàyẹ̀wò ìmúdójúìwọ̀n láìfọwọ́yí",
+      "Cannot reach the gateway API": "A kò lè dé API ẹnu ọ̀nà",
+      "Restart Neverdark Gateway and try again.": "Tún Neverdark Gateway bẹ̀rẹ̀ kí o sì gbìyànjú lẹ́ẹ̀kan sí i."
     },
     "requests": {
       "one": "Ìbéèrè {count}",
@@ -550,7 +554,9 @@
       "Choose local backup": "Выберите локальную резервную копию",
       "Cancel pending restore": "Отменить запланированное восстановление",
       "Record requests": "Записывать запросы",
-      "Check for updates automatically": "Автоматически проверять обновления"
+      "Check for updates automatically": "Автоматически проверять обновления",
+      "Cannot reach the gateway API": "API шлюза недоступен",
+      "Restart Neverdark Gateway and try again.": "Перезапустите Neverdark Gateway и повторите попытку."
     },
     "requests": {
       "one": "{count} запрос",
@@ -738,7 +744,9 @@
       "Choose local backup": "Choisir une sauvegarde locale",
       "Cancel pending restore": "Annuler la restauration prévue",
       "Record requests": "Enregistrer les requêtes",
-      "Check for updates automatically": "Rechercher automatiquement les mises à jour"
+      "Check for updates automatically": "Rechercher automatiquement les mises à jour",
+      "Cannot reach the gateway API": "API de la passerelle inaccessible",
+      "Restart Neverdark Gateway and try again.": "Redémarrez Neverdark Gateway et réessayez."
     },
     "requests": {
       "one": "{count} requête",
@@ -924,7 +932,9 @@
       "Choose local backup": "Elegir copia local",
       "Cancel pending restore": "Cancelar restauración pendiente",
       "Record requests": "Registrar solicitudes",
-      "Check for updates automatically": "Buscar actualizaciones automáticamente"
+      "Check for updates automatically": "Buscar actualizaciones automáticamente",
+      "Cannot reach the gateway API": "No se puede acceder a la API de la puerta de enlace",
+      "Restart Neverdark Gateway and try again.": "Reinicia Neverdark Gateway e inténtalo de nuevo."
     },
     "requests": {
       "one": "{count} solicitud",
@@ -1110,7 +1120,9 @@
       "Choose local backup": "Escolher backup local",
       "Cancel pending restore": "Cancelar restauração pendente",
       "Record requests": "Registrar solicitações",
-      "Check for updates automatically": "Verificar atualizações automaticamente"
+      "Check for updates automatically": "Verificar atualizações automaticamente",
+      "Cannot reach the gateway API": "Não foi possível acessar a API do gateway",
+      "Restart Neverdark Gateway and try again.": "Reinicie o Neverdark Gateway e tente novamente."
     },
     "requests": {
       "one": "{count} pedido",
@@ -1296,7 +1308,9 @@
       "Choose local backup": "Lokale Sicherung auswählen",
       "Cancel pending restore": "Geplante Wiederherstellung abbrechen",
       "Record requests": "Anfragen protokollieren",
-      "Check for updates automatically": "Automatisch nach Updates suchen"
+      "Check for updates automatically": "Automatisch nach Updates suchen",
+      "Cannot reach the gateway API": "Gateway-API nicht erreichbar",
+      "Restart Neverdark Gateway and try again.": "Starten Sie Neverdark Gateway neu und versuchen Sie es erneut."
     },
     "requests": {
       "one": "{count} Anfrage",
@@ -1482,7 +1496,9 @@
       "Choose local backup": "Scegli un backup locale",
       "Cancel pending restore": "Annulla il ripristino in sospeso",
       "Record requests": "Registra richieste",
-      "Check for updates automatically": "Cerca aggiornamenti automaticamente"
+      "Check for updates automatically": "Cerca aggiornamenti automaticamente",
+      "Cannot reach the gateway API": "API del gateway non raggiungibile",
+      "Restart Neverdark Gateway and try again.": "Riavvia Neverdark Gateway e riprova."
     },
     "requests": {
       "one": "{count} richiesta",
@@ -1668,7 +1684,9 @@
       "Choose local backup": "Lokale back-up kiezen",
       "Cancel pending restore": "Gepland herstel annuleren",
       "Record requests": "Verzoeken vastleggen",
-      "Check for updates automatically": "Automatisch op updates controleren"
+      "Check for updates automatically": "Automatisch op updates controleren",
+      "Cannot reach the gateway API": "Gateway-API onbereikbaar",
+      "Restart Neverdark Gateway and try again.": "Start Neverdark Gateway opnieuw en probeer het nogmaals."
     },
     "requests": {
       "one": "{count} verzoek",
@@ -1854,7 +1872,9 @@
       "Choose local backup": "Wybierz lokalną kopię",
       "Cancel pending restore": "Anuluj zaplanowane przywracanie",
       "Record requests": "Rejestruj żądania",
-      "Check for updates automatically": "Automatycznie sprawdzaj aktualizacje"
+      "Check for updates automatically": "Automatycznie sprawdzaj aktualizacje",
+      "Cannot reach the gateway API": "API bramy jest niedostępne",
+      "Restart Neverdark Gateway and try again.": "Uruchom ponownie Neverdark Gateway i spróbuj jeszcze raz."
     },
     "requests": {
       "one": "{count} żądanie",
@@ -2042,7 +2062,9 @@
       "Choose local backup": "Виберіть локальну копію",
       "Cancel pending restore": "Скасувати заплановане відновлення",
       "Record requests": "Записувати запити",
-      "Check for updates automatically": "Автоматично перевіряти оновлення"
+      "Check for updates automatically": "Автоматично перевіряти оновлення",
+      "Cannot reach the gateway API": "API шлюзу недоступний",
+      "Restart Neverdark Gateway and try again.": "Перезапустіть Neverdark Gateway і спробуйте ще раз."
     },
     "requests": {
       "one": "{count} запит",
@@ -2230,7 +2252,9 @@
       "Choose local backup": "Yerel yedek seç",
       "Cancel pending restore": "Bekleyen geri yüklemeyi iptal et",
       "Record requests": "İstekleri kaydet",
-      "Check for updates automatically": "Güncellemeleri otomatik denetle"
+      "Check for updates automatically": "Güncellemeleri otomatik denetle",
+      "Cannot reach the gateway API": "Ağ geçidi API’sine ulaşılamıyor",
+      "Restart Neverdark Gateway and try again.": "Neverdark Gateway uygulamasını yeniden başlatıp tekrar deneyin."
     },
     "requests": {
       "one": "{count} istek",
@@ -2416,7 +2440,9 @@
       "Choose local backup": "اختر نسخة احتياطية محلية",
       "Cancel pending restore": "إلغاء الاستعادة المعلقة",
       "Record requests": "تسجيل الطلبات",
-      "Check for updates automatically": "البحث تلقائيًا عن التحديثات"
+      "Check for updates automatically": "البحث تلقائيًا عن التحديثات",
+      "Cannot reach the gateway API": "تعذر الوصول إلى واجهة API للبوابة",
+      "Restart Neverdark Gateway and try again.": "أعد تشغيل Neverdark Gateway وحاول مجددًا."
     },
     "requests": {
       "one": "طلب واحد",
@@ -2606,7 +2632,9 @@
       "Choose local backup": "בחירת גיבוי מקומי",
       "Cancel pending restore": "ביטול שחזור ממתין",
       "Record requests": "רישום בקשות",
-      "Check for updates automatically": "בדיקה אוטומטית של עדכונים"
+      "Check for updates automatically": "בדיקה אוטומטית של עדכונים",
+      "Cannot reach the gateway API": "אין גישה ל־API של השער",
+      "Restart Neverdark Gateway and try again.": "יש להפעיל מחדש את Neverdark Gateway ולנסות שוב."
     },
     "requests": {
       "one": "בקשה אחת",
@@ -2793,7 +2821,9 @@
       "Choose local backup": "स्थानीय बैकअप चुनें",
       "Cancel pending restore": "लंबित बहाली रद्द करें",
       "Record requests": "अनुरोध दर्ज करें",
-      "Check for updates automatically": "अपडेट अपने आप जाँचें"
+      "Check for updates automatically": "अपडेट अपने आप जाँचें",
+      "Cannot reach the gateway API": "गेटवे API से संपर्क नहीं हो सका",
+      "Restart Neverdark Gateway and try again.": "Neverdark Gateway फिर से शुरू करें और दोबारा कोशिश करें।"
     },
     "requests": {
       "one": "{count} अनुरोध",
@@ -2979,7 +3009,9 @@
       "Choose local backup": "স্থানীয় ব্যাকআপ বাছুন",
       "Cancel pending restore": "অপেক্ষমাণ পুনরুদ্ধার বাতিল করুন",
       "Record requests": "অনুরোধ রেকর্ড করুন",
-      "Check for updates automatically": "স্বয়ংক্রিয়ভাবে আপডেট খুঁজুন"
+      "Check for updates automatically": "স্বয়ংক্রিয়ভাবে আপডেট খুঁজুন",
+      "Cannot reach the gateway API": "গেটওয়ে API-তে সংযোগ করা যায়নি",
+      "Restart Neverdark Gateway and try again.": "Neverdark Gateway আবার চালু করে চেষ্টা করুন।"
     },
     "requests": {
       "one": "{count}টি অনুরোধ",
@@ -3165,7 +3197,9 @@
       "Choose local backup": "مقامی بیک اپ منتخب کریں",
       "Cancel pending restore": "زیر التوا بحالی منسوخ کریں",
       "Record requests": "درخواستیں ریکارڈ کریں",
-      "Check for updates automatically": "خودکار طور پر اپ ڈیٹس تلاش کریں"
+      "Check for updates automatically": "خودکار طور پر اپ ڈیٹس تلاش کریں",
+      "Cannot reach the gateway API": "گیٹ وے API تک رسائی نہیں ہو سکی",
+      "Restart Neverdark Gateway and try again.": "Neverdark Gateway دوبارہ شروع کر کے پھر کوشش کریں۔"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -3351,7 +3385,9 @@
       "Choose local backup": "选择本地备份",
       "Cancel pending restore": "取消待执行的恢复",
       "Record requests": "记录请求",
-      "Check for updates automatically": "自动检查更新"
+      "Check for updates automatically": "自动检查更新",
+      "Cannot reach the gateway API": "无法访问网关 API",
+      "Restart Neverdark Gateway and try again.": "请重新启动 Neverdark Gateway 后重试。"
     },
     "requests": {
       "one": "{count} 个请求",
@@ -3537,7 +3573,9 @@
       "Choose local backup": "選擇本機備份",
       "Cancel pending restore": "取消待執行的還原",
       "Record requests": "記錄請求",
-      "Check for updates automatically": "自動檢查更新"
+      "Check for updates automatically": "自動檢查更新",
+      "Cannot reach the gateway API": "無法連線至閘道 API",
+      "Restart Neverdark Gateway and try again.": "請重新啟動 Neverdark Gateway 後再試一次。"
     },
     "requests": {
       "one": "{count} 個請求",
@@ -3723,7 +3761,9 @@
       "Choose local backup": "ローカルバックアップを選択",
       "Cancel pending restore": "復元予約を取り消す",
       "Record requests": "リクエストを記録",
-      "Check for updates automatically": "更新を自動確認"
+      "Check for updates automatically": "更新を自動確認",
+      "Cannot reach the gateway API": "ゲートウェイ API に接続できません",
+      "Restart Neverdark Gateway and try again.": "Neverdark Gateway を再起動してもう一度お試しください。"
     },
     "requests": {
       "one": "リクエスト {count} 件",
@@ -3909,7 +3949,9 @@
       "Choose local backup": "로컬 백업 선택",
       "Cancel pending restore": "예약된 복원 취소",
       "Record requests": "요청 기록",
-      "Check for updates automatically": "업데이트 자동 확인"
+      "Check for updates automatically": "업데이트 자동 확인",
+      "Cannot reach the gateway API": "게이트웨이 API에 연결할 수 없습니다",
+      "Restart Neverdark Gateway and try again.": "Neverdark Gateway를 다시 시작하고 재시도하세요."
     },
     "requests": {
       "one": "요청 {count}건",
@@ -4095,7 +4137,9 @@
       "Choose local backup": "Pilih cadangan lokal",
       "Cancel pending restore": "Batalkan pemulihan tertunda",
       "Record requests": "Catat permintaan",
-      "Check for updates automatically": "Periksa pembaruan otomatis"
+      "Check for updates automatically": "Periksa pembaruan otomatis",
+      "Cannot reach the gateway API": "API gateway tidak dapat dijangkau",
+      "Restart Neverdark Gateway and try again.": "Mulai ulang Neverdark Gateway dan coba lagi."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -4281,7 +4325,9 @@
       "Choose local backup": "Pilih sandaran tempatan",
       "Cancel pending restore": "Batalkan pemulihan tertunda",
       "Record requests": "Rekod permintaan",
-      "Check for updates automatically": "Semak kemas kini secara automatik"
+      "Check for updates automatically": "Semak kemas kini secara automatik",
+      "Cannot reach the gateway API": "API gerbang tidak dapat dicapai",
+      "Restart Neverdark Gateway and try again.": "Mulakan semula Neverdark Gateway dan cuba lagi."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -4467,7 +4513,9 @@
       "Choose local backup": "Chagua nakala rudufu ya ndani",
       "Cancel pending restore": "Ghairi urejeshaji unaosubiri",
       "Record requests": "Rekodi maombi",
-      "Check for updates automatically": "Tafuta masasisho kiotomatiki"
+      "Check for updates automatically": "Tafuta masasisho kiotomatiki",
+      "Cannot reach the gateway API": "API ya lango haipatikani",
+      "Restart Neverdark Gateway and try again.": "Anzisha upya Neverdark Gateway kisha ujaribu tena."
     },
     "requests": {
       "one": "Ombi {count}",
@@ -4653,7 +4701,9 @@
       "Choose local backup": "Chọn bản sao lưu cục bộ",
       "Cancel pending restore": "Hủy khôi phục đang chờ",
       "Record requests": "Ghi lại yêu cầu",
-      "Check for updates automatically": "Tự động kiểm tra cập nhật"
+      "Check for updates automatically": "Tự động kiểm tra cập nhật",
+      "Cannot reach the gateway API": "Không thể kết nối với API cổng",
+      "Restart Neverdark Gateway and try again.": "Khởi động lại Neverdark Gateway rồi thử lại."
     },
     "requests": {
       "one": "{count} yêu cầu",
@@ -4839,7 +4889,9 @@
       "Choose local backup": "Họrọ oyiri ndabere dị na ngwaọrụ",
       "Cancel pending restore": "Kagbuo mweghachi na-echere",
       "Record requests": "Dekọọ arịrịọ",
-      "Check for updates automatically": "Lelee mmelite na-akpaghị aka"
+      "Check for updates automatically": "Lelee mmelite na-akpaghị aka",
+      "Cannot reach the gateway API": "Enweghị ike iru API ọnụ ụzọ",
+      "Restart Neverdark Gateway and try again.": "Malitegharịa Neverdark Gateway ma nwaa ọzọ."
     },
     "requests": {
       "one": "Arịrịọ {count}",
@@ -5025,7 +5077,9 @@
       "Choose local backup": "Zaɓi ajiyar cikin na’ura",
       "Cancel pending restore": "Soke maidowa da ke jira",
       "Record requests": "Rubuta buƙatu",
-      "Check for updates automatically": "Duba sabuntawa ta atomatik"
+      "Check for updates automatically": "Duba sabuntawa ta atomatik",
+      "Cannot reach the gateway API": "An kasa samun damar API na ƙofa",
+      "Restart Neverdark Gateway and try again.": "Sake kunna Neverdark Gateway sannan a sake gwadawa."
     },
     "requests": {
       "one": "Buƙata {count}",
@@ -5211,7 +5265,9 @@
       "Choose local backup": "Khetha isipele sendawo",
       "Cancel pending restore": "Khansela ukubuyisela okulindile",
       "Record requests": "Rekhoda izicelo",
-      "Check for updates automatically": "Hlola izibuyekezo ngokuzenzakalela"
+      "Check for updates automatically": "Hlola izibuyekezo ngokuzenzakalela",
+      "Cannot reach the gateway API": "Ayifinyeleleki i-API yesango",
+      "Restart Neverdark Gateway and try again.": "Qala kabusha i-Neverdark Gateway bese uzama futhi."
     },
     "requests": {
       "one": "Isicelo esisodwa",
@@ -5397,7 +5453,9 @@
       "Choose local backup": "Khetha ikopi yasekuhlaleni",
       "Cancel pending restore": "Rhoxisa ukubuyisela okulindileyo",
       "Record requests": "Rekhoda izicelo",
-      "Check for updates automatically": "Jonga uhlaziyo ngokuzenzekelayo"
+      "Check for updates automatically": "Jonga uhlaziyo ngokuzenzekelayo",
+      "Cannot reach the gateway API": "I-API yesango ayifumaneki",
+      "Restart Neverdark Gateway and try again.": "Qalisa kwakhona i-Neverdark Gateway uze uzame kwakhona."
     },
     "requests": {
       "one": "Isicelo esinye",
@@ -5583,7 +5641,9 @@
       "Choose local backup": "Kies plaaslike rugsteun",
       "Cancel pending restore": "Kanselleer hangende herstel",
       "Record requests": "Teken versoeke aan",
-      "Check for updates automatically": "Soek outomaties na opdaterings"
+      "Check for updates automatically": "Soek outomaties na opdaterings",
+      "Cannot reach the gateway API": "Die poort se API is onbereikbaar",
+      "Restart Neverdark Gateway and try again.": "Herbegin Neverdark Gateway en probeer weer."
     },
     "requests": {
       "one": "{count} versoek",
@@ -5769,7 +5829,9 @@
       "Choose local backup": "የአካባቢ ምትኬ ይምረጡ",
       "Cancel pending restore": "የሚጠብቀውን መመለስ ሰርዝ",
       "Record requests": "ጥያቄዎችን መዝግብ",
-      "Check for updates automatically": "ዝማኔዎችን በራስ ሰር ፈልግ"
+      "Check for updates automatically": "ዝማኔዎችን በራስ ሰር ፈልግ",
+      "Cannot reach the gateway API": "የመግቢያውን API ማግኘት አልተቻለም",
+      "Restart Neverdark Gateway and try again.": "Neverdark Gateway ን ዳግም ያስጀምሩና እንደገና ይሞክሩ።"
     },
     "requests": {
       "one": "{count} ጥያቄ",
@@ -5955,7 +6017,9 @@
       "Choose local backup": "انتخاب نسخهٔ پشتیبان محلی",
       "Cancel pending restore": "لغو بازیابی در انتظار",
       "Record requests": "ثبت درخواست‌ها",
-      "Check for updates automatically": "بررسی خودکار به‌روزرسانی‌ها"
+      "Check for updates automatically": "بررسی خودکار به‌روزرسانی‌ها",
+      "Cannot reach the gateway API": "دسترسی به API دروازه ممکن نیست",
+      "Restart Neverdark Gateway and try again.": "Neverdark Gateway را دوباره راه‌اندازی و مجدداً تلاش کنید."
     },
     "requests": {
       "one": "{count} درخواست",
@@ -6141,7 +6205,9 @@
       "Choose local backup": "เลือกข้อมูลสำรองในเครื่อง",
       "Cancel pending restore": "ยกเลิกการกู้คืนที่รอดำเนินการ",
       "Record requests": "บันทึกคำขอ",
-      "Check for updates automatically": "ตรวจหาการอัปเดตอัตโนมัติ"
+      "Check for updates automatically": "ตรวจหาการอัปเดตอัตโนมัติ",
+      "Cannot reach the gateway API": "ไม่สามารถเชื่อมต่อ API ของเกตเวย์ได้",
+      "Restart Neverdark Gateway and try again.": "เริ่ม Neverdark Gateway ใหม่แล้วลองอีกครั้ง"
     },
     "requests": {
       "one": "{count} คำขอ",
@@ -6327,7 +6393,9 @@
       "Choose local backup": "Επιλογή τοπικού αντιγράφου",
       "Cancel pending restore": "Ακύρωση εκκρεμούς επαναφοράς",
       "Record requests": "Καταγραφή αιτημάτων",
-      "Check for updates automatically": "Αυτόματος έλεγχος ενημερώσεων"
+      "Check for updates automatically": "Αυτόματος έλεγχος ενημερώσεων",
+      "Cannot reach the gateway API": "Αδυναμία σύνδεσης με το API της πύλης",
+      "Restart Neverdark Gateway and try again.": "Επανεκκινήστε το Neverdark Gateway και δοκιμάστε ξανά."
     },
     "requests": {
       "one": "{count} αίτημα",
@@ -6513,7 +6581,9 @@
       "Choose local backup": "Alege o copie locală",
       "Cancel pending restore": "Anulează restaurarea în așteptare",
       "Record requests": "Înregistrează cererile",
-      "Check for updates automatically": "Caută actualizări automat"
+      "Check for updates automatically": "Caută actualizări automat",
+      "Cannot reach the gateway API": "API-ul gateway-ului nu este accesibil",
+      "Restart Neverdark Gateway and try again.": "Reporniți Neverdark Gateway și încercați din nou."
     },
     "requests": {
       "one": "{count} cerere",
@@ -6700,7 +6770,9 @@
       "Choose local backup": "Vybrat místní zálohu",
       "Cancel pending restore": "Zrušit čekající obnovu",
       "Record requests": "Zaznamenávat požadavky",
-      "Check for updates automatically": "Automaticky vyhledat aktualizace"
+      "Check for updates automatically": "Automaticky vyhledat aktualizace",
+      "Cannot reach the gateway API": "API brány není dostupné",
+      "Restart Neverdark Gateway and try again.": "Restartujte Neverdark Gateway a zkuste to znovu."
     },
     "requests": {
       "one": "{count} požadavek",
@@ -6887,7 +6959,9 @@
       "Choose local backup": "Välj lokal säkerhetskopia",
       "Cancel pending restore": "Avbryt väntande återställning",
       "Record requests": "Logga förfrågningar",
-      "Check for updates automatically": "Sök automatiskt efter uppdateringar"
+      "Check for updates automatically": "Sök automatiskt efter uppdateringar",
+      "Cannot reach the gateway API": "Det går inte att nå gatewayens API",
+      "Restart Neverdark Gateway and try again.": "Starta om Neverdark Gateway och försök igen."
     },
     "requests": {
       "one": "{count} förfrågan",
@@ -7073,7 +7147,9 @@
       "Choose local backup": "Vælg lokal sikkerhedskopi",
       "Cancel pending restore": "Annuller ventende gendannelse",
       "Record requests": "Log anmodninger",
-      "Check for updates automatically": "Søg automatisk efter opdateringer"
+      "Check for updates automatically": "Søg automatisk efter opdateringer",
+      "Cannot reach the gateway API": "Kan ikke få forbindelse til gatewayens API",
+      "Restart Neverdark Gateway and try again.": "Genstart Neverdark Gateway, og prøv igen."
     },
     "requests": {
       "one": "{count} anmodning",
@@ -7259,7 +7335,9 @@
       "Choose local backup": "Valitse paikallinen varmuuskopio",
       "Cancel pending restore": "Peru odottava palautus",
       "Record requests": "Kirjaa pyynnöt",
-      "Check for updates automatically": "Tarkista päivitykset automaattisesti"
+      "Check for updates automatically": "Tarkista päivitykset automaattisesti",
+      "Cannot reach the gateway API": "Yhdyskäytävän API ei vastaa",
+      "Restart Neverdark Gateway and try again.": "Käynnistä Neverdark Gateway uudelleen ja yritä uudestaan."
     },
     "requests": {
       "one": "{count} pyyntö",
@@ -7445,7 +7523,9 @@
       "Choose local backup": "Velg lokal sikkerhetskopi",
       "Cancel pending restore": "Avbryt ventende gjenoppretting",
       "Record requests": "Logg forespørsler",
-      "Check for updates automatically": "Se etter oppdateringer automatisk"
+      "Check for updates automatically": "Se etter oppdateringer automatisk",
+      "Cannot reach the gateway API": "Kan ikke nå gatewayens API",
+      "Restart Neverdark Gateway and try again.": "Start Neverdark Gateway på nytt og prøv igjen."
     },
     "requests": {
       "one": "{count} forespørsel",
@@ -7631,7 +7711,9 @@
       "Choose local backup": "Изабери локалну копију",
       "Cancel pending restore": "Откажи заказано враћање",
       "Record requests": "Бележи захтеве",
-      "Check for updates automatically": "Аутоматски тражи ажурирања"
+      "Check for updates automatically": "Аутоматски тражи ажурирања",
+      "Cannot reach the gateway API": "API мрежног пролаза није доступан",
+      "Restart Neverdark Gateway and try again.": "Поново покрените Neverdark Gateway и покушајте поново."
     },
     "requests": {
       "one": "{count} захтев",
@@ -7818,7 +7900,9 @@
       "Choose local backup": "Odaberi lokalnu kopiju",
       "Cancel pending restore": "Otkaži zakazano vraćanje",
       "Record requests": "Bilježi zahtjeve",
-      "Check for updates automatically": "Automatski provjeri ažuriranja"
+      "Check for updates automatically": "Automatski provjeri ažuriranja",
+      "Cannot reach the gateway API": "API pristupnika nije dostupan",
+      "Restart Neverdark Gateway and try again.": "Ponovno pokrenite Neverdark Gateway i pokušajte ponovno."
     },
     "requests": {
       "one": "{count} zahtjev",
@@ -8005,7 +8089,9 @@
       "Choose local backup": "Helyi mentés kiválasztása",
       "Cancel pending restore": "Függő visszaállítás törlése",
       "Record requests": "Kérések naplózása",
-      "Check for updates automatically": "Frissítések automatikus keresése"
+      "Check for updates automatically": "Frissítések automatikus keresése",
+      "Cannot reach the gateway API": "Az átjáró API-ja nem érhető el",
+      "Restart Neverdark Gateway and try again.": "Indítsa újra a Neverdark Gateway alkalmazást, és próbálja újra."
     },
     "requests": {
       "one": "{count} kérés",
@@ -8191,7 +8277,9 @@
       "Choose local backup": "Pumili ng lokal na backup",
       "Cancel pending restore": "Kanselahin ang nakabinbing pagpapanumbalik",
       "Record requests": "Itala ang mga kahilingan",
-      "Check for updates automatically": "Awtomatikong maghanap ng mga update"
+      "Check for updates automatically": "Awtomatikong maghanap ng mga update",
+      "Cannot reach the gateway API": "Hindi maabot ang API ng gateway",
+      "Restart Neverdark Gateway and try again.": "I-restart ang Neverdark Gateway at subukang muli."
     },
     "requests": {
       "one": "{count} kahilingan",

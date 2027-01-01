@@ -87,16 +87,24 @@ it('flags unexpected English copies in shared and desktop translations', () => {
 it('requires translated JSX for catalog labels and control descriptions', () => {
   const root = fileURLToPath(new URL('../../web/src/', import.meta.url));
   const raw: string[] = [];
+  const remaining: Record<string,string[]> = {};
   for (const file of readdirSync(root, {recursive:true, encoding:'utf8'})) {
     if (!file.endsWith('.tsx')) continue;
     const source = ts.createSourceFile(file, readFileSync(join(root,file),'utf8'), ts.ScriptTarget.Latest, true);
     function visit(node: ts.Node) {
       const visible = ts.isJsxText(node) || (ts.isStringLiteral(node) && ts.isJsxAttribute(node.parent)
         && ['label','placeholder','aria-label','title','alt','subtitle'].includes(node.parent.name.getText(source)));
-      if (visible && Object.hasOwn(catalog.en.messages,node.text.trim())) raw.push(file + ' / ' + node.text.trim());
+      if (visible) {
+        const text=node.text.trim().replace(/\s+/g,' ');
+        if (Object.hasOwn(catalog.en.messages,text)) raw.push(file + ' / ' + text);
+        else if (/\p{L}/u.test(text)) (remaining[file.replaceAll('\\','/')] ??= []).push(text);
+      }
       ts.forEachChild(node,visit);
     }
     visit(source);
   }
   expect(raw).toEqual([]);
+  // Temporary inventory of existing literals including product and protocol names.
+  // Remove translated entries here. New UI copy belongs in the catalog.
+  expect(Object.fromEntries(Object.entries(remaining).sort())).toMatchSnapshot();
 });

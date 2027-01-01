@@ -75,7 +75,7 @@ export default function App() {
       <div className="flex h-screen items-center justify-center bg-void">
         <div className="flex items-center gap-3 text-slate-500">
           <Spinner />
-          <span className="text-[13px]">Starting Neverdark Gateway…</span>
+          <span className="text-[13px]">{t('Starting')} · Neverdark Gateway…</span>
         </div>
       </div>
     );
@@ -85,10 +85,10 @@ export default function App() {
     return (
       <div className="flex h-screen items-center justify-center bg-void px-5">
         <div className="w-full max-w-[420px] rounded-2xl border border-line bg-panel/80 px-5 py-5">
-          <div className="text-[15px] font-semibold tracking-tight text-ink">Cannot reach the gateway API</div>
+          <div className="text-[15px] font-semibold tracking-tight text-ink">{t('Cannot reach the gateway API')}</div>
           <p className="mt-1.5 text-[13px] leading-relaxed text-slate-500">
-            The UI loaded, but the API behind it did not answer. Start it with <span className="font-mono text-[12px] text-slate-300">npm run dev</span> (or your
-            process manager) and try again.
+            {t('Restart Neverdark Gateway and try again.')}
+            {import.meta.env.DEV && <code dir="ltr"> npm run dev</code>}
           </p>
           <p className="mt-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 font-mono text-[11.5px] text-rose-400">
             {unreachable}

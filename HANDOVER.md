@@ -1612,3 +1612,6 @@ Ordered text parts and a single token limit alias now use the same authenticated
 
 ### 13.45 Windows retry
 The ninth inert fixture checks a complete retry, activation, cleanup and preservation of interrupted files and user data. Representative Windows 10 and 11 acceptance still requires separate authorized installations.
+
+### 13.46 Startup and JSX guard
+Production startup now suggests restarting the application in the selected language. The snapshot tracks remaining static JSX text and control attributes, including technical identifiers. Translate outstanding prose instead of adding new English copy. Both typechecks and web build passed.
