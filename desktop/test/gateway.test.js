@@ -246,3 +246,22 @@ test('failed installer launch is reported while the current gateway stays alive'
     await gateway.stop();
   }
 });
+
+test('localized splash and recovery dialogs use all 44 catalogs', () => {
+  const vm = require('node:vm');
+  const menus = require('../src/menu.json');
+  const catalog = require('../../web/src/i18n/catalog.json');
+  const script = fs.readFileSync(require.resolve('../src/splash.js'), 'utf8');
+  assert.equal(Object.keys(menus).length, 44);
+  for (const [language, { messages }] of Object.entries(catalog)) {
+    const strings = menus[language];
+    for (const key of Object.keys(menus.en)) assert.ok(strings[key]?.trim(), language + ' ' + key);
+    const p = {};
+    const document = { documentElement: {}, querySelector: () => p };
+    const search = new URLSearchParams({ language, label: strings.Starting }).toString();
+    vm.runInNewContext(script, { document, location: { search }, URLSearchParams });
+    assert.equal(p.textContent, messages.Starting + '…');
+    assert.equal(document.documentElement.lang, language);
+    assert.equal(document.documentElement.dir, ['ar', 'he', 'fa', 'ur'].includes(language) ? 'rtl' : 'ltr');
+  }
+});

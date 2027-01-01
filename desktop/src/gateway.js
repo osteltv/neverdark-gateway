@@ -22,9 +22,11 @@ const RECENT_LOG_LINES = 60;
 const { randomUUID } = require('node:crypto');
 
 class GatewayError extends Error {
-  constructor(message, { detail = '', logLines = [] } = {}) {
+  constructor(message, { reason = 'Startup failed', context = '', detail = '', logLines = [] } = {}) {
     super(message);
     this.name = 'GatewayError';
+    this.reason = reason;
+    this.context = context;
     this.detail = detail;
     this.logLines = logLines;
   }
@@ -265,6 +267,7 @@ class Gateway {
       if (await portIsFree(port)) return port;
     }
     throw new GatewayError(`Every local port from ${this.firstPort} to ${this.lastPort} is in use.`, {
+      reason: 'No free local port', context: this.firstPort + '–' + this.lastPort,
       detail:
         'The gateway needs one of these ports to be free. Close whatever is using them — another copy of ' +
         'Neverdark Gateway, a development server, or any other program listening on 127.0.0.1 — then choose "Try again".',
@@ -367,6 +370,7 @@ class Gateway {
       await sleep(250);
     }
     throw new GatewayError('The gateway did not answer in time.', {
+      reason: 'Timed out', context: this.url + '/api/health',
       detail: `Nothing answered on ${this.url}/api/health within ${Math.round(this.readyTimeoutMs / 1000)} seconds.`,
       logLines: this.recent.slice(-20),
     });

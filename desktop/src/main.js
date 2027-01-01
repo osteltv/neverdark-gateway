@@ -98,7 +98,7 @@ function createWindow() {
     if (window && gateway && gateway.url) window.loadURL(gateway.url);
   });
 
-  return window.loadFile(path.join(__dirname, 'splash.html'));
+  return showSplash();
 }
 
 function isGatewayUrl(url) {
@@ -122,7 +122,15 @@ function openExternally(url) {
  * and the developer tools are absent from a packaged build.
  */
 const menus = require('./menu.json');
+let language = 'en';
+const nativeText = key => menus[language][key] || menus.en[key];
+function showSplash() {
+  return window.loadFile(path.join(__dirname, 'splash.html'), {
+    query: { language, label: nativeText('Starting') },
+  });
+}
 function buildMenu(locale = 'en') {
+  language = Object.hasOwn(menus, locale) ? locale : 'en';
   const strings = Object.hasOwn(menus, locale) ? menus[locale] : menus.en;
   const menuText = key => strings[key] || menus.en[key];
   Menu.setApplicationMenu(
@@ -186,16 +194,14 @@ function buildMenu(locale = 'en') {
 function showAbout() {
   dialog.showMessageBox({
     type: 'info',
-    title: `About ${APP_NAME}`,
+    title: nativeText('About') + ' · ' + APP_NAME,
     message: `${APP_NAME} ${app.getVersion()}`,
     detail: [
-      'A local-first AI gateway. Everything runs on this computer.',
-      '',
-      `Gateway: ${gateway && gateway.url ? gateway.url : 'not running'}`,
-      `Data: ${dataDir}`,
-      `Logs: ${logFile}`,
-    ].join('\n'),
-    buttons: ['Close'],
+      gateway?.url || '—',
+      nativeText('Data') + '\n' + dataDir,
+      nativeText('Logs') + '\n' + logFile,
+    ].join('\n\n'),
+    buttons: [nativeText('Close')],
     noLink: true,
   });
 }
@@ -295,12 +301,10 @@ async function boot() {
 async function handleStartupFailure(error) {
   const { response } = await dialog.showMessageBox({
     type: 'error',
-    title: `${APP_NAME} could not start`,
-    message: error.message,
-    detail: [error.detail, error.logLines && error.logLines.length ? `Recent gateway output:\n${error.logLines.join('\n')}` : '']
-      .filter(Boolean)
-      .join('\n\n'),
-    buttons: ['Try again', 'Open log folder', 'Exit'],
+    title: APP_NAME + ' · ' + nativeText('Startup failed'),
+    message: nativeText(error.reason || 'Startup failed'),
+    detail: [error.context, nativeText('Logs'), logFile].filter(Boolean).join('\n'),
+    buttons: ['Retry', 'Open log folder', 'Exit'].map(nativeText),
     defaultId: 0,
     cancelId: 2,
     noLink: true,
@@ -323,10 +327,10 @@ function onGatewayCrash(info) {
     dialog
       .showMessageBox({
         type: 'error',
-        title: `${APP_NAME} stopped`,
-        message: 'The gateway keeps stopping.',
-        detail: `It stopped ${MAX_RESTARTS} times in a row. The last exit code was ${info.code}. See the log folder for details.`,
-        buttons: ['Try again', 'Open log folder', 'Exit'],
+        title: APP_NAME,
+        message: nativeText('Stopped repeatedly') + ' (×' + MAX_RESTARTS + ')',
+        detail: [nativeText('Exit') + ' · ' + (info.code ?? '—'), nativeText('Logs'), logFile].join('\n'),
+        buttons: ['Retry', 'Open log folder', 'Exit'].map(nativeText),
         defaultId: 0,
         cancelId: 2,
         noLink: true,
@@ -349,7 +353,7 @@ function onGatewayCrash(info) {
 
 function restart() {
   if (shuttingDown || !window) return;
-  window.loadFile(path.join(__dirname, 'splash.html'));
+  showSplash();
   boot();
 }
 

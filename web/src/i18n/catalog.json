@@ -118,7 +118,14 @@
       "Test connection": "Test connection",
       "Add and test": "Add and test",
       "Tool execution failed.": "Tool execution failed.",
-      "Enter a valid JSON object.": "Enter a valid JSON object."
+      "Enter a valid JSON object.": "Enter a valid JSON object.",
+      "Starting": "Starting",
+      "Startup failed": "Startup failed",
+      "Stopped repeatedly": "Stopped repeatedly",
+      "No free local port": "No free local port",
+      "Timed out": "Timed out",
+      "Data": "Data",
+      "Logs": "Logs"
     },
     "requests": {
       "one": "{count} request",
@@ -244,7 +251,14 @@
       "Test connection": "Dán ìsopọ̀ wò",
       "Add and test": "Fi kún un kí o sì dán an wò",
       "Tool execution failed.": "Ṣíṣe irinṣẹ́ kùnà.",
-      "Enter a valid JSON object.": "Tẹ ohun JSON tó péye sí i."
+      "Enter a valid JSON object.": "Tẹ ohun JSON tó péye sí i.",
+      "Starting": "Ń bẹ̀rẹ̀",
+      "Startup failed": "Kò lè bẹ̀rẹ̀",
+      "Stopped repeatedly": "Ó dáwọ́ dúró léraléra",
+      "No free local port": "Kò sí ibùdó àdúgbò tó ṣí sílẹ̀",
+      "Timed out": "Àkókò ti parí",
+      "Data": "Dátà",
+      "Logs": "Àkọsílẹ̀"
     },
     "requests": {
       "one": "Ìbéèrè {count}",
@@ -370,7 +384,14 @@
       "Test connection": "Проверить подключение",
       "Add and test": "Добавить и проверить",
       "Tool execution failed.": "Ошибка выполнения инструмента.",
-      "Enter a valid JSON object.": "Введите корректный объект JSON."
+      "Enter a valid JSON object.": "Введите корректный объект JSON.",
+      "Starting": "Запуск",
+      "Startup failed": "Ошибка запуска",
+      "Stopped repeatedly": "Повторные остановки",
+      "No free local port": "Нет свободных локальных портов",
+      "Timed out": "Время ожидания истекло",
+      "Data": "Данные",
+      "Logs": "Журналы"
     },
     "requests": {
       "one": "{count} запрос",
@@ -498,7 +519,14 @@
       "Test connection": "Tester la connexion",
       "Add and test": "Ajouter et tester",
       "Tool execution failed.": "Échec de l’exécution de l’outil.",
-      "Enter a valid JSON object.": "Saisissez un objet JSON valide."
+      "Enter a valid JSON object.": "Saisissez un objet JSON valide.",
+      "Starting": "Démarrage",
+      "Startup failed": "Échec du démarrage",
+      "Stopped repeatedly": "Arrêts répétés",
+      "No free local port": "Aucun port local libre",
+      "Timed out": "Délai dépassé",
+      "Data": "Données",
+      "Logs": "Journaux"
     },
     "requests": {
       "one": "{count} requête",
@@ -624,7 +652,14 @@
       "Test connection": "Probar conexión",
       "Add and test": "Añadir y probar",
       "Tool execution failed.": "Error al ejecutar la herramienta.",
-      "Enter a valid JSON object.": "Introduce un objeto JSON válido."
+      "Enter a valid JSON object.": "Introduce un objeto JSON válido.",
+      "Starting": "Iniciando",
+      "Startup failed": "Error de inicio",
+      "Stopped repeatedly": "Detenciones repetidas",
+      "No free local port": "No hay puertos locales libres",
+      "Timed out": "Tiempo de espera agotado",
+      "Data": "Datos",
+      "Logs": "Registros"
     },
     "requests": {
       "one": "{count} solicitud",
@@ -750,7 +785,14 @@
       "Test connection": "Testar conexão",
       "Add and test": "Adicionar e testar",
       "Tool execution failed.": "Falha ao executar a ferramenta.",
-      "Enter a valid JSON object.": "Insira um objeto JSON válido."
+      "Enter a valid JSON object.": "Insira um objeto JSON válido.",
+      "Starting": "Iniciando",
+      "Startup failed": "Falha ao iniciar",
+      "Stopped repeatedly": "Paradas repetidas",
+      "No free local port": "Nenhuma porta local livre",
+      "Timed out": "Tempo esgotado",
+      "Data": "Dados",
+      "Logs": "Registros"
     },
     "requests": {
       "one": "{count} pedido",
@@ -876,7 +918,14 @@
       "Test connection": "Verbindung testen",
       "Add and test": "Hinzufügen und testen",
       "Tool execution failed.": "Ausführung des Werkzeugs fehlgeschlagen.",
-      "Enter a valid JSON object.": "Geben Sie ein gültiges JSON-Objekt ein."
+      "Enter a valid JSON object.": "Geben Sie ein gültiges JSON-Objekt ein.",
+      "Starting": "Startvorgang",
+      "Startup failed": "Start fehlgeschlagen",
+      "Stopped repeatedly": "Wiederholt beendet",
+      "No free local port": "Kein freier lokaler Port",
+      "Timed out": "Zeitüberschreitung",
+      "Data": "Daten",
+      "Logs": "Protokolle"
     },
     "requests": {
       "one": "{count} Anfrage",
@@ -1002,7 +1051,14 @@
       "Test connection": "Prova connessione",
       "Add and test": "Aggiungi e prova",
       "Tool execution failed.": "Esecuzione dello strumento non riuscita.",
-      "Enter a valid JSON object.": "Inserisci un oggetto JSON valido."
+      "Enter a valid JSON object.": "Inserisci un oggetto JSON valido.",
+      "Starting": "Avvio",
+      "Startup failed": "Avvio non riuscito",
+      "Stopped repeatedly": "Arresti ripetuti",
+      "No free local port": "Nessuna porta locale libera",
+      "Timed out": "Tempo scaduto",
+      "Data": "Dati",
+      "Logs": "Registri"
     },
     "requests": {
       "one": "{count} richiesta",
@@ -1128,7 +1184,14 @@
       "Test connection": "Verbinding testen",
       "Add and test": "Toevoegen en testen",
       "Tool execution failed.": "Uitvoering van het hulpmiddel mislukt.",
-      "Enter a valid JSON object.": "Voer een geldig JSON-object in."
+      "Enter a valid JSON object.": "Voer een geldig JSON-object in.",
+      "Starting": "Opstarten",
+      "Startup failed": "Opstarten mislukt",
+      "Stopped repeatedly": "Herhaaldelijk gestopt",
+      "No free local port": "Geen vrije lokale poort",
+      "Timed out": "Time-out",
+      "Data": "Gegevens",
+      "Logs": "Logboeken"
     },
     "requests": {
       "one": "{count} verzoek",
@@ -1254,7 +1317,14 @@
       "Test connection": "Sprawdź połączenie",
       "Add and test": "Dodaj i sprawdź",
       "Tool execution failed.": "Wykonanie narzędzia nie powiodło się.",
-      "Enter a valid JSON object.": "Wprowadź prawidłowy obiekt JSON."
+      "Enter a valid JSON object.": "Wprowadź prawidłowy obiekt JSON.",
+      "Starting": "Uruchamianie",
+      "Startup failed": "Nie udało się uruchomić",
+      "Stopped repeatedly": "Wielokrotne zatrzymanie",
+      "No free local port": "Brak wolnego portu lokalnego",
+      "Timed out": "Upłynął limit czasu",
+      "Data": "Dane",
+      "Logs": "Dzienniki"
     },
     "requests": {
       "one": "{count} żądanie",
@@ -1382,7 +1452,14 @@
       "Test connection": "Перевірити з’єднання",
       "Add and test": "Додати й перевірити",
       "Tool execution failed.": "Не вдалося виконати інструмент.",
-      "Enter a valid JSON object.": "Введіть коректний об’єкт JSON."
+      "Enter a valid JSON object.": "Введіть коректний об’єкт JSON.",
+      "Starting": "Запуск",
+      "Startup failed": "Помилка запуску",
+      "Stopped repeatedly": "Повторні зупинки",
+      "No free local port": "Немає вільного локального порту",
+      "Timed out": "Час очікування вичерпано",
+      "Data": "Дані",
+      "Logs": "Журнали"
     },
     "requests": {
       "one": "{count} запит",
@@ -1510,7 +1587,14 @@
       "Test connection": "Bağlantıyı sına",
       "Add and test": "Ekle ve sına",
       "Tool execution failed.": "Araç çalıştırılamadı.",
-      "Enter a valid JSON object.": "Geçerli bir JSON nesnesi girin."
+      "Enter a valid JSON object.": "Geçerli bir JSON nesnesi girin.",
+      "Starting": "Başlatılıyor",
+      "Startup failed": "Başlatılamadı",
+      "Stopped repeatedly": "Tekrar tekrar durdu",
+      "No free local port": "Boş yerel bağlantı noktası yok",
+      "Timed out": "Zaman aşımı",
+      "Data": "Veriler",
+      "Logs": "Günlükler"
     },
     "requests": {
       "one": "{count} istek",
@@ -1636,7 +1720,14 @@
       "Test connection": "اختبار الاتصال",
       "Add and test": "إضافة واختبار",
       "Tool execution failed.": "فشل تشغيل الأداة.",
-      "Enter a valid JSON object.": "أدخل كائن JSON صالحًا."
+      "Enter a valid JSON object.": "أدخل كائن JSON صالحًا.",
+      "Starting": "جارٍ بدء التشغيل",
+      "Startup failed": "تعذر بدء التشغيل",
+      "Stopped repeatedly": "توقف متكرر",
+      "No free local port": "لا يوجد منفذ محلي متاح",
+      "Timed out": "انتهت مهلة الانتظار",
+      "Data": "البيانات",
+      "Logs": "السجلات"
     },
     "requests": {
       "one": "طلب واحد",
@@ -1766,7 +1857,14 @@
       "Test connection": "בדיקת חיבור",
       "Add and test": "הוספה ובדיקה",
       "Tool execution failed.": "הפעלת הכלי נכשלה.",
-      "Enter a valid JSON object.": "יש להזין אובייקט JSON תקין."
+      "Enter a valid JSON object.": "יש להזין אובייקט JSON תקין.",
+      "Starting": "בהפעלה",
+      "Startup failed": "ההפעלה נכשלה",
+      "Stopped repeatedly": "עצירות חוזרות",
+      "No free local port": "אין יציאה מקומית פנויה",
+      "Timed out": "תם הזמן הקצוב",
+      "Data": "נתונים",
+      "Logs": "יומנים"
     },
     "requests": {
       "one": "בקשה אחת",
@@ -1893,7 +1991,14 @@
       "Test connection": "कनेक्शन जाँचें",
       "Add and test": "जोड़ें और जाँचें",
       "Tool execution failed.": "टूल चलाने में विफलता।",
-      "Enter a valid JSON object.": "मान्य JSON ऑब्जेक्ट दर्ज करें।"
+      "Enter a valid JSON object.": "मान्य JSON ऑब्जेक्ट दर्ज करें।",
+      "Starting": "शुरू हो रहा है",
+      "Startup failed": "शुरू नहीं हो सका",
+      "Stopped repeatedly": "बार-बार बंद हुआ",
+      "No free local port": "कोई स्थानीय पोर्ट खाली नहीं है",
+      "Timed out": "समय सीमा समाप्त",
+      "Data": "डेटा",
+      "Logs": "लॉग"
     },
     "requests": {
       "one": "{count} अनुरोध",
@@ -2019,7 +2124,14 @@
       "Test connection": "সংযোগ পরীক্ষা করুন",
       "Add and test": "যোগ করে পরীক্ষা করুন",
       "Tool execution failed.": "টুল চালানো যায়নি।",
-      "Enter a valid JSON object.": "একটি বৈধ JSON অবজেক্ট লিখুন।"
+      "Enter a valid JSON object.": "একটি বৈধ JSON অবজেক্ট লিখুন।",
+      "Starting": "চালু হচ্ছে",
+      "Startup failed": "চালু করা যায়নি",
+      "Stopped repeatedly": "বারবার বন্ধ হয়েছে",
+      "No free local port": "কোনো স্থানীয় পোর্ট খালি নেই",
+      "Timed out": "সময় শেষ",
+      "Data": "ডেটা",
+      "Logs": "লগ"
     },
     "requests": {
       "one": "{count}টি অনুরোধ",
@@ -2145,7 +2257,14 @@
       "Test connection": "کنکشن آزمائیں",
       "Add and test": "شامل کریں اور آزمائیں",
       "Tool execution failed.": "ٹول نہیں چل سکا۔",
-      "Enter a valid JSON object.": "درست JSON آبجیکٹ درج کریں۔"
+      "Enter a valid JSON object.": "درست JSON آبجیکٹ درج کریں۔",
+      "Starting": "شروع ہو رہا ہے",
+      "Startup failed": "شروع نہیں ہو سکا",
+      "Stopped repeatedly": "بار بار بند ہوا",
+      "No free local port": "کوئی مقامی پورٹ خالی نہیں",
+      "Timed out": "وقت ختم ہو گیا",
+      "Data": "ڈیٹا",
+      "Logs": "لاگز"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -2271,7 +2390,14 @@
       "Test connection": "测试连接",
       "Add and test": "添加并测试",
       "Tool execution failed.": "工具执行失败。",
-      "Enter a valid JSON object.": "请输入有效的 JSON 对象。"
+      "Enter a valid JSON object.": "请输入有效的 JSON 对象。",
+      "Starting": "正在启动",
+      "Startup failed": "启动失败",
+      "Stopped repeatedly": "多次停止运行",
+      "No free local port": "没有空闲的本地端口",
+      "Timed out": "等待超时",
+      "Data": "数据",
+      "Logs": "日志"
     },
     "requests": {
       "one": "{count} 个请求",
@@ -2397,7 +2523,14 @@
       "Test connection": "測試連線",
       "Add and test": "新增並測試",
       "Tool execution failed.": "工具執行失敗。",
-      "Enter a valid JSON object.": "請輸入有效的 JSON 物件。"
+      "Enter a valid JSON object.": "請輸入有效的 JSON 物件。",
+      "Starting": "正在啟動",
+      "Startup failed": "啟動失敗",
+      "Stopped repeatedly": "多次停止運作",
+      "No free local port": "沒有可用的本機連接埠",
+      "Timed out": "等候逾時",
+      "Data": "資料",
+      "Logs": "記錄"
     },
     "requests": {
       "one": "{count} 個請求",
@@ -2523,7 +2656,14 @@
       "Test connection": "接続をテスト",
       "Add and test": "追加してテスト",
       "Tool execution failed.": "ツールの実行に失敗しました。",
-      "Enter a valid JSON object.": "有効な JSON オブジェクトを入力してください。"
+      "Enter a valid JSON object.": "有効な JSON オブジェクトを入力してください。",
+      "Starting": "起動中",
+      "Startup failed": "起動に失敗しました",
+      "Stopped repeatedly": "停止が繰り返されました",
+      "No free local port": "空きローカルポートがありません",
+      "Timed out": "タイムアウト",
+      "Data": "データ",
+      "Logs": "ログ"
     },
     "requests": {
       "one": "リクエスト {count} 件",
@@ -2649,7 +2789,14 @@
       "Test connection": "연결 테스트",
       "Add and test": "추가 및 테스트",
       "Tool execution failed.": "도구 실행에 실패했습니다.",
-      "Enter a valid JSON object.": "유효한 JSON 객체를 입력하세요."
+      "Enter a valid JSON object.": "유효한 JSON 객체를 입력하세요.",
+      "Starting": "시작 중",
+      "Startup failed": "시작 실패",
+      "Stopped repeatedly": "반복적으로 중지됨",
+      "No free local port": "사용 가능한 로컬 포트 없음",
+      "Timed out": "시간 초과",
+      "Data": "데이터",
+      "Logs": "로그"
     },
     "requests": {
       "one": "요청 {count}건",
@@ -2775,7 +2922,14 @@
       "Test connection": "Uji koneksi",
       "Add and test": "Tambahkan dan uji",
       "Tool execution failed.": "Alat gagal dijalankan.",
-      "Enter a valid JSON object.": "Masukkan objek JSON yang valid."
+      "Enter a valid JSON object.": "Masukkan objek JSON yang valid.",
+      "Starting": "Memulai",
+      "Startup failed": "Gagal memulai",
+      "Stopped repeatedly": "Berhenti berulang kali",
+      "No free local port": "Tidak ada porta lokal kosong",
+      "Timed out": "Waktu habis",
+      "Data": "Data",
+      "Logs": "Log"
     },
     "requests": {
       "one": "{count} permintaan",
@@ -2901,7 +3055,14 @@
       "Test connection": "Uji sambungan",
       "Add and test": "Tambah dan uji",
       "Tool execution failed.": "Alat gagal dijalankan.",
-      "Enter a valid JSON object.": "Masukkan objek JSON yang sah."
+      "Enter a valid JSON object.": "Masukkan objek JSON yang sah.",
+      "Starting": "Sedang bermula",
+      "Startup failed": "Gagal dimulakan",
+      "Stopped repeatedly": "Berhenti berulang kali",
+      "No free local port": "Tiada port setempat yang kosong",
+      "Timed out": "Tamat masa",
+      "Data": "Data",
+      "Logs": "Log"
     },
     "requests": {
       "one": "{count} permintaan",
@@ -3027,7 +3188,14 @@
       "Test connection": "Jaribu muunganisho",
       "Add and test": "Ongeza na ujaribu",
       "Tool execution failed.": "Utekelezaji wa zana umeshindikana.",
-      "Enter a valid JSON object.": "Weka objekti halali ya JSON."
+      "Enter a valid JSON object.": "Weka objekti halali ya JSON.",
+      "Starting": "Inaanza",
+      "Startup failed": "Imeshindwa kuanza",
+      "Stopped repeatedly": "Imesimama mara kwa mara",
+      "No free local port": "Hakuna mlango wa ndani ulio wazi",
+      "Timed out": "Muda umeisha",
+      "Data": "Data",
+      "Logs": "Kumbukumbu"
     },
     "requests": {
       "one": "Ombi {count}",
@@ -3153,7 +3321,14 @@
       "Test connection": "Kiểm tra kết nối",
       "Add and test": "Thêm và kiểm tra",
       "Tool execution failed.": "Không thể chạy công cụ.",
-      "Enter a valid JSON object.": "Nhập một đối tượng JSON hợp lệ."
+      "Enter a valid JSON object.": "Nhập một đối tượng JSON hợp lệ.",
+      "Starting": "Đang khởi động",
+      "Startup failed": "Không thể khởi động",
+      "Stopped repeatedly": "Đã dừng nhiều lần",
+      "No free local port": "Không có cổng cục bộ trống",
+      "Timed out": "Hết thời gian chờ",
+      "Data": "Dữ liệu",
+      "Logs": "Nhật ký"
     },
     "requests": {
       "one": "{count} yêu cầu",
@@ -3279,7 +3454,14 @@
       "Test connection": "Nwalee njikọ",
       "Add and test": "Tinye ma nwalee",
       "Tool execution failed.": "Ọrụ ngwa ahụ kụrụ afọ n’ala.",
-      "Enter a valid JSON object.": "Tinye ihe JSON ziri ezi."
+      "Enter a valid JSON object.": "Tinye ihe JSON ziri ezi.",
+      "Starting": "Na-amalite",
+      "Startup failed": "Ọ maliteghị",
+      "Stopped repeatedly": "Ọ kwụsịrị ugboro ugboro",
+      "No free local port": "Ọ dịghị ọdụ njikọ mpaghara tọgbọ chakoo",
+      "Timed out": "Oge agwụla",
+      "Data": "Data",
+      "Logs": "Ndekọ"
     },
     "requests": {
       "one": "Arịrịọ {count}",
@@ -3405,7 +3587,14 @@
       "Test connection": "Gwada haɗi",
       "Add and test": "Ƙara kuma gwada",
       "Tool execution failed.": "An kasa gudanar da kayan aiki.",
-      "Enter a valid JSON object.": "Shigar da ingantaccen abu na JSON."
+      "Enter a valid JSON object.": "Shigar da ingantaccen abu na JSON.",
+      "Starting": "Ana farawa",
+      "Startup failed": "An kasa farawa",
+      "Stopped repeatedly": "Ya tsaya sau da yawa",
+      "No free local port": "Babu tashar gida da take a buɗe",
+      "Timed out": "Lokaci ya ƙare",
+      "Data": "Bayanai",
+      "Logs": "Rajista"
     },
     "requests": {
       "one": "Buƙata {count}",
@@ -3531,7 +3720,14 @@
       "Test connection": "Hlola uxhumano",
       "Add and test": "Engeza bese uhlola",
       "Tool execution failed.": "Ithuluzi lihlulekile ukusebenza.",
-      "Enter a valid JSON object.": "Faka into ye-JSON evumelekile."
+      "Enter a valid JSON object.": "Faka into ye-JSON evumelekile.",
+      "Starting": "Iyaqala",
+      "Startup failed": "Yehlulekile ukuqala",
+      "Stopped repeatedly": "Ime kaningi",
+      "No free local port": "Ayikho imbobo yendawo etholakalayo",
+      "Timed out": "Isikhathi siphelile",
+      "Data": "Idatha",
+      "Logs": "Amalogi"
     },
     "requests": {
       "one": "Isicelo esisodwa",
@@ -3657,7 +3853,14 @@
       "Test connection": "Vavanya uqhagamshelo",
       "Add and test": "Yongeza uze uvavanye",
       "Tool execution failed.": "Isixhobo asikwazanga ukusebenza.",
-      "Enter a valid JSON object.": "Faka into ye-JSON esebenzayo."
+      "Enter a valid JSON object.": "Faka into ye-JSON esebenzayo.",
+      "Starting": "Iyaqalisa",
+      "Startup failed": "Ayikwazanga ukuqalisa",
+      "Stopped repeatedly": "Ime kaninzi",
+      "No free local port": "Akukho zibuko lasekuhlaleni lifumanekayo",
+      "Timed out": "Ixesha liphelile",
+      "Data": "Idatha",
+      "Logs": "Iilog"
     },
     "requests": {
       "one": "Isicelo esinye",
@@ -3783,7 +3986,14 @@
       "Test connection": "Toets verbinding",
       "Add and test": "Voeg by en toets",
       "Tool execution failed.": "Uitvoering van die hulpmiddel het misluk.",
-      "Enter a valid JSON object.": "Voer ’n geldige JSON-objek in."
+      "Enter a valid JSON object.": "Voer ’n geldige JSON-objek in.",
+      "Starting": "Begin tans",
+      "Startup failed": "Kon nie begin nie",
+      "Stopped repeatedly": "Herhaaldelik gestop",
+      "No free local port": "Geen plaaslike poort beskikbaar nie",
+      "Timed out": "Wagtyd verstreke",
+      "Data": "Data",
+      "Logs": "Logboeke"
     },
     "requests": {
       "one": "{count} versoek",
@@ -3909,7 +4119,14 @@
       "Test connection": "ግንኙነቱን ይፈትሹ",
       "Add and test": "ያክሉ እና ይፈትሹ",
       "Tool execution failed.": "መሣሪያውን ማስኬድ አልተቻለም።",
-      "Enter a valid JSON object.": "ትክክለኛ የJSON ነገር ያስገቡ።"
+      "Enter a valid JSON object.": "ትክክለኛ የJSON ነገር ያስገቡ።",
+      "Starting": "በመጀመር ላይ",
+      "Startup failed": "መጀመር አልተቻለም",
+      "Stopped repeatedly": "በተደጋጋሚ ቆሟል",
+      "No free local port": "ነፃ የአካባቢ ወደብ የለም",
+      "Timed out": "የጥበቃ ጊዜ አልቋል",
+      "Data": "ውሂብ",
+      "Logs": "መዝገቦች"
     },
     "requests": {
       "one": "{count} ጥያቄ",
@@ -4035,7 +4252,14 @@
       "Test connection": "آزمایش اتصال",
       "Add and test": "افزودن و آزمایش",
       "Tool execution failed.": "اجرای ابزار ناموفق بود.",
-      "Enter a valid JSON object.": "یک شیء JSON معتبر وارد کنید."
+      "Enter a valid JSON object.": "یک شیء JSON معتبر وارد کنید.",
+      "Starting": "در حال شروع",
+      "Startup failed": "راه‌اندازی ناموفق بود",
+      "Stopped repeatedly": "توقف مکرر",
+      "No free local port": "درگاه محلی آزاد وجود ندارد",
+      "Timed out": "مهلت پایان یافت",
+      "Data": "داده‌ها",
+      "Logs": "گزارش‌ها"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -4161,7 +4385,14 @@
       "Test connection": "ทดสอบการเชื่อมต่อ",
       "Add and test": "เพิ่มและทดสอบ",
       "Tool execution failed.": "เรียกใช้เครื่องมือไม่สำเร็จ",
-      "Enter a valid JSON object.": "ป้อนออบเจ็กต์ JSON ที่ถูกต้อง"
+      "Enter a valid JSON object.": "ป้อนออบเจ็กต์ JSON ที่ถูกต้อง",
+      "Starting": "กำลังเริ่มต้น",
+      "Startup failed": "เริ่มต้นไม่สำเร็จ",
+      "Stopped repeatedly": "หยุดทำงานซ้ำหลายครั้ง",
+      "No free local port": "ไม่มีพอร์ตภายในเครื่องว่าง",
+      "Timed out": "หมดเวลารอ",
+      "Data": "ข้อมูล",
+      "Logs": "บันทึก"
     },
     "requests": {
       "one": "{count} คำขอ",
@@ -4287,7 +4518,14 @@
       "Test connection": "Δοκιμή σύνδεσης",
       "Add and test": "Προσθήκη και δοκιμή",
       "Tool execution failed.": "Η εκτέλεση του εργαλείου απέτυχε.",
-      "Enter a valid JSON object.": "Εισαγάγετε ένα έγκυρο αντικείμενο JSON."
+      "Enter a valid JSON object.": "Εισαγάγετε ένα έγκυρο αντικείμενο JSON.",
+      "Starting": "Εκκίνηση",
+      "Startup failed": "Αποτυχία εκκίνησης",
+      "Stopped repeatedly": "Επανειλημμένες διακοπές",
+      "No free local port": "Δεν υπάρχει ελεύθερη τοπική θύρα",
+      "Timed out": "Λήξη χρονικού ορίου",
+      "Data": "Δεδομένα",
+      "Logs": "Καταγραφές"
     },
     "requests": {
       "one": "{count} αίτημα",
@@ -4413,7 +4651,14 @@
       "Test connection": "Testează conexiunea",
       "Add and test": "Adaugă și testează",
       "Tool execution failed.": "Executarea instrumentului a eșuat.",
-      "Enter a valid JSON object.": "Introdu un obiect JSON valid."
+      "Enter a valid JSON object.": "Introdu un obiect JSON valid.",
+      "Starting": "Pornire",
+      "Startup failed": "Pornirea a eșuat",
+      "Stopped repeatedly": "Opriri repetate",
+      "No free local port": "Niciun port local liber",
+      "Timed out": "Timp de așteptare expirat",
+      "Data": "Date",
+      "Logs": "Jurnale"
     },
     "requests": {
       "one": "{count} cerere",
@@ -4540,7 +4785,14 @@
       "Test connection": "Otestovat připojení",
       "Add and test": "Přidat a otestovat",
       "Tool execution failed.": "Spuštění nástroje selhalo.",
-      "Enter a valid JSON object.": "Zadejte platný objekt JSON."
+      "Enter a valid JSON object.": "Zadejte platný objekt JSON.",
+      "Starting": "Spouštění",
+      "Startup failed": "Spuštění selhalo",
+      "Stopped repeatedly": "Opakované zastavení",
+      "No free local port": "Žádný volný místní port",
+      "Timed out": "Časový limit vypršel",
+      "Data": "Data",
+      "Logs": "Protokoly"
     },
     "requests": {
       "one": "{count} požadavek",
@@ -4667,7 +4919,14 @@
       "Test connection": "Testa anslutning",
       "Add and test": "Lägg till och testa",
       "Tool execution failed.": "Det gick inte att köra verktyget.",
-      "Enter a valid JSON object.": "Ange ett giltigt JSON-objekt."
+      "Enter a valid JSON object.": "Ange ett giltigt JSON-objekt.",
+      "Starting": "Startar",
+      "Startup failed": "Starten misslyckades",
+      "Stopped repeatedly": "Upprepade stopp",
+      "No free local port": "Ingen ledig lokal port",
+      "Timed out": "Tidsgränsen överskreds",
+      "Data": "Data",
+      "Logs": "Loggar"
     },
     "requests": {
       "one": "{count} förfrågan",
@@ -4793,7 +5052,14 @@
       "Test connection": "Test forbindelse",
       "Add and test": "Tilføj og test",
       "Tool execution failed.": "Kørsel af værktøjet mislykkedes.",
-      "Enter a valid JSON object.": "Angiv et gyldigt JSON-objekt."
+      "Enter a valid JSON object.": "Angiv et gyldigt JSON-objekt.",
+      "Starting": "Starter",
+      "Startup failed": "Start mislykkedes",
+      "Stopped repeatedly": "Gentagne stop",
+      "No free local port": "Ingen ledig lokal port",
+      "Timed out": "Tidsfristen udløb",
+      "Data": "Data",
+      "Logs": "Logfiler"
     },
     "requests": {
       "one": "{count} anmodning",
@@ -4919,7 +5185,14 @@
       "Test connection": "Testaa yhteys",
       "Add and test": "Lisää ja testaa",
       "Tool execution failed.": "Työkalun suoritus epäonnistui.",
-      "Enter a valid JSON object.": "Anna kelvollinen JSON-objekti."
+      "Enter a valid JSON object.": "Anna kelvollinen JSON-objekti.",
+      "Starting": "Käynnistetään",
+      "Startup failed": "Käynnistys epäonnistui",
+      "Stopped repeatedly": "Toistuvat pysähdykset",
+      "No free local port": "Ei vapaata paikallista porttia",
+      "Timed out": "Aikakatkaisu",
+      "Data": "Tiedot",
+      "Logs": "Lokit"
     },
     "requests": {
       "one": "{count} pyyntö",
@@ -5045,7 +5318,14 @@
       "Test connection": "Test tilkoblingen",
       "Add and test": "Legg til og test",
       "Tool execution failed.": "Kjøring av verktøyet mislyktes.",
-      "Enter a valid JSON object.": "Oppgi et gyldig JSON-objekt."
+      "Enter a valid JSON object.": "Oppgi et gyldig JSON-objekt.",
+      "Starting": "Starter",
+      "Startup failed": "Oppstart mislyktes",
+      "Stopped repeatedly": "Gjentatte stopp",
+      "No free local port": "Ingen ledig lokal port",
+      "Timed out": "Tidsavbrudd",
+      "Data": "Data",
+      "Logs": "Logger"
     },
     "requests": {
       "one": "{count} forespørsel",
@@ -5171,7 +5451,14 @@
       "Test connection": "Тестирај везу",
       "Add and test": "Додај и тестирај",
       "Tool execution failed.": "Извршавање алатке није успело.",
-      "Enter a valid JSON object.": "Унесите исправан JSON објекат."
+      "Enter a valid JSON object.": "Унесите исправан JSON објекат.",
+      "Starting": "Покретање",
+      "Startup failed": "Покретање није успело",
+      "Stopped repeatedly": "Вишеструки прекиди",
+      "No free local port": "Нема слободног локалног порта",
+      "Timed out": "Време је истекло",
+      "Data": "Подаци",
+      "Logs": "Евиденције"
     },
     "requests": {
       "one": "{count} захтев",
@@ -5298,7 +5585,14 @@
       "Test connection": "Provjeri vezu",
       "Add and test": "Dodaj i provjeri",
       "Tool execution failed.": "Izvršavanje alata nije uspjelo.",
-      "Enter a valid JSON object.": "Unesite valjani JSON objekt."
+      "Enter a valid JSON object.": "Unesite valjani JSON objekt.",
+      "Starting": "Pokretanje",
+      "Startup failed": "Pokretanje nije uspjelo",
+      "Stopped repeatedly": "Višestruki prekidi",
+      "No free local port": "Nema slobodnog lokalnog priključka",
+      "Timed out": "Istek vremena",
+      "Data": "Podaci",
+      "Logs": "Zapisi"
     },
     "requests": {
       "one": "{count} zahtjev",
@@ -5425,7 +5719,14 @@
       "Test connection": "Kapcsolat tesztelése",
       "Add and test": "Hozzáadás és tesztelés",
       "Tool execution failed.": "Az eszköz futtatása sikertelen.",
-      "Enter a valid JSON object.": "Adjon meg egy érvényes JSON-objektumot."
+      "Enter a valid JSON object.": "Adjon meg egy érvényes JSON-objektumot.",
+      "Starting": "Indítás",
+      "Startup failed": "Sikertelen indítás",
+      "Stopped repeatedly": "Ismételt leállás",
+      "No free local port": "Nincs szabad helyi port",
+      "Timed out": "Időtúllépés",
+      "Data": "Adatok",
+      "Logs": "Naplók"
     },
     "requests": {
       "one": "{count} kérés",
@@ -5551,7 +5852,14 @@
       "Test connection": "Subukan ang koneksyon",
       "Add and test": "Idagdag at subukan",
       "Tool execution failed.": "Hindi mapatakbo ang tool.",
-      "Enter a valid JSON object.": "Maglagay ng wastong JSON object."
+      "Enter a valid JSON object.": "Maglagay ng wastong JSON object.",
+      "Starting": "Nagsisimula",
+      "Startup failed": "Hindi makapagsimula",
+      "Stopped repeatedly": "Paulit-ulit na huminto",
+      "No free local port": "Walang libreng lokal na port",
+      "Timed out": "Naubos ang oras",
+      "Data": "Datos",
+      "Logs": "Mga log"
     },
     "requests": {
       "one": "{count} kahilingan",

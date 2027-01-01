@@ -1539,3 +1539,7 @@ New provider forms leave discovery opt-in. Guided Add and test probes without sy
 ### 13.21 Live update settings
 
 The open settings card reads delayed status changes and refreshes on return to the app. Offers missing a version or valid digest produce a failed state without install actions. Web typecheck, build and all four Edge regression groups passed including malformed offer recovery and a delayed downloaded state.
+
+### 13.22 Native language selection
+
+The splash and native dialogs follow the existing saved language. Recovery dialogs use localized failure categories and log locations instead of echoing process output. Nine lifecycle tests and a separate 44-locale splash test passed. Translation review remains pending.

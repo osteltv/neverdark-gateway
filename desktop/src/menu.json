@@ -20,7 +20,17 @@
     "About": "About",
     "Open project page": "Open project page",
     "Edit": "Edit",
-    "Copy": "Copy"
+    "Copy": "Copy",
+    "Starting": "Starting",
+    "Startup failed": "Startup failed",
+    "Stopped repeatedly": "Stopped repeatedly",
+    "No free local port": "No free local port",
+    "Timed out": "Timed out",
+    "Data": "Data",
+    "Logs": "Logs",
+    "Retry": "Retry",
+    "Close": "Close",
+    "Error": "Error"
   },
   "yo": {
     "File": "Fáìlì",
@@ -43,7 +53,17 @@
     "About": "Nípa",
     "Open project page": "Ṣí ojú ìwé iṣẹ́ náà",
     "Edit": "Ṣàtúnṣe",
-    "Copy": "Ṣe ẹ̀dà"
+    "Copy": "Ṣe ẹ̀dà",
+    "Starting": "Ń bẹ̀rẹ̀",
+    "Startup failed": "Kò lè bẹ̀rẹ̀",
+    "Stopped repeatedly": "Ó dáwọ́ dúró léraléra",
+    "No free local port": "Kò sí ibùdó àdúgbò tó ṣí sílẹ̀",
+    "Timed out": "Àkókò ti parí",
+    "Data": "Dátà",
+    "Logs": "Àkọsílẹ̀",
+    "Retry": "Gbìyànjú lẹ́ẹ̀kan sí i",
+    "Close": "Tì",
+    "Error": "Àṣìṣe"
   },
   "ru": {
     "File": "Файл",
@@ -66,7 +86,17 @@
     "About": "О программе",
     "Open project page": "Открыть страницу проекта",
     "Edit": "Изменить",
-    "Copy": "Копировать"
+    "Copy": "Копировать",
+    "Starting": "Запуск",
+    "Startup failed": "Ошибка запуска",
+    "Stopped repeatedly": "Повторные остановки",
+    "No free local port": "Нет свободных локальных портов",
+    "Timed out": "Время ожидания истекло",
+    "Data": "Данные",
+    "Logs": "Журналы",
+    "Retry": "Повторить",
+    "Close": "Закрыть",
+    "Error": "Ошибка"
   },
   "fr": {
     "File": "Fichier",
@@ -89,7 +119,17 @@
     "About": "À propos de",
     "Open project page": "Ouvrir la page du projet",
     "Edit": "Modifier",
-    "Copy": "Copier"
+    "Copy": "Copier",
+    "Starting": "Démarrage",
+    "Startup failed": "Échec du démarrage",
+    "Stopped repeatedly": "Arrêts répétés",
+    "No free local port": "Aucun port local libre",
+    "Timed out": "Délai dépassé",
+    "Data": "Données",
+    "Logs": "Journaux",
+    "Retry": "Réessayer",
+    "Close": "Fermer",
+    "Error": "Erreur"
   },
   "es": {
     "File": "Archivo",
@@ -112,7 +152,17 @@
     "About": "Acerca de",
     "Open project page": "Abrir página del proyecto",
     "Edit": "Editar",
-    "Copy": "Copiar"
+    "Copy": "Copiar",
+    "Starting": "Iniciando",
+    "Startup failed": "Error de inicio",
+    "Stopped repeatedly": "Detenciones repetidas",
+    "No free local port": "No hay puertos locales libres",
+    "Timed out": "Tiempo de espera agotado",
+    "Data": "Datos",
+    "Logs": "Registros",
+    "Retry": "Reintentar",
+    "Close": "Cerrar",
+    "Error": "Error"
   },
   "pt": {
     "File": "Ficheiro",
@@ -135,7 +185,17 @@
     "About": "Acerca de",
     "Open project page": "Abrir página do projeto",
     "Edit": "Editar",
-    "Copy": "Copiar"
+    "Copy": "Copiar",
+    "Starting": "Iniciando",
+    "Startup failed": "Falha ao iniciar",
+    "Stopped repeatedly": "Paradas repetidas",
+    "No free local port": "Nenhuma porta local livre",
+    "Timed out": "Tempo esgotado",
+    "Data": "Dados",
+    "Logs": "Registros",
+    "Retry": "Tentar novamente",
+    "Close": "Fechar",
+    "Error": "Erro"
   },
   "de": {
     "File": "Datei",
@@ -158,7 +218,17 @@
     "About": "Über",
     "Open project page": "Projektseite öffnen",
     "Edit": "Bearbeiten",
-    "Copy": "Kopieren"
+    "Copy": "Kopieren",
+    "Starting": "Startvorgang",
+    "Startup failed": "Start fehlgeschlagen",
+    "Stopped repeatedly": "Wiederholt beendet",
+    "No free local port": "Kein freier lokaler Port",
+    "Timed out": "Zeitüberschreitung",
+    "Data": "Daten",
+    "Logs": "Protokolle",
+    "Retry": "Erneut versuchen",
+    "Close": "Schließen",
+    "Error": "Fehler"
   },
   "it": {
     "File": "File",
@@ -181,7 +251,17 @@
     "About": "Informazioni su",
     "Open project page": "Apri pagina del progetto",
     "Edit": "Modifica",
-    "Copy": "Copia"
+    "Copy": "Copia",
+    "Starting": "Avvio",
+    "Startup failed": "Avvio non riuscito",
+    "Stopped repeatedly": "Arresti ripetuti",
+    "No free local port": "Nessuna porta locale libera",
+    "Timed out": "Tempo scaduto",
+    "Data": "Dati",
+    "Logs": "Registri",
+    "Retry": "Riprova",
+    "Close": "Chiudi",
+    "Error": "Errore"
   },
   "nl": {
     "File": "Bestand",
@@ -204,7 +284,17 @@
     "About": "Over",
     "Open project page": "Projectpagina openen",
     "Edit": "Bewerken",
-    "Copy": "Kopiëren"
+    "Copy": "Kopiëren",
+    "Starting": "Opstarten",
+    "Startup failed": "Opstarten mislukt",
+    "Stopped repeatedly": "Herhaaldelijk gestopt",
+    "No free local port": "Geen vrije lokale poort",
+    "Timed out": "Time-out",
+    "Data": "Gegevens",
+    "Logs": "Logboeken",
+    "Retry": "Opnieuw proberen",
+    "Close": "Sluiten",
+    "Error": "Fout"
   },
   "pl": {
     "File": "Plik",
@@ -227,7 +317,17 @@
     "About": "O programie",
     "Open project page": "Otwórz stronę projektu",
     "Edit": "Edytuj",
-    "Copy": "Kopiuj"
+    "Copy": "Kopiuj",
+    "Starting": "Uruchamianie",
+    "Startup failed": "Nie udało się uruchomić",
+    "Stopped repeatedly": "Wielokrotne zatrzymanie",
+    "No free local port": "Brak wolnego portu lokalnego",
+    "Timed out": "Upłynął limit czasu",
+    "Data": "Dane",
+    "Logs": "Dzienniki",
+    "Retry": "Spróbuj ponownie",
+    "Close": "Zamknij",
+    "Error": "Błąd"
   },
   "uk": {
     "File": "Файл",
@@ -250,7 +350,17 @@
     "About": "Про програму",
     "Open project page": "Відкрити сторінку проєкту",
     "Edit": "Редагувати",
-    "Copy": "Копіювати"
+    "Copy": "Копіювати",
+    "Starting": "Запуск",
+    "Startup failed": "Помилка запуску",
+    "Stopped repeatedly": "Повторні зупинки",
+    "No free local port": "Немає вільного локального порту",
+    "Timed out": "Час очікування вичерпано",
+    "Data": "Дані",
+    "Logs": "Журнали",
+    "Retry": "Спробувати ще раз",
+    "Close": "Закрити",
+    "Error": "Помилка"
   },
   "tr": {
     "File": "Dosya",
@@ -273,7 +383,17 @@
     "About": "Hakkında",
     "Open project page": "Proje sayfasını aç",
     "Edit": "Düzenle",
-    "Copy": "Kopyala"
+    "Copy": "Kopyala",
+    "Starting": "Başlatılıyor",
+    "Startup failed": "Başlatılamadı",
+    "Stopped repeatedly": "Tekrar tekrar durdu",
+    "No free local port": "Boş yerel bağlantı noktası yok",
+    "Timed out": "Zaman aşımı",
+    "Data": "Veriler",
+    "Logs": "Günlükler",
+    "Retry": "Yeniden dene",
+    "Close": "Kapat",
+    "Error": "Hata"
   },
   "ar": {
     "File": "ملف",
@@ -296,7 +416,17 @@
     "About": "حول",
     "Open project page": "فتح صفحة المشروع",
     "Edit": "تعديل",
-    "Copy": "نسخ"
+    "Copy": "نسخ",
+    "Starting": "جارٍ بدء التشغيل",
+    "Startup failed": "تعذر بدء التشغيل",
+    "Stopped repeatedly": "توقف متكرر",
+    "No free local port": "لا يوجد منفذ محلي متاح",
+    "Timed out": "انتهت مهلة الانتظار",
+    "Data": "البيانات",
+    "Logs": "السجلات",
+    "Retry": "إعادة المحاولة",
+    "Close": "إغلاق",
+    "Error": "خطأ"
   },
   "he": {
     "File": "קובץ",
@@ -319,7 +449,17 @@
     "About": "אודות",
     "Open project page": "פתיחת דף הפרויקט",
     "Edit": "עריכה",
-    "Copy": "העתקה"
+    "Copy": "העתקה",
+    "Starting": "בהפעלה",
+    "Startup failed": "ההפעלה נכשלה",
+    "Stopped repeatedly": "עצירות חוזרות",
+    "No free local port": "אין יציאה מקומית פנויה",
+    "Timed out": "תם הזמן הקצוב",
+    "Data": "נתונים",
+    "Logs": "יומנים",
+    "Retry": "ניסיון חוזר",
+    "Close": "סגירה",
+    "Error": "שגיאה"
   },
   "hi": {
     "File": "फ़ाइल",
@@ -342,7 +482,17 @@
     "About": "परिचय",
     "Open project page": "परियोजना पृष्ठ खोलें",
     "Edit": "संपादित करें",
-    "Copy": "कॉपी करें"
+    "Copy": "कॉपी करें",
+    "Starting": "शुरू हो रहा है",
+    "Startup failed": "शुरू नहीं हो सका",
+    "Stopped repeatedly": "बार-बार बंद हुआ",
+    "No free local port": "कोई स्थानीय पोर्ट खाली नहीं है",
+    "Timed out": "समय सीमा समाप्त",
+    "Data": "डेटा",
+    "Logs": "लॉग",
+    "Retry": "फिर प्रयास करें",
+    "Close": "बंद करें",
+    "Error": "त्रुटि"
   },
   "bn": {
     "File": "ফাইল",
@@ -365,7 +515,17 @@
     "About": "পরিচিতি",
     "Open project page": "প্রকল্প পাতা খুলুন",
     "Edit": "সম্পাদনা করুন",
-    "Copy": "কপি করুন"
+    "Copy": "কপি করুন",
+    "Starting": "চালু হচ্ছে",
+    "Startup failed": "চালু করা যায়নি",
+    "Stopped repeatedly": "বারবার বন্ধ হয়েছে",
+    "No free local port": "কোনো স্থানীয় পোর্ট খালি নেই",
+    "Timed out": "সময় শেষ",
+    "Data": "ডেটা",
+    "Logs": "লগ",
+    "Retry": "আবার চেষ্টা করুন",
+    "Close": "বন্ধ করুন",
+    "Error": "ত্রুটি"
   },
   "ur": {
     "File": "فائل",
@@ -388,7 +548,17 @@
     "About": "تعارف",
     "Open project page": "منصوبے کا صفحہ کھولیں",
     "Edit": "ترمیم کریں",
-    "Copy": "نقل کریں"
+    "Copy": "نقل کریں",
+    "Starting": "شروع ہو رہا ہے",
+    "Startup failed": "شروع نہیں ہو سکا",
+    "Stopped repeatedly": "بار بار بند ہوا",
+    "No free local port": "کوئی مقامی پورٹ خالی نہیں",
+    "Timed out": "وقت ختم ہو گیا",
+    "Data": "ڈیٹا",
+    "Logs": "لاگز",
+    "Retry": "دوبارہ کوشش کریں",
+    "Close": "بند کریں",
+    "Error": "خرابی"
   },
   "zh-Hans": {
     "File": "文件",
@@ -411,7 +581,17 @@
     "About": "关于",
     "Open project page": "打开项目页面",
     "Edit": "编辑",
-    "Copy": "复制"
+    "Copy": "复制",
+    "Starting": "正在启动",
+    "Startup failed": "启动失败",
+    "Stopped repeatedly": "多次停止运行",
+    "No free local port": "没有空闲的本地端口",
+    "Timed out": "等待超时",
+    "Data": "数据",
+    "Logs": "日志",
+    "Retry": "重试",
+    "Close": "关闭",
+    "Error": "错误"
   },
   "zh-Hant": {
     "File": "檔案",
@@ -434,7 +614,17 @@
     "About": "關於",
     "Open project page": "開啟專案頁面",
     "Edit": "編輯",
-    "Copy": "複製"
+    "Copy": "複製",
+    "Starting": "正在啟動",
+    "Startup failed": "啟動失敗",
+    "Stopped repeatedly": "多次停止運作",
+    "No free local port": "沒有可用的本機連接埠",
+    "Timed out": "等候逾時",
+    "Data": "資料",
+    "Logs": "記錄",
+    "Retry": "重試",
+    "Close": "關閉",
+    "Error": "錯誤"
   },
   "ja": {
     "File": "ファイル",
@@ -457,7 +647,17 @@
     "About": "アプリ情報",
     "Open project page": "プロジェクトページを開く",
     "Edit": "編集",
-    "Copy": "コピー"
+    "Copy": "コピー",
+    "Starting": "起動中",
+    "Startup failed": "起動に失敗しました",
+    "Stopped repeatedly": "停止が繰り返されました",
+    "No free local port": "空きローカルポートがありません",
+    "Timed out": "タイムアウト",
+    "Data": "データ",
+    "Logs": "ログ",
+    "Retry": "再試行",
+    "Close": "閉じる",
+    "Error": "エラー"
   },
   "ko": {
     "File": "파일",
@@ -480,7 +680,17 @@
     "About": "정보",
     "Open project page": "프로젝트 페이지 열기",
     "Edit": "편집",
-    "Copy": "복사"
+    "Copy": "복사",
+    "Starting": "시작 중",
+    "Startup failed": "시작 실패",
+    "Stopped repeatedly": "반복적으로 중지됨",
+    "No free local port": "사용 가능한 로컬 포트 없음",
+    "Timed out": "시간 초과",
+    "Data": "데이터",
+    "Logs": "로그",
+    "Retry": "다시 시도",
+    "Close": "닫기",
+    "Error": "오류"
   },
   "id": {
     "File": "Berkas",
@@ -503,7 +713,17 @@
     "About": "Tentang",
     "Open project page": "Buka halaman proyek",
     "Edit": "Edit",
-    "Copy": "Salin"
+    "Copy": "Salin",
+    "Starting": "Memulai",
+    "Startup failed": "Gagal memulai",
+    "Stopped repeatedly": "Berhenti berulang kali",
+    "No free local port": "Tidak ada porta lokal kosong",
+    "Timed out": "Waktu habis",
+    "Data": "Data",
+    "Logs": "Log",
+    "Retry": "Coba lagi",
+    "Close": "Tutup",
+    "Error": "Kesalahan"
   },
   "ms": {
     "File": "Fail",
@@ -526,7 +746,17 @@
     "About": "Perihal",
     "Open project page": "Buka halaman projek",
     "Edit": "Sunting",
-    "Copy": "Salin"
+    "Copy": "Salin",
+    "Starting": "Sedang bermula",
+    "Startup failed": "Gagal dimulakan",
+    "Stopped repeatedly": "Berhenti berulang kali",
+    "No free local port": "Tiada port setempat yang kosong",
+    "Timed out": "Tamat masa",
+    "Data": "Data",
+    "Logs": "Log",
+    "Retry": "Cuba lagi",
+    "Close": "Tutup",
+    "Error": "Ralat"
   },
   "sw": {
     "File": "Faili",
@@ -549,7 +779,17 @@
     "About": "Kuhusu",
     "Open project page": "Fungua ukurasa wa mradi",
     "Edit": "Hariri",
-    "Copy": "Nakili"
+    "Copy": "Nakili",
+    "Starting": "Inaanza",
+    "Startup failed": "Imeshindwa kuanza",
+    "Stopped repeatedly": "Imesimama mara kwa mara",
+    "No free local port": "Hakuna mlango wa ndani ulio wazi",
+    "Timed out": "Muda umeisha",
+    "Data": "Data",
+    "Logs": "Kumbukumbu",
+    "Retry": "Jaribu tena",
+    "Close": "Funga",
+    "Error": "Hitilafu"
   },
   "vi": {
     "File": "Tệp",
@@ -572,7 +812,17 @@
     "About": "Giới thiệu",
     "Open project page": "Mở trang dự án",
     "Edit": "Chỉnh sửa",
-    "Copy": "Sao chép"
+    "Copy": "Sao chép",
+    "Starting": "Đang khởi động",
+    "Startup failed": "Không thể khởi động",
+    "Stopped repeatedly": "Đã dừng nhiều lần",
+    "No free local port": "Không có cổng cục bộ trống",
+    "Timed out": "Hết thời gian chờ",
+    "Data": "Dữ liệu",
+    "Logs": "Nhật ký",
+    "Retry": "Thử lại",
+    "Close": "Đóng",
+    "Error": "Lỗi"
   },
   "ig": {
     "File": "Faịlụ",
@@ -595,7 +845,17 @@
     "About": "Maka",
     "Open project page": "Mepee peeji ọrụ",
     "Edit": "Dezie",
-    "Copy": "Detuo"
+    "Copy": "Detuo",
+    "Starting": "Na-amalite",
+    "Startup failed": "Ọ maliteghị",
+    "Stopped repeatedly": "Ọ kwụsịrị ugboro ugboro",
+    "No free local port": "Ọ dịghị ọdụ njikọ mpaghara tọgbọ chakoo",
+    "Timed out": "Oge agwụla",
+    "Data": "Data",
+    "Logs": "Ndekọ",
+    "Retry": "Nwaa ọzọ",
+    "Close": "Mechie",
+    "Error": "Njehie"
   },
   "ha": {
     "File": "Fayil",
@@ -618,7 +878,17 @@
     "About": "Game da",
     "Open project page": "Buɗe shafin aikin",
     "Edit": "Gyara",
-    "Copy": "Kwafa"
+    "Copy": "Kwafa",
+    "Starting": "Ana farawa",
+    "Startup failed": "An kasa farawa",
+    "Stopped repeatedly": "Ya tsaya sau da yawa",
+    "No free local port": "Babu tashar gida da take a buɗe",
+    "Timed out": "Lokaci ya ƙare",
+    "Data": "Bayanai",
+    "Logs": "Rajista",
+    "Retry": "Sake gwadawa",
+    "Close": "Rufe",
+    "Error": "Kuskure"
   },
   "zu": {
     "File": "Ifayela",
@@ -641,7 +911,17 @@
     "About": "Mayelana ne-",
     "Open project page": "Vula ikhasi lephrojekthi",
     "Edit": "Hlela",
-    "Copy": "Kopisha"
+    "Copy": "Kopisha",
+    "Starting": "Iyaqala",
+    "Startup failed": "Yehlulekile ukuqala",
+    "Stopped repeatedly": "Ime kaningi",
+    "No free local port": "Ayikho imbobo yendawo etholakalayo",
+    "Timed out": "Isikhathi siphelile",
+    "Data": "Idatha",
+    "Logs": "Amalogi",
+    "Retry": "Zama futhi",
+    "Close": "Vala",
+    "Error": "Iphutha"
   },
   "xh": {
     "File": "Ifayile",
@@ -664,7 +944,17 @@
     "About": "Malunga ne-",
     "Open project page": "Vula iphepha leprojekthi",
     "Edit": "Hlela",
-    "Copy": "Khuphela"
+    "Copy": "Khuphela",
+    "Starting": "Iyaqalisa",
+    "Startup failed": "Ayikwazanga ukuqalisa",
+    "Stopped repeatedly": "Ime kaninzi",
+    "No free local port": "Akukho zibuko lasekuhlaleni lifumanekayo",
+    "Timed out": "Ixesha liphelile",
+    "Data": "Idatha",
+    "Logs": "Iilog",
+    "Retry": "Zama kwakhona",
+    "Close": "Vala",
+    "Error": "Impazamo"
   },
   "af": {
     "File": "Lêer",
@@ -687,7 +977,17 @@
     "About": "Oor",
     "Open project page": "Maak projekblad oop",
     "Edit": "Wysig",
-    "Copy": "Kopieer"
+    "Copy": "Kopieer",
+    "Starting": "Begin tans",
+    "Startup failed": "Kon nie begin nie",
+    "Stopped repeatedly": "Herhaaldelik gestop",
+    "No free local port": "Geen plaaslike poort beskikbaar nie",
+    "Timed out": "Wagtyd verstreke",
+    "Data": "Data",
+    "Logs": "Logboeke",
+    "Retry": "Probeer weer",
+    "Close": "Sluit",
+    "Error": "Fout"
   },
   "am": {
     "File": "ፋይል",
@@ -710,7 +1010,17 @@
     "About": "ስለ",
     "Open project page": "የፕሮጀክት ገጽ ክፈት",
     "Edit": "አርትዕ",
-    "Copy": "ቅዳ"
+    "Copy": "ቅዳ",
+    "Starting": "በመጀመር ላይ",
+    "Startup failed": "መጀመር አልተቻለም",
+    "Stopped repeatedly": "በተደጋጋሚ ቆሟል",
+    "No free local port": "ነፃ የአካባቢ ወደብ የለም",
+    "Timed out": "የጥበቃ ጊዜ አልቋል",
+    "Data": "ውሂብ",
+    "Logs": "መዝገቦች",
+    "Retry": "እንደገና ሞክር",
+    "Close": "ዝጋ",
+    "Error": "ስህተት"
   },
   "fa": {
     "File": "پرونده",
@@ -733,7 +1043,17 @@
     "About": "درباره",
     "Open project page": "باز کردن صفحه پروژه",
     "Edit": "ویرایش",
-    "Copy": "کپی"
+    "Copy": "کپی",
+    "Starting": "در حال شروع",
+    "Startup failed": "راه‌اندازی ناموفق بود",
+    "Stopped repeatedly": "توقف مکرر",
+    "No free local port": "درگاه محلی آزاد وجود ندارد",
+    "Timed out": "مهلت پایان یافت",
+    "Data": "داده‌ها",
+    "Logs": "گزارش‌ها",
+    "Retry": "تلاش دوباره",
+    "Close": "بستن",
+    "Error": "خطا"
   },
   "th": {
     "File": "ไฟล์",
@@ -756,7 +1076,17 @@
     "About": "เกี่ยวกับ",
     "Open project page": "เปิดหน้าโครงการ",
     "Edit": "แก้ไข",
-    "Copy": "คัดลอก"
+    "Copy": "คัดลอก",
+    "Starting": "กำลังเริ่มต้น",
+    "Startup failed": "เริ่มต้นไม่สำเร็จ",
+    "Stopped repeatedly": "หยุดทำงานซ้ำหลายครั้ง",
+    "No free local port": "ไม่มีพอร์ตภายในเครื่องว่าง",
+    "Timed out": "หมดเวลารอ",
+    "Data": "ข้อมูล",
+    "Logs": "บันทึก",
+    "Retry": "ลองอีกครั้ง",
+    "Close": "ปิด",
+    "Error": "ข้อผิดพลาด"
   },
   "el": {
     "File": "Αρχείο",
@@ -779,7 +1109,17 @@
     "About": "Σχετικά με",
     "Open project page": "Άνοιγμα σελίδας έργου",
     "Edit": "Επεξεργασία",
-    "Copy": "Αντιγραφή"
+    "Copy": "Αντιγραφή",
+    "Starting": "Εκκίνηση",
+    "Startup failed": "Αποτυχία εκκίνησης",
+    "Stopped repeatedly": "Επανειλημμένες διακοπές",
+    "No free local port": "Δεν υπάρχει ελεύθερη τοπική θύρα",
+    "Timed out": "Λήξη χρονικού ορίου",
+    "Data": "Δεδομένα",
+    "Logs": "Καταγραφές",
+    "Retry": "Επανάληψη",
+    "Close": "Κλείσιμο",
+    "Error": "Σφάλμα"
   },
   "ro": {
     "File": "Fișier",
@@ -802,7 +1142,17 @@
     "About": "Despre",
     "Open project page": "Deschide pagina proiectului",
     "Edit": "Editează",
-    "Copy": "Copiază"
+    "Copy": "Copiază",
+    "Starting": "Pornire",
+    "Startup failed": "Pornirea a eșuat",
+    "Stopped repeatedly": "Opriri repetate",
+    "No free local port": "Niciun port local liber",
+    "Timed out": "Timp de așteptare expirat",
+    "Data": "Date",
+    "Logs": "Jurnale",
+    "Retry": "Reîncearcă",
+    "Close": "Închide",
+    "Error": "Eroare"
   },
   "cs": {
     "File": "Soubor",
@@ -825,7 +1175,17 @@
     "About": "O aplikaci",
     "Open project page": "Otevřít stránku projektu",
     "Edit": "Upravit",
-    "Copy": "Kopírovat"
+    "Copy": "Kopírovat",
+    "Starting": "Spouštění",
+    "Startup failed": "Spuštění selhalo",
+    "Stopped repeatedly": "Opakované zastavení",
+    "No free local port": "Žádný volný místní port",
+    "Timed out": "Časový limit vypršel",
+    "Data": "Data",
+    "Logs": "Protokoly",
+    "Retry": "Zkusit znovu",
+    "Close": "Zavřít",
+    "Error": "Chyba"
   },
   "sv": {
     "File": "Arkiv",
@@ -848,7 +1208,17 @@
     "About": "Om",
     "Open project page": "Öppna projektsidan",
     "Edit": "Redigera",
-    "Copy": "Kopiera"
+    "Copy": "Kopiera",
+    "Starting": "Startar",
+    "Startup failed": "Starten misslyckades",
+    "Stopped repeatedly": "Upprepade stopp",
+    "No free local port": "Ingen ledig lokal port",
+    "Timed out": "Tidsgränsen överskreds",
+    "Data": "Data",
+    "Logs": "Loggar",
+    "Retry": "Försök igen",
+    "Close": "Stäng",
+    "Error": "Fel"
   },
   "da": {
     "File": "Filer",
@@ -871,7 +1241,17 @@
     "About": "Om",
     "Open project page": "Åbn projektsiden",
     "Edit": "Rediger",
-    "Copy": "Kopiér"
+    "Copy": "Kopiér",
+    "Starting": "Starter",
+    "Startup failed": "Start mislykkedes",
+    "Stopped repeatedly": "Gentagne stop",
+    "No free local port": "Ingen ledig lokal port",
+    "Timed out": "Tidsfristen udløb",
+    "Data": "Data",
+    "Logs": "Logfiler",
+    "Retry": "Prøv igen",
+    "Close": "Luk",
+    "Error": "Fejl"
   },
   "fi": {
     "File": "Tiedosto",
@@ -894,7 +1274,17 @@
     "About": "Tietoja",
     "Open project page": "Avaa projektisivu",
     "Edit": "Muokkaa",
-    "Copy": "Kopioi"
+    "Copy": "Kopioi",
+    "Starting": "Käynnistetään",
+    "Startup failed": "Käynnistys epäonnistui",
+    "Stopped repeatedly": "Toistuvat pysähdykset",
+    "No free local port": "Ei vapaata paikallista porttia",
+    "Timed out": "Aikakatkaisu",
+    "Data": "Tiedot",
+    "Logs": "Lokit",
+    "Retry": "Yritä uudelleen",
+    "Close": "Sulje",
+    "Error": "Virhe"
   },
   "nb": {
     "File": "Fil",
@@ -917,7 +1307,17 @@
     "About": "Om",
     "Open project page": "Åpne prosjektsiden",
     "Edit": "Rediger",
-    "Copy": "Kopier"
+    "Copy": "Kopier",
+    "Starting": "Starter",
+    "Startup failed": "Oppstart mislyktes",
+    "Stopped repeatedly": "Gjentatte stopp",
+    "No free local port": "Ingen ledig lokal port",
+    "Timed out": "Tidsavbrudd",
+    "Data": "Data",
+    "Logs": "Logger",
+    "Retry": "Prøv igjen",
+    "Close": "Lukk",
+    "Error": "Feil"
   },
   "sr": {
     "File": "Датотека",
@@ -940,7 +1340,17 @@
     "About": "О програму",
     "Open project page": "Отвори страницу пројекта",
     "Edit": "Уреди",
-    "Copy": "Копирај"
+    "Copy": "Копирај",
+    "Starting": "Покретање",
+    "Startup failed": "Покретање није успело",
+    "Stopped repeatedly": "Вишеструки прекиди",
+    "No free local port": "Нема слободног локалног порта",
+    "Timed out": "Време је истекло",
+    "Data": "Подаци",
+    "Logs": "Евиденције",
+    "Retry": "Покушај поново",
+    "Close": "Затвори",
+    "Error": "Грешка"
   },
   "hr": {
     "File": "Datoteka",
@@ -963,7 +1373,17 @@
     "About": "O programu",
     "Open project page": "Otvori stranicu projekta",
     "Edit": "Uredi",
-    "Copy": "Kopiraj"
+    "Copy": "Kopiraj",
+    "Starting": "Pokretanje",
+    "Startup failed": "Pokretanje nije uspjelo",
+    "Stopped repeatedly": "Višestruki prekidi",
+    "No free local port": "Nema slobodnog lokalnog priključka",
+    "Timed out": "Istek vremena",
+    "Data": "Podaci",
+    "Logs": "Zapisi",
+    "Retry": "Pokušaj ponovno",
+    "Close": "Zatvori",
+    "Error": "Pogreška"
   },
   "hu": {
     "File": "Fájl",
@@ -986,7 +1406,17 @@
     "About": "Névjegy",
     "Open project page": "Projektoldal megnyitása",
     "Edit": "Szerkesztés",
-    "Copy": "Másolás"
+    "Copy": "Másolás",
+    "Starting": "Indítás",
+    "Startup failed": "Sikertelen indítás",
+    "Stopped repeatedly": "Ismételt leállás",
+    "No free local port": "Nincs szabad helyi port",
+    "Timed out": "Időtúllépés",
+    "Data": "Adatok",
+    "Logs": "Naplók",
+    "Retry": "Újra",
+    "Close": "Bezárás",
+    "Error": "Hiba"
   },
   "fil": {
     "File": "File",
@@ -1009,6 +1439,16 @@
     "About": "Tungkol sa",
     "Open project page": "Buksan ang pahina ng proyekto",
     "Edit": "I-edit",
-    "Copy": "Kopyahin"
+    "Copy": "Kopyahin",
+    "Starting": "Nagsisimula",
+    "Startup failed": "Hindi makapagsimula",
+    "Stopped repeatedly": "Paulit-ulit na huminto",
+    "No free local port": "Walang libreng lokal na port",
+    "Timed out": "Naubos ang oras",
+    "Data": "Datos",
+    "Logs": "Mga log",
+    "Retry": "Subukang muli",
+    "Close": "Isara",
+    "Error": "Error"
   }
 }
