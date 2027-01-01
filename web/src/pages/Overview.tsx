@@ -89,7 +89,7 @@ export default function Overview() {
               <Link to="/setup">
                 <Button size="sm" variant="secondary">
                   <Sparkles className="h-3.5 w-3.5" />
-                  {onboarding.wizard.completedAt === null && onboarding.wizard.dismissedAt !== null ? 'Resume guided setup' : 'Guided setup'}
+                  {onboarding.wizard.completedAt === null && onboarding.wizard.dismissedAt !== null ? 'Resume guided setup' : t('Guided setup')}
                 </Button>
               </Link>
             ) : null}

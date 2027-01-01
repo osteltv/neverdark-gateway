@@ -528,7 +528,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
         </div>
         <Button size="sm" variant="secondary" onClick={() => void sync()} loading={syncing}>
           <RefreshCw className="h-3.5 w-3.5" />
-          Sync
+          {t('Sync')}
         </Button>
       </div>
 
@@ -558,7 +558,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
       ) : models.length === 0 ? (
         <EmptyState
           icon={<XCircle className="h-5 w-5" />}
-          title="No models discovered"
+          title={t('No models discovered')}
           description="Run a sync, or add a model id manually if the provider does not expose a model list."
         />
       ) : (

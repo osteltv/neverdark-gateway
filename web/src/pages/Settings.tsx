@@ -182,7 +182,7 @@ export default function Settings() {
           <div className="flex flex-col items-start gap-3 px-5 py-6">
             <div className="flex items-center gap-2 text-[13px] font-medium text-rose-400">
               <AlertTriangle className="h-4 w-4" />
-              Settings could not be loaded
+              {t('Settings could not be loaded')}
             </div>
             <p className="max-w-2xl text-[12.5px] leading-relaxed text-slate-500">
               The gateway API did not return this instance's settings, so nothing is shown rather than defaults that are not

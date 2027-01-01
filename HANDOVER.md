@@ -1633,3 +1633,6 @@ Nine display units use Intl with existing precision and thresholds. Six localiza
 
 ### 13.52 Playground model selection
 Nine strings translated including model errors shared with Providers. Six localization tests, web typecheck and build passed. Native review outstanding.
+
+### 13.53 History and discovery
+Translated eight additional messages and guarded conditional JSX literals. Six tests, both typechecks and web build passed. The expanded snapshot includes untranslated existing conditions.

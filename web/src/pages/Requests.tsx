@@ -134,7 +134,7 @@ export default function Requests() {
     if (!window.confirm('Delete every recorded request? Spend totals already charged to API keys are kept.')) return;
     try {
       await del('/api/requests');
-      toast.push('Request log cleared.', 'success');
+      toast.push(t('Request log cleared.'), 'success');
       await load();
     } catch (error) {
       toast.push(error instanceof Error ? error.message : 'Could not clear the log', 'error');
@@ -145,7 +145,7 @@ export default function Requests() {
     <>
       <PageHeader
         eyebrow="Observability"
-        title="Request log"
+        title={t('Requests')}
         description="Every proxied call, with the routing decision that produced it, token usage and estimated cost."
         actions={
           <>
@@ -155,7 +155,7 @@ export default function Requests() {
             </Button>
             <Button size="sm" variant="danger" onClick={() => void clearAll()} disabled={requests.length === 0}>
               <Trash2 className="h-3.5 w-3.5" />
-              Clear log
+              {t('Clear log')}
             </Button>
           </>
         }
@@ -270,7 +270,7 @@ export default function Requests() {
                     </td>
                     <td className="px-3 py-2.5 text-right font-mono text-slate-400">{formatMs(request.latencyMs)}</td>
                     <td className="px-3 py-2.5 text-right font-mono text-slate-400">
-                      {!request.usageReported ? '—' : request.unpriced ? <span className="text-amber-400/80">unpriced</span> : formatUsd(request.costUsd)}
+                      {!request.usageReported ? '—' : request.unpriced ? <span className="text-amber-400/80">{t('Price unknown')}</span> : formatUsd(request.costUsd)}
                     </td>
                     <td className="px-4 py-2.5 text-right">
                       <span
@@ -300,7 +300,7 @@ export default function Requests() {
           </span>
           {hasMore ? (
             <Button size="sm" variant="secondary" onClick={() => void loadMore()} loading={loadingMore}>
-              Load older requests
+              {t('Load older requests')}
             </Button>
           ) : null}
         </div>
@@ -327,7 +327,7 @@ export default function Requests() {
                 { label: 'Completion tokens', value: selected.usageReported ? formatNumber(selected.completionTokens) : t('Unavailable') },
                 { label: 'Latency', value: formatMs(selected.latencyMs) },
                 { label: 'Time to first token', value: selected.ttftMs ? formatMs(selected.ttftMs) : '—' },
-                { label: 'Estimated cost', value: !selected.usageReported ? t('Unavailable') : selected.unpriced ? 'unpriced — no price set' : formatUsd(selected.costUsd) },
+                { label: 'Estimated cost', value: !selected.usageReported ? t('Unavailable') : selected.unpriced ? t('Price unknown') : formatUsd(selected.costUsd) },
                 { label: 'API key', value: selected.keyName ?? 'dashboard' },
               ].map((item) => (
                 <div key={item.label} className="rounded-lg border border-line bg-panel-2/60 px-3 py-2">
@@ -338,7 +338,7 @@ export default function Requests() {
             </div>
 
             <div>
-              <div className="mb-2 text-[12.5px] font-medium text-slate-300">Routing attempts</div>
+              <div className="mb-2 text-[12.5px] font-medium text-slate-300">{t('Routing attempts')}</div>
               {selected.attempts.length === 0 ? (
                 <p className="text-[12px] text-slate-500">No attempts were recorded — the request failed before reaching a provider.</p>
               ) : (

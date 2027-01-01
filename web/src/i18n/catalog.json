@@ -195,7 +195,15 @@
       "Provider models": "Provider models",
       "Send a message to test the gateway.": "Send a message to test the gateway.",
       "Temperature": "Temperature",
-      "Provider default": "Provider default"
+      "Provider default": "Provider default",
+      "Sync": "Sync",
+      "No models discovered": "No models discovered",
+      "Price unknown": "Price unknown",
+      "Clear log": "Clear log",
+      "Load older requests": "Load older requests",
+      "Routing attempts": "Routing attempts",
+      "Settings could not be loaded": "Settings could not be loaded",
+      "Request log cleared.": "Request log cleared."
     },
     "requests": {
       "one": "{count} request",
@@ -398,7 +406,15 @@
       "Provider models": "Àwọn àwòṣe olùpèsè",
       "Send a message to test the gateway.": "Fi ìránṣẹ́ ránṣẹ́ láti dán ẹnu ọ̀nà wò.",
       "Temperature": "Ìwọ̀n ooru",
-      "Provider default": "Ìlànà àkọ́kọ́ olùpèsè"
+      "Provider default": "Ìlànà àkọ́kọ́ olùpèsè",
+      "Sync": "Mú dójú ìwọ̀n",
+      "No models discovered": "A kò rí àwòṣe kankan",
+      "Price unknown": "A kò mọ iye owó",
+      "Clear log": "Pa àkọsílẹ̀ rẹ́",
+      "Load older requests": "Gbé àwọn ìbéèrè àtijọ́ wọlé",
+      "Routing attempts": "Ìgbìyànjú yíyan ọ̀nà",
+      "Settings could not be loaded": "Kò ṣeé gbé àwọn ètò wọlé",
+      "Request log cleared.": "A ti pa àkọsílẹ̀ ìbéèrè rẹ́."
     },
     "requests": {
       "one": "Ìbéèrè {count}",
@@ -601,7 +617,15 @@
       "Provider models": "Модели провайдеров",
       "Send a message to test the gateway.": "Отправьте сообщение для проверки шлюза.",
       "Temperature": "Температура",
-      "Provider default": "По умолчанию у провайдера"
+      "Provider default": "По умолчанию у провайдера",
+      "Sync": "Синхронизировать",
+      "No models discovered": "Модели не обнаружены",
+      "Price unknown": "Цена неизвестна",
+      "Clear log": "Очистить журнал",
+      "Load older requests": "Загрузить более ранние запросы",
+      "Routing attempts": "Попытки маршрутизации",
+      "Settings could not be loaded": "Не удалось загрузить настройки",
+      "Request log cleared.": "Журнал запросов очищен."
     },
     "requests": {
       "one": "{count} запрос",
@@ -806,7 +830,15 @@
       "Provider models": "Modèles des fournisseurs",
       "Send a message to test the gateway.": "Envoyez un message pour tester la passerelle.",
       "Temperature": "Température",
-      "Provider default": "Valeur du fournisseur"
+      "Provider default": "Valeur du fournisseur",
+      "Sync": "Synchroniser",
+      "No models discovered": "Aucun modèle détecté",
+      "Price unknown": "Prix inconnu",
+      "Clear log": "Effacer le journal",
+      "Load older requests": "Charger les requêtes antérieures",
+      "Routing attempts": "Tentatives de routage",
+      "Settings could not be loaded": "Impossible de charger les paramètres",
+      "Request log cleared.": "Journal des requêtes effacé."
     },
     "requests": {
       "one": "{count} requête",
@@ -1009,7 +1041,15 @@
       "Provider models": "Modelos de proveedores",
       "Send a message to test the gateway.": "Envía un mensaje para probar la puerta de enlace.",
       "Temperature": "Temperatura",
-      "Provider default": "Predeterminado del proveedor"
+      "Provider default": "Predeterminado del proveedor",
+      "Sync": "Sincronizar",
+      "No models discovered": "No se detectaron modelos",
+      "Price unknown": "Precio desconocido",
+      "Clear log": "Borrar registro",
+      "Load older requests": "Cargar solicitudes anteriores",
+      "Routing attempts": "Intentos de enrutamiento",
+      "Settings could not be loaded": "No se pudo cargar la configuración",
+      "Request log cleared.": "Registro de solicitudes borrado."
     },
     "requests": {
       "one": "{count} solicitud",
@@ -1212,7 +1252,15 @@
       "Provider models": "Modelos dos provedores",
       "Send a message to test the gateway.": "Envie uma mensagem para testar o gateway.",
       "Temperature": "Temperatura",
-      "Provider default": "Padrão do provedor"
+      "Provider default": "Padrão do provedor",
+      "Sync": "Sincronizar",
+      "No models discovered": "Nenhum modelo detectado",
+      "Price unknown": "Preço desconhecido",
+      "Clear log": "Limpar registro",
+      "Load older requests": "Carregar solicitações anteriores",
+      "Routing attempts": "Tentativas de roteamento",
+      "Settings could not be loaded": "Não foi possível carregar as configurações",
+      "Request log cleared.": "Registro de solicitações apagado."
     },
     "requests": {
       "one": "{count} pedido",
@@ -1415,7 +1463,15 @@
       "Provider models": "Anbietermodelle",
       "Send a message to test the gateway.": "Senden Sie eine Nachricht, um das Gateway zu testen.",
       "Temperature": "Temperatur",
-      "Provider default": "Anbieterstandard"
+      "Provider default": "Anbieterstandard",
+      "Sync": "Synchronisieren",
+      "No models discovered": "Keine Modelle gefunden",
+      "Price unknown": "Preis unbekannt",
+      "Clear log": "Protokoll leeren",
+      "Load older requests": "Ältere Anfragen laden",
+      "Routing attempts": "Routingversuche",
+      "Settings could not be loaded": "Einstellungen konnten nicht geladen werden",
+      "Request log cleared.": "Anfrageprotokoll geleert."
     },
     "requests": {
       "one": "{count} Anfrage",
@@ -1618,7 +1674,15 @@
       "Provider models": "Modelli dei fornitori",
       "Send a message to test the gateway.": "Invia un messaggio per provare il gateway.",
       "Temperature": "Temperatura",
-      "Provider default": "Predefinito del fornitore"
+      "Provider default": "Predefinito del fornitore",
+      "Sync": "Sincronizza",
+      "No models discovered": "Nessun modello rilevato",
+      "Price unknown": "Prezzo sconosciuto",
+      "Clear log": "Cancella registro",
+      "Load older requests": "Carica richieste precedenti",
+      "Routing attempts": "Tentativi di instradamento",
+      "Settings could not be loaded": "Impossibile caricare le impostazioni",
+      "Request log cleared.": "Registro delle richieste cancellato."
     },
     "requests": {
       "one": "{count} richiesta",
@@ -1821,7 +1885,15 @@
       "Provider models": "Modellen van aanbieders",
       "Send a message to test the gateway.": "Stuur een bericht om de gateway te testen.",
       "Temperature": "Temperatuur",
-      "Provider default": "Standaard van aanbieder"
+      "Provider default": "Standaard van aanbieder",
+      "Sync": "Synchroniseren",
+      "No models discovered": "Geen modellen gevonden",
+      "Price unknown": "Prijs onbekend",
+      "Clear log": "Logboek wissen",
+      "Load older requests": "Oudere verzoeken laden",
+      "Routing attempts": "Routeringspogingen",
+      "Settings could not be loaded": "Instellingen laden mislukt",
+      "Request log cleared.": "Verzoekenlogboek gewist."
     },
     "requests": {
       "one": "{count} verzoek",
@@ -2024,7 +2096,15 @@
       "Provider models": "Modele dostawców",
       "Send a message to test the gateway.": "Wyślij wiadomość, aby sprawdzić bramę.",
       "Temperature": "Temperatura",
-      "Provider default": "Domyślne ustawienie dostawcy"
+      "Provider default": "Domyślne ustawienie dostawcy",
+      "Sync": "Synchronizuj",
+      "No models discovered": "Nie wykryto modeli",
+      "Price unknown": "Cena nieznana",
+      "Clear log": "Wyczyść dziennik",
+      "Load older requests": "Wczytaj starsze żądania",
+      "Routing attempts": "Próby trasowania",
+      "Settings could not be loaded": "Nie udało się wczytać ustawień",
+      "Request log cleared.": "Wyczyszczono dziennik żądań."
     },
     "requests": {
       "one": "{count} żądanie",
@@ -2229,7 +2309,15 @@
       "Provider models": "Моделі постачальників",
       "Send a message to test the gateway.": "Надішліть повідомлення для перевірки шлюзу.",
       "Temperature": "Температура",
-      "Provider default": "Типове значення постачальника"
+      "Provider default": "Типове значення постачальника",
+      "Sync": "Синхронізувати",
+      "No models discovered": "Моделей не виявлено",
+      "Price unknown": "Ціна невідома",
+      "Clear log": "Очистити журнал",
+      "Load older requests": "Завантажити попередні запити",
+      "Routing attempts": "Спроби маршрутизації",
+      "Settings could not be loaded": "Не вдалося завантажити налаштування",
+      "Request log cleared.": "Журнал запитів очищено."
     },
     "requests": {
       "one": "{count} запит",
@@ -2434,7 +2522,15 @@
       "Provider models": "Sağlayıcı modelleri",
       "Send a message to test the gateway.": "Ağ geçidini denemek için mesaj gönderin.",
       "Temperature": "Sıcaklık",
-      "Provider default": "Sağlayıcı varsayılanı"
+      "Provider default": "Sağlayıcı varsayılanı",
+      "Sync": "Eşitle",
+      "No models discovered": "Model bulunamadı",
+      "Price unknown": "Fiyat bilinmiyor",
+      "Clear log": "Günlüğü temizle",
+      "Load older requests": "Eski istekleri yükle",
+      "Routing attempts": "Yönlendirme denemeleri",
+      "Settings could not be loaded": "Ayarlar yüklenemedi",
+      "Request log cleared.": "İstek günlüğü temizlendi."
     },
     "requests": {
       "one": "{count} istek",
@@ -2637,7 +2733,15 @@
       "Provider models": "نماذج المزوّدين",
       "Send a message to test the gateway.": "أرسل رسالة لاختبار البوابة.",
       "Temperature": "درجة الحرارة",
-      "Provider default": "القيمة الافتراضية للمزوّد"
+      "Provider default": "القيمة الافتراضية للمزوّد",
+      "Sync": "مزامنة",
+      "No models discovered": "لم تُكتشف أي نماذج",
+      "Price unknown": "السعر غير معروف",
+      "Clear log": "مسح السجل",
+      "Load older requests": "تحميل الطلبات الأقدم",
+      "Routing attempts": "محاولات التوجيه",
+      "Settings could not be loaded": "تعذر تحميل الإعدادات",
+      "Request log cleared.": "تم مسح سجل الطلبات."
     },
     "requests": {
       "one": "طلب واحد",
@@ -2844,7 +2948,15 @@
       "Provider models": "מודלים של ספקים",
       "Send a message to test the gateway.": "שלחו הודעה לבדיקת השער.",
       "Temperature": "טמפרטורה",
-      "Provider default": "ברירת המחדל של הספק"
+      "Provider default": "ברירת המחדל של הספק",
+      "Sync": "סנכרון",
+      "No models discovered": "לא נמצאו מודלים",
+      "Price unknown": "המחיר אינו ידוע",
+      "Clear log": "ניקוי היומן",
+      "Load older requests": "טעינת בקשות ישנות יותר",
+      "Routing attempts": "ניסיונות ניתוב",
+      "Settings could not be loaded": "טעינת ההגדרות נכשלה",
+      "Request log cleared.": "יומן הבקשות נוקה."
     },
     "requests": {
       "one": "בקשה אחת",
@@ -3048,7 +3160,15 @@
       "Provider models": "प्रदाता के मॉडल",
       "Send a message to test the gateway.": "गेटवे जाँचने के लिए संदेश भेजें।",
       "Temperature": "तापमान",
-      "Provider default": "प्रदाता का डिफ़ॉल्ट"
+      "Provider default": "प्रदाता का डिफ़ॉल्ट",
+      "Sync": "सिंक करें",
+      "No models discovered": "कोई मॉडल नहीं मिला",
+      "Price unknown": "कीमत अज्ञात",
+      "Clear log": "लॉग साफ़ करें",
+      "Load older requests": "पुराने अनुरोध लोड करें",
+      "Routing attempts": "रूटिंग के प्रयास",
+      "Settings could not be loaded": "सेटिंग लोड नहीं हो सकीं",
+      "Request log cleared.": "अनुरोध लॉग साफ़ किया गया।"
     },
     "requests": {
       "one": "{count} अनुरोध",
@@ -3251,7 +3371,15 @@
       "Provider models": "প্রদানকারীর মডেল",
       "Send a message to test the gateway.": "গেটওয়ে পরীক্ষা করতে বার্তা পাঠান।",
       "Temperature": "তাপমাত্রা",
-      "Provider default": "প্রদানকারীর ডিফল্ট"
+      "Provider default": "প্রদানকারীর ডিফল্ট",
+      "Sync": "সিঙ্ক করুন",
+      "No models discovered": "কোনো মডেল পাওয়া যায়নি",
+      "Price unknown": "মূল্য অজানা",
+      "Clear log": "লগ মুছুন",
+      "Load older requests": "পুরোনো অনুরোধ লোড করুন",
+      "Routing attempts": "রাউটিং প্রচেষ্টা",
+      "Settings could not be loaded": "সেটিংস লোড করা যায়নি",
+      "Request log cleared.": "অনুরোধের লগ মুছে ফেলা হয়েছে।"
     },
     "requests": {
       "one": "{count}টি অনুরোধ",
@@ -3454,7 +3582,15 @@
       "Provider models": "فراہم کنندہ کے ماڈل",
       "Send a message to test the gateway.": "گیٹ وے جانچنے کے لیے پیغام بھیجیں۔",
       "Temperature": "درجہ حرارت",
-      "Provider default": "فراہم کنندہ کی طے شدہ قدر"
+      "Provider default": "فراہم کنندہ کی طے شدہ قدر",
+      "Sync": "ہم آہنگ کریں",
+      "No models discovered": "کوئی ماڈل نہیں ملا",
+      "Price unknown": "قیمت نامعلوم",
+      "Clear log": "لاگ صاف کریں",
+      "Load older requests": "پرانی درخواستیں لوڈ کریں",
+      "Routing attempts": "روٹنگ کی کوششیں",
+      "Settings could not be loaded": "ترتیبات لوڈ نہیں ہو سکیں",
+      "Request log cleared.": "درخواستوں کا لاگ صاف ہو گیا۔"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -3657,7 +3793,15 @@
       "Provider models": "提供商模型",
       "Send a message to test the gateway.": "发送消息以测试网关。",
       "Temperature": "温度",
-      "Provider default": "提供商默认值"
+      "Provider default": "提供商默认值",
+      "Sync": "同步",
+      "No models discovered": "未发现模型",
+      "Price unknown": "价格未知",
+      "Clear log": "清空日志",
+      "Load older requests": "加载更早的请求",
+      "Routing attempts": "路由尝试",
+      "Settings could not be loaded": "无法加载设置",
+      "Request log cleared.": "请求日志已清空。"
     },
     "requests": {
       "one": "{count} 个请求",
@@ -3860,7 +4004,15 @@
       "Provider models": "供應商模型",
       "Send a message to test the gateway.": "傳送訊息以測試閘道。",
       "Temperature": "溫度",
-      "Provider default": "供應商預設值"
+      "Provider default": "供應商預設值",
+      "Sync": "同步",
+      "No models discovered": "未探索到模型",
+      "Price unknown": "價格未知",
+      "Clear log": "清除記錄",
+      "Load older requests": "載入較早的請求",
+      "Routing attempts": "路由嘗試",
+      "Settings could not be loaded": "無法載入設定",
+      "Request log cleared.": "已清除請求記錄。"
     },
     "requests": {
       "one": "{count} 個請求",
@@ -4063,7 +4215,15 @@
       "Provider models": "プロバイダーのモデル",
       "Send a message to test the gateway.": "メッセージを送信してゲートウェイをテストしてください。",
       "Temperature": "温度",
-      "Provider default": "プロバイダーの既定値"
+      "Provider default": "プロバイダーの既定値",
+      "Sync": "同期",
+      "No models discovered": "モデルが見つかりません",
+      "Price unknown": "価格不明",
+      "Clear log": "ログを消去",
+      "Load older requests": "以前のリクエストを読み込む",
+      "Routing attempts": "ルーティングの試行",
+      "Settings could not be loaded": "設定を読み込めませんでした",
+      "Request log cleared.": "リクエストログを消去しました。"
     },
     "requests": {
       "one": "リクエスト {count} 件",
@@ -4266,7 +4426,15 @@
       "Provider models": "공급자 모델",
       "Send a message to test the gateway.": "메시지를 보내 게이트웨이를 테스트하세요.",
       "Temperature": "온도",
-      "Provider default": "공급자 기본값"
+      "Provider default": "공급자 기본값",
+      "Sync": "동기화",
+      "No models discovered": "발견된 모델 없음",
+      "Price unknown": "가격 알 수 없음",
+      "Clear log": "로그 지우기",
+      "Load older requests": "이전 요청 불러오기",
+      "Routing attempts": "라우팅 시도",
+      "Settings could not be loaded": "설정을 불러올 수 없습니다",
+      "Request log cleared.": "요청 로그를 지웠습니다."
     },
     "requests": {
       "one": "요청 {count}건",
@@ -4469,7 +4637,15 @@
       "Provider models": "Model penyedia",
       "Send a message to test the gateway.": "Kirim pesan untuk menguji gateway.",
       "Temperature": "Suhu",
-      "Provider default": "Bawaan penyedia"
+      "Provider default": "Bawaan penyedia",
+      "Sync": "Sinkronkan",
+      "No models discovered": "Tidak ada model yang ditemukan",
+      "Price unknown": "Harga tidak diketahui",
+      "Clear log": "Hapus log",
+      "Load older requests": "Muat permintaan lama",
+      "Routing attempts": "Percobaan perutean",
+      "Settings could not be loaded": "Pengaturan gagal dimuat",
+      "Request log cleared.": "Log permintaan dihapus."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -4672,7 +4848,15 @@
       "Provider models": "Model penyedia",
       "Send a message to test the gateway.": "Hantar mesej untuk menguji gerbang.",
       "Temperature": "Suhu",
-      "Provider default": "Lalai penyedia"
+      "Provider default": "Lalai penyedia",
+      "Sync": "Segerakkan",
+      "No models discovered": "Tiada model ditemui",
+      "Price unknown": "Harga tidak diketahui",
+      "Clear log": "Kosongkan log",
+      "Load older requests": "Muatkan permintaan lama",
+      "Routing attempts": "Percubaan penghalaan",
+      "Settings could not be loaded": "Tetapan gagal dimuatkan",
+      "Request log cleared.": "Log permintaan dikosongkan."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -4875,7 +5059,15 @@
       "Provider models": "Modeli za watoa huduma",
       "Send a message to test the gateway.": "Tuma ujumbe ili kujaribu lango.",
       "Temperature": "Halijoto",
-      "Provider default": "Chaguo-msingi la mtoa huduma"
+      "Provider default": "Chaguo-msingi la mtoa huduma",
+      "Sync": "Sawazisha",
+      "No models discovered": "Hakuna modeli zilizopatikana",
+      "Price unknown": "Bei haijulikani",
+      "Clear log": "Futa kumbukumbu",
+      "Load older requests": "Pakia maombi ya zamani",
+      "Routing attempts": "Majaribio ya kuelekeza",
+      "Settings could not be loaded": "Mipangilio imeshindwa kupakiwa",
+      "Request log cleared.": "Kumbukumbu ya maombi imefutwa."
     },
     "requests": {
       "one": "Ombi {count}",
@@ -5078,7 +5270,15 @@
       "Provider models": "Mô hình của nhà cung cấp",
       "Send a message to test the gateway.": "Gửi tin nhắn để kiểm tra cổng.",
       "Temperature": "Nhiệt độ",
-      "Provider default": "Mặc định của nhà cung cấp"
+      "Provider default": "Mặc định của nhà cung cấp",
+      "Sync": "Đồng bộ",
+      "No models discovered": "Không tìm thấy mô hình",
+      "Price unknown": "Chưa rõ giá",
+      "Clear log": "Xóa nhật ký",
+      "Load older requests": "Tải yêu cầu cũ hơn",
+      "Routing attempts": "Lần thử định tuyến",
+      "Settings could not be loaded": "Không thể tải cài đặt",
+      "Request log cleared.": "Đã xóa nhật ký yêu cầu."
     },
     "requests": {
       "one": "{count} yêu cầu",
@@ -5281,7 +5481,15 @@
       "Provider models": "Ụdị ndị na-eweta ọrụ",
       "Send a message to test the gateway.": "Zipụ ozi iji nwalee ọnụ ụzọ.",
       "Temperature": "Okpomọkụ",
-      "Provider default": "Ntọala ndabara nke onye na-eweta ọrụ"
+      "Provider default": "Ntọala ndabara nke onye na-eweta ọrụ",
+      "Sync": "Mekọrịta",
+      "No models discovered": "Ahụghị ụdị ọ bụla",
+      "Price unknown": "Amaghị ọnụ ahịa",
+      "Clear log": "Hichapụ ndekọ",
+      "Load older requests": "Bunye arịrịọ ochie",
+      "Routing attempts": "Mgbalị ịhọrọ ụzọ",
+      "Settings could not be loaded": "Enweghị ike ibunye ntọala",
+      "Request log cleared.": "Ehichapụla ndekọ arịrịọ."
     },
     "requests": {
       "one": "Arịrịọ {count}",
@@ -5484,7 +5692,15 @@
       "Provider models": "Samfurin masu samarwa",
       "Send a message to test the gateway.": "Aika saƙo don gwada ƙofa.",
       "Temperature": "Zafin jiki",
-      "Provider default": "Ƙimar asali ta mai samarwa"
+      "Provider default": "Ƙimar asali ta mai samarwa",
+      "Sync": "Daidaita",
+      "No models discovered": "Ba a gano samfura ba",
+      "Price unknown": "Ba a san farashi ba",
+      "Clear log": "Share rajista",
+      "Load older requests": "Loda tsofaffin buƙatu",
+      "Routing attempts": "Ƙoƙarin zaɓar hanya",
+      "Settings could not be loaded": "An kasa loda saituna",
+      "Request log cleared.": "An share rajistar buƙatu."
     },
     "requests": {
       "one": "Buƙata {count}",
@@ -5687,7 +5903,15 @@
       "Provider models": "Amamodeli abahlinzeki",
       "Send a message to test the gateway.": "Thumela umlayezo ukuze uhlole isango.",
       "Temperature": "Izinga lokushisa",
-      "Provider default": "Okuzenzakalelayo komhlinzeki"
+      "Provider default": "Okuzenzakalelayo komhlinzeki",
+      "Sync": "Vumelanisa",
+      "No models discovered": "Awekho amamodeli atholakele",
+      "Price unknown": "Intengo ayaziwa",
+      "Clear log": "Sula ilogi",
+      "Load older requests": "Layisha izicelo ezindala",
+      "Routing attempts": "Imizamo yokuqondisa",
+      "Settings could not be loaded": "Izilungiselelo azilayishekanga",
+      "Request log cleared.": "Ilogi yezicelo isuliwe."
     },
     "requests": {
       "one": "Isicelo esisodwa",
@@ -5890,7 +6114,15 @@
       "Provider models": "Iimodeli zababoneleli",
       "Send a message to test the gateway.": "Thumela umyalezo ukuvavanya isango.",
       "Temperature": "Ubushushu",
-      "Provider default": "Okumiselweyo komboneleli"
+      "Provider default": "Okumiselweyo komboneleli",
+      "Sync": "Ngqamanisa",
+      "No models discovered": "Akukho zimodeli zifunyenweyo",
+      "Price unknown": "Ixabiso alaziwa",
+      "Clear log": "Cima ilog",
+      "Load older requests": "Layisha izicelo ezindala",
+      "Routing attempts": "Imizamo yokukhetha indlela",
+      "Settings could not be loaded": "Akukwazekanga ukulayisha iisetingi",
+      "Request log cleared.": "Ilog yezicelo icinyiwe."
     },
     "requests": {
       "one": "Isicelo esinye",
@@ -6093,7 +6325,15 @@
       "Provider models": "Verskaffermodelle",
       "Send a message to test the gateway.": "Stuur ’n boodskap om die poort te toets.",
       "Temperature": "Temperatuur",
-      "Provider default": "Verskaffer se verstek"
+      "Provider default": "Verskaffer se verstek",
+      "Sync": "Sinkroniseer",
+      "No models discovered": "Geen modelle gevind nie",
+      "Price unknown": "Prys onbekend",
+      "Clear log": "Maak logboek skoon",
+      "Load older requests": "Laai ouer versoeke",
+      "Routing attempts": "Roeteringspogings",
+      "Settings could not be loaded": "Kon nie instellings laai nie",
+      "Request log cleared.": "Versoeklogboek skoongemaak."
     },
     "requests": {
       "one": "{count} versoek",
@@ -6296,7 +6536,15 @@
       "Provider models": "የአቅራቢ ሞዴሎች",
       "Send a message to test the gateway.": "መግቢያውን ለመሞከር መልዕክት ይላኩ።",
       "Temperature": "ሙቀት",
-      "Provider default": "የአቅራቢው ነባሪ እሴት"
+      "Provider default": "የአቅራቢው ነባሪ እሴት",
+      "Sync": "አመሳስል",
+      "No models discovered": "ምንም ሞዴል አልተገኘም",
+      "Price unknown": "ዋጋው አይታወቅም",
+      "Clear log": "መዝገብ አጽዳ",
+      "Load older requests": "የቆዩ ጥያቄዎችን ጫን",
+      "Routing attempts": "የመንገድ ምርጫ ሙከራዎች",
+      "Settings could not be loaded": "ቅንብሮችን መጫን አልተቻለም",
+      "Request log cleared.": "የጥያቄ መዝገቡ ጸድቷል።"
     },
     "requests": {
       "one": "{count} ጥያቄ",
@@ -6499,7 +6747,15 @@
       "Provider models": "مدل‌های ارائه‌دهندگان",
       "Send a message to test the gateway.": "برای آزمایش دروازه پیام بفرستید.",
       "Temperature": "دما",
-      "Provider default": "پیش‌فرض ارائه‌دهنده"
+      "Provider default": "پیش‌فرض ارائه‌دهنده",
+      "Sync": "همگام‌سازی",
+      "No models discovered": "مدلی یافت نشد",
+      "Price unknown": "قیمت نامشخص",
+      "Clear log": "پاک کردن گزارش",
+      "Load older requests": "بارگیری درخواست‌های قدیمی‌تر",
+      "Routing attempts": "تلاش‌های مسیریابی",
+      "Settings could not be loaded": "بارگیری تنظیمات ممکن نشد",
+      "Request log cleared.": "گزارش درخواست‌ها پاک شد."
     },
     "requests": {
       "one": "{count} درخواست",
@@ -6702,7 +6958,15 @@
       "Provider models": "โมเดลของผู้ให้บริการ",
       "Send a message to test the gateway.": "ส่งข้อความเพื่อทดสอบเกตเวย์",
       "Temperature": "อุณหภูมิ",
-      "Provider default": "ค่าเริ่มต้นของผู้ให้บริการ"
+      "Provider default": "ค่าเริ่มต้นของผู้ให้บริการ",
+      "Sync": "ซิงค์",
+      "No models discovered": "ไม่พบโมเดล",
+      "Price unknown": "ไม่ทราบราคา",
+      "Clear log": "ล้างบันทึก",
+      "Load older requests": "โหลดคำขอเก่า",
+      "Routing attempts": "ความพยายามกำหนดเส้นทาง",
+      "Settings could not be loaded": "โหลดการตั้งค่าไม่ได้",
+      "Request log cleared.": "ล้างบันทึกคำขอแล้ว"
     },
     "requests": {
       "one": "{count} คำขอ",
@@ -6905,7 +7169,15 @@
       "Provider models": "Μοντέλα παρόχων",
       "Send a message to test the gateway.": "Στείλτε μήνυμα για δοκιμή της πύλης.",
       "Temperature": "Θερμοκρασία",
-      "Provider default": "Προεπιλογή παρόχου"
+      "Provider default": "Προεπιλογή παρόχου",
+      "Sync": "Συγχρονισμός",
+      "No models discovered": "Δεν βρέθηκαν μοντέλα",
+      "Price unknown": "Άγνωστη τιμή",
+      "Clear log": "Εκκαθάριση αρχείου καταγραφής",
+      "Load older requests": "Φόρτωση παλαιότερων αιτημάτων",
+      "Routing attempts": "Προσπάθειες δρομολόγησης",
+      "Settings could not be loaded": "Αποτυχία φόρτωσης ρυθμίσεων",
+      "Request log cleared.": "Το αρχείο αιτημάτων εκκαθαρίστηκε."
     },
     "requests": {
       "one": "{count} αίτημα",
@@ -7108,7 +7380,15 @@
       "Provider models": "Modelele furnizorilor",
       "Send a message to test the gateway.": "Trimite un mesaj pentru a testa gateway-ul.",
       "Temperature": "Temperatură",
-      "Provider default": "Valoarea implicită a furnizorului"
+      "Provider default": "Valoarea implicită a furnizorului",
+      "Sync": "Sincronizează",
+      "No models discovered": "Nu s-au găsit modele",
+      "Price unknown": "Preț necunoscut",
+      "Clear log": "Șterge jurnalul",
+      "Load older requests": "Încarcă cereri mai vechi",
+      "Routing attempts": "Încercări de rutare",
+      "Settings could not be loaded": "Setările nu au putut fi încărcate",
+      "Request log cleared.": "Jurnalul cererilor a fost șters."
     },
     "requests": {
       "one": "{count} cerere",
@@ -7312,7 +7592,15 @@
       "Provider models": "Modely poskytovatelů",
       "Send a message to test the gateway.": "Odesláním zprávy otestujete bránu.",
       "Temperature": "Teplota",
-      "Provider default": "Výchozí hodnota poskytovatele"
+      "Provider default": "Výchozí hodnota poskytovatele",
+      "Sync": "Synchronizovat",
+      "No models discovered": "Nenalezeny žádné modely",
+      "Price unknown": "Neznámá cena",
+      "Clear log": "Vymazat protokol",
+      "Load older requests": "Načíst starší požadavky",
+      "Routing attempts": "Pokusy o směrování",
+      "Settings could not be loaded": "Nastavení nelze načíst",
+      "Request log cleared.": "Protokol požadavků vymazán."
     },
     "requests": {
       "one": "{count} požadavek",
@@ -7516,7 +7804,15 @@
       "Provider models": "Leverantörsmodeller",
       "Send a message to test the gateway.": "Skicka ett meddelande för att testa gatewayen.",
       "Temperature": "Temperatur",
-      "Provider default": "Leverantörens standardvärde"
+      "Provider default": "Leverantörens standardvärde",
+      "Sync": "Synkronisera",
+      "No models discovered": "Inga modeller hittades",
+      "Price unknown": "Okänt pris",
+      "Clear log": "Rensa loggen",
+      "Load older requests": "Läs in äldre förfrågningar",
+      "Routing attempts": "Dirigeringsförsök",
+      "Settings could not be loaded": "Kunde inte läsa in inställningarna",
+      "Request log cleared.": "Förfrågningsloggen har rensats."
     },
     "requests": {
       "one": "{count} förfrågan",
@@ -7719,7 +8015,15 @@
       "Provider models": "Udbydermodeller",
       "Send a message to test the gateway.": "Send en besked for at teste gatewayen.",
       "Temperature": "Temperatur",
-      "Provider default": "Udbyderens standardværdi"
+      "Provider default": "Udbyderens standardværdi",
+      "Sync": "Synkroniser",
+      "No models discovered": "Ingen modeller fundet",
+      "Price unknown": "Ukendt pris",
+      "Clear log": "Ryd log",
+      "Load older requests": "Indlæs ældre anmodninger",
+      "Routing attempts": "Ruteforsøg",
+      "Settings could not be loaded": "Indstillingerne kunne ikke indlæses",
+      "Request log cleared.": "Anmodningsloggen er ryddet."
     },
     "requests": {
       "one": "{count} anmodning",
@@ -7922,7 +8226,15 @@
       "Provider models": "Palveluntarjoajien mallit",
       "Send a message to test the gateway.": "Testaa yhdyskäytävää lähettämällä viesti.",
       "Temperature": "Lämpötila",
-      "Provider default": "Palveluntarjoajan oletus"
+      "Provider default": "Palveluntarjoajan oletus",
+      "Sync": "Synkronoi",
+      "No models discovered": "Malleja ei löytynyt",
+      "Price unknown": "Hinta tuntematon",
+      "Clear log": "Tyhjennä loki",
+      "Load older requests": "Lataa vanhempia pyyntöjä",
+      "Routing attempts": "Reititysyritykset",
+      "Settings could not be loaded": "Asetuksia ei voitu ladata",
+      "Request log cleared.": "Pyyntöloki tyhjennetty."
     },
     "requests": {
       "one": "{count} pyyntö",
@@ -8125,7 +8437,15 @@
       "Provider models": "Leverandørmodeller",
       "Send a message to test the gateway.": "Send en melding for å teste gatewayen.",
       "Temperature": "Temperatur",
-      "Provider default": "Leverandørens standardverdi"
+      "Provider default": "Leverandørens standardverdi",
+      "Sync": "Synkroniser",
+      "No models discovered": "Ingen modeller funnet",
+      "Price unknown": "Ukjent pris",
+      "Clear log": "Tøm loggen",
+      "Load older requests": "Last inn eldre forespørsler",
+      "Routing attempts": "Rutingsforsøk",
+      "Settings could not be loaded": "Kunne ikke laste inn innstillingene",
+      "Request log cleared.": "Forespørselsloggen er tømt."
     },
     "requests": {
       "one": "{count} forespørsel",
@@ -8328,7 +8648,15 @@
       "Provider models": "Модели добављача",
       "Send a message to test the gateway.": "Пошаљите поруку да тестирате мрежни пролаз.",
       "Temperature": "Температура",
-      "Provider default": "Подразумевано код добављача"
+      "Provider default": "Подразумевано код добављача",
+      "Sync": "Синхронизуј",
+      "No models discovered": "Нису пронађени модели",
+      "Price unknown": "Цена непозната",
+      "Clear log": "Очисти дневник",
+      "Load older requests": "Учитај старије захтеве",
+      "Routing attempts": "Покушаји рутирања",
+      "Settings could not be loaded": "Није могуће учитати подешавања",
+      "Request log cleared.": "Дневник захтева је очишћен."
     },
     "requests": {
       "one": "{count} захтев",
@@ -8532,7 +8860,15 @@
       "Provider models": "Modeli pružatelja",
       "Send a message to test the gateway.": "Pošaljite poruku za testiranje pristupnika.",
       "Temperature": "Temperatura",
-      "Provider default": "Zadana vrijednost pružatelja"
+      "Provider default": "Zadana vrijednost pružatelja",
+      "Sync": "Sinkroniziraj",
+      "No models discovered": "Nisu pronađeni modeli",
+      "Price unknown": "Cijena nije poznata",
+      "Clear log": "Očisti zapisnik",
+      "Load older requests": "Učitaj starije zahtjeve",
+      "Routing attempts": "Pokušaji usmjeravanja",
+      "Settings could not be loaded": "Učitavanje postavki nije uspjelo",
+      "Request log cleared.": "Zapisnik zahtjeva je očišćen."
     },
     "requests": {
       "one": "{count} zahtjev",
@@ -8736,7 +9072,15 @@
       "Provider models": "Szolgáltatói modellek",
       "Send a message to test the gateway.": "Küldjön üzenetet az átjáró teszteléséhez.",
       "Temperature": "Hőmérséklet",
-      "Provider default": "Szolgáltató alapértéke"
+      "Provider default": "Szolgáltató alapértéke",
+      "Sync": "Szinkronizálás",
+      "No models discovered": "Nem található modell",
+      "Price unknown": "Ismeretlen ár",
+      "Clear log": "Napló törlése",
+      "Load older requests": "Korábbi kérések betöltése",
+      "Routing attempts": "Útválasztási kísérletek",
+      "Settings could not be loaded": "Nem sikerült betölteni a beállításokat",
+      "Request log cleared.": "A kérésnapló törölve."
     },
     "requests": {
       "one": "{count} kérés",
@@ -8939,7 +9283,15 @@
       "Provider models": "Mga modelo ng provider",
       "Send a message to test the gateway.": "Magpadala ng mensahe para subukan ang gateway.",
       "Temperature": "Temperatura",
-      "Provider default": "Default ng provider"
+      "Provider default": "Default ng provider",
+      "Sync": "I-sync",
+      "No models discovered": "Walang natuklasang modelo",
+      "Price unknown": "Hindi alam ang presyo",
+      "Clear log": "Burahin ang log",
+      "Load older requests": "Mag-load ng mga lumang kahilingan",
+      "Routing attempts": "Mga pagtatangka sa pagruruta",
+      "Settings could not be loaded": "Hindi ma-load ang mga setting",
+      "Request log cleared.": "Nabura na ang log ng mga kahilingan."
     },
     "requests": {
       "one": "{count} kahilingan",

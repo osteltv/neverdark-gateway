@@ -92,7 +92,12 @@ it('requires translated JSX for catalog labels and control descriptions', () => 
     if (!file.endsWith('.tsx')) continue;
     const source = ts.createSourceFile(file, readFileSync(join(root,file),'utf8'), ts.ScriptTarget.Latest, true);
     function visit(node: ts.Node) {
-      const visible = ts.isJsxText(node) || (ts.isStringLiteral(node) && ts.isJsxAttribute(node.parent)
+      let expression:ts.Node=node;
+      while (expression.parent && ts.isConditionalExpression(expression.parent) && expression.parent.condition!==expression)
+        expression=expression.parent;
+      const inText=ts.isStringLiteral(node) && ts.isJsxExpression(expression.parent) &&
+        ts.isJsxElement(expression.parent.parent);
+      const visible = inText || ts.isJsxText(node) || (ts.isStringLiteral(node) && ts.isJsxAttribute(node.parent)
         && ['label','placeholder','aria-label','title','alt','subtitle'].includes(node.parent.name.getText(source)));
       if (visible) {
         const text=node.text.trim().replace(/\s+/g,' ');
