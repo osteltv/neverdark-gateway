@@ -1681,3 +1681,6 @@ Translated filters, attempt outcomes and stale data warnings. Added live Edge fi
 
 ### 13.68 Request filter browser coverage
 Use the actual Settings selector before navigating to Requests. The first Windows run timed out looking for that selector on Requests.
+
+### 13.69 Provider setup and models
+Translated credentials, discovery, pricing units and permissions in 44 catalogs. Toast details accept typed localized errors only. Nine localization tests, typechecks and web build passed. Native review pending.

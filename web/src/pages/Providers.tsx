@@ -1,4 +1,4 @@
-import { locale } from '../i18n/index.ts';
+import { locale, metric } from '../i18n/index.ts';
 import { dialogText, t } from '../i18n/index.ts';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -74,7 +74,7 @@ export default function Providers() {
     } catch (loadError) {
       // Kept as visible state so a failed request is never shown as an empty
       // installation with no providers.
-      setError(loadError instanceof Error ? loadError.message : 'Could not load providers');
+      setError('failed');
       toast.push({subject:'Providers', message:'Loading failed', cause:loadError}, 'error');
     } finally {
       setLoading(false);
@@ -133,7 +133,7 @@ export default function Providers() {
         if (!form.syncModels) {
           toast.push({subject:'Provider',message:'Saved without connecting'}, 'success');
         } else if (result.syncError) {
-          toast.push({subject:'Saved',message:'Discovery failed',cause:result.syncError}, 'error');
+          toast.push({subject:'Saved',message:'Discovery failed',note:'Check the key and base URL.'}, 'error');
         } else {
           toast.push({subject:'Provider',message:'Created',countLabel:'Models',count:result.modelsSynced}, 'success');
         }
@@ -152,7 +152,7 @@ export default function Providers() {
     try {
       const result = await post<{ ok: boolean; latencyMs: number; error?: string }>(`/api/providers/${provider.id}/test`);
       if (result.ok) toast.push({name:provider.name,message:'Last test passed',latency:result.latencyMs}, 'success');
-      else toast.push({name:provider.name,message:'Last test failed',cause:result.error}, 'error');
+      else toast.push({name:provider.name,message:'Last test failed',note:'Check the key and base URL.'}, 'error');
       // The result is stored server-side, so the card and the setup checklist show it.
       await load();
     } catch (error) {
@@ -186,7 +186,7 @@ export default function Providers() {
       // names the routes, so the consequence is stated before it happens.
       if (error instanceof ApiRequestError && error.status === 409) {
         const proceed = window.confirm(
-          dialogText('Delete',provider.name,'Remove from affected routes? Routes without targets will be disabled and kept.','Provider')+'\n\n'+error.message,
+          dialogText('Delete',provider.name,'Remove from affected routes? Routes without targets will be disabled and kept.','Provider'),
         );
         if (!proceed) {
           toast.push({subject:'Provider',message:'Deletion blocked by routes'}, 'info');
@@ -216,7 +216,7 @@ export default function Providers() {
       <PageHeader
         eyebrow={t('Connections')}
         title={t('Providers')}
-        description="Upstream AI endpoints the gateway can call. Keys are encrypted at rest and never returned by the API."
+        description={t('Provider keys are encrypted on this device.')}
         actions={
           <>
             <Button size="sm" variant="secondary" onClick={() => void load()} loading={loading}>
@@ -225,7 +225,7 @@ export default function Providers() {
             </Button>
             <Button size="sm" variant="primary" onClick={openCreate}>
               <Plus className="h-3.5 w-3.5" />
-              Add provider
+              {t('Add a provider')}
             </Button>
           </>
         }
@@ -239,8 +239,8 @@ export default function Providers() {
         <Card>
           <EmptyState
             icon={<Server className="h-5 w-5" />}
-            title="Providers unavailable"
-            description={`The provider list did not load, so this is not an empty installation: ${error}`}
+            title={t('Providers') + ' · ' + t('Unavailable')}
+            description={t('Loading failed') + ' · ' + t('Retry')}
             action={
               <Button variant="secondary" onClick={() => void load()}>
                 <RefreshCw className="h-3.5 w-3.5" />
@@ -253,12 +253,12 @@ export default function Providers() {
         <Card>
           <EmptyState
             icon={<Server className="h-5 w-5" />}
-            title="No providers yet"
-            description="Connect Anthropic, OpenAI, Google, or any OpenAI-compatible endpoint such as Groq, DeepSeek, OpenRouter or a local Ollama runtime."
+            title={metric('Providers', 0)}
+            description={t('Add a provider key or local server, then test the connection.')}
             action={
               <Button variant="primary" onClick={openCreate}>
                 <Plus className="h-4 w-4" />
-                Add provider
+                {t('Add a provider')}
               </Button>
             }
           />
@@ -290,7 +290,7 @@ export default function Providers() {
                       )}
                     </div>
                   </div>
-                  <Switch disabled={Boolean(changing)} checked={provider.enabled} onChange={(value) => void toggle(provider, value)} label={`Enable ${provider.name}`} />
+                  <Switch disabled={Boolean(changing)} checked={provider.enabled} onChange={(value) => void toggle(provider, value)} label={`${t('Enabled')} · ${provider.name}`} />
                 </div>
 
                 <div className="mt-3 grid grid-cols-3 gap-px border-y border-line/70 bg-line/40 text-center">
@@ -300,12 +300,12 @@ export default function Providers() {
                   </div>
                   <div className="bg-panel/80 px-2 py-2.5">
                     <div className="text-[12px] text-slate-200">{provider.kind}</div>
-                    <div className="text-[10.5px] uppercase tracking-[0.1em] text-slate-600">dialect</div>
+                    <div className="text-[10.5px] uppercase tracking-[0.1em] text-slate-600">API</div>
                   </div>
                   <div className="bg-panel/80 px-2 py-2.5">
                     <div className="flex items-center justify-center gap-1 font-mono text-[12px] text-slate-200">
                       {provider.hasApiKey ? <KeyRound className="h-3 w-3 text-slate-500" /> : <CircleSlash className="h-3 w-3 text-amber-400" />}
-                      {provider.apiKeyHint ?? 'none'}
+                      {provider.apiKeyHint ?? '—'}
                     </div>
                     <div className="text-[10.5px] uppercase tracking-[0.1em] text-slate-600">{t('Key')}</div>
                   </div>
@@ -313,15 +313,14 @@ export default function Providers() {
 
                 {circuit ? (
                   <div className="border-b border-line/70 bg-rose-500/5 px-5 py-2 text-[11.5px] text-rose-400">
-                    Circuit {circuit.state} for {circuit.target.split(':')[1]} · {circuit.failures} consecutive failures
-                    {circuit.lastError ? ` · ${circuit.lastError}` : ''}
+                    {t('Provider health')} · <bdi>{circuit.state}</bdi> · <bdi>{circuit.target.split(':')[1]}</bdi> · {metric('Errors', circuit.failures)}
                   </div>
                 ) : null}
 
                 <div className="mt-auto flex items-center gap-1.5 px-3 py-2.5">
                   <Button size="sm" variant="ghost" onClick={() => void test(provider)} loading={testing === provider.id}>
                     <Zap className="h-3.5 w-3.5" />
-                    Test
+                    {t('Test connection')}
                   </Button>
                   <Button size="sm" variant="ghost" onClick={() => setDrawer(provider)}>
                     <Settings2 className="h-3.5 w-3.5" />
@@ -343,11 +342,11 @@ export default function Providers() {
       <Modal
         open={modalOpen}
         onClose={closeForm}
-        title={editing ? `Edit ${editing.name}` : t('Add a provider')}
+        title={editing ? `${t('Edit')} · ${editing.name}` : t('Add a provider')}
         description={
           editing
-            ? 'Leave the API key blank to keep the stored credential.'
-            : 'Pick a preset to prefill the endpoint, then paste your API key. Model discovery runs immediately.'
+            ? t('Leave blank to keep the saved key.')
+            : t('Add a provider key or local server, then test the connection.')
         }
         width="max-w-xl"
         footer={
@@ -356,14 +355,14 @@ export default function Providers() {
               {t('Cancel')}
             </Button>
             <Button variant="primary" onClick={() => void save()} loading={saving} disabled={!form.name || !form.baseUrl || Boolean(needsReplacement && !form.apiKey.trim())}>
-              {editing ? 'Save changes' : 'Add provider'}
+              {editing ? t('Save') : t('Add a provider')}
             </Button>
           </>
         }
       >
         {!editing ? (
           <div className="mb-5">
-            <div className="mb-2 text-[12.5px] font-medium text-slate-300">Presets</div>
+            <div className="mb-2 text-[12.5px] font-medium text-slate-300">{t('Providers')} · {t('Base URL')}</div>
             <div className="flex flex-wrap gap-1.5">
               {presets.map((preset) => (
                 <button
@@ -385,12 +384,12 @@ export default function Providers() {
 
         <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t('Name')} hint="Used as the prefix in provider/model references.">
+            <Field label={t('Name')} hint={form.name + '/<model>'}>
               <Input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="anthropic" />
             </Field>
-            <Field label="Dialect">
+            <Field label="API">
               <Select value={form.kind} onChange={(event) => setForm({ ...form, kind: event.target.value as FormState['kind'] })}>
-                <option value="openai">OpenAI-compatible</option>
+                <option value="openai">OpenAI API</option>
                 <option value="anthropic">Anthropic Messages</option>
                 <option value="google">Google Gemini</option>
               </Select>
@@ -401,10 +400,10 @@ export default function Providers() {
             label={t('Base URL')}
             hint={
               form.kind === 'openai'
-                ? 'Include the version path, e.g. https://api.openai.com/v1'
+                ? 'https://api.openai.com/v1'
                 : form.kind === 'anthropic'
-                  ? 'Host only, e.g. https://api.anthropic.com'
-                  : 'Host only, e.g. https://generativelanguage.googleapis.com'
+                  ? 'https://api.anthropic.com'
+                  : 'https://generativelanguage.googleapis.com'
             }
           >
             <Input value={form.baseUrl} onChange={(event) => setForm({ ...form, apiKey: '', baseUrl: event.target.value })} placeholder="https://api.openai.com/v1" />
@@ -416,12 +415,12 @@ export default function Providers() {
               value={form.apiKey}
               onChange={(event) => setForm({ ...form, apiKey: event.target.value })}
               required={Boolean(needsReplacement)}
-              placeholder={!needsReplacement && editing?.apiKeyHint ? `Stored: ${editing.apiKeyHint}` : 'sk-…'}
+              placeholder={!needsReplacement && editing?.apiKeyHint ? `${t('Saved')} · ${editing.apiKeyHint}` : 'sk-…'}
               autoComplete="off"
             />
           </Field>
 
-          <Field label={t('Notes')} hint="Optional. Shown only in this dashboard.">
+          <Field label={t('Notes')} hint={t('optional') + ' · ' + t('Overview')}>
             <Textarea value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} className="min-h-[64px]" />
           </Field>
 
@@ -429,8 +428,8 @@ export default function Providers() {
             <label className="flex items-center gap-3 rounded-xl border border-line bg-panel-2 px-3.5 py-3">
               <Switch checked={form.syncModels} onChange={(value) => setForm({ ...form, syncModels: value })} />
               <span className="text-[12.5px] text-slate-300">
-                Discover models now
-                <span className="mt-0.5 block text-[11.5px] text-slate-500">Calls the provider's model list endpoint after saving.</span>
+                {t('Sync')} · {t('Models')}
+                <span className="mt-0.5 block text-[11.5px] text-slate-500">{t('Fetch models from the provider after saving.')}</span>
               </span>
             </label>
           ) : null}
@@ -459,7 +458,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
     } catch (loadError) {
       // Without this the drawer claimed "No models discovered" for a request
       // that never succeeded.
-      setError(loadError instanceof Error ? loadError.message : t('Could not load models'));
+      setError('failed');
     } finally {
       setLoading(false);
     }
@@ -520,10 +519,10 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
   const totals = useMemo(() => models.filter((model) => model.enabled).length, [models]);
 
   return (
-    <Drawer open onClose={onClose} title={`${provider.name} · models`}>
+    <Drawer open onClose={onClose} title={`${provider.name} · ${t('Models')}`}>
       <div className="mb-4 flex items-center justify-between gap-3">
         <div className="text-[12.5px] text-slate-500">
-          {totals} enabled of {models.length}. Prices are per 1M tokens and drive the spend estimate.
+          {metric('Enabled', totals)} / {models.length.toLocaleString(locale)} · {t('Estimated spend')} · USD / {metric('Tokens', 1000000)}
         </div>
         <Button size="sm" variant="secondary" onClick={() => void sync()} loading={syncing}>
           <RefreshCw className="h-3.5 w-3.5" />
@@ -532,7 +531,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
       </div>
 
       <div className="mb-4 flex gap-2">
-        <Input value={newModel} onChange={(event) => setNewModel(event.target.value)} placeholder="Add a model id manually" />
+        <Input value={newModel} onChange={(event) => setNewModel(event.target.value)} placeholder={t('Model') + ' ID'} />
         <Button variant="secondary" onClick={() => void addModel()} disabled={!newModel.trim()}>
           <Plus className="h-4 w-4" />
         </Button>
@@ -545,8 +544,8 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
       ) : error && models.length === 0 ? (
         <EmptyState
           icon={<XCircle className="h-5 w-5" />}
-          title="Models unavailable"
-          description={`The model list did not load, so this is not a provider without models: ${error}`}
+          title={t('Could not load models')}
+          description={t('Loading failed') + ' · ' + t('Retry')}
           action={
             <Button size="sm" variant="secondary" onClick={() => void load()}>
               <RefreshCw className="h-3.5 w-3.5" />
@@ -558,7 +557,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
         <EmptyState
           icon={<XCircle className="h-5 w-5" />}
           title={t('No models discovered')}
-          description="Run a sync, or add a model id manually if the provider does not expose a model list."
+          description={t('Sync') + ' / ' + t('Model') + ' ID'}
         />
       ) : (
         <div className="space-y-2">
@@ -591,13 +590,13 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
                   const data = new FormData(event.currentTarget);
                   void update(model, { inputPrice: Number(data.get('input')), outputPrice: Number(data.get('output')) });
                 }}>
-                <Input name="input" aria-label="Input USD per million" placeholder="Input USD / 1M" type="number" min="0" step="any" required defaultValue={model.priced ? model.inputPrice : ''} />
-                <Input name="output" aria-label="Output USD per million" placeholder="Output USD / 1M" type="number" min="0" step="any" required defaultValue={model.priced ? model.outputPrice : ''} />
+                <Input name="input" aria-label={t('Input') + ' USD / ' + metric('Tokens', 1000000)} placeholder={t('Input') + ' USD / 1M'} type="number" min="0" step="any" required defaultValue={model.priced ? model.inputPrice : ''} />
+                <Input name="output" aria-label={t('Output') + ' USD / ' + metric('Tokens', 1000000)} placeholder={t('Output') + ' USD / 1M'} type="number" min="0" step="any" required defaultValue={model.priced ? model.outputPrice : ''} />
                 <Button type="submit" size="sm">{t('Save prices')}</Button>
               </form>
               {provider.kind === 'openai' && <details className="mt-2 text-xs text-slate-500">
-                <summary className="cursor-pointer">Additional API permissions</summary>
-                <p>Enable only endpoints supported by this model. Unbudgeted keys can incur charges. No probe is sent.</p>
+                <summary className="cursor-pointer">{t('Access control')} · API</summary>
+                <p>{t('Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.')}</p>
                 {['responses', 'embeddings', 'images/generations', 'audio/speech', 'audio/transcriptions', 'audio/translations', 'images/edits', 'images/variations'].map(endpoint => {
                   const enabled = model.endpoints ?? [];
                   return <label key={endpoint} className="block py-1">
@@ -608,7 +607,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
                 })}
               </details>}
               <div className="mt-1.5 text-right font-mono text-[10.5px] text-slate-600">
-                {model.priced ? `$${model.inputPrice} in / $${model.outputPrice} out per 1M tokens` : 'no price set — usage is recorded as unpriced'}
+                {model.priced ? <>{t('Input')} <bdi>USD {model.inputPrice}</bdi> · {t('Output')} <bdi>USD {model.outputPrice}</bdi> / {metric('Tokens', 1000000)}</> : t('Price unknown')}
               </div>
             </div>
           ))}
@@ -616,7 +615,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
       )}
 
       <p className="mt-5 text-[11.5px] leading-relaxed text-slate-600">
-        Last refreshed {relativeTime(provider.createdAt)} · keys are masked, model discovery is live.
+        {t('Created')} · {relativeTime(provider.createdAt)} · {t('Provider keys are encrypted on this device.')}
       </p>
     </Drawer>
   );

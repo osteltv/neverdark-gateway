@@ -418,7 +418,7 @@ type ToastMessage = {
 };
 
 function NotificationText({notice}: {notice:ToastMessage}) {
-  const detail=notice.cause instanceof Error ? notice.cause.message : notice.cause;
+
   return <>
     {notice.name && <><bdi>{notice.name}</bdi> · </>}
     {notice.subject && <>{t(notice.subject)} · </>}
@@ -427,7 +427,7 @@ function NotificationText({notice}: {notice:ToastMessage}) {
     {notice.latency!=null && <> · {formatMs(notice.latency)}</>}
     {notice.note && <div>{t(notice.note)}</div>}
     {!!notice.disabled?.length && <div>{t('Disabled')} · <bdi>{new Intl.ListFormat(locale).format(notice.disabled)}</bdi></div>}
-    {typeof detail==='string' && detail && <div dir="auto" className="mt-1 break-words">{notice.cause instanceof MessageError ? t(notice.cause.key) : detail}</div>}
+    {notice.cause instanceof MessageError && <div className="mt-1 break-words">{t(notice.cause.key)}</div>}
   </>;
 }
 interface Toast {

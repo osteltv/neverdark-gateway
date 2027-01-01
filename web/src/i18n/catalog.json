@@ -288,7 +288,11 @@
       "Refresh failed. Displayed data may be outdated.": "Refresh failed. Displayed data may be outdated.",
       "The request failed before reaching a provider.": "The request failed before reaching a provider.",
       "Skipped": "Skipped",
-      "Observed client": "Observed client"
+      "Observed client": "Observed client",
+      "Leave blank to keep the saved key.": "Leave blank to keep the saved key.",
+      "Fetch models from the provider after saving.": "Fetch models from the provider after saving.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.",
+      "Check the key and base URL.": "Check the key and base URL."
     },
     "requests": {
       "one": "{count} request",
@@ -584,7 +588,11 @@
       "Refresh failed. Displayed data may be outdated.": "Àtúnṣe dátà kùnà. Dátà tó hàn lè ti pẹ́.",
       "The request failed before reaching a provider.": "Ìbéèrè náà kùnà kí ó tó dé ọ̀dọ̀ olùpèsè.",
       "Skipped": "A fo ó kọjá",
-      "Observed client": "Oníbàárà tí a ṣàkíyèsí"
+      "Observed client": "Oníbàárà tí a ṣàkíyèsí",
+      "Leave blank to keep the saved key.": "Fi sílẹ̀ ní òfo láti pa kọ́kọ́rọ́ tí a fi pamọ́ mọ́.",
+      "Fetch models from the provider after saving.": "Gba àwọn àwòṣe lọ́wọ́ olùpèsè lẹ́yìn fífi pamọ́.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Mú àwọn ojú àbáwọlé tí a ṣe àtìlẹ́yìn fún nìkan ṣiṣẹ́. A kò fi ìdánwò ránṣẹ́. Àwọn kọ́kọ́rọ́ aláìlópin lè fa ìnáwó.",
+      "Check the key and base URL.": "Ṣàyẹ̀wò kọ́kọ́rọ́ àti URL ìpìlẹ̀."
     },
     "requests": {
       "one": "Ìbéèrè {count}",
@@ -880,7 +888,11 @@
       "Refresh failed. Displayed data may be outdated.": "Не удалось обновить данные. Они могут быть устаревшими.",
       "The request failed before reaching a provider.": "Запрос завершился ошибкой до отправки провайдеру.",
       "Skipped": "Пропущено",
-      "Observed client": "Обнаруженный клиент"
+      "Observed client": "Обнаруженный клиент",
+      "Leave blank to keep the saved key.": "Оставьте поле пустым, чтобы сохранить текущий ключ.",
+      "Fetch models from the provider after saving.": "Получить модели у провайдера после сохранения.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Включайте только поддерживаемые точки доступа. Проверочный запрос не отправляется. Ключи без лимита могут привести к расходам.",
+      "Check the key and base URL.": "Проверьте ключ и базовый URL."
     },
     "requests": {
       "one": "{count} запрос",
@@ -1178,7 +1190,11 @@
       "Refresh failed. Displayed data may be outdated.": "Échec de l’actualisation. Les données affichées peuvent être obsolètes.",
       "The request failed before reaching a provider.": "La requête a échoué avant d’atteindre un fournisseur.",
       "Skipped": "Ignoré",
-      "Observed client": "Client observé"
+      "Observed client": "Client observé",
+      "Leave blank to keep the saved key.": "Laissez ce champ vide pour conserver la clé enregistrée.",
+      "Fetch models from the provider after saving.": "Récupérer les modèles du fournisseur après enregistrement.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Activez uniquement les points de terminaison compatibles. Aucun test envoyé. Les clés sans plafond peuvent entraîner des frais.",
+      "Check the key and base URL.": "Vérifiez la clé et l’URL de base."
     },
     "requests": {
       "one": "{count} requête",
@@ -1474,7 +1490,11 @@
       "Refresh failed. Displayed data may be outdated.": "No se pudo actualizar. Los datos mostrados podrían estar desactualizados.",
       "The request failed before reaching a provider.": "La solicitud falló antes de llegar a un proveedor.",
       "Skipped": "Omitido",
-      "Observed client": "Cliente observado"
+      "Observed client": "Cliente observado",
+      "Leave blank to keep the saved key.": "Deja el campo vacío para conservar la clave guardada.",
+      "Fetch models from the provider after saving.": "Obtener los modelos del proveedor al guardar.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Activa solo los endpoints compatibles. No se envían pruebas. Las claves sin límite pueden generar cargos.",
+      "Check the key and base URL.": "Comprueba la clave y la URL base."
     },
     "requests": {
       "one": "{count} solicitud",
@@ -1770,7 +1790,11 @@
       "Refresh failed. Displayed data may be outdated.": "Falha ao atualizar. Os dados exibidos podem estar desatualizados.",
       "The request failed before reaching a provider.": "A solicitação falhou antes de chegar a um provedor.",
       "Skipped": "Ignorado",
-      "Observed client": "Cliente observado"
+      "Observed client": "Cliente observado",
+      "Leave blank to keep the saved key.": "Deixe em branco para manter a chave salva.",
+      "Fetch models from the provider after saving.": "Obter os modelos do provedor após salvar.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Ative apenas endpoints compatíveis. Nenhum teste será enviado. Chaves sem limite podem gerar cobranças.",
+      "Check the key and base URL.": "Verifique a chave e a URL base."
     },
     "requests": {
       "one": "{count} pedido",
@@ -2066,7 +2090,11 @@
       "Refresh failed. Displayed data may be outdated.": "Aktualisierung fehlgeschlagen. Die angezeigten Daten sind möglicherweise veraltet.",
       "The request failed before reaching a provider.": "Die Anfrage ist fehlgeschlagen, bevor sie einen Anbieter erreichte.",
       "Skipped": "Übersprungen",
-      "Observed client": "Erkannter Client"
+      "Observed client": "Erkannter Client",
+      "Leave blank to keep the saved key.": "Leer lassen, um den gespeicherten Schlüssel zu behalten.",
+      "Fetch models from the provider after saving.": "Modelle nach dem Speichern vom Anbieter abrufen.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Nur unterstützte Endpunkte aktivieren. Es erfolgt kein Testaufruf. Unbegrenzte Schlüssel können Kosten verursachen.",
+      "Check the key and base URL.": "Schlüssel und Basis-URL prüfen."
     },
     "requests": {
       "one": "{count} Anfrage",
@@ -2362,7 +2390,11 @@
       "Refresh failed. Displayed data may be outdated.": "Aggiornamento non riuscito. I dati visualizzati potrebbero essere obsoleti.",
       "The request failed before reaching a provider.": "La richiesta non è riuscita prima di raggiungere un fornitore.",
       "Skipped": "Saltato",
-      "Observed client": "Client osservato"
+      "Observed client": "Client osservato",
+      "Leave blank to keep the saved key.": "Lascia vuoto per mantenere la chiave salvata.",
+      "Fetch models from the provider after saving.": "Recupera i modelli dal fornitore dopo il salvataggio.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Abilita solo gli endpoint supportati. Nessun test inviato. Le chiavi senza limite possono comportare costi.",
+      "Check the key and base URL.": "Controlla la chiave e l’URL di base."
     },
     "requests": {
       "one": "{count} richiesta",
@@ -2658,7 +2690,11 @@
       "Refresh failed. Displayed data may be outdated.": "Vernieuwen mislukt. De getoonde gegevens zijn mogelijk verouderd.",
       "The request failed before reaching a provider.": "Het verzoek is mislukt voordat het een aanbieder bereikte.",
       "Skipped": "Overgeslagen",
-      "Observed client": "Waargenomen client"
+      "Observed client": "Waargenomen client",
+      "Leave blank to keep the saved key.": "Laat leeg om de opgeslagen sleutel te behouden.",
+      "Fetch models from the provider after saving.": "Haal na het opslaan modellen op bij de aanbieder.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Schakel alleen ondersteunde eindpunten in. Er wordt geen test verzonden. Onbegrensde sleutels kunnen kosten veroorzaken.",
+      "Check the key and base URL.": "Controleer de sleutel en de basis-URL."
     },
     "requests": {
       "one": "{count} verzoek",
@@ -2954,7 +2990,11 @@
       "Refresh failed. Displayed data may be outdated.": "Odświeżanie nie powiodło się. Widoczne dane mogą być nieaktualne.",
       "The request failed before reaching a provider.": "Żądanie nie powiodło się, zanim dotarło do dostawcy.",
       "Skipped": "Pominięto",
-      "Observed client": "Wykryty klient"
+      "Observed client": "Wykryty klient",
+      "Leave blank to keep the saved key.": "Pozostaw puste, aby zachować zapisany klucz.",
+      "Fetch models from the provider after saving.": "Pobierz modele od dostawcy po zapisaniu.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Włącz tylko obsługiwane punkty końcowe. Test nie zostanie wysłany. Klucze bez limitu mogą generować koszty.",
+      "Check the key and base URL.": "Sprawdź klucz i bazowy adres URL."
     },
     "requests": {
       "one": "{count} żądanie",
@@ -3252,7 +3292,11 @@
       "Refresh failed. Displayed data may be outdated.": "Не вдалося оновити дані. Вони можуть бути застарілими.",
       "The request failed before reaching a provider.": "Запит завершився помилкою, перш ніж дійшов до постачальника.",
       "Skipped": "Пропущено",
-      "Observed client": "Виявлений клієнт"
+      "Observed client": "Виявлений клієнт",
+      "Leave blank to keep the saved key.": "Залиште поле порожнім, щоб зберегти поточний ключ.",
+      "Fetch models from the provider after saving.": "Отримати моделі від постачальника після збереження.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Увімкніть лише підтримувані кінцеві точки. Тестовий запит не надсилається. Ключі без ліміту можуть спричинити витрати.",
+      "Check the key and base URL.": "Перевірте ключ і базову URL-адресу."
     },
     "requests": {
       "one": "{count} запит",
@@ -3550,7 +3594,11 @@
       "Refresh failed. Displayed data may be outdated.": "Yenileme başarısız. Görüntülenen veriler güncel olmayabilir.",
       "The request failed before reaching a provider.": "İstek sağlayıcıya ulaşmadan başarısız oldu.",
       "Skipped": "Atlandı",
-      "Observed client": "Gözlemlenen istemci"
+      "Observed client": "Gözlemlenen istemci",
+      "Leave blank to keep the saved key.": "Kayıtlı anahtarı korumak için boş bırakın.",
+      "Fetch models from the provider after saving.": "Kaydettikten sonra modelleri sağlayıcıdan al.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Yalnızca desteklenen uç noktaları etkinleştirin. Test gönderilmez. Sınırsız anahtarlar ücrete yol açabilir.",
+      "Check the key and base URL.": "Anahtarı ve temel URL’yi kontrol edin."
     },
     "requests": {
       "one": "{count} istek",
@@ -3846,7 +3894,11 @@
       "Refresh failed. Displayed data may be outdated.": "تعذر التحديث. قد تكون البيانات المعروضة قديمة.",
       "The request failed before reaching a provider.": "فشل الطلب قبل الوصول إلى أي مزوّد.",
       "Skipped": "تم التخطي",
-      "Observed client": "العميل المرصود"
+      "Observed client": "العميل المرصود",
+      "Leave blank to keep the saved key.": "اترك الحقل فارغًا للاحتفاظ بالمفتاح المحفوظ.",
+      "Fetch models from the provider after saving.": "جلب النماذج من المزوّد بعد الحفظ.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "فعّل نقاط النهاية المدعومة فقط. لن يُرسل اختبار. قد تترتب رسوم على المفاتيح غير المحدودة.",
+      "Check the key and base URL.": "تحقق من المفتاح وعنوان URL الأساسي."
     },
     "requests": {
       "one": "طلب واحد",
@@ -4146,7 +4198,11 @@
       "Refresh failed. Displayed data may be outdated.": "הרענון נכשל. ייתכן שהנתונים המוצגים אינם עדכניים.",
       "The request failed before reaching a provider.": "הבקשה נכשלה לפני שהגיעה לספק.",
       "Skipped": "דולג",
-      "Observed client": "לקוח שזוהה"
+      "Observed client": "לקוח שזוהה",
+      "Leave blank to keep the saved key.": "יש להשאיר ריק כדי לשמור על המפתח הקיים.",
+      "Fetch models from the provider after saving.": "קבלת מודלים מהספק לאחר השמירה.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "יש להפעיל רק נקודות קצה נתמכות. לא תישלח בדיקה. מפתחות ללא הגבלה עלולים לגרור חיובים.",
+      "Check the key and base URL.": "יש לבדוק את המפתח ואת כתובת הבסיס."
     },
     "requests": {
       "one": "בקשה אחת",
@@ -4443,7 +4499,11 @@
       "Refresh failed. Displayed data may be outdated.": "रीफ़्रेश नहीं हुआ। दिख रहा डेटा पुराना हो सकता है।",
       "The request failed before reaching a provider.": "प्रदाता तक पहुँचने से पहले अनुरोध विफल हो गया।",
       "Skipped": "छोड़ा गया",
-      "Observed client": "देखा गया क्लाइंट"
+      "Observed client": "देखा गया क्लाइंट",
+      "Leave blank to keep the saved key.": "सहेजी गई कुंजी रखने के लिए खाली छोड़ें।",
+      "Fetch models from the provider after saving.": "सहेजने के बाद प्रदाता से मॉडल प्राप्त करें।",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "केवल समर्थित एंडपॉइंट चालू करें। कोई परीक्षण नहीं भेजा जाता। असीमित कुंजियों पर शुल्क लग सकता है।",
+      "Check the key and base URL.": "कुंजी और बेस URL जाँचें।"
     },
     "requests": {
       "one": "{count} अनुरोध",
@@ -4739,7 +4799,11 @@
       "Refresh failed. Displayed data may be outdated.": "রিফ্রেশ ব্যর্থ হয়েছে। দেখানো তথ্য পুরোনো হতে পারে।",
       "The request failed before reaching a provider.": "প্রদানকারীর কাছে পৌঁছানোর আগেই অনুরোধ ব্যর্থ হয়েছে।",
       "Skipped": "এড়ানো হয়েছে",
-      "Observed client": "শনাক্ত ক্লায়েন্ট"
+      "Observed client": "শনাক্ত ক্লায়েন্ট",
+      "Leave blank to keep the saved key.": "সংরক্ষিত কী রাখতে ফাঁকা রাখুন।",
+      "Fetch models from the provider after saving.": "সংরক্ষণের পর প্রদানকারীর কাছ থেকে মডেল আনুন।",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "শুধু সমর্থিত এন্ডপয়েন্ট চালু করুন। পরীক্ষা পাঠানো হয় না। সীমাহীন কী ব্যবহারে খরচ হতে পারে।",
+      "Check the key and base URL.": "কী ও বেস URL যাচাই করুন।"
     },
     "requests": {
       "one": "{count}টি অনুরোধ",
@@ -5035,7 +5099,11 @@
       "Refresh failed. Displayed data may be outdated.": "تازہ کاری ناکام ہوئی۔ دکھایا گیا ڈیٹا پرانا ہو سکتا ہے۔",
       "The request failed before reaching a provider.": "درخواست فراہم کنندہ تک پہنچنے سے پہلے ہی ناکام ہو گئی۔",
       "Skipped": "چھوڑ دیا گیا",
-      "Observed client": "مشاہدہ کردہ کلائنٹ"
+      "Observed client": "مشاہدہ کردہ کلائنٹ",
+      "Leave blank to keep the saved key.": "محفوظ کلید برقرار رکھنے کے لیے خالی چھوڑیں۔",
+      "Fetch models from the provider after saving.": "محفوظ کرنے کے بعد فراہم کنندہ سے ماڈل حاصل کریں۔",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "صرف معاون اینڈ پوائنٹس فعال کریں۔ کوئی ٹیسٹ نہیں بھیجا جاتا۔ لامحدود کلیدوں پر خرچ ہو سکتا ہے۔",
+      "Check the key and base URL.": "کلید اور بنیادی URL چیک کریں۔"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -5331,7 +5399,11 @@
       "Refresh failed. Displayed data may be outdated.": "刷新失败。显示的数据可能已过时。",
       "The request failed before reaching a provider.": "请求在到达提供商之前就已失败。",
       "Skipped": "已跳过",
-      "Observed client": "观测到的客户端"
+      "Observed client": "观测到的客户端",
+      "Leave blank to keep the saved key.": "留空以保留已保存的密钥。",
+      "Fetch models from the provider after saving.": "保存后从提供商获取模型。",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "仅启用支持的端点。不会发送测试请求。无限额密钥可能产生费用。",
+      "Check the key and base URL.": "请检查密钥和基础 URL。"
     },
     "requests": {
       "one": "{count} 个请求",
@@ -5627,7 +5699,11 @@
       "Refresh failed. Displayed data may be outdated.": "重新整理失敗。顯示的資料可能已過時。",
       "The request failed before reaching a provider.": "請求在抵達供應商之前就已失敗。",
       "Skipped": "已略過",
-      "Observed client": "觀察到的用戶端"
+      "Observed client": "觀察到的用戶端",
+      "Leave blank to keep the saved key.": "留空以保留已儲存的金鑰。",
+      "Fetch models from the provider after saving.": "儲存後向供應商取得模型。",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "僅啟用支援的端點。不會傳送測試請求。無上限金鑰可能產生費用。",
+      "Check the key and base URL.": "請檢查金鑰與基礎 URL。"
     },
     "requests": {
       "one": "{count} 個請求",
@@ -5923,7 +5999,11 @@
       "Refresh failed. Displayed data may be outdated.": "更新できませんでした。表示中のデータは古い可能性があります。",
       "The request failed before reaching a provider.": "プロバイダーに届く前にリクエストが失敗しました。",
       "Skipped": "スキップ",
-      "Observed client": "検出されたクライアント"
+      "Observed client": "検出されたクライアント",
+      "Leave blank to keep the saved key.": "空欄にすると保存済みのキーを維持します。",
+      "Fetch models from the provider after saving.": "保存後にプロバイダーからモデルを取得する。",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "対応するエンドポイントのみ有効にしてください。テスト送信はありません。上限のないキーでは料金が発生する場合があります。",
+      "Check the key and base URL.": "キーとベース URL を確認してください。"
     },
     "requests": {
       "one": "リクエスト {count} 件",
@@ -6219,7 +6299,11 @@
       "Refresh failed. Displayed data may be outdated.": "새로고침에 실패했습니다. 표시된 데이터가 오래되었을 수 있습니다.",
       "The request failed before reaching a provider.": "요청이 제공업체에 도달하기 전에 실패했습니다.",
       "Skipped": "건너뜀",
-      "Observed client": "감지된 클라이언트"
+      "Observed client": "감지된 클라이언트",
+      "Leave blank to keep the saved key.": "저장된 키를 유지하려면 비워 두세요.",
+      "Fetch models from the provider after saving.": "저장 후 제공업체에서 모델을 가져옵니다.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "지원되는 엔드포인트만 활성화하세요. 테스트 요청은 보내지 않습니다. 무제한 키에는 비용이 발생할 수 있습니다.",
+      "Check the key and base URL.": "키와 기본 URL을 확인하세요."
     },
     "requests": {
       "one": "요청 {count}건",
@@ -6515,7 +6599,11 @@
       "Refresh failed. Displayed data may be outdated.": "Penyegaran gagal. Data yang ditampilkan mungkin sudah usang.",
       "The request failed before reaching a provider.": "Permintaan gagal sebelum mencapai penyedia.",
       "Skipped": "Dilewati",
-      "Observed client": "Klien teramati"
+      "Observed client": "Klien teramati",
+      "Leave blank to keep the saved key.": "Kosongkan untuk mempertahankan kunci tersimpan.",
+      "Fetch models from the provider after saving.": "Ambil model dari penyedia setelah menyimpan.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Aktifkan hanya endpoint yang didukung. Tidak ada uji yang dikirim. Kunci tanpa batas dapat menimbulkan biaya.",
+      "Check the key and base URL.": "Periksa kunci dan URL dasar."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -6811,7 +6899,11 @@
       "Refresh failed. Displayed data may be outdated.": "Muat semula gagal. Data yang dipaparkan mungkin sudah lapuk.",
       "The request failed before reaching a provider.": "Permintaan gagal sebelum sampai kepada penyedia.",
       "Skipped": "Dilangkau",
-      "Observed client": "Klien yang dikesan"
+      "Observed client": "Klien yang dikesan",
+      "Leave blank to keep the saved key.": "Biarkan kosong untuk mengekalkan kunci tersimpan.",
+      "Fetch models from the provider after saving.": "Dapatkan model daripada penyedia selepas menyimpan.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Aktifkan titik akhir yang disokong sahaja. Tiada ujian dihantar. Kunci tanpa had boleh dikenakan caj.",
+      "Check the key and base URL.": "Semak kunci dan URL asas."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -7107,7 +7199,11 @@
       "Refresh failed. Displayed data may be outdated.": "Imeshindikana kuonyesha data mpya. Data inayoonekana huenda imepitwa na wakati.",
       "The request failed before reaching a provider.": "Ombi limeshindwa kabla ya kumfikia mtoa huduma.",
       "Skipped": "Imerukwa",
-      "Observed client": "Kiteja kilichotambuliwa"
+      "Observed client": "Kiteja kilichotambuliwa",
+      "Leave blank to keep the saved key.": "Acha wazi ili kuhifadhi ufunguo uliopo.",
+      "Fetch models from the provider after saving.": "Pata miundo kutoka kwa mtoa huduma baada ya kuhifadhi.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Washa vituo vinavyotumika tu. Hakuna jaribio linalotumwa. Funguo zisizo na kikomo zinaweza kusababisha gharama.",
+      "Check the key and base URL.": "Angalia ufunguo na URL ya msingi."
     },
     "requests": {
       "one": "Ombi {count}",
@@ -7403,7 +7499,11 @@
       "Refresh failed. Displayed data may be outdated.": "Làm mới thất bại. Dữ liệu hiển thị có thể đã cũ.",
       "The request failed before reaching a provider.": "Yêu cầu thất bại trước khi đến nhà cung cấp.",
       "Skipped": "Đã bỏ qua",
-      "Observed client": "Máy khách được ghi nhận"
+      "Observed client": "Máy khách được ghi nhận",
+      "Leave blank to keep the saved key.": "Để trống để giữ khóa đã lưu.",
+      "Fetch models from the provider after saving.": "Lấy mô hình từ nhà cung cấp sau khi lưu.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Chỉ bật điểm cuối được hỗ trợ. Không gửi yêu cầu thử. Khóa không giới hạn có thể phát sinh phí.",
+      "Check the key and base URL.": "Kiểm tra khóa và URL cơ sở."
     },
     "requests": {
       "one": "{count} yêu cầu",
@@ -7699,7 +7799,11 @@
       "Refresh failed. Displayed data may be outdated.": "Imelite dara. Data a na-egosi nwere ike ịbụ nke ochie.",
       "The request failed before reaching a provider.": "Arịrịọ ahụ dara tupu o ruo onye na-eweta ọrụ.",
       "Skipped": "A gafere ya",
-      "Observed client": "Ngwa ahịa a hụrụ"
+      "Observed client": "Ngwa ahịa a hụrụ",
+      "Leave blank to keep the saved key.": "Hapụ ya oghere ka igodo echekwara dịrị.",
+      "Fetch models from the provider after saving.": "Nweta ụdị n’aka onye na-eweta ọrụ mgbe ịchekwachara.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Gbanye naanị ebe njikọ akwadoro. A naghị eziga ule. Igodo na-enweghị oke nwere ike ịkpata ụgwọ.",
+      "Check the key and base URL.": "Lelee igodo na URL isi."
     },
     "requests": {
       "one": "Arịrịọ {count}",
@@ -7995,7 +8099,11 @@
       "Refresh failed. Displayed data may be outdated.": "An kasa sabuntawa. Bayanan da aka nuna na iya zama tsofaffi.",
       "The request failed before reaching a provider.": "Buƙatar ta gaza kafin ta isa ga mai ba da sabis.",
       "Skipped": "An tsallake",
-      "Observed client": "Manhajar da aka gani"
+      "Observed client": "Manhajar da aka gani",
+      "Leave blank to keep the saved key.": "Bar shi babu komai don riƙe maɓallin da aka adana.",
+      "Fetch models from the provider after saving.": "Samo samfura daga mai ba da sabis bayan adanawa.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Kunna wuraren haɗi masu goyon baya kawai. Ba a aika gwaji ba. Maɓallan da ba su da iyaka na iya jawo kuɗi.",
+      "Check the key and base URL.": "Duba maɓalli da URL na asali."
     },
     "requests": {
       "one": "Buƙata {count}",
@@ -8291,7 +8399,11 @@
       "Refresh failed. Displayed data may be outdated.": "Ukuvuselela kuhlulekile. Idatha ebonisiwe kungenzeka isiphelelwe isikhathi.",
       "The request failed before reaching a provider.": "Isicelo sihlulekile ngaphambi kokufinyelela kumhlinzeki.",
       "Skipped": "Kweqiwe",
-      "Observed client": "Iklayenti elibonwe"
+      "Observed client": "Iklayenti elibonwe",
+      "Leave blank to keep the saved key.": "Shiya kungenalutho ukuze ugcine ukhiye olondoloziwe.",
+      "Fetch models from the provider after saving.": "Landa amamodeli kumhlinzeki ngemva kokulondoloza.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Vumela izindawo zokuxhuma ezisekelwayo kuphela. Akuthunyelwa sivivinyo. Okhiye abangenamkhawulo bangadala izindleko.",
+      "Check the key and base URL.": "Hlola ukhiye ne-URL eyisisekelo."
     },
     "requests": {
       "one": "Isicelo esisodwa",
@@ -8587,7 +8699,11 @@
       "Refresh failed. Displayed data may be outdated.": "Ukuhlaziya kusilele. Idatha ebonisiweyo isenokuba indala.",
       "The request failed before reaching a provider.": "Isicelo sisilele ngaphambi kokufika kumboneleli.",
       "Skipped": "Kutsityiwe",
-      "Observed client": "Umxhasi oqatshelweyo"
+      "Observed client": "Umxhasi oqatshelweyo",
+      "Leave blank to keep the saved key.": "Shiya kungenanto ukugcina isitshixo esigciniweyo.",
+      "Fetch models from the provider after saving.": "Fumana iimodeli kumboneleli emva kokugcina.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Vumela kuphela iindawo zoqhagamshelo ezixhaswayo. Akuthunyelwa luvavanyo. Izitshixo ezingenamda zingabangela iindleko.",
+      "Check the key and base URL.": "Jonga isitshixo ne-URL esisiseko."
     },
     "requests": {
       "one": "Isicelo esinye",
@@ -8883,7 +8999,11 @@
       "Refresh failed. Displayed data may be outdated.": "Verfris het misluk. Die vertoonde data is dalk verouderd.",
       "The request failed before reaching a provider.": "Die versoek het misluk voordat dit ’n verskaffer bereik het.",
       "Skipped": "Oorgeslaan",
-      "Observed client": "Waargenome kliënt"
+      "Observed client": "Waargenome kliënt",
+      "Leave blank to keep the saved key.": "Laat leeg om die gestoorde sleutel te behou.",
+      "Fetch models from the provider after saving.": "Haal modelle by die verskaffer nadat jy gestoor het.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Aktiveer slegs ondersteunde eindpunte. Geen toets word gestuur nie. Onbeperkte sleutels kan koste meebring.",
+      "Check the key and base URL.": "Kontroleer die sleutel en basis-URL."
     },
     "requests": {
       "one": "{count} versoek",
@@ -9179,7 +9299,11 @@
       "Refresh failed. Displayed data may be outdated.": "ማደስ አልተሳካም። የሚታየው ውሂብ ያረጀ ሊሆን ይችላል።",
       "The request failed before reaching a provider.": "ጥያቄው አቅራቢው ጋር ከመድረሱ በፊት አልተሳካም።",
       "Skipped": "ተዘሏል",
-      "Observed client": "የታየ ደንበኛ"
+      "Observed client": "የታየ ደንበኛ",
+      "Leave blank to keep the saved key.": "የተቀመጠውን ቁልፍ ለማቆየት ባዶ ይተዉ።",
+      "Fetch models from the provider after saving.": "ካስቀመጡ በኋላ ሞዴሎችን ከአቅራቢው ያግኙ።",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "የሚደገፉ መገናኛዎችን ብቻ ያንቁ። ሙከራ አይላክም። ያልተገደቡ ቁልፎች ወጪ ሊያስከትሉ ይችላሉ።",
+      "Check the key and base URL.": "ቁልፉንና ዋናውን URL ያረጋግጡ።"
     },
     "requests": {
       "one": "{count} ጥያቄ",
@@ -9475,7 +9599,11 @@
       "Refresh failed. Displayed data may be outdated.": "تازه‌سازی ناموفق بود. داده‌های نمایش‌داده‌شده ممکن است قدیمی باشند.",
       "The request failed before reaching a provider.": "درخواست پیش از رسیدن به ارائه‌دهنده ناموفق بود.",
       "Skipped": "رد شد",
-      "Observed client": "کارخواه مشاهده‌شده"
+      "Observed client": "کارخواه مشاهده‌شده",
+      "Leave blank to keep the saved key.": "برای حفظ کلید ذخیره‌شده خالی بگذارید.",
+      "Fetch models from the provider after saving.": "پس از ذخیره، مدل‌ها را از ارائه‌دهنده دریافت کنید.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "فقط نقاط پایانی پشتیبانی‌شده را فعال کنید. آزمایشی ارسال نمی‌شود. کلیدهای نامحدود ممکن است هزینه داشته باشند.",
+      "Check the key and base URL.": "کلید و نشانی پایه را بررسی کنید."
     },
     "requests": {
       "one": "{count} درخواست",
@@ -9771,7 +9899,11 @@
       "Refresh failed. Displayed data may be outdated.": "รีเฟรชไม่สำเร็จ ข้อมูลที่แสดงอาจล้าสมัย",
       "The request failed before reaching a provider.": "คำขอล้มเหลวก่อนถึงผู้ให้บริการ",
       "Skipped": "ข้ามแล้ว",
-      "Observed client": "ไคลเอนต์ที่ตรวจพบ"
+      "Observed client": "ไคลเอนต์ที่ตรวจพบ",
+      "Leave blank to keep the saved key.": "เว้นว่างเพื่อเก็บคีย์เดิมไว้",
+      "Fetch models from the provider after saving.": "ดึงโมเดลจากผู้ให้บริการหลังบันทึก",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "เปิดเฉพาะปลายทางที่รองรับ ระบบไม่ส่งคำขอทดสอบ คีย์ที่ไม่จำกัดอาจมีค่าใช้จ่าย",
+      "Check the key and base URL.": "ตรวจสอบคีย์และ URL พื้นฐาน"
     },
     "requests": {
       "one": "{count} คำขอ",
@@ -10067,7 +10199,11 @@
       "Refresh failed. Displayed data may be outdated.": "Η ανανέωση απέτυχε. Τα δεδομένα ενδέχεται να είναι παλιά.",
       "The request failed before reaching a provider.": "Το αίτημα απέτυχε πριν φτάσει σε πάροχο.",
       "Skipped": "Παραλείφθηκε",
-      "Observed client": "Πελάτης που εντοπίστηκε"
+      "Observed client": "Πελάτης που εντοπίστηκε",
+      "Leave blank to keep the saved key.": "Αφήστε κενό για διατήρηση του κλειδιού.",
+      "Fetch models from the provider after saving.": "Λήψη μοντέλων από τον πάροχο μετά την αποθήκευση.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Ενεργοποιήστε μόνο υποστηριζόμενα σημεία πρόσβασης. Δεν αποστέλλεται δοκιμή. Τα απεριόριστα κλειδιά μπορεί να επιφέρουν χρεώσεις.",
+      "Check the key and base URL.": "Ελέγξτε το κλειδί και το βασικό URL."
     },
     "requests": {
       "one": "{count} αίτημα",
@@ -10363,7 +10499,11 @@
       "Refresh failed. Displayed data may be outdated.": "Actualizarea a eșuat. Datele afișate pot fi învechite.",
       "The request failed before reaching a provider.": "Cererea a eșuat înainte de a ajunge la un furnizor.",
       "Skipped": "Omis",
-      "Observed client": "Client observat"
+      "Observed client": "Client observat",
+      "Leave blank to keep the saved key.": "Lasă gol pentru a păstra cheia salvată.",
+      "Fetch models from the provider after saving.": "Preia modelele de la furnizor după salvare.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Activează doar punctele finale acceptate. Nu se trimite niciun test. Cheile fără limită pot genera costuri.",
+      "Check the key and base URL.": "Verifică cheia și URL-ul de bază."
     },
     "requests": {
       "one": "{count} cerere",
@@ -10660,7 +10800,11 @@
       "Refresh failed. Displayed data may be outdated.": "Obnovení selhalo. Zobrazená data mohou být zastaralá.",
       "The request failed before reaching a provider.": "Požadavek selhal, než dorazil k poskytovateli.",
       "Skipped": "Přeskočeno",
-      "Observed client": "Zjištěný klient"
+      "Observed client": "Zjištěný klient",
+      "Leave blank to keep the saved key.": "Pro zachování uloženého klíče ponechte prázdné.",
+      "Fetch models from the provider after saving.": "Po uložení načíst modely od poskytovatele.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Povolte pouze podporované koncové body. Test se neodesílá. Neomezené klíče mohou způsobit náklady.",
+      "Check the key and base URL.": "Zkontrolujte klíč a základní URL."
     },
     "requests": {
       "one": "{count} požadavek",
@@ -10957,7 +11101,11 @@
       "Refresh failed. Displayed data may be outdated.": "Uppdateringen misslyckades. Visade data kan vara inaktuella.",
       "The request failed before reaching a provider.": "Begäran misslyckades innan den nådde en leverantör.",
       "Skipped": "Överhoppad",
-      "Observed client": "Observerad klient"
+      "Observed client": "Observerad klient",
+      "Leave blank to keep the saved key.": "Lämna tomt för att behålla sparad nyckel.",
+      "Fetch models from the provider after saving.": "Hämta modeller från leverantören efter att du sparat.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Aktivera bara slutpunkter som stöds. Inget test skickas. Obegränsade nycklar kan medföra avgifter.",
+      "Check the key and base URL.": "Kontrollera nyckeln och basadressen."
     },
     "requests": {
       "one": "{count} förfrågan",
@@ -11253,7 +11401,11 @@
       "Refresh failed. Displayed data may be outdated.": "Opdateringen mislykkedes. De viste data kan være forældede.",
       "The request failed before reaching a provider.": "Anmodningen mislykkedes, før den nåede en udbyder.",
       "Skipped": "Sprunget over",
-      "Observed client": "Observeret klient"
+      "Observed client": "Observeret klient",
+      "Leave blank to keep the saved key.": "Lad feltet stå tomt for at beholde nøglen.",
+      "Fetch models from the provider after saving.": "Hent modeller fra udbyderen efter lagring.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Aktivér kun understøttede slutpunkter. Ingen test sendes. Ubegrænsede nøgler kan medføre udgifter.",
+      "Check the key and base URL.": "Kontrollér nøglen og basis-URL’en."
     },
     "requests": {
       "one": "{count} anmodning",
@@ -11549,7 +11701,11 @@
       "Refresh failed. Displayed data may be outdated.": "Päivitys epäonnistui. Näytetyt tiedot voivat olla vanhentuneita.",
       "The request failed before reaching a provider.": "Pyyntö epäonnistui ennen kuin se saapui palveluntarjoajalle.",
       "Skipped": "Ohitettu",
-      "Observed client": "Havaittu asiakas"
+      "Observed client": "Havaittu asiakas",
+      "Leave blank to keep the saved key.": "Säilytä tallennettu avain jättämällä kenttä tyhjäksi.",
+      "Fetch models from the provider after saving.": "Hae mallit palveluntarjoajalta tallennuksen jälkeen.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Ota käyttöön vain tuetut rajapinnat. Testiä ei lähetetä. Rajattomat avaimet voivat aiheuttaa kuluja.",
+      "Check the key and base URL.": "Tarkista avain ja perusosoite."
     },
     "requests": {
       "one": "{count} pyyntö",
@@ -11845,7 +12001,11 @@
       "Refresh failed. Displayed data may be outdated.": "Oppdateringen mislyktes. Dataene som vises, kan være utdaterte.",
       "The request failed before reaching a provider.": "Forespørselen mislyktes før den nådde en leverandør.",
       "Skipped": "Hoppet over",
-      "Observed client": "Observert klient"
+      "Observed client": "Observert klient",
+      "Leave blank to keep the saved key.": "La stå tomt for å beholde lagret nøkkel.",
+      "Fetch models from the provider after saving.": "Hent modeller fra leverandøren etter lagring.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Aktiver bare støttede endepunkter. Ingen test sendes. Ubegrensede nøkler kan medføre kostnader.",
+      "Check the key and base URL.": "Kontroller nøkkelen og basisadressen."
     },
     "requests": {
       "one": "{count} forespørsel",
@@ -12141,7 +12301,11 @@
       "Refresh failed. Displayed data may be outdated.": "Освежавање није успело. Приказани подаци су можда застарели.",
       "The request failed before reaching a provider.": "Захтев није успео пре него што је стигао до добављача.",
       "Skipped": "Прескочено",
-      "Observed client": "Уочени клијент"
+      "Observed client": "Уочени клијент",
+      "Leave blank to keep the saved key.": "Оставите празно да задржите сачувани кључ.",
+      "Fetch models from the provider after saving.": "Преузми моделе од добављача након чувања.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Омогућите само подржане крајње тачке. Проба се не шаље. Неограничени кључеви могу изазвати трошкове.",
+      "Check the key and base URL.": "Проверите кључ и основни URL."
     },
     "requests": {
       "one": "{count} захтев",
@@ -12438,7 +12602,11 @@
       "Refresh failed. Displayed data may be outdated.": "Osvježavanje nije uspjelo. Prikazani podaci možda su zastarjeli.",
       "The request failed before reaching a provider.": "Zahtjev nije uspio prije nego što je stigao do pružatelja usluge.",
       "Skipped": "Preskočeno",
-      "Observed client": "Uočeni klijent"
+      "Observed client": "Uočeni klijent",
+      "Leave blank to keep the saved key.": "Ostavite prazno da zadržite spremljeni ključ.",
+      "Fetch models from the provider after saving.": "Dohvati modele od pružatelja nakon spremanja.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Omogućite samo podržane krajnje točke. Test se ne šalje. Ključevi bez ograničenja mogu uzrokovati troškove.",
+      "Check the key and base URL.": "Provjerite ključ i osnovni URL."
     },
     "requests": {
       "one": "{count} zahtjev",
@@ -12735,7 +12903,11 @@
       "Refresh failed. Displayed data may be outdated.": "A frissítés sikertelen. A megjelenített adatok elavultak lehetnek.",
       "The request failed before reaching a provider.": "A kérés meghiúsult, mielőtt elérte volna a szolgáltatót.",
       "Skipped": "Kihagyva",
-      "Observed client": "Észlelt kliens"
+      "Observed client": "Észlelt kliens",
+      "Leave blank to keep the saved key.": "Hagyja üresen a mentett kulcs megtartásához.",
+      "Fetch models from the provider after saving.": "Modellek lekérése a szolgáltatótól mentés után.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Csak támogatott végpontokat engedélyezzen. Tesztet nem küldünk. A korlátlan kulcsok költségekkel járhatnak.",
+      "Check the key and base URL.": "Ellenőrizze a kulcsot és az alap URL-t."
     },
     "requests": {
       "one": "{count} kérés",
@@ -13031,7 +13203,11 @@
       "Refresh failed. Displayed data may be outdated.": "Hindi ma-refresh. Maaaring luma na ang ipinapakitang datos.",
       "The request failed before reaching a provider.": "Nabigo ang kahilingan bago ito nakarating sa provider.",
       "Skipped": "Nilaktawan",
-      "Observed client": "Naobserbahang kliyente"
+      "Observed client": "Naobserbahang kliyente",
+      "Leave blank to keep the saved key.": "Iwang blangko para mapanatili ang naka-save na key.",
+      "Fetch models from the provider after saving.": "Kunin ang mga modelo mula sa provider pagkatapos mag-save.",
+      "Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.": "Paganahin lang ang mga suportadong endpoint. Walang ipapadalang pagsubok. Maaaring may bayad ang paggamit ng mga key na walang limitasyon.",
+      "Check the key and base URL.": "Suriin ang key at base URL."
     },
     "requests": {
       "one": "{count} kahilingan",
