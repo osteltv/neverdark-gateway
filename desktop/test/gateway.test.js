@@ -178,7 +178,9 @@ test('tells the application when the gateway dies unexpectedly', async () => {
   process.kill(pid, 'SIGKILL');
 
   const info = await crash;
-  assert.equal(info.signal, 'SIGKILL');
+  // Killing by PID on Windows reports exit code 1 without a POSIX signal.
+  assert.equal(info.code, process.platform === 'win32' ? 1 : null);
+  assert.equal(info.signal, process.platform === 'win32' ? null : 'SIGKILL');
   assert.equal(typeof info.uptimeMs, 'number');
   assert.equal(fs.existsSync(gateway.pidFile), false, 'a gateway that died is not recorded as running');
 });

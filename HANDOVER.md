@@ -1431,3 +1431,13 @@ In WSL, esbuild's postinstall returned ETXTBSY. Local verification used `npm ci 
 --cache <local-npm-cache> --no-audit --no-fund` followed by `npm rebuild better-sqlite3`.
 The build passed with Linux npm on PATH after the nested command initially picked up Windows npm. CI uses standard
 npm ci on native Ubuntu.
+
+### 13.1 Desktop unexpected-exit portability
+
+Resolved the Windows discrepancy recorded above. After `process.kill(pid, 'SIGKILL')`, the test now checks
+both values delivered by the supervisor. Native Windows reports code 1 and no signal. Ubuntu reports
+SIGKILL and no exit code. The uptime and PID-file cleanup assertions remain intact. No runtime code changed.
+
+Node 22.23.2 passed all 7 tests with 0 failures and 0 skips on each platform. Native Windows ran
+`npm run test:desktop`. Ubuntu 26.04 under WSL ran its equivalent `node --test desktop/test/gateway.test.js`.
+Installed Windows acceptance remains outstanding (§6 item 1).
