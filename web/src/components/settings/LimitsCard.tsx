@@ -1,4 +1,5 @@
-import { t } from '../../i18n/index.ts';
+import { budgetHelp } from '../../i18n/messages.ts';
+import { t, locale } from '../../i18n/index.ts';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Gauge } from 'lucide-react';
@@ -46,7 +47,7 @@ export function LimitsCard({
         </Field>
         <Field
           label="Default budget for a new key"
-          hint={`USD. 0 blocks requests. Type unlimited for no limit.${limits ? ` Maximum ${limits.defaultKeyBudgetMaxUsd}.` : ''} A key with a budget refuses models whose price is unknown, so spend is never unmeasured.`}
+          hint={<>{budgetHelp(locale,false)} {limits && <bdi>≤ {new Intl.NumberFormat(locale).format(limits.defaultKeyBudgetMaxUsd)} USD</bdi>}</>}
         >
           <div className="flex gap-2">
             <Input

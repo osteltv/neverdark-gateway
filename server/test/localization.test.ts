@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import menus from '../../desktop/src/menu.json';
 import catalog from '../../web/src/i18n/catalog.json';
-import { translate, countRequests, measure } from '../../web/src/i18n/messages.ts';
+import { translate, countRequests, measure, budgetHelp } from '../../web/src/i18n/messages.ts';
 
 it('has complete shared message sets and native names for all requested locales', () => {
   expect(Object.keys(catalog)).toHaveLength(44);
@@ -158,5 +158,15 @@ it('preserves interpolation tokens and well-formed plural messages',()=>{
       expect(value.trim()).toBeTruthy();
       expect(tokens(value)).toBe(spelled.has(code+'.'+form)?'':'{count}');
     }
+  }
+});
+
+it('retains the literal budget token and zero rule in every locale',()=>{
+  for(const code of Object.keys(catalog) as (keyof typeof catalog)[]){
+    const rule=budgetHelp(code,false);
+    expect(rule).toContain('0');
+    expect(rule).toContain('\u2066unlimited\u2069');
+    expect(rule).not.toContain('{keyword}');
+    expect(budgetHelp(code,true)).toBe(catalog[code].messages['Leave blank for the default.']+' '+rule);
   }
 });

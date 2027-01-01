@@ -1657,3 +1657,6 @@ Store typed labels and retranslate visible notifications when the locale changes
 
 ### 13.60 Live feedback
 Toast payloads now require catalog keys. Names and technical details stay separate. Localized budget labels and MCP JSON feedback. Eight tests, both typechecks and production build passed.
+
+### 13.61 Budget guidance
+Shared localized guidance and typed validation errors. Zero and the ASCII unlimited entry are preserved across locales. Nine tests, typechecks and production web build passed. Enforcement unchanged.

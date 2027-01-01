@@ -1,6 +1,7 @@
+import { budgetHelp, MessageError } from '../i18n/messages.ts';
 import { terminalSession } from '../lib/terminalSession.ts';
 import { requestCount } from '../i18n/index.ts';
-import { t } from '../i18n/index.ts';
+import { t, locale } from '../i18n/index.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BadgeCheck, FileQuestion, Info, KeyRound, Plus, RefreshCw, ShieldAlert, Trash2, TriangleAlert } from 'lucide-react';
@@ -100,7 +101,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
     setBusy(rotate ? 'rotate' : 'provision');
     try {
       const parsed = (budget.trim() === 'unlimited' ? 'unlimited' : Number(budget));
-      if (parsed !== 'unlimited' && (!Number.isFinite(parsed) || parsed < 0)) throw new Error('Enter a non-negative budget in USD.');
+      if (parsed !== 'unlimited' && (!Number.isFinite(parsed) || parsed < 0)) throw new MessageError('Enter a non-negative budget in USD.');
       const result = await post<{ key?: string }>(`/api/clients/${encodeURIComponent(client.id)}/provision`, {
         budgetUsd: budget.trim() ? parsed : undefined,
         rotate,
@@ -176,7 +177,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="text-[12px] text-slate-500">
               {t('Budget')}{' '}
-              <span className="font-mono text-slate-300">{client.key.budgetUsd !== 'unlimited' ? `${formatUsd(client.key.budgetUsd)} est.` : 'unlimited'}</span>
+              <span className="font-mono text-slate-300">{client.key.budgetUsd !== 'unlimited' ? `${formatUsd(client.key.budgetUsd)} est.` : t('Unlimited')}</span>
               {' · '}spent <span className="font-mono text-slate-300">{formatUsd(client.key.spendUsd)}</span>
               {' · '}
               <span className="font-mono text-slate-300">{requestCount(client.key.requestCount)}</span>
@@ -185,7 +186,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
               <Input
                 className="h-8 w-28 text-[12.5px]"
                 inputMode="decimal"
-                placeholder="USD or unlimited"
+                placeholder="USD / unlimited"
                 value={budget}
                 onChange={(event) => setBudget(event.target.value)}
               />
@@ -371,7 +372,7 @@ export default function Clients() {
     setRegistering(true);
     try {
       const parsed = (budget.trim() === 'unlimited' ? 'unlimited' : Number(budget));
-      if (parsed !== 'unlimited' && (!Number.isFinite(parsed) || parsed < 0)) throw new Error('Enter a non-negative budget in USD.');
+      if (parsed !== 'unlimited' && (!Number.isFinite(parsed) || parsed < 0)) throw new MessageError('Enter a non-negative budget in USD.');
       const budgetUsd = budget.trim() ? parsed : undefined;
 
       if (pick === CUSTOM_OPTION) {
@@ -560,7 +561,7 @@ export default function Clients() {
             </Field>
           ) : null}
 
-          <Field label={t('Budget')+' (USD)'} hint="Leave empty for the configured default or enter unlimited for no limit (0 blocks requests). Limited keys reserve the full model context across fallback targets.">
+          <Field label={t('Budget')+' (USD)'} hint={budgetHelp(locale,true)}>
             <Input type="text" value={budget} onChange={(event) => setBudget(event.target.value)} placeholder="25" />
           </Field>
 

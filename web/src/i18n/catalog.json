@@ -231,7 +231,13 @@
       "Deletion blocked by routes": "Deletion blocked by routes",
       "Password changed. All sessions ended.": "Password changed. All sessions ended.",
       "Sessions ended": "Sessions ended",
-      "Tools discovered": "Tools discovered"
+      "Tools discovered": "Tools discovered",
+      "Unlimited": "Unlimited",
+      "Budget reached": "Budget reached",
+      "Leave blank for the default.": "Leave blank for the default.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 blocks requests. Enter {keyword} for no limit.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Limited keys require known prices and enough credit for the full context of every fallback target.",
+      "Enter a non-negative budget in USD.": "Enter a non-negative budget in USD."
     },
     "requests": {
       "one": "{count} request",
@@ -470,7 +476,13 @@
       "Deletion blocked by routes": "Àwọn ọ̀nà dí ìparẹ́ lọ́wọ́",
       "Password changed. All sessions ended.": "Ọ̀rọ̀ aṣínà ti yí padà. Gbogbo ìgbà ìwọlé ti parí.",
       "Sessions ended": "Àwọn ìgbà ìwọlé tó parí",
-      "Tools discovered": "Àwọn irinṣẹ́ tí a rí"
+      "Tools discovered": "Àwọn irinṣẹ́ tí a rí",
+      "Unlimited": "Kò ní ààlà",
+      "Budget reached": "Ìnáwó ti dé ààlà",
+      "Leave blank for the default.": "Fi sílẹ̀ láìkọ nǹkan fún iye àkọ́kọ́.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 dí àwọn ìbéèrè. Tẹ {keyword} fún àìsí ààlà.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Kọ́kọ́rọ́ tó ní ààlà nílò iye owó tí a mọ̀ àti owó tó fún gbogbo àyíká ọ̀rọ̀ ti ọ̀kọ̀ọ̀kan àwọn ibi àfidípò.",
+      "Enter a non-negative budget in USD.": "Tẹ iye ìnáwó ní USD tí kò kéré ju òdo lọ."
     },
     "requests": {
       "one": "Ìbéèrè {count}",
@@ -709,7 +721,13 @@
       "Deletion blocked by routes": "Удалению мешают маршруты",
       "Password changed. All sessions ended.": "Пароль изменён. Все сеансы завершены.",
       "Sessions ended": "Завершено сеансов",
-      "Tools discovered": "Найдено инструментов"
+      "Tools discovered": "Найдено инструментов",
+      "Unlimited": "Без ограничений",
+      "Budget reached": "Бюджет исчерпан",
+      "Leave blank for the default.": "Оставьте пустым для значения по умолчанию.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 блокирует запросы. Для снятия лимита введите {keyword}.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Для ключей с лимитом нужны известные цены и средства на полное окно контекста каждой резервной модели.",
+      "Enter a non-negative budget in USD.": "Введите неотрицательный бюджет в USD."
     },
     "requests": {
       "one": "{count} запрос",
@@ -950,7 +968,13 @@
       "Deletion blocked by routes": "Suppression bloquée par des routes",
       "Password changed. All sessions ended.": "Mot de passe modifié. Toutes les sessions sont fermées.",
       "Sessions ended": "Sessions fermées",
-      "Tools discovered": "Outils détectés"
+      "Tools discovered": "Outils détectés",
+      "Unlimited": "Illimité",
+      "Budget reached": "Budget atteint",
+      "Leave blank for the default.": "Laissez vide pour utiliser la valeur par défaut.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 bloque les requêtes. Saisissez {keyword} pour lever la limite.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Une clé plafonnée exige des prix connus et un crédit suffisant pour le contexte complet de chaque cible de secours.",
+      "Enter a non-negative budget in USD.": "Saisissez un budget en USD supérieur ou égal à zéro."
     },
     "requests": {
       "one": "{count} requête",
@@ -1189,7 +1213,13 @@
       "Deletion blocked by routes": "Las rutas impiden la eliminación",
       "Password changed. All sessions ended.": "Contraseña cambiada. Todas las sesiones se cerraron.",
       "Sessions ended": "Sesiones cerradas",
-      "Tools discovered": "Herramientas detectadas"
+      "Tools discovered": "Herramientas detectadas",
+      "Unlimited": "Sin límite",
+      "Budget reached": "Presupuesto agotado",
+      "Leave blank for the default.": "Deja el campo vacío para usar el valor predeterminado.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 bloquea las solicitudes. Escribe {keyword} para quitar el límite.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Las claves limitadas requieren precios conocidos y crédito para el contexto completo de cada destino alternativo.",
+      "Enter a non-negative budget in USD.": "Introduce un presupuesto en USD igual o superior a cero."
     },
     "requests": {
       "one": "{count} solicitud",
@@ -1428,7 +1458,13 @@
       "Deletion blocked by routes": "As rotas impedem a exclusão",
       "Password changed. All sessions ended.": "Senha alterada. Todas as sessões foram encerradas.",
       "Sessions ended": "Sessões encerradas",
-      "Tools discovered": "Ferramentas detectadas"
+      "Tools discovered": "Ferramentas detectadas",
+      "Unlimited": "Sem limite",
+      "Budget reached": "Orçamento esgotado",
+      "Leave blank for the default.": "Deixe em branco para usar o padrão.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 bloqueia solicitações. Digite {keyword} para remover o limite.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Chaves limitadas exigem preços conhecidos e crédito para o contexto completo de cada destino alternativo.",
+      "Enter a non-negative budget in USD.": "Insira um orçamento em USD maior ou igual a zero."
     },
     "requests": {
       "one": "{count} pedido",
@@ -1667,7 +1703,13 @@
       "Deletion blocked by routes": "Routen verhindern das Löschen",
       "Password changed. All sessions ended.": "Passwort geändert. Alle Sitzungen wurden beendet.",
       "Sessions ended": "Beendete Sitzungen",
-      "Tools discovered": "Erkannte Werkzeuge"
+      "Tools discovered": "Erkannte Werkzeuge",
+      "Unlimited": "Unbegrenzt",
+      "Budget reached": "Budget erreicht",
+      "Leave blank for the default.": "Für den Standardwert leer lassen.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 blockiert Anfragen. Für unbegrenzte Nutzung {keyword} eingeben.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Begrenzte Schlüssel erfordern bekannte Preise und Guthaben für das volle Kontextfenster jedes Ausweichziels.",
+      "Enter a non-negative budget in USD.": "Geben Sie ein Budget von mindestens 0 USD ein."
     },
     "requests": {
       "one": "{count} Anfrage",
@@ -1906,7 +1948,13 @@
       "Deletion blocked by routes": "Le rotte impediscono l’eliminazione",
       "Password changed. All sessions ended.": "Password modificata. Tutte le sessioni sono terminate.",
       "Sessions ended": "Sessioni terminate",
-      "Tools discovered": "Strumenti rilevati"
+      "Tools discovered": "Strumenti rilevati",
+      "Unlimited": "Illimitato",
+      "Budget reached": "Budget esaurito",
+      "Leave blank for the default.": "Lascia vuoto per usare il valore predefinito.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 blocca le richieste. Digita {keyword} per rimuovere il limite.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Le chiavi con limite richiedono prezzi noti e credito per il contesto completo di ogni destinazione alternativa.",
+      "Enter a non-negative budget in USD.": "Inserisci un budget in USD pari o superiore a zero."
     },
     "requests": {
       "one": "{count} richiesta",
@@ -2145,7 +2193,13 @@
       "Deletion blocked by routes": "Routes blokkeren verwijdering",
       "Password changed. All sessions ended.": "Wachtwoord gewijzigd. Alle sessies zijn beëindigd.",
       "Sessions ended": "Beëindigde sessies",
-      "Tools discovered": "Gevonden hulpmiddelen"
+      "Tools discovered": "Gevonden hulpmiddelen",
+      "Unlimited": "Onbeperkt",
+      "Budget reached": "Budget bereikt",
+      "Leave blank for the default.": "Laat leeg voor de standaardwaarde.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 blokkeert verzoeken. Voer {keyword} in voor onbeperkt gebruik.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Begrensde sleutels vereisen bekende prijzen en voldoende tegoed voor de volledige context van elk uitwijkdoel.",
+      "Enter a non-negative budget in USD.": "Voer een budget van minstens 0 USD in."
     },
     "requests": {
       "one": "{count} verzoek",
@@ -2384,7 +2438,13 @@
       "Deletion blocked by routes": "Trasy uniemożliwiają usunięcie",
       "Password changed. All sessions ended.": "Hasło zmienione. Zakończono wszystkie sesje.",
       "Sessions ended": "Zakończone sesje",
-      "Tools discovered": "Wykryte narzędzia"
+      "Tools discovered": "Wykryte narzędzia",
+      "Unlimited": "Bez limitu",
+      "Budget reached": "Wyczerpano budżet",
+      "Leave blank for the default.": "Pozostaw puste, aby użyć wartości domyślnej.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 blokuje żądania. Wpisz {keyword}, aby usunąć limit.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Klucze z limitem wymagają znanych cen i środków na pełny kontekst każdego celu zapasowego.",
+      "Enter a non-negative budget in USD.": "Podaj budżet w USD nie mniejszy niż zero."
     },
     "requests": {
       "one": "{count} żądanie",
@@ -2625,7 +2685,13 @@
       "Deletion blocked by routes": "Маршрути перешкоджають видаленню",
       "Password changed. All sessions ended.": "Пароль змінено. Усі сеанси завершено.",
       "Sessions ended": "Завершено сеансів",
-      "Tools discovered": "Виявлено інструментів"
+      "Tools discovered": "Виявлено інструментів",
+      "Unlimited": "Без обмежень",
+      "Budget reached": "Бюджет вичерпано",
+      "Leave blank for the default.": "Залиште порожнім для типового значення.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 блокує запити. Щоб зняти обмеження, введіть {keyword}.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Для ключів з лімітом потрібні відомі ціни й кошти на повний контекст кожної резервної цілі.",
+      "Enter a non-negative budget in USD.": "Введіть невід’ємний бюджет у USD."
     },
     "requests": {
       "one": "{count} запит",
@@ -2866,7 +2932,13 @@
       "Deletion blocked by routes": "Rotalar silmeyi engelliyor",
       "Password changed. All sessions ended.": "Parola değiştirildi. Tüm oturumlar kapatıldı.",
       "Sessions ended": "Kapatılan oturumlar",
-      "Tools discovered": "Bulunan araçlar"
+      "Tools discovered": "Bulunan araçlar",
+      "Unlimited": "Sınırsız",
+      "Budget reached": "Bütçe tükendi",
+      "Leave blank for the default.": "Varsayılan değer için boş bırakın.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 istekleri engeller. Sınırı kaldırmak için {keyword} yazın.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Sınırlı anahtarlar için fiyatlar bilinmeli ve her yedek hedefin tam bağlamına yetecek kredi olmalıdır.",
+      "Enter a non-negative budget in USD.": "USD cinsinden sıfır veya daha büyük bir bütçe girin."
     },
     "requests": {
       "one": "{count} istek",
@@ -3105,7 +3177,13 @@
       "Deletion blocked by routes": "المسارات تمنع الحذف",
       "Password changed. All sessions ended.": "تم تغيير كلمة المرور وإنهاء جميع الجلسات.",
       "Sessions ended": "الجلسات المنتهية",
-      "Tools discovered": "الأدوات المكتشفة"
+      "Tools discovered": "الأدوات المكتشفة",
+      "Unlimited": "بلا حد",
+      "Budget reached": "نُفدت الميزانية",
+      "Leave blank for the default.": "اترك الحقل فارغًا للقيمة الافتراضية.",
+      "0 blocks requests. Enter {keyword} for no limit.": "القيمة 0 تمنع الطلبات. أدخل {keyword} لإزالة الحد.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "تتطلب المفاتيح المحدودة أسعارًا معروفة ورصيدًا يكفي للسياق الكامل لكل وجهة بديلة.",
+      "Enter a non-negative budget in USD.": "أدخل ميزانية بالدولار الأمريكي لا تقل عن صفر."
     },
     "requests": {
       "one": "طلب واحد",
@@ -3348,7 +3426,13 @@
       "Deletion blocked by routes": "הנתיבים מונעים מחיקה",
       "Password changed. All sessions ended.": "הסיסמה שונתה. כל ההפעלות הסתיימו.",
       "Sessions ended": "הפעלות שהסתיימו",
-      "Tools discovered": "כלים שנמצאו"
+      "Tools discovered": "כלים שנמצאו",
+      "Unlimited": "ללא הגבלה",
+      "Budget reached": "התקציב מוצה",
+      "Leave blank for the default.": "השאירו ריק לברירת המחדל.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 חוסם בקשות. להסרת המגבלה הזינו {keyword}.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "מפתחות מוגבלים דורשים מחירים ידועים ויתרה מספקת להקשר המלא של כל יעד חלופי.",
+      "Enter a non-negative budget in USD.": "הזינו תקציב בדולרים שאינו שלילי."
     },
     "requests": {
       "one": "בקשה אחת",
@@ -3588,7 +3672,13 @@
       "Deletion blocked by routes": "मार्गों के कारण हटाना संभव नहीं",
       "Password changed. All sessions ended.": "पासवर्ड बदल गया। सभी सत्र समाप्त हो गए।",
       "Sessions ended": "समाप्त सत्र",
-      "Tools discovered": "खोजे गए टूल"
+      "Tools discovered": "खोजे गए टूल",
+      "Unlimited": "असीमित",
+      "Budget reached": "बजट समाप्त",
+      "Leave blank for the default.": "डिफ़ॉल्ट के लिए खाली छोड़ें।",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 अनुरोध रोकता है। सीमा हटाने के लिए {keyword} लिखें।",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "सीमित कुंजियों के लिए कीमतें ज्ञात हों और हर वैकल्पिक लक्ष्य के पूरे संदर्भ के लिए पर्याप्त क्रेडिट हो।",
+      "Enter a non-negative budget in USD.": "USD में शून्य या अधिक का बजट दर्ज करें।"
     },
     "requests": {
       "one": "{count} अनुरोध",
@@ -3827,7 +3917,13 @@
       "Deletion blocked by routes": "রুটের কারণে মুছতে পারছেন না",
       "Password changed. All sessions ended.": "পাসওয়ার্ড বদলেছে। সব সেশন শেষ হয়েছে।",
       "Sessions ended": "সমাপ্ত সেশন",
-      "Tools discovered": "শনাক্ত করা টুল"
+      "Tools discovered": "শনাক্ত করা টুল",
+      "Unlimited": "সীমাহীন",
+      "Budget reached": "বাজেট শেষ",
+      "Leave blank for the default.": "ডিফল্টের জন্য খালি রাখুন।",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 অনুরোধ আটকায়। সীমা সরাতে {keyword} লিখুন।",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "সীমিত কীর জন্য মূল্য জানা এবং প্রতিটি বিকল্প গন্তব্যের সম্পূর্ণ প্রসঙ্গের জন্য পর্যাপ্ত ক্রেডিট থাকা আবশ্যক।",
+      "Enter a non-negative budget in USD.": "USD-তে শূন্য বা তার চেয়ে বেশি বাজেট লিখুন।"
     },
     "requests": {
       "one": "{count}টি অনুরোধ",
@@ -4066,7 +4162,13 @@
       "Deletion blocked by routes": "راستوں کی وجہ سے حذف نہیں ہو سکتا",
       "Password changed. All sessions ended.": "پاس ورڈ بدل گیا۔ تمام نشستیں ختم ہو گئیں۔",
       "Sessions ended": "ختم شدہ نشستیں",
-      "Tools discovered": "دریافت شدہ ٹولز"
+      "Tools discovered": "دریافت شدہ ٹولز",
+      "Unlimited": "لامحدود",
+      "Budget reached": "بجٹ ختم",
+      "Leave blank for the default.": "طے شدہ قدر کے لیے خالی چھوڑیں۔",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 درخواستیں روکتا ہے۔ حد ہٹانے کے لیے {keyword} لکھیں۔",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "محدود کلیدوں کے لیے معلوم قیمتیں اور ہر متبادل منزل کے مکمل سیاق کے لیے کافی کریڈٹ ضروری ہے۔",
+      "Enter a non-negative budget in USD.": "USD میں صفر یا اس سے زیادہ بجٹ درج کریں۔"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -4305,7 +4407,13 @@
       "Deletion blocked by routes": "路由正在使用，无法删除",
       "Password changed. All sessions ended.": "密码已更改。所有会话均已结束。",
       "Sessions ended": "已结束的会话",
-      "Tools discovered": "已发现的工具"
+      "Tools discovered": "已发现的工具",
+      "Unlimited": "无限制",
+      "Budget reached": "预算已用尽",
+      "Leave blank for the default.": "留空以使用默认值。",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 会阻止请求。输入 {keyword} 可取消限制。",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "限额密钥要求价格已知，且余额足以覆盖每个备用目标的完整上下文。",
+      "Enter a non-negative budget in USD.": "请输入不小于零的美元预算。"
     },
     "requests": {
       "one": "{count} 个请求",
@@ -4544,7 +4652,13 @@
       "Deletion blocked by routes": "路由使用中，無法刪除",
       "Password changed. All sessions ended.": "密碼已變更。所有工作階段都已結束。",
       "Sessions ended": "已結束的工作階段",
-      "Tools discovered": "已探索到的工具"
+      "Tools discovered": "已探索到的工具",
+      "Unlimited": "無限制",
+      "Budget reached": "預算已用盡",
+      "Leave blank for the default.": "留空以使用預設值。",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 會封鎖請求。輸入 {keyword} 可取消限制。",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "限額金鑰要求價格已知，且餘額足以涵蓋每個備援目標的完整上下文。",
+      "Enter a non-negative budget in USD.": "請輸入不小於零的美元預算。"
     },
     "requests": {
       "one": "{count} 個請求",
@@ -4783,7 +4897,13 @@
       "Deletion blocked by routes": "ルートで使用中のため削除できません",
       "Password changed. All sessions ended.": "パスワードを変更しました。全セッションが終了しました。",
       "Sessions ended": "終了したセッション数",
-      "Tools discovered": "検出されたツール数"
+      "Tools discovered": "検出されたツール数",
+      "Unlimited": "無制限",
+      "Budget reached": "予算に到達",
+      "Leave blank for the default.": "空欄で既定値を使用します。",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 はリクエストをブロックします。無制限にするには {keyword} と入力します。",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "上限付きキーには、各代替先の料金情報とコンテキスト全体を賄う残高が必要です。",
+      "Enter a non-negative budget in USD.": "予算を0以上の米ドルで入力してください。"
     },
     "requests": {
       "one": "リクエスト {count} 件",
@@ -5022,7 +5142,13 @@
       "Deletion blocked by routes": "경로에서 사용 중이므로 삭제할 수 없습니다",
       "Password changed. All sessions ended.": "비밀번호가 변경되고 모든 세션이 종료되었습니다.",
       "Sessions ended": "종료된 세션 수",
-      "Tools discovered": "발견된 도구 수"
+      "Tools discovered": "발견된 도구 수",
+      "Unlimited": "무제한",
+      "Budget reached": "예산 소진",
+      "Leave blank for the default.": "기본값을 사용하려면 비워 두세요.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0은 요청을 차단합니다. 제한을 없애려면 {keyword}을 입력하세요.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "제한된 키는 요금이 알려져 있고 각 대체 대상의 전체 컨텍스트를 감당할 잔액이 있어야 합니다.",
+      "Enter a non-negative budget in USD.": "0 이상의 예산을 USD로 입력하세요."
     },
     "requests": {
       "one": "요청 {count}건",
@@ -5261,7 +5387,13 @@
       "Deletion blocked by routes": "Rute mencegah penghapusan",
       "Password changed. All sessions ended.": "Kata sandi diubah. Semua sesi berakhir.",
       "Sessions ended": "Sesi diakhiri",
-      "Tools discovered": "Alat ditemukan"
+      "Tools discovered": "Alat ditemukan",
+      "Unlimited": "Tanpa batas",
+      "Budget reached": "Anggaran habis",
+      "Leave blank for the default.": "Kosongkan untuk nilai bawaan.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 memblokir permintaan. Ketik {keyword} untuk menghapus batas.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Kunci terbatas memerlukan harga yang diketahui dan kredit untuk konteks penuh setiap tujuan cadangan.",
+      "Enter a non-negative budget in USD.": "Masukkan anggaran USD minimal nol."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -5500,7 +5632,13 @@
       "Deletion blocked by routes": "Laluan menghalang pemadaman",
       "Password changed. All sessions ended.": "Kata laluan diubah. Semua sesi ditamatkan.",
       "Sessions ended": "Sesi ditamatkan",
-      "Tools discovered": "Alat ditemui"
+      "Tools discovered": "Alat ditemui",
+      "Unlimited": "Tanpa had",
+      "Budget reached": "Bajet habis",
+      "Leave blank for the default.": "Kosongkan untuk nilai lalai.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 menyekat permintaan. Masukkan {keyword} untuk membuang had.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Kunci terhad memerlukan harga yang diketahui dan kredit mencukupi untuk konteks penuh setiap sasaran sandaran.",
+      "Enter a non-negative budget in USD.": "Masukkan bajet USD sekurang-kurangnya sifar."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -5739,7 +5877,13 @@
       "Deletion blocked by routes": "Njia zinazuia ufutaji",
       "Password changed. All sessions ended.": "Nenosiri limebadilishwa. Vipindi vyote vimefungwa.",
       "Sessions ended": "Vipindi vilivyofungwa",
-      "Tools discovered": "Zana zilizopatikana"
+      "Tools discovered": "Zana zilizopatikana",
+      "Unlimited": "Bila kikomo",
+      "Budget reached": "Bajeti imeisha",
+      "Leave blank for the default.": "Acha wazi kwa thamani chaguo-msingi.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 huzuia maombi. Andika {keyword} kuondoa kikomo.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Funguo zenye kikomo zinahitaji bei zinazojulikana na salio la kutosha kwa muktadha mzima wa kila lengwa mbadala.",
+      "Enter a non-negative budget in USD.": "Weka bajeti ya USD isiyopungua sifuri."
     },
     "requests": {
       "one": "Ombi {count}",
@@ -5978,7 +6122,13 @@
       "Deletion blocked by routes": "Không thể xóa do tuyến đang sử dụng",
       "Password changed. All sessions ended.": "Đã đổi mật khẩu. Mọi phiên đã kết thúc.",
       "Sessions ended": "Phiên đã kết thúc",
-      "Tools discovered": "Công cụ đã tìm thấy"
+      "Tools discovered": "Công cụ đã tìm thấy",
+      "Unlimited": "Không giới hạn",
+      "Budget reached": "Đã hết ngân sách",
+      "Leave blank for the default.": "Để trống để dùng mặc định.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 chặn yêu cầu. Nhập {keyword} để bỏ giới hạn.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Khóa có hạn mức cần giá đã biết và đủ tín dụng cho toàn bộ ngữ cảnh của từng đích dự phòng.",
+      "Enter a non-negative budget in USD.": "Nhập ngân sách bằng USD không nhỏ hơn 0."
     },
     "requests": {
       "one": "{count} yêu cầu",
@@ -6217,7 +6367,13 @@
       "Deletion blocked by routes": "Ụzọ na-egbochi nhichapụ",
       "Password changed. All sessions ended.": "Agbanweela okwuntụghe. Nnọkọ niile agwụla.",
       "Sessions ended": "Nnọkọ ndị kwụsịrị",
-      "Tools discovered": "Ngwaọrụ achọpụtara"
+      "Tools discovered": "Ngwaọrụ achọpụtara",
+      "Unlimited": "Enweghị oke",
+      "Budget reached": "Ego e wepụtara agwụla",
+      "Leave blank for the default.": "Hapụ ya ka ọ tọgbọ chakoo maka ndabara.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 na-egbochi arịrịọ. Tinye {keyword} iji wepụ oke.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Igodo nwere oke chọrọ ọnụ ahịa a maara na ego zuru maka ọnọdụ okwu niile nke ebe nnọchi ọ bụla.",
+      "Enter a non-negative budget in USD.": "Tinye ego na USD nke na-erughịghị efu."
     },
     "requests": {
       "one": "Arịrịọ {count}",
@@ -6456,7 +6612,13 @@
       "Deletion blocked by routes": "Hanyoyi sun hana sharewa",
       "Password changed. All sessions ended.": "An canza kalmar sirri. An rufe duk zaman shiga.",
       "Sessions ended": "Zaman shiga da aka rufe",
-      "Tools discovered": "Kayan aikin da aka gano"
+      "Tools discovered": "Kayan aikin da aka gano",
+      "Unlimited": "Babu iyaka",
+      "Budget reached": "Kasafi ya ƙare",
+      "Leave blank for the default.": "Bar shi babu komai don ƙimar asali.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 yana hana buƙatu. Rubuta {keyword} don cire iyaka.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Maɓallai masu iyaka na buƙatar sanannun farashi da isasshen kuɗi don cikakken mahallin kowace manufa ta madadin.",
+      "Enter a non-negative budget in USD.": "Shigar da kasafin USD da bai gaza sifili ba."
     },
     "requests": {
       "one": "Buƙata {count}",
@@ -6695,7 +6857,13 @@
       "Deletion blocked by routes": "Imizila ivimbela ukususa",
       "Password changed. All sessions ended.": "Iphasiwedi ishintshiwe. Wonke amaseshini aphelile.",
       "Sessions ended": "Amaseshini aphelile",
-      "Tools discovered": "Amathuluzi atholakele"
+      "Tools discovered": "Amathuluzi atholakele",
+      "Unlimited": "Akunamkhawulo",
+      "Budget reached": "Isabelomali siphelile",
+      "Leave blank for the default.": "Shiya kungenalutho ukuze usebenzise okuzenzakalelayo.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 ivimba izicelo. Faka {keyword} ukususa umkhawulo.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Okhiye abanomkhawulo badinga amanani aziwayo nebhalansi eyanele yomongo ogcwele walokho okuqondiwe ngakunye okuyisipele.",
+      "Enter a non-negative budget in USD.": "Faka isabelomali se-USD esinguziro noma ngaphezulu."
     },
     "requests": {
       "one": "Isicelo esisodwa",
@@ -6934,7 +7102,13 @@
       "Deletion blocked by routes": "Iindlela zithintela ukucima",
       "Password changed. All sessions ended.": "Igama lokugqitha litshintshiwe. Zonke iiseshoni ziphelile.",
       "Sessions ended": "Iiseshoni eziphelileyo",
-      "Tools discovered": "Izixhobo ezifunyenweyo"
+      "Tools discovered": "Izixhobo ezifunyenweyo",
+      "Unlimited": "Akukho mda",
+      "Budget reached": "Uhlahlo lwabiwo-mali luphelile",
+      "Leave blank for the default.": "Shiya kungenanto ukuze usebenzise okumiselweyo.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 ivimba izicelo. Faka {keyword} ukususa umda.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Izitshixo ezinomda zifuna amaxabiso aziwayo nemali eyaneleyo yomxholo opheleleyo wendawo nganye engenye.",
+      "Enter a non-negative budget in USD.": "Faka uhlahlo lwabiwo-mali lwe-USD olunguziro okanye ngaphezulu."
     },
     "requests": {
       "one": "Isicelo esinye",
@@ -7173,7 +7347,13 @@
       "Deletion blocked by routes": "Roetes verhoed uitvee",
       "Password changed. All sessions ended.": "Wagwoord verander. Alle sessies is beëindig.",
       "Sessions ended": "Beëindigde sessies",
-      "Tools discovered": "Nutsmiddels gevind"
+      "Tools discovered": "Nutsmiddels gevind",
+      "Unlimited": "Onbeperk",
+      "Budget reached": "Begroting bereik",
+      "Leave blank for the default.": "Laat leeg vir die verstekwaarde.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 blokkeer versoeke. Tik {keyword} om die limiet te verwyder.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Beperkte sleutels vereis bekende pryse en genoeg krediet vir die volle konteks van elke alternatiewe teiken.",
+      "Enter a non-negative budget in USD.": "Voer ’n begroting van minstens 0 USD in."
     },
     "requests": {
       "one": "{count} versoek",
@@ -7412,7 +7592,13 @@
       "Deletion blocked by routes": "መንገዶች መሰረዝን ይከለክላሉ",
       "Password changed. All sessions ended.": "የይለፍ ቃሉ ተቀይሯል። ሁሉም ክፍለ ጊዜዎች ተጠናቀዋል።",
       "Sessions ended": "የተጠናቀቁ ክፍለ ጊዜዎች",
-      "Tools discovered": "የተገኙ መሣሪያዎች"
+      "Tools discovered": "የተገኙ መሣሪያዎች",
+      "Unlimited": "ያልተገደበ",
+      "Budget reached": "በጀቱ አልቋል",
+      "Leave blank for the default.": "ለነባሪ እሴት ባዶ ይተዉት።",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 ጥያቄዎችን ያግዳል። ገደቡን ለማንሳት {keyword} ያስገቡ።",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "የተገደቡ ቁልፎች የታወቁ ዋጋዎችና ለእያንዳንዱ አማራጭ መድረሻ ሙሉ አውድ በቂ ቀሪ ሂሳብ ይፈልጋሉ።",
+      "Enter a non-negative budget in USD.": "ከዜሮ ያላነሰ በጀት በUSD ያስገቡ።"
     },
     "requests": {
       "one": "{count} ጥያቄ",
@@ -7651,7 +7837,13 @@
       "Deletion blocked by routes": "مسیرها مانع حذف هستند",
       "Password changed. All sessions ended.": "گذرواژه تغییر کرد. همه نشست‌ها پایان یافتند.",
       "Sessions ended": "نشست‌های پایان‌یافته",
-      "Tools discovered": "ابزارهای یافت‌شده"
+      "Tools discovered": "ابزارهای یافت‌شده",
+      "Unlimited": "نامحدود",
+      "Budget reached": "بودجه تمام شد",
+      "Leave blank for the default.": "برای مقدار پیش‌فرض خالی بگذارید.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 درخواست‌ها را مسدود می‌کند. برای حذف محدودیت {keyword} را وارد کنید.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "کلیدهای محدود به قیمت مشخص و اعتبار کافی برای کل زمینهٔ هر مقصد جایگزین نیاز دارند.",
+      "Enter a non-negative budget in USD.": "بودجه‌ای نامنفی به دلار آمریکا وارد کنید."
     },
     "requests": {
       "one": "{count} درخواست",
@@ -7890,7 +8082,13 @@
       "Deletion blocked by routes": "เส้นทางที่ใช้อยู่ทำให้ลบไม่ได้",
       "Password changed. All sessions ended.": "เปลี่ยนรหัสผ่านแล้ว ทุกเซสชันสิ้นสุดแล้ว",
       "Sessions ended": "เซสชันที่สิ้นสุด",
-      "Tools discovered": "เครื่องมือที่พบ"
+      "Tools discovered": "เครื่องมือที่พบ",
+      "Unlimited": "ไม่จำกัด",
+      "Budget reached": "งบประมาณหมด",
+      "Leave blank for the default.": "เว้นว่างเพื่อใช้ค่าเริ่มต้น",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 บล็อกคำขอ พิมพ์ {keyword} เพื่อยกเลิกขีดจำกัด",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "คีย์ที่มีวงเงินต้องทราบราคาและมีเครดิตเพียงพอสำหรับบริบททั้งหมดของแต่ละปลายทางสำรอง",
+      "Enter a non-negative budget in USD.": "ป้อนงบประมาณเป็น USD ตั้งแต่ศูนย์ขึ้นไป"
     },
     "requests": {
       "one": "{count} คำขอ",
@@ -8129,7 +8327,13 @@
       "Deletion blocked by routes": "Οι διαδρομές εμποδίζουν τη διαγραφή",
       "Password changed. All sessions ended.": "Ο κωδικός άλλαξε. Όλες οι συνεδρίες έκλεισαν.",
       "Sessions ended": "Κλειστές συνεδρίες",
-      "Tools discovered": "Εργαλεία που εντοπίστηκαν"
+      "Tools discovered": "Εργαλεία που εντοπίστηκαν",
+      "Unlimited": "Χωρίς όριο",
+      "Budget reached": "Εξαντλήθηκε ο προϋπολογισμός",
+      "Leave blank for the default.": "Αφήστε κενό για την προεπιλογή.",
+      "0 blocks requests. Enter {keyword} for no limit.": "Το 0 αποκλείει αιτήματα. Πληκτρολογήστε {keyword} για άρση του ορίου.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Τα κλειδιά με όριο απαιτούν γνωστές τιμές και επαρκές υπόλοιπο για το πλήρες πλαίσιο κάθε εφεδρικού στόχου.",
+      "Enter a non-negative budget in USD.": "Εισαγάγετε μη αρνητικό προϋπολογισμό σε USD."
     },
     "requests": {
       "one": "{count} αίτημα",
@@ -8368,7 +8572,13 @@
       "Deletion blocked by routes": "Rutele împiedică ștergerea",
       "Password changed. All sessions ended.": "Parola a fost schimbată. Toate sesiunile s-au încheiat.",
       "Sessions ended": "Sesiuni încheiate",
-      "Tools discovered": "Instrumente descoperite"
+      "Tools discovered": "Instrumente descoperite",
+      "Unlimited": "Nelimitat",
+      "Budget reached": "Buget epuizat",
+      "Leave blank for the default.": "Lasă necompletat pentru valoarea implicită.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 blochează cererile. Introdu {keyword} pentru a elimina limita.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Cheile limitate necesită prețuri cunoscute și credit pentru întregul context al fiecărei destinații de rezervă.",
+      "Enter a non-negative budget in USD.": "Introdu un buget în USD mai mare sau egal cu zero."
     },
     "requests": {
       "one": "{count} cerere",
@@ -8608,7 +8818,13 @@
       "Deletion blocked by routes": "Trasy brání smazání",
       "Password changed. All sessions ended.": "Heslo změněno. Všechny relace byly ukončeny.",
       "Sessions ended": "Ukončené relace",
-      "Tools discovered": "Nalezené nástroje"
+      "Tools discovered": "Nalezené nástroje",
+      "Unlimited": "Bez omezení",
+      "Budget reached": "Rozpočet vyčerpán",
+      "Leave blank for the default.": "Pro výchozí hodnotu nechte prázdné.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 blokuje požadavky. Zadáním {keyword} limit odstraníte.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Omezené klíče vyžadují známé ceny a dostatek kreditu na celý kontext každého záložního cíle.",
+      "Enter a non-negative budget in USD.": "Zadejte nezáporný rozpočet v USD."
     },
     "requests": {
       "one": "{count} požadavek",
@@ -8848,7 +9064,13 @@
       "Deletion blocked by routes": "Rutter förhindrar borttagning",
       "Password changed. All sessions ended.": "Lösenordet har ändrats. Alla sessioner avslutades.",
       "Sessions ended": "Avslutade sessioner",
-      "Tools discovered": "Hittade verktyg"
+      "Tools discovered": "Hittade verktyg",
+      "Unlimited": "Obegränsat",
+      "Budget reached": "Budgeten är slut",
+      "Leave blank for the default.": "Lämna tomt för standardvärdet.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 blockerar förfrågningar. Ange {keyword} för att ta bort gränsen.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Begränsade nycklar kräver kända priser och tillräckligt saldo för hela kontexten för varje reservmål.",
+      "Enter a non-negative budget in USD.": "Ange en budget på minst 0 USD."
     },
     "requests": {
       "one": "{count} förfrågan",
@@ -9087,7 +9309,13 @@
       "Deletion blocked by routes": "Ruter forhindrer sletning",
       "Password changed. All sessions ended.": "Adgangskoden er ændret. Alle sessioner er afsluttet.",
       "Sessions ended": "Afsluttede sessioner",
-      "Tools discovered": "Fundne værktøjer"
+      "Tools discovered": "Fundne værktøjer",
+      "Unlimited": "Ubegrænset",
+      "Budget reached": "Budget opbrugt",
+      "Leave blank for the default.": "Lad feltet stå tomt for standardværdien.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 blokerer anmodninger. Skriv {keyword} for at fjerne grænsen.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Begrænsede nøgler kræver kendte priser og nok kredit til hele konteksten for hvert reservemål.",
+      "Enter a non-negative budget in USD.": "Angiv et budget på mindst 0 USD."
     },
     "requests": {
       "one": "{count} anmodning",
@@ -9326,7 +9554,13 @@
       "Deletion blocked by routes": "Reitit estävät poistamisen",
       "Password changed. All sessions ended.": "Salasana vaihdettu. Kaikki istunnot päättyivät.",
       "Sessions ended": "Päättyneet istunnot",
-      "Tools discovered": "Löydetyt työkalut"
+      "Tools discovered": "Löydetyt työkalut",
+      "Unlimited": "Rajoittamaton",
+      "Budget reached": "Budjetti käytetty",
+      "Leave blank for the default.": "Jätä tyhjäksi oletusarvoa varten.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 estää pyynnöt. Poista raja kirjoittamalla {keyword}.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Rajoitetut avaimet edellyttävät tunnettuja hintoja ja riittävästi saldoa jokaisen varakohteen koko kontekstiin.",
+      "Enter a non-negative budget in USD.": "Anna budjetti, joka on vähintään 0 USD."
     },
     "requests": {
       "one": "{count} pyyntö",
@@ -9565,7 +9799,13 @@
       "Deletion blocked by routes": "Ruter hindrer sletting",
       "Password changed. All sessions ended.": "Passordet er endret. Alle økter er avsluttet.",
       "Sessions ended": "Avsluttede økter",
-      "Tools discovered": "Oppdagede verktøy"
+      "Tools discovered": "Oppdagede verktøy",
+      "Unlimited": "Ubegrenset",
+      "Budget reached": "Budsjett oppbrukt",
+      "Leave blank for the default.": "La stå tomt for standardverdien.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 blokkerer forespørsler. Skriv {keyword} for å fjerne grensen.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Begrensede nøkler krever kjente priser og nok saldo for hele konteksten til hvert reservemål.",
+      "Enter a non-negative budget in USD.": "Angi et budsjett på minst 0 USD."
     },
     "requests": {
       "one": "{count} forespørsel",
@@ -9804,7 +10044,13 @@
       "Deletion blocked by routes": "Руте спречавају брисање",
       "Password changed. All sessions ended.": "Лозинка је промењена. Све сесије су завршене.",
       "Sessions ended": "Завршене сесије",
-      "Tools discovered": "Откривени алати"
+      "Tools discovered": "Откривени алати",
+      "Unlimited": "Неограничено",
+      "Budget reached": "Буџет је потрошен",
+      "Leave blank for the default.": "Оставите празно за подразумевану вредност.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 блокира захтеве. Унесите {keyword} да уклоните ограничење.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Ограничени кључеви захтевају познате цене и довољно средстава за цео контекст сваког резервног одредишта.",
+      "Enter a non-negative budget in USD.": "Унесите ненегативан буџет у USD."
     },
     "requests": {
       "one": "{count} захтев",
@@ -10044,7 +10290,13 @@
       "Deletion blocked by routes": "Rute sprječavaju brisanje",
       "Password changed. All sessions ended.": "Lozinka je promijenjena. Sve su sesije završene.",
       "Sessions ended": "Završene sesije",
-      "Tools discovered": "Otkriveni alati"
+      "Tools discovered": "Otkriveni alati",
+      "Unlimited": "Neograničeno",
+      "Budget reached": "Proračun je potrošen",
+      "Leave blank for the default.": "Ostavite prazno za zadanu vrijednost.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 blokira zahtjeve. Unesite {keyword} da uklonite ograničenje.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Ograničeni ključevi zahtijevaju poznate cijene i dovoljno sredstava za cijeli kontekst svakog pričuvnog odredišta.",
+      "Enter a non-negative budget in USD.": "Unesite nenegativan proračun u USD."
     },
     "requests": {
       "one": "{count} zahtjev",
@@ -10284,7 +10536,13 @@
       "Deletion blocked by routes": "Az útvonalak miatt nem törölhető",
       "Password changed. All sessions ended.": "Jelszó módosítva. Minden munkamenet véget ért.",
       "Sessions ended": "Lezárt munkamenetek",
-      "Tools discovered": "Felismert eszközök"
+      "Tools discovered": "Felismert eszközök",
+      "Unlimited": "Korlátlan",
+      "Budget reached": "Keret kimerült",
+      "Leave blank for the default.": "Az alapértékhez hagyja üresen.",
+      "0 blocks requests. Enter {keyword} for no limit.": "0 letiltja a kéréseket. Korlátlan használathoz írja be ezt: {keyword}.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "A korlátozott kulcsokhoz ismert árak és minden tartalék cél teljes kontextusára elegendő fedezet kell.",
+      "Enter a non-negative budget in USD.": "Adjon meg legalább 0 USD keretet."
     },
     "requests": {
       "one": "{count} kérés",
@@ -10523,7 +10781,13 @@
       "Deletion blocked by routes": "Hindi mabura dahil ginagamit ng mga ruta",
       "Password changed. All sessions ended.": "Nabago ang password. Natapos ang lahat ng session.",
       "Sessions ended": "Mga natapos na session",
-      "Tools discovered": "Mga natuklasang tool"
+      "Tools discovered": "Mga natuklasang tool",
+      "Unlimited": "Walang limitasyon",
+      "Budget reached": "Naubos na ang badyet",
+      "Leave blank for the default.": "Iwang blangko para sa default.",
+      "0 blocks requests. Enter {keyword} for no limit.": "Hinaharang ng 0 ang mga kahilingan. Ilagay ang {keyword} para alisin ang limitasyon.",
+      "Limited keys require known prices and enough credit for the full context of every fallback target.": "Kailangan ng mga key na may limitasyon ang alam na presyo at sapat na kredito para sa buong konteksto ng bawat alternatibong target.",
+      "Enter a non-negative budget in USD.": "Maglagay ng badyet na hindi bababa sa 0 USD."
     },
     "requests": {
       "one": "{count} kahilingan",

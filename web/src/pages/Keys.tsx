@@ -1,5 +1,6 @@
+import { budgetHelp } from '../i18n/messages.ts';
 import { requestCount } from '../i18n/index.ts';
-import { t } from '../i18n/index.ts';
+import { t, locale } from '../i18n/index.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, KeyRound, Plus, RefreshCw, RotateCcw, ShieldCheck, Trash2 } from 'lucide-react';
 import { PageHeader } from '../components/Shell.tsx';
@@ -172,7 +173,7 @@ export default function Keys() {
                       <h3 className="text-[14px] font-medium text-ink">{key.name}</h3>
                       <Badge tone={key.enabled ? 'success' : 'neutral'}>{key.enabled ? 'active' : 'disabled'}</Badge>
                       {key.unsettled && <Badge tone="danger">In progress or missing usage. Check charges before resetting.</Badge>}
-                      {key.budgetUsd !== 'unlimited' && usage >= 1 ? <Badge tone="danger">budget reached</Badge> : null}
+                      {key.budgetUsd !== 'unlimited' && usage >= 1 ? <Badge tone="danger">{t('Budget reached')}</Badge> : null}
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-slate-500">
                       <span className="font-mono text-slate-400">{key.prefix}…</span>
@@ -199,7 +200,7 @@ export default function Keys() {
                     <div className="mb-1.5 flex items-center justify-between text-[11.5px]">
                       <span className="text-slate-500">Spend</span>
                       <span className="font-mono text-slate-400">
-                        {formatUsd(key.spendUsd)} {key.budgetUsd !== 'unlimited' ? `/ ${formatUsd(key.budgetUsd)}` : '· unlimited'}
+                        {formatUsd(key.spendUsd)} {key.budgetUsd !== 'unlimited' ? `/ ${formatUsd(key.budgetUsd)}` : '· '+t('Unlimited')}
                       </span>
                     </div>
                     <ProgressBar value={key.budgetUsd !== 'unlimited' ? usage : 0} tone={usage >= 1 ? 'danger' : usage > 0.8 ? 'accent' : 'success'} />
@@ -278,7 +279,7 @@ export default function Keys() {
               A key created here is unattached. To give a key to a known client — with its own budget and usage — provision it from
               Clients instead.
             </div>
-            <Field label={t('Budget')+' (USD)'} hint="Leave empty to use the default, or enter unlimited for no limit (0 blocks requests). Limited keys require known prices and enough remaining credit for the full model context across fallback targets.">
+            <Field label={t('Budget')+' (USD)'} hint={budgetHelp(locale,true)}>
               <Input type="text" value={budget} onChange={(event) => setBudget(event.target.value)} placeholder="25" />
             </Field>
             <div className="flex items-start gap-2 rounded-lg border border-line bg-panel-2/60 px-3 py-2.5 text-[11.5px] leading-relaxed text-slate-500">
