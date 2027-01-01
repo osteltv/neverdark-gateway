@@ -80,7 +80,7 @@ export function listClientDefinitions(baseUrl: string, options: RegistryOptions 
       category: 'coding-agent',
       status: 'unverified',
       summary:
-        'Jael is a separate AI coding agent, still in development, that routes its model traffic through this gateway instead of holding provider credentials of its own.',
+        'Jael is a separate application. Its gateway request path has not been verified.',
       connect: null,
       filename: '—',
       language: 'text',
@@ -114,7 +114,7 @@ export function listClientDefinitions(baseUrl: string, options: RegistryOptions 
       notes: options.responseModels?.length && !codexProfile(openaiBase,options.responseModels[0])
         ? 'Use a loopback or HTTPS gateway URL without embedded credentials, query or fragment.'
         : options.responseModels?.length
-        ? 'For Codex CLI 0.180, save this separate profile in CODEX_HOME (normally ~/.codex). Confirm the base URL is your trusted gateway before use. If it exists, merge only these settings. Set NEVERDARK_API_KEY securely in your session. Responses requires an explicitly unlimited key. Run codex --profile neverdark only when ready for provider charges. Revoke the key and remove this profile to disconnect.'
+        ? 'For Codex CLI 0.180, save this separate profile in CODEX_HOME (normally ~/.codex). Confirm the base URL is your trusted gateway before use. If it exists, compare the file first. The guided terminal command requires an exact match and never writes your configuration. Set NEVERDARK_API_KEY securely in your session. Responses requires an explicitly unlimited key. Run codex --profile neverdark only when ready for provider charges. Revoke the key and remove this profile to disconnect.'
         : 'Enable Responses on an OpenAI-compatible model in Providers to generate a profile. Only local HTTP or trusted HTTPS endpoints are supported.',
       responseModels: options.responseModels,
     },

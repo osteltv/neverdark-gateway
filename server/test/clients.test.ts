@@ -298,3 +298,14 @@ it('generates isolated Codex profiles and withholds unverified loopback Cursor i
   expect(codexProfile('http://example.org/v1','model')).toBeNull();
   expect(codexProfile('https://user:pw@example.org/v1','model')).toBeNull();
 });
+
+it('keeps selected model text out of terminal code and checks the saved profile before prompting', async()=>{
+  const {terminalSession}=await import('../../web/src/lib/terminalSession.ts');
+  const profile='model = "Èdè $example"';
+  const command=terminalSession(profile);
+  expect(command).not.toContain('$example');
+  expect(command).toContain(Buffer.from(profile).toString('base64'));
+  expect(command).toContain('[StringComparison]::Ordinal');
+  expect(command.indexOf('Profile differs')).toBeLessThan(command.indexOf('Read-Host'));
+  expect(command).not.toMatch(/Set-Content|Out-File|WriteAllText/);
+});

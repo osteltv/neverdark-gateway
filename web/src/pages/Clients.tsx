@@ -1,3 +1,4 @@
+import { terminalSession } from '../lib/terminalSession.ts';
 import { requestCount } from '../i18n/index.ts';
 import { t } from '../i18n/index.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -79,28 +80,13 @@ function UsageRow({ client }: { client: GatewayClient }) {
   );
 }
 
-const codexSession = [
-  '& {',
-  '$secret = $null',
-  '$prior = $env:NEVERDARK_API_KEY',
-  'try {',
-  '  $secret = Read-Host "Neverdark client key" -AsSecureString',
-  '  if (!$secret.Length) { throw "A client key is required" }',
-  '  $env:NEVERDARK_API_KEY = [System.Net.NetworkCredential]::new("", $secret).Password',
-  '  codex --profile neverdark',
-  '} finally {',
-  '  $env:NEVERDARK_API_KEY = $prior',
-  '  if ($secret) { $secret.Dispose() }',
-  '}',
-  '}',
-].join('\n');
-
 function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onChanged: () => Promise<void>; onKey: (name: string, key: string) => void }) {
   const [selectedModel, setSelectedModel] = useState('');
   const models = client.responseModels ?? [];
   const selected = models.includes(selectedModel) ? selectedModel : '';
   const configuration = client.id === 'codex-cli' && !selected ? null : client.id === 'codex-cli' && selected
     ? client.body?.replace(/^model = .*$/m, () => 'model = '+JSON.stringify(selected)) : client.body;
+  const codexSession = client.id === 'codex-cli' && configuration ? terminalSession(configuration) : '';
   const [budget, setBudget] = useState(client.key?.budgetUsd !== undefined ? String(client.key.budgetUsd) : '');
   const [busy, setBusy] = useState<'provision' | 'rotate' | 'revoke' | 'remove' | null>(null);
   const toast = useToast();
@@ -266,7 +252,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
         {client.id === 'codex-cli' && configuration && client.key?.enabled && client.key.budgetUsd === 'unlimited' && (
           <details className="text-xs text-slate-400">
             <summary>Start a private Windows terminal session</summary>
-            <p>Save the profile first. Check its URL and model. In a trusted PowerShell terminal run these commands.
+            <p>Check the URL and model. Save the exact profile in CODEX_HOME without replacing existing settings. Run this in a trusted Windows PowerShell terminal. A mismatch stops before the key prompt.
               The key prompt is masked. Sending a prompt may incur charges.</p>
             <pre dir="ltr" className="overflow-auto p-2"><code>{codexSession}</code></pre>
             <CopyButton value={codexSession} />

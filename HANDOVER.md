@@ -1558,3 +1558,6 @@ Streaming HTTP responses process complete events incrementally under the existin
 
 ### 13.27 Interrupted upgrade recovery
 Pending swaps at the registered application path restore the previous program and retain unverified files separately. Added an interrupted-swap fixture followed by deliberate staging failure. Requires hosted NSIS verification.
+
+### 13.28 Terminal profile guard
+PowerShell compares the selected profile before requesting a client key. Mismatches stop without writing. Two selected tests, isolated PowerShell matching and mismatched files with a mock prompt, both typechecks and web build passed. Windows CI for baff52a passed including interrupted setup.
