@@ -45,6 +45,17 @@ function startUpstream(): Promise<{ server: http.Server; port: number }> {
         res.writeHead(200, { 'content-type': 'audio/mpeg' });
         return res.end('test-audio');
       }
+      if (url.pathname === '/v1/responses' && parsed.stream && process.env.NDG_TEST_CODEX && parsed.client_metadata) {
+        res.writeHead(200,{'content-type':'text/event-stream'});
+        const item={id:'msg_ndg',type:'message',role:'assistant',content:[{type:'output_text',text:'fixture-confirmed',annotations:[]}],status:'completed'};
+        const response={object:'response',id:'resp_codex',status:'completed',output:[item]};
+        for (const event of [{type:'response.created',response:{...response,status:'in_progress',output:[]}},
+          {type:'response.output_item.added',item:{...item,content:[],status:'in_progress'},output_index:0},
+          {type:'response.output_text.delta',delta:'fixture-confirmed',item_id:item.id,output_index:0,content_index:0},
+          {type:'response.output_item.done',item,output_index:0},{type:'response.completed',response}])
+          res.write('data: '+JSON.stringify(event)+'\n\n');
+        return res.end();
+      }
       if (url.pathname === '/v1/responses' && parsed.stream) {
         res.writeHead(200, {'content-type':'text/event-stream'});
         if (['incomplete','failed','cancelled','unordered'].includes(parsed.input)) {
@@ -428,6 +439,42 @@ describe('gateway end to end', () => {
     const endpoints = ['responses', 'embeddings', 'images/generations', 'audio/speech', 'audio/transcriptions', 'audio/translations', 'images/edits', 'images/variations'];
     expect((await patch({ endpoints })).json.model.priced).toBe(false);
     try {
+      const clients = await call(base,'/api/clients',{jar});
+      const agent = clients.json.clients.find((item:any)=>item.id==='codex-cli');
+      expect(agent.responseModels).toContain('mock/beta');
+      expect(agent.body).toContain('wire_api = "responses"');
+      expect(agent.body).not.toContain(apiKey);
+      if (process.env.NDG_TEST_CODEX) {
+        const {execFile} = await import('node:child_process');
+        const {writeFileSync}=await import('node:fs');
+        const {codexProfile}=await import('../src/clients/registry.ts');
+        const dir=mkdtempSync(join(tmpdir(),'ndg-codex-'));
+        const issued=await call(base,'/api/clients/codex-cli/provision',{jar,method:'POST',body:{budgetUsd:'unlimited'}});
+        writeFileSync(join(dir,'neverdark.config.toml'),codexProfile(base+'/v1','mock/beta')!);
+        const env={PATH:process.env.PATH,SystemRoot:process.env.SystemRoot,TEMP:dir,TMP:dir,USERPROFILE:dir,HOME:dir,CODEX_HOME:dir,
+          NEVERDARK_API_KEY:issued.json.key,HTTP_PROXY:'http://127.0.0.1:1',HTTPS_PROXY:'http://127.0.0.1:1',NO_PROXY:'127.0.0.1,localhost'};
+        const runCodex=()=>new Promise<boolean>(resolve=>execFile(process.env.NDG_TEST_CODEX!,
+          ['exec','--ephemeral','--skip-git-repo-check','--sandbox','read-only','--profile','neverdark','Answer only fixture-confirmed. Do not use tools.'],
+          {env,cwd:dir,timeout:16000,windowsHide:true},(error,out)=>{
+            resolve(!error && out.includes('fixture-confirmed'));
+          }).stdin?.end());
+        expect(await runCodex()).toBe(true);
+        const {db}=await import('../src/db.ts');
+        const events=()=>db.prepare("SELECT model,provider_id,status,usage_reported FROM requests WHERE client_id='codex-cli' AND endpoint='/v1/responses'").all();
+        expect(events()).toEqual([{model:'beta',provider_id:providerId,status:'success',usage_reported:0}]);
+        const setBudget=(budgetUsd:number|string)=>call(base,'/api/clients/codex-cli/provision',{jar,method:'POST',body:{budgetUsd}});
+        expect((await setBudget(0)).status).toBe(200);
+        expect((await send('responses',{input:'blocked'},issued.json.key)).status).toBe(402);
+        expect(await runCodex()).toBe(false);
+        expect((await setBudget('unlimited')).status).toBe(200);
+        await patch({endpoints:[]});
+        expect((await send('responses',{input:'disabled'},issued.json.key)).status).toBe(400);
+        await patch({endpoints});
+        expect((await call(base,'/api/clients/codex-cli',{jar,method:'DELETE',body:{}})).json.revoked).toBe(1);
+        expect((await send('responses',{input:'revoked'},issued.json.key)).status).toBe(401);
+        expect(await runCodex()).toBe(false);
+        expect(events()).toHaveLength(1);
+      }
       const limited = await call(base, '/api/keys', { method: 'POST', jar, body: { name: 'limited native', budgetUsd: 2 } });
       expect((await send('embeddings', { input: 'test' }, limited.json.key)).status).toBe(402);
       expect((await send('responses', { input: 'test', store: true })).status).toBe(400);

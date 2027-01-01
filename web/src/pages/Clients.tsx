@@ -77,6 +77,11 @@ function UsageRow({ client }: { client: GatewayClient }) {
 }
 
 function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onChanged: () => Promise<void>; onKey: (name: string, key: string) => void }) {
+  const [selectedModel, setSelectedModel] = useState('');
+  const models = client.responseModels ?? [];
+  const selected = models.includes(selectedModel) ? selectedModel : models[0];
+  const configuration = client.id === 'codex-cli' && selected
+    ? client.body?.replace(/^model = .*$/m, () => 'model = '+JSON.stringify(selected)) : client.body;
   const [budget, setBudget] = useState(client.key?.budgetUsd !== undefined ? String(client.key.budgetUsd) : '');
   const [busy, setBusy] = useState<'provision' | 'rotate' | 'revoke' | 'remove' | null>(null);
   const toast = useToast();
@@ -216,14 +221,36 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
 
         {client.usage && client.usage.requests > 0 ? <UsageRow client={client} /> : null}
 
-        {client.body ? (
+        {client.detected != null && (
+          <p className="text-xs text-slate-400">
+            {client.key ? 'Registered with a dedicated key.' : 'Preset only. Issue a dedicated key to register.'}
+            {' '}Agent settings and identity have not been verified.
+            {client.id === 'codex-cli' && client.key && client.key.budgetUsd !== 'unlimited' &&
+              ' This budget blocks native Responses. No configuration change has been made.'}
+            {!client.detected && ' Check the launcher path and access permissions on the gateway host.'}
+          </p>
+        )}
+        {models.length > 0 && configuration && (
+          <label className="block text-sm">{t('Model')}
+            <select className="block max-w-full bg-panel" value={selected} onChange={e=>setSelectedModel(e.target.value)}>
+              {models.map(name=><option key={name} value={name}>{name}</option>)}
+            </select>
+          </label>
+        )}
+        {configuration ? (
           <div className="overflow-hidden rounded-xl border border-line">
             <div className="flex items-center justify-between border-b border-line/70 bg-sunken px-3 py-2">
               <span className="font-mono text-[11px] text-slate-500">{client.filename}</span>
-              <CopyButton value={client.body} />
+              {client.id === 'codex-cli' && (
+                <a className="text-xs text-ember-400" download="neverdark.config.toml"
+                   href={'data:application/toml;charset=utf-8,' + encodeURIComponent(configuration)}>
+                  Download profile without key
+                </a>
+              )}
+              <CopyButton value={configuration} />
             </div>
             <pre className="overflow-x-auto px-4 py-3 font-mono text-[12px] leading-relaxed text-slate-300">
-              <code>{client.body}</code>
+              <code>{configuration}</code>
             </pre>
           </div>
         ) : null}

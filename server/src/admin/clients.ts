@@ -113,7 +113,12 @@ export async function registerClientRoutes(app: FastifyInstance): Promise<void> 
   app.get('/api/clients', async (request, reply) => {
     if (!requireAdmin(request, reply)) return;
     const baseUrl = gatewayBaseUrl();
-    const options = { exampleModel: exampleModel() };
+    const responseModels = db.prepare(
+      "SELECT p.name || '/' || m.model_id AS name FROM models m JOIN providers p ON p.id=m.provider_id " +
+      "WHERE p.enabled=1 AND p.kind='openai' AND m.enabled=1 AND EXISTS " +
+      "(SELECT 1 FROM json_each(COALESCE(m.endpoints,'[]')) WHERE value='responses') ORDER BY name"
+    ).pluck().all() as string[];
+    const options = { exampleModel: exampleModel(), responseModels };
     // Presets first so the built-in integrations keep their place, then the
     // operator's own registrations in the order they were added.
     const clients = [

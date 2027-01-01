@@ -75,6 +75,9 @@ it('detects known launchers only and never treats a preset as an installed progr
   expect(detectedLauncher('codex-cli', dataDir)).toBe(true);
   expect(detectedLauncher('codex-cli', '"'+dataDir+'"')).toBe(true);
   expect(detectedLauncher('jael', dataDir)).toBeNull();
+  expect(detectedLauncher('cursor',dataDir)).toBe(false);
+  writeFileSync(join(dataDir,process.platform==='win32'?'cursor.exe':'cursor'),'',{mode:0o700});
+  expect(detectedLauncher('cursor',dataDir)).toBe(true);
 });
 
 describe('first-class clients', () => {
@@ -280,4 +283,16 @@ describe('first-class clients', () => {
     // The plaintext key is disclosed once and never stored in the list.
     expect(JSON.stringify(after.json)).not.toContain(corrected.json.key);
   });
+});
+
+it('generates isolated Codex profiles and withholds unverified loopback Cursor instructions',async()=>{
+  const {listClientDefinitions,codexProfile}=await import('../src/clients/registry.ts');
+  const local=listClientDefinitions('http://127.0.0.1:8787',{exampleModel:'chat'});
+  expect(local.find(c=>c.id==='cursor')?.body).toBeNull();
+  expect(local.find(c=>c.id==='codex-cli')?.body).toBeNull();
+  const profile=codexProfile('http://127.0.0.1:8787/v1','vendor/a"\nother = true');
+  expect(profile).not.toContain('\nother = true');
+  expect(profile).toContain('env_key = "NEVERDARK_API_KEY"');
+  expect(codexProfile('http://example.org/v1','model')).toBeNull();
+  expect(codexProfile('https://user:pw@example.org/v1','model')).toBeNull();
 });

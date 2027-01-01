@@ -39,6 +39,7 @@ export interface ClientDefinition {
   /** How the client reaches the gateway, when that is known. */
   connect: string | null;
   filename: string;
+  responseModels?: string[];
   language: string;
   /** Configuration the operator pastes into the client. `null` when none can be given yet. */
   body: string | null;
@@ -52,6 +53,7 @@ export interface RegistryOptions {
    * examples that need a model are withheld instead of naming one that does not
    * exist.
    */
+  responseModels?: string[];
   exampleModel?: string | null;
 }
 
@@ -104,16 +106,17 @@ export function listClientDefinitions(baseUrl: string, options: RegistryOptions 
       name: 'OpenAI Codex CLI',
       category: 'coding-agent',
       status: 'documented',
-      summary: 'Register the gateway as a custom OpenAI-compatible provider in ~/.codex/config.toml.',
-      connect: 'A model_providers entry with wire_api = "chat" and an env_key holding the gateway key.',
-      filename: '~/.codex/config.toml',
+      summary: 'Run Codex with a separate Neverdark profile. No default provider or model is changed.',
+      connect: 'Use an enabled Responses model and a dedicated gateway key in NEVERDARK_API_KEY.',
+      filename: '~/.codex/neverdark.config.toml',
       language: 'toml',
-      body: model
-        ? `model = "${model}"\nmodel_provider = "neverdark"\n\n[model_providers.neverdark]\nname = "Neverdark Gateway"\nbase_url = "${openaiBase}"\nenv_key = "NEVERDARK_API_KEY"\nwire_api = "chat"`
-        : null,
-      notes: model
-        ? 'Export NEVERDARK_API_KEY with your gateway key. `model` is set to a name this gateway resolves today; any other route alias or "provider/model" works too. wire_api = "chat" selects Chat Completions. Native Responses requires explicit model permission.'
-        : NO_MODEL_NOTE,
+      body: options.responseModels?.length ? codexProfile(openaiBase,options.responseModels[0]) : null,
+      notes: options.responseModels?.length && !codexProfile(openaiBase,options.responseModels[0])
+        ? 'Use a loopback or HTTPS gateway URL without embedded credentials, query or fragment.'
+        : options.responseModels?.length
+        ? 'For Codex CLI 0.180, save this separate profile in CODEX_HOME (normally ~/.codex). Confirm the base URL is your trusted gateway before use. If it exists, merge only these settings. Set NEVERDARK_API_KEY securely in your session. Responses requires an explicitly unlimited key. Run codex --profile neverdark only when ready for provider charges. Revoke the key and remove this profile to disconnect.'
+        : 'Enable Responses on an OpenAI-compatible model in Providers to generate a profile. Only local HTTP or trusted HTTPS endpoints are supported.',
+      responseModels: options.responseModels,
     },
     {
       id: 'openai-sdk',
@@ -163,13 +166,14 @@ export function listClientDefinitions(baseUrl: string, options: RegistryOptions 
       id: 'cursor',
       name: 'Cursor',
       category: 'editor',
-      status: 'documented',
-      summary: 'Override the OpenAI base URL so Cursor requests are routed by the gateway.',
-      connect: 'OpenAI base URL override plus the gateway key.',
-      filename: 'settings',
+      status: 'unverified',
+      summary: 'Cursor can route custom key requests through its own backend. Loopback access is not verified.',
+      connect: 'Only use a reachable HTTPS endpoint if you consent to sharing a dedicated gateway key with Cursor.',
+      filename: 'Cursor Settings > Models',
       language: 'text',
-      body: `OpenAI API Key:  the key you issued (keep it in NEVERDARK_API_KEY)\nOverride OpenAI Base URL:  ${openaiBase}\n\nUse Cursor's model name field to enter a route alias\nyou created, or "provider/model".`,
-      notes: 'Cursor manages its own model list; the alias you enter must exist in Routes or match a provider model.',
+      body: safeRemote(openaiBase) && model
+        ? ['OpenAI API Key: enter the dedicated client key in Cursor only','Override OpenAI Base URL: '+openaiBase,'Model: '+model].join('\n') : null,
+      notes: 'Save your current settings first. Do not expose a private gateway for this setup. Restore the previous override and revoke the dedicated key to disconnect.',
     },
     {
       id: 'continue',
@@ -236,10 +240,28 @@ export function customClientDefinition(
       model
         ? 'NEVERDARK_API_KEY holds the key issued to this client; it is shown once, when it is issued.'
         : NO_MODEL_NOTE
-    } The gateway proxies chat completions and messages only: /v1/responses, embeddings, batch and files are not served. No client-specific configuration is claimed here — these are the gateway's own endpoints.`,
+    } Responses and embeddings require explicit model permission. Batch and files are not served. No client-specific configuration is claimed here — these are the gateway's own endpoints.`,
   };
 }
 
 export function findClientDefinition(id: string): ClientDefinition | undefined {
   return listClientDefinitions('http://localhost:8787').find((client) => client.id === id);
+}
+
+function safeRemote(base:string) {
+  if (!URL.canParse(base)) return false;
+  const url=new URL(base);
+  return url.protocol==='https:' && !url.username && !url.password && !url.search && !url.hash &&
+    !/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[)/.test(url.hostname);
+}
+
+export function codexProfile(base:string,model:string) {
+  if (!URL.canParse(base)) return null;
+  const url=new URL(base);
+  if (!safeRemote(base) && !(['localhost','127.0.0.1','[::1]'].includes(url.hostname) &&
+      ['http:','https:'].includes(url.protocol) && !url.username && !url.password && !url.hash && !url.search)) return null;
+  return ['model_provider = "neverdark"', 'model = '+JSON.stringify(model),
+    'web_search = "disabled"', '',
+    '[model_providers.neverdark]', 'name = "Neverdark Gateway"', 'base_url = '+JSON.stringify(base),
+    'env_key = "NEVERDARK_API_KEY"', 'wire_api = "responses"', 'request_max_retries = 0','stream_max_retries = 0'].join('\n');
 }

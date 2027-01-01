@@ -2,12 +2,12 @@ import { accessSync, constants, statSync } from 'node:fs';
 import { delimiter, isAbsolute, join } from 'node:path';
 
 // Inspect only known launcher filenames, never run a program or read configuration.
-export function detectedLauncher(id: string, paths = process.env.PATH ?? ''): boolean | null {
+export function detectedLauncher(id: string, paths?: string): boolean | null {
   const command = id === 'codex-cli' ? 'codex' : id === 'cursor' ? 'cursor' : null;
   if (!command) return null;
-  const extensions = process.platform === 'win32' ? ['.exe', '.cmd', '.bat'] : [''];
-  const dirs = paths.split(delimiter);
-  if (process.platform === 'win32' && arguments.length < 2) {
+  const extensions = process.platform === 'win32' ? ['.exe', '.cmd', '.bat', '.ps1'] : [''];
+  const dirs = (paths ?? process.env.PATH ?? '').split(delimiter);
+  if (process.platform === 'win32' && paths === undefined) {
     if (id === 'cursor') {
       if (process.env.LOCALAPPDATA) dirs.push(join(process.env.LOCALAPPDATA,'Programs','cursor'));
       if (process.env.ProgramFiles) dirs.push(join(process.env.ProgramFiles,'Cursor'));

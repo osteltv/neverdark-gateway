@@ -197,6 +197,7 @@ export interface ClientUsage {
 
 export interface GatewayClient {
   detected?: boolean | null;
+  responseModels?: string[];
   id: string;
   name: string;
   category: 'coding-agent' | 'sdk' | 'editor' | 'custom';

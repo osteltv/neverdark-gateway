@@ -1513,3 +1513,6 @@ POST /v1/responses defaults to stateless. X-NDG-Local-Continuation: true on a tu
 
 ### 13.13 MCP results
 Confirmed calls preserve ordered content and isError, structuredContent and metadata. Links stay inert. Supported raster image and audio containers are signature checked, not decoded. The 1 MiB transport limit remains. Sensitive, unsupported and malformed results fail closed. Eight selected MCP tests and both typechecks passed.
+
+### 13.14 Agent profiles
+Clients exports neverdark.config.toml without secrets for an enabled Responses model. Use a dedicated credential via NEVERDARK_API_KEY. Codex CLI 0.180.0 passed an isolated loopback provider test with recorded client, model, provider, missing usage and denial after zero budget or revocation. Optional reproduction uses NDG_TEST_CODEX set to a trusted Codex executable and the gateway native endpoints test with --testTimeout 65000. No personal profile modified. Cursor override remains unverified and hidden for loopback. Jael needs a real client request path. Both client suites passed 23/23, typechecks and build passed.

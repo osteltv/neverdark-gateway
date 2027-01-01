@@ -1,7 +1,7 @@
 import { ApiError } from '../errors.ts';
 
 const fields = new Set(('model input instructions tools tool_choice parallel_tool_calls max_output_tokens temperature top_p '+
-  'metadata text reasoning truncation stream store background previous_response_id include stream_options prompt_cache_key safety_identifier').split(' '));
+  'client_metadata metadata text reasoning truncation stream store background previous_response_id include stream_options prompt_cache_key safety_identifier').split(' '));
 const terminal = new Set(['completed','incomplete','failed','cancelled']);
 const history = new Map<string,{expires:number,items:any[]}>();
 setInterval(() => {
@@ -28,7 +28,14 @@ export function prepareResponse(body:Record<string,any>,scope:string,remember:bo
     invalid('Unsupported include field.');
   if (body.stream_options && !body.stream) invalid('Stream options require streaming.');
   const tools = body.tools ?? [];
-  if (!Array.isArray(tools) || tools.some(t=>t?.type !== 'function' || typeof t.name !== 'string' ||
+  if (!Array.isArray(tools)) invalid('Expected tools array.');
+  const functions = tools.flatMap(tool=>{
+    if (tool?.type !== 'namespace') return [tool];
+    if (typeof tool.name!=='string' || !tool.name || !Array.isArray(tool.tools) || !tool.tools.length)
+      invalid('Invalid tool namespace.');
+    return tool.tools;
+  });
+  if (functions.some(t=>t?.type !== 'function' || typeof t.name !== 'string' ||
       !/^[a-z0-9_-]{1,64}$/i.test(t.name) || (t.parameters != null && (typeof t.parameters !== 'object' || Array.isArray(t.parameters)))))
     invalid('Only named function tools are supported.');
   const names = new Set(tools.map(t=>t.name));
