@@ -10,6 +10,7 @@ import {
   Input,
   Modal,
   Select,
+  Spinner,
   StatusDot,
   Switch,
   Textarea,
@@ -45,6 +46,7 @@ export default function RoutesPage() {
   const [description, setDescription] = useState('');
   const [targets, setTargets] = useState<DraftTarget[]>([]);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const toast = useToast();
 
   const load = useCallback(async () => {
@@ -63,8 +65,12 @@ export default function RoutesPage() {
         }),
       );
       setModelsByProvider(Object.fromEntries(modelLists));
-    } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not load routes', 'error');
+      setError(null);
+    } catch (loadError) {
+      // Kept visible: an empty route list after a failed request would look like
+      // an installation with no routes at all.
+      setError(loadError instanceof Error ? loadError.message : 'Could not load routes');
+      toast.push(loadError instanceof Error ? loadError.message : 'Could not load routes', 'error');
     } finally {
       setLoading(false);
     }
@@ -127,10 +133,18 @@ export default function RoutesPage() {
   };
 
   const toggle = async (route: GatewayRoute, enabled: boolean) => {
+    // Optimistic, but never left showing a state the server refused: the error
+    // is reported and the list is re-read from the gateway.
     setRoutes((current) => current.map((item) => (item.id === route.id ? { ...item, enabled } : item)));
     try {
       await patch(`/api/routes/${route.id}`, { enabled });
-    } catch {
+    } catch (error) {
+      toast.push(
+        error instanceof Error
+          ? `Could not ${enabled ? 'enable' : 'disable'} "${route.alias}": ${error.message}`
+          : `Could not ${enabled ? 'enable' : 'disable'} "${route.alias}".`,
+        'error',
+      );
       await load();
     }
   };
@@ -169,7 +183,33 @@ export default function RoutesPage() {
         }
       />
 
-      {providers.length === 0 ? (
+      {error ? (
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-[12px] text-rose-400">
+          <span className="min-w-0 flex-1">
+            {routes.length > 0 || providers.length > 0 ? 'Showing routes loaded earlier — the last refresh failed: ' : 'Routes could not be loaded: '}
+            {error}
+          </span>
+          <Button size="sm" variant="subtle" onClick={() => void load()} loading={loading}>
+            Retry
+          </Button>
+        </div>
+      ) : null}
+
+      {loading && routes.length === 0 && providers.length === 0 ? (
+        <Card>
+          <div className="flex h-40 items-center justify-center">
+            <Spinner />
+          </div>
+        </Card>
+      ) : error && routes.length === 0 && providers.length === 0 ? (
+        <Card>
+          <EmptyState
+            icon={<RouteIcon className="h-5 w-5" />}
+            title="Routes are unavailable"
+            description="The gateway did not return this instance's routes, so this is not an empty configuration. Use Retry above."
+          />
+        </Card>
+      ) : providers.length === 0 ? (
         <Card>
           <EmptyState
             icon={<Waypoints className="h-5 w-5" />}

@@ -15,7 +15,15 @@ set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 STAGE=${STAGE:-$ROOT/desktop/payload}
 OUT=${1:-$ROOT/releases/windows}
-VERSION=$(node -p "require('$ROOT/desktop/package.json').version")
+# One source for the version: the root package manifest. The desktop package is
+# its own npm project and must carry the same number, so the mismatch is caught
+# here rather than in a shipped installer.
+VERSION=$(node -p "require('$ROOT/package.json').version")
+DESKTOP_VERSION=$(node -p "require('$ROOT/desktop/package.json').version")
+if [ "$VERSION" != "$DESKTOP_VERSION" ]; then
+  echo "Version mismatch: root package.json says $VERSION, desktop/package.json says $DESKTOP_VERSION." >&2
+  exit 1
+fi
 INSTALLER="Neverdark-Gateway-Setup-${VERSION}.exe"
 APP_STAGE=$OUT/win-unpacked
 ICON=$ROOT/desktop/build-resources/icon.ico
@@ -50,13 +58,13 @@ fi
 echo "==> Building the installer"
 rm -f "$OUT/$INSTALLER"
 if command -v makensis >/dev/null 2>&1; then
-  makensis -DICON="$ICON" -DOUTFILE="$OUT/$INSTALLER" -DSTAGE="$APP_STAGE" "$ROOT/packaging/windows/installer.nsi"
+  makensis -DICON="$ICON" -DOUTFILE="$OUT/$INSTALLER" -DSTAGE="$APP_STAGE" -DAPP_VERSION="$VERSION" "$ROOT/packaging/windows/installer.nsi"
 else
   docker run --rm -v "$ROOT:/src:ro" -v "$OUT:/out" -v "$ICON:/icon.ico:ro" -w /src debian:bookworm-slim sh -c "
     set -e
     apt-get update -qq >/dev/null
     apt-get install -y -qq nsis >/dev/null
-    makensis -DICON=/icon.ico -DOUTFILE=/out/$INSTALLER -DSTAGE=/out/win-unpacked /src/packaging/windows/installer.nsi
+    makensis -DICON=/icon.ico -DOUTFILE=/out/$INSTALLER -DSTAGE=/out/win-unpacked -DAPP_VERSION=$VERSION /src/packaging/windows/installer.nsi
   "
 fi
 

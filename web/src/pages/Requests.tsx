@@ -25,11 +25,16 @@ const FILTERS = [
   { id: 'error', label: 'Failed' },
 ];
 
+const PAGE_SIZE = 100;
+
 export default function Requests() {
   const [requests, setRequests] = useState<GatewayRequest[]>([]);
   const [status, setStatus] = useState('all');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<GatewayRequest | null>(null);
   // A client's card links here with ?client=<id>, so its own traffic is one click away.
   const [params, setParams] = useSearchParams();
@@ -42,21 +47,59 @@ export default function Requests() {
     setParams(next, { replace: true });
   };
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const query = new URLSearchParams({ limit: '100' });
+  const clearFilters = () => {
+    setStatus('all');
+    setSearch('');
+    clearClient();
+  };
+
+  const filtered = status !== 'all' || search.trim().length > 0 || clientFilter.length > 0;
+
+  const fetchPage = useCallback(
+    async (offset: number) => {
+      const query = new URLSearchParams({ limit: String(PAGE_SIZE) });
       if (status !== 'all') query.set('status', status);
       if (search.trim()) query.set('search', search.trim());
       if (clientFilter) query.set('client', clientFilter);
-      const data = await get<{ requests: GatewayRequest[] }>(`/api/requests?${query.toString()}`);
+      if (offset > 0) query.set('offset', String(offset));
+      return get<{ requests: GatewayRequest[]; hasMore?: boolean }>(`/api/requests?${query.toString()}`);
+    },
+    [status, search, clientFilter],
+  );
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await fetchPage(0);
       setRequests(data.requests);
-    } catch (error) {
-      toast.push(error instanceof Error ? error.message : 'Could not load requests', 'error');
+      setHasMore(Boolean(data.hasMore));
+      setError(null);
+    } catch (loadError) {
+      // The rows already on screen stay: a failed request is not an empty log.
+      setError(loadError instanceof Error ? loadError.message : 'Could not load requests');
+      toast.push(loadError instanceof Error ? loadError.message : 'Could not load requests', 'error');
     } finally {
       setLoading(false);
     }
-  }, [status, search, clientFilter, toast]);
+  }, [fetchPage, toast]);
+
+  const loadMore = useCallback(async () => {
+    setLoadingMore(true);
+    try {
+      const data = await fetchPage(requests.length);
+      setRequests((current) => {
+        const seen = new Set(current.map((request) => request.id));
+        return [...current, ...data.requests.filter((request) => !seen.has(request.id))];
+      });
+      setHasMore(Boolean(data.hasMore));
+      setError(null);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : 'Could not load more requests');
+      toast.push(loadError instanceof Error ? loadError.message : 'Could not load more requests', 'error');
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [fetchPage, requests.length, toast]);
 
   useEffect(() => {
     const timer = setTimeout(() => void load(), search ? 250 : 0);
@@ -119,17 +162,48 @@ export default function Requests() {
         </div>
       </div>
 
+      {error ? (
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-[12px] text-rose-400">
+          <span className="min-w-0 flex-1">
+            {requests.length > 0 ? 'These records were loaded earlier and may be out of date — ' : ''}
+            {error}
+          </span>
+          <Button size="sm" variant="subtle" onClick={() => void load()} loading={loading}>
+            Retry
+          </Button>
+        </div>
+      ) : null}
+
       <Card>
         {loading && requests.length === 0 ? (
           <div className="flex h-40 items-center justify-center">
             <Spinner />
           </div>
-        ) : requests.length === 0 ? (
+        ) : requests.length === 0 && error ? (
           <EmptyState
             icon={<Activity className="h-5 w-5" />}
-            title="No matching requests"
-            description="Requests appear here as soon as a client calls /v1/chat/completions, /v1/messages or the playground."
+            title="Request log unavailable"
+            description="The request log did not load, so this is not an empty log. Use Retry above."
           />
+        ) : requests.length === 0 ? (
+          filtered ? (
+            <EmptyState
+              icon={<Activity className="h-5 w-5" />}
+              title="No matching requests"
+              description="No recorded request matches this search or filter. Clear it to see the whole log."
+              action={
+                <Button size="sm" variant="secondary" onClick={clearFilters}>
+                  Clear filters
+                </Button>
+              }
+            />
+          ) : (
+            <EmptyState
+              icon={<Activity className="h-5 w-5" />}
+              title="No requests yet"
+              description="Requests appear here as soon as a client calls /v1/chat/completions, /v1/messages or the playground."
+            />
+          )
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[12.5px]">
@@ -194,6 +268,20 @@ export default function Requests() {
           </div>
         )}
       </Card>
+
+      {requests.length > 0 ? (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-slate-500">
+          <span>
+            {formatNumber(requests.length)} record{requests.length === 1 ? '' : 's'} shown
+            {hasMore ? ' · older records are available' : ' · end of the log'}
+          </span>
+          {hasMore ? (
+            <Button size="sm" variant="secondary" onClick={() => void loadMore()} loading={loadingMore}>
+              Load older requests
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
 
       <Drawer open={Boolean(selected)} onClose={() => setSelected(null)} title={selected ? selected.id : ''}>
         {selected ? (

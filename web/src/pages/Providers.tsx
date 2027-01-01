@@ -29,7 +29,7 @@ import {
   useToast,
   cn,
 } from '../components/ui.tsx';
-import { del, get, patch, post } from '../lib/api.ts';
+import { ApiRequestError, del, get, patch, post } from '../lib/api.ts';
 import { relativeTime } from '../lib/format.ts';
 import type { Circuit, Model, Preset, Provider } from '../lib/types.ts';
 
@@ -156,12 +156,36 @@ export default function Providers() {
   };
 
   const remove = async (provider: Provider) => {
-    if (!window.confirm(`Delete ${provider.name}? Its models and route targets are removed too.`)) return;
+    if (!window.confirm(`Delete ${provider.name}? Its models are removed too. If a route still uses it, you will be asked before anything is deleted.`)) return;
     try {
       await del(`/api/providers/${provider.id}`);
       toast.push('Provider deleted.', 'success');
       await load();
     } catch (error) {
+      // The server refuses to leave a route pointing at a deleted provider. It
+      // names the routes, so the consequence is stated before it happens.
+      if (error instanceof ApiRequestError && error.status === 409) {
+        const proceed = window.confirm(
+          `${error.message}\n\nDelete ${provider.name} and remove it from those routes? A route left with no targets is disabled, not deleted.`,
+        );
+        if (!proceed) {
+          toast.push('Nothing was deleted. The routes still use this provider.');
+          return;
+        }
+        try {
+          const result = await del<{ routesUpdated: number; routesDisabled: string[] }>(
+            `/api/providers/${provider.id}?removeTargets=true`,
+          );
+          const parts = ['Provider deleted.'];
+          if (result.routesUpdated > 0) parts.push(`${result.routesUpdated} route${result.routesUpdated === 1 ? '' : 's'} updated.`);
+          if (result.routesDisabled.length > 0) parts.push(`Disabled: ${result.routesDisabled.join(', ')}.`);
+          toast.push(parts.join(' '), 'success');
+          await load();
+        } catch (retryError) {
+          toast.push(retryError instanceof Error ? retryError.message : 'Could not delete provider', 'error');
+        }
+        return;
+      }
       toast.push(error instanceof Error ? error.message : 'Could not delete provider', 'error');
     }
   };

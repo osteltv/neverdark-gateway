@@ -24,6 +24,7 @@ export default function Overview() {
   const [onboarding, setOnboarding] = useState<OnboardingState | null>(null);
   const [onboardingLoading, setOnboardingLoading] = useState(true);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -39,6 +40,11 @@ export default function Overview() {
       setInfo(system);
       setProviders(providerList.providers);
       setOnboarding(onboardingState);
+      setError(null);
+    } catch (loadError) {
+      // Whatever was on screen stays: an API failure must not read as an
+      // installation with no traffic.
+      setError(loadError instanceof Error ? loadError.message : 'Could not load the overview');
     } finally {
       setLoading(false);
       setOnboardingLoading(false);
@@ -55,6 +61,9 @@ export default function Overview() {
   };
 
   const openCircuits = info?.circuits.filter((circuit) => circuit.state !== 'closed') ?? [];
+  // Zero requests is not 100% success and not zero latency: both measurements
+  // simply do not exist yet, so they read as unavailable.
+  const hasRequests = (data?.totals.requests ?? 0) > 0;
 
   return (
     <>
@@ -89,31 +98,43 @@ export default function Overview() {
 
       <OnboardingCard state={onboarding} loading={onboardingLoading} onDismiss={() => setOnboardingDismissed(true)} />
 
+      {error ? (
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-[12px] text-rose-400">
+          <span className="min-w-0 flex-1">
+            {data ? 'These figures were loaded earlier and may be out of date — the last refresh failed: ' : 'The overview could not be loaded: '}
+            {error}
+          </span>
+          <Button size="sm" variant="subtle" onClick={() => void load()} loading={loading}>
+            Retry
+          </Button>
+        </div>
+      ) : null}
+
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile
           label="Requests"
-          value={formatNumber(data?.totals.requests ?? 0)}
-          hint={`${formatNumber(data?.totals.promptTokens ?? 0)} in · ${formatNumber(data?.totals.completionTokens ?? 0)} out tokens`}
+          value={data ? formatNumber(data.totals.requests) : '—'}
+          hint={data ? `${formatNumber(data.totals.promptTokens)} in · ${formatNumber(data.totals.completionTokens)} out tokens` : 'Loading…'}
           icon={<Waypoints className="h-4 w-4" />}
         />
         <StatTile
           label="Success rate"
-          value={data ? formatPercent(data.totals.successRate) : '—'}
-          hint={data ? `${formatNumber(data.totals.errors)} failed in this window` : undefined}
-          tone={!data || data.totals.requests === 0 ? 'default' : data.totals.successRate < 0.95 ? 'danger' : data.totals.successRate < 0.995 ? 'accent' : 'success'}
+          value={hasRequests ? formatPercent(data!.totals.successRate) : '—'}
+          hint={hasRequests ? `${formatNumber(data!.totals.errors)} failed in this window` : data ? 'No requests in this window' : 'Loading…'}
+          tone={!hasRequests ? 'default' : data!.totals.successRate < 0.95 ? 'danger' : data!.totals.successRate < 0.995 ? 'accent' : 'success'}
           icon={<Gauge className="h-4 w-4" />}
         />
         <StatTile
           label="Estimated spend"
-          value={formatUsd(data?.totals.costUsd ?? 0)}
-          hint={`${formatUsd(data?.today.costUsd ?? 0)} today · list-price estimate`}
+          value={data ? formatUsd(data.totals.costUsd) : '—'}
+          hint={data ? `${formatUsd(data.today.costUsd)} today · list-price estimate` : 'Loading…'}
           tone="accent"
           icon={<CircleDollarSign className="h-4 w-4" />}
         />
         <StatTile
           label="p95 latency"
-          value={formatMs(data?.totals.p95LatencyMs ?? 0)}
-          hint={`${formatMs(data?.totals.avgTtftMs ?? 0)} average time to first token`}
+          value={hasRequests ? formatMs(data!.totals.p95LatencyMs) : '—'}
+          hint={hasRequests ? `${formatMs(data!.totals.avgTtftMs)} average time to first token` : data ? 'No latency measured yet' : 'Loading…'}
           icon={<Clock3 className="h-4 w-4" />}
         />
       </div>
@@ -137,6 +158,10 @@ export default function Overview() {
           {loading && !data ? (
             <div className="flex h-[190px] items-center justify-center">
               <Spinner />
+            </div>
+          ) : !data ? (
+            <div className="flex h-[190px] items-center justify-center text-[12.5px] text-slate-500">
+              Traffic is unavailable until the overview loads.
             </div>
           ) : (
             <AreaChart
@@ -251,7 +276,7 @@ export default function Overview() {
               </tbody>
             </table>
           </div>
-        ) : (
+        ) : data ? (
           <EmptyState
             icon={<Waypoints className="h-5 w-5" />}
             title="No requests yet"
@@ -263,6 +288,12 @@ export default function Overview() {
                 </Button>
               </Link>
             }
+          />
+        ) : (
+          <EmptyState
+            icon={<Waypoints className="h-5 w-5" />}
+            title="Request history is unavailable"
+            description="The request log did not load, so this is not an empty installation. Retry above."
           />
         )}
       </Card>

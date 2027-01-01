@@ -39,6 +39,9 @@ curl -sSL -o "$BUILD_DIR/bsq.tar.gz" \
   "https://github.com/WiseLibs/better-sqlite3/releases/download/v${BSQ_VERSION}/better-sqlite3-v${BSQ_VERSION}-node-v${NODE_ABI}-win32-x64.tar.gz"
 
 cp "$BUILD_DIR/server/index.mjs" "$STAGE/app/server/index.mjs"
+# The bundled server reads its version from this manifest, exactly as it reads the
+# repository root's in development, so the number is never repeated in code.
+node -p "JSON.stringify({ name: 'neverdark-gateway', version: require('$ROOT/package.json').version })" > "$STAGE/app/package.json"
 mkdir -p "$STAGE/app/web"
 cp -r web/dist "$STAGE/app/web/dist"
 

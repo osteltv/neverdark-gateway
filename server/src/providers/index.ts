@@ -1,6 +1,5 @@
 import { db, id, nowMs } from '../db.ts';
 import { decryptSecret, encryptSecret, secretHint } from '../crypto.ts';
-import { referencePrice } from '../pricing.ts';
 import type { Adapter, ModelRow, ProviderKind, ProviderRow } from '../types.ts';
 import { openaiAdapter } from './openai.ts';
 import { anthropicAdapter } from './anthropic.ts';
@@ -108,13 +107,15 @@ export function upsertModel(providerId: string, modelId: string, extra: { displa
   const existing = db
     .prepare('SELECT * FROM models WHERE provider_id = ? AND model_id = ?')
     .get(providerId, modelId) as ModelRow | undefined;
-  const reference = referencePrice(modelId);
   if (existing) {
+    // Prices an operator has already set — or that a previous sync stored — are
+    // kept as they are; a catalogue refresh never overwrites them.
     return existing;
   }
-  // With neither an explicit price nor a reference price this model is unpriced:
-  // its usage is recorded as unknown instead of a fabricated zero cost.
-  const priced = extra.inputPrice !== undefined || extra.outputPrice !== undefined || reference ? 1 : 0;
+  // Without a price from the provider's own catalogue, or one supplied here, the
+  // model is unpriced: its usage is recorded as unknown instead of a fabricated
+  // zero cost.
+  const priced = extra.inputPrice !== undefined || extra.outputPrice !== undefined ? 1 : 0;
   const modelRowId = id('mdl');
   db.prepare(
     `INSERT INTO models (id, provider_id, model_id, display_name, context_window, input_price, output_price, priced, enabled, created_at)
@@ -125,8 +126,8 @@ export function upsertModel(providerId: string, modelId: string, extra: { displa
     modelId,
     extra.displayName ?? modelId,
     extra.contextWindow ?? null,
-    extra.inputPrice ?? reference?.input ?? 0,
-    extra.outputPrice ?? reference?.output ?? 0,
+    extra.inputPrice ?? 0,
+    extra.outputPrice ?? 0,
     priced,
     nowMs(),
   );
@@ -155,7 +156,13 @@ export async function syncProviderModels(provider: ProviderRow): Promise<ModelRo
   try {
     const discovered = await ADAPTERS[provider.kind].listModels(provider, controller.signal);
     for (const model of discovered) {
-      upsertModel(provider.id, model.id, { displayName: model.displayName, contextWindow: model.contextWindow });
+      upsertModel(provider.id, model.id, {
+        displayName: model.displayName,
+        contextWindow: model.contextWindow,
+        // Present only for providers that publish prices with their catalogue.
+        inputPrice: model.inputPrice,
+        outputPrice: model.outputPrice,
+      });
     }
     return listModels(provider.id);
   } finally {

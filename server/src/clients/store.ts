@@ -107,6 +107,29 @@ export function createCustomClient(clientId: string, name: string): CustomClient
   return { id: clientId, name, createdAt: nowMs() };
 }
 
+/**
+ * Register a client and issue its first key in one transaction.
+ *
+ * A registration with no key is a client the operator cannot use and, if the
+ * key request failed, one they may not even notice: the two writes either both
+ * land or neither does.
+ */
+export function createCustomClientWithKey(
+  clientId: string,
+  name: string,
+  key: { hash: string; prefix: string; budgetUsd: number },
+): CustomClient {
+  const createdAt = nowMs();
+  const write = db.transaction(() => {
+    db.prepare('INSERT INTO clients (id, name, created_at) VALUES (?, ?, ?)').run(clientId, name, createdAt);
+    db.prepare(
+      'INSERT INTO api_keys (id, name, key_hash, key_prefix, budget_usd, spend_usd, enabled, created_at, request_count, client) VALUES (?, ?, ?, ?, ?, 0, 1, ?, 0, ?)',
+    ).run(id('key'), `${name} key`, key.hash, key.prefix, key.budgetUsd, createdAt, clientId);
+  });
+  write();
+  return { id: clientId, name, createdAt };
+}
+
 export function deleteCustomClient(clientId: string): boolean {
   const result = db.prepare('DELETE FROM clients WHERE id = ?').run(clientId);
   return result.changes > 0;

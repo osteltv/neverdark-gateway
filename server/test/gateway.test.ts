@@ -119,11 +119,14 @@ describe('cryptography', () => {
 });
 
 describe('pricing', () => {
-  it('resolves reference prices for dated model ids', async () => {
-    const { referencePrice, estimateCostUsd } = await import('../src/pricing.ts');
-    expect(referencePrice('claude-sonnet-4-20250514')?.input).toBe(3);
-    expect(referencePrice('unknown-model')).toBeNull();
-    expect(estimateCostUsd({ input: 3, output: 15 }, 1_000_000, 1_000_000)).toBe(18);
+  it('has no built-in price table and only estimates from a stored price', async () => {
+    const pricing = await import('../src/pricing.ts');
+    // Prices come from the provider's catalogue or from the operator, never
+    // from a table shipped with the application.
+    expect('REFERENCE_PRICES' in pricing).toBe(false);
+    expect('referencePrice' in pricing).toBe(false);
+    expect(pricing.estimateCostUsd({ input: 3, output: 15 }, 1_000_000, 1_000_000)).toBe(18);
+    expect(pricing.estimateCostUsd({ input: 3, output: 15 }, 0, 0)).toBe(0);
   });
 });
 

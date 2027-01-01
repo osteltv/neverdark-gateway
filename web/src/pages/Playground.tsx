@@ -52,7 +52,11 @@ export default function Playground() {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
+  // Each request owns its controller and an id. A request's cleanup only
+  // touches the shared state when it is still the active request, so an old
+  // request finishing can never clear a newer one's controller or busy flag.
+  const activeRef = useRef<{ id: number; controller: AbortController } | null>(null);
+  const requestSeq = useRef(0);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const toast = useToast();
 
@@ -97,8 +101,9 @@ export default function Playground() {
     setInput('');
     setBusy(true);
 
+    const requestId = ++requestSeq.current;
     const controller = new AbortController();
-    abortRef.current = controller;
+    activeRef.current = { id: requestId, controller };
 
     const update = (updater: (message: Message) => Message) =>
       setMessages((current) => current.map((message) => (message.id === assistantId ? updater(message) : message)));
@@ -179,14 +184,19 @@ export default function Playground() {
         update((message) => ({ ...message, pending: false, error: error instanceof Error ? error.message : 'Request failed' }));
       }
     } finally {
-      setBusy(false);
-      abortRef.current = null;
+      // Only the request that is still active may release the composer.
+      if (activeRef.current?.id === requestId) {
+        activeRef.current = null;
+        setBusy(false);
+      }
     }
   }, [input, busy, model, messages, system, temperature, maxTokens]);
 
   const stop = () => {
-    abortRef.current?.abort();
-    setBusy(false);
+    // Abort only, never the busy flag: the request stays busy until its own
+    // cleanup runs, so a second request cannot start while the first is still
+    // unwinding and the two cannot interleave their state.
+    activeRef.current?.controller.abort();
   };
 
   const reset = () => {

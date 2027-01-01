@@ -2,6 +2,24 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { resolve } from 'node:path';
 
+/**
+ * The product version, read from the package manifest instead of being repeated
+ * in code. The packaged application stages its own copy of that manifest next to
+ * the bundle, so the same lookup resolves in both layouts.
+ */
+function packageVersion(): string {
+  for (const candidate of [resolve(import.meta.dirname, '../../package.json'), resolve(import.meta.dirname, '../package.json')]) {
+    try {
+      if (!existsSync(candidate)) continue;
+      const manifest = JSON.parse(readFileSync(candidate, 'utf8')) as { version?: unknown };
+      if (typeof manifest.version === 'string' && manifest.version.trim()) return manifest.version.trim();
+    } catch {
+      /* fall through to the next candidate */
+    }
+  }
+  return '0.0.0';
+}
+
 const dataDir = resolve(process.env.NDG_DATA_DIR ?? './data');
 if (!existsSync(dataDir)) mkdirSync(dataDir, { recursive: true, mode: 0o700 });
 
@@ -38,5 +56,5 @@ export const config = {
   adminOrigin: process.env.NDG_ADMIN_ORIGIN ?? 'http://localhost:3000',
   // Overridable so a packaged build can serve the UI from its own layout.
   webDist: process.env.NDG_WEB_DIST ? resolve(process.env.NDG_WEB_DIST) : resolve(import.meta.dirname, '../../web/dist'),
-  version: '0.2.1',
+  version: packageVersion(),
 };

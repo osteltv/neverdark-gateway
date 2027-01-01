@@ -6,6 +6,7 @@ import { customClientDefinition, listClientDefinitions } from '../clients/regist
 import {
   clientDisplayName,
   createCustomClient,
+  createCustomClientWithKey,
   deleteCustomClient,
   findCustomClient,
   findCustomClientByName,
@@ -82,15 +83,39 @@ function withUsage<T extends { id: string }>(definition: T) {
   return { ...definition, key: key ? publicKey(key) : null, usage: usageForClient(definition.id) };
 }
 
+/**
+ * A model name this gateway can actually resolve, used in the client examples.
+ *
+ * A real route alias comes first because that is the name clients should use;
+ * otherwise a real `provider/model` from the enabled catalogue. `null` means the
+ * instance has neither, so no example may name one.
+ */
+function exampleModel(): string | null {
+  const route = db
+    .prepare('SELECT alias FROM routes WHERE enabled = 1 ORDER BY created_at ASC LIMIT 1')
+    .get() as { alias: string } | undefined;
+  if (route) return route.alias;
+  const model = db
+    .prepare(
+      `SELECT p.name AS provider, m.model_id AS model
+         FROM models m JOIN providers p ON p.id = m.provider_id
+        WHERE m.enabled = 1 AND p.enabled = 1
+        ORDER BY p.name ASC, m.model_id ASC LIMIT 1`,
+    )
+    .get() as { provider: string; model: string } | undefined;
+  return model ? `${model.provider}/${model.model}` : null;
+}
+
 export async function registerClientRoutes(app: FastifyInstance): Promise<void> {
   app.get('/api/clients', async (request, reply) => {
     if (!requireAdmin(request, reply)) return;
     const baseUrl = gatewayBaseUrl();
+    const options = { exampleModel: exampleModel() };
     // Presets first so the built-in integrations keep their place, then the
     // operator's own registrations in the order they were added.
     const clients = [
-      ...listClientDefinitions(baseUrl).map(withUsage),
-      ...listCustomClients().map((client) => withUsage(customClientDefinition(baseUrl, client))),
+      ...listClientDefinitions(baseUrl, options).map(withUsage),
+      ...listCustomClients().map((client) => withUsage(customClientDefinition(baseUrl, client, options))),
     ];
     return reply.send({ baseUrl, clients });
   });
@@ -100,14 +125,41 @@ export async function registerClientRoutes(app: FastifyInstance): Promise<void> 
   // the dashboard uses.
   app.post('/api/clients', async (request, reply) => {
     if (!requireAdmin(request, reply)) return;
-    const body = (request.body ?? {}) as { name?: unknown };
+    const body = (request.body ?? {}) as { name?: unknown; budgetUsd?: unknown; provision?: unknown };
     const { name, clientId, error } = validateClientName(body.name);
     if (error) return reply.code(400).send({ error: { message: error } });
     if (findCustomClient(clientId) || findCustomClientByName(name)) {
       return reply.code(409).send({ error: { message: `A client named "${name}" is already registered.` } });
     }
-    const client = createCustomClient(clientId, name);
-    return reply.code(201).send({ client, baseUrl: gatewayBaseUrl() });
+
+    // Registering and issuing the first key in one request is the safe path: the
+    // registration and its key are written in a single transaction, so a failure
+    // can never leave a client behind that holds no key.
+    const wantsKey = body.provision === true || body.budgetUsd !== undefined;
+    if (!wantsKey) {
+      const client = createCustomClient(clientId, name);
+      return reply.code(201).send({ client, baseUrl: gatewayBaseUrl() });
+    }
+
+    let budget: number;
+    if (body.budgetUsd === undefined) {
+      budget = 0;
+    } else if (typeof body.budgetUsd === 'number' && Number.isFinite(body.budgetUsd) && body.budgetUsd >= 0) {
+      budget = body.budgetUsd;
+    } else {
+      // Validated before anything is written, so a bad budget creates nothing.
+      return reply.code(400).send({
+        error: { message: 'Budget must be a number of US dollars, zero or more. Omit it to issue a key with no budget.' },
+      });
+    }
+
+    const generated = newGatewayKey();
+    const client = createCustomClientWithKey(clientId, name, {
+      hash: generated.hash,
+      prefix: generated.prefix,
+      budgetUsd: budget,
+    });
+    return reply.code(201).send({ client, key: generated.key, budgetUsd: budget, baseUrl: gatewayBaseUrl() });
   });
 
   app.post('/api/clients/:id/provision', async (request, reply) => {

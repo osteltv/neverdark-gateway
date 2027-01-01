@@ -56,6 +56,32 @@ function publicModel(model: ModelRow) {
 const VALID_KINDS: ProviderKind[] = ['openai', 'anthropic', 'google'];
 const VALID_STRATEGIES = ['priority', 'cheapest', 'fastest', 'balanced'];
 
+function parseTargets(raw: string): RouteTarget[] {
+  try {
+    const parsed = JSON.parse(raw) as RouteTarget[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Every route whose targets name this provider.
+ *
+ * Routes store their targets as JSON, so a deleted provider would otherwise
+ * leave an alias pointing at a provider and model that no longer exist. This is
+ * what the delete route reports, and what it prunes when the operator confirms.
+ */
+function routesUsingProvider(providerId: string) {
+  const rows = db.prepare('SELECT * FROM routes ORDER BY alias ASC').all() as RouteRow[];
+  return rows
+    .map((route) => {
+      const targets = parseTargets(route.targets);
+      return { route, targets, kept: targets.filter((target) => target.providerId !== providerId) };
+    })
+    .filter((entry) => entry.kept.length !== entry.targets.length);
+}
+
 export async function registerProviderRoutes(app: FastifyInstance): Promise<void> {
   app.get('/api/presets', async (request, reply) => {
     if (!requireAdmin(request, reply)) return;
@@ -112,6 +138,22 @@ export async function registerProviderRoutes(app: FastifyInstance): Promise<void
     if (!requireAdmin(request, reply)) return;
     const { id: providerId } = request.params as { id: string };
     const body = (request.body ?? {}) as Record<string, any>;
+    if (!getProvider(providerId)) return reply.code(404).send({ error: { message: 'Provider not found.' } });
+    // A rename follows exactly the creation rules: the same shape, and a
+    // case-insensitive duplicate check that excludes the provider itself, so
+    // saving an unchanged name is always allowed.
+    const name = body.name === undefined || body.name === null ? undefined : String(body.name).trim();
+    if (name !== undefined) {
+      if (!/^[a-z0-9][a-z0-9_-]{1,31}$/i.test(name)) {
+        return reply.code(400).send({ error: { message: 'Provider name must be 2-32 characters: letters, digits, hyphen or underscore.' } });
+      }
+      const clash = listProviders().some(
+        (provider) => provider.id !== providerId && provider.name.toLowerCase() === name.toLowerCase(),
+      );
+      if (clash) {
+        return reply.code(409).send({ error: { message: `A provider named "${name}" already exists.` } });
+      }
+    }
     if (body.kind && !VALID_KINDS.includes(body.kind)) {
       return reply.code(400).send({ error: { message: `Provider kind must be one of ${VALID_KINDS.join(', ')}.` } });
     }
@@ -119,7 +161,7 @@ export async function registerProviderRoutes(app: FastifyInstance): Promise<void
       return reply.code(400).send({ error: { message: 'Base URL must start with http:// or https://' } });
     }
     const updated = updateProvider(providerId, {
-      name: body.name,
+      name,
       kind: body.kind,
       baseUrl: body.baseUrl,
       apiKey: typeof body.apiKey === 'string' && body.apiKey.trim() ? body.apiKey : undefined,
@@ -134,9 +176,52 @@ export async function registerProviderRoutes(app: FastifyInstance): Promise<void
   app.delete('/api/providers/:id', async (request, reply) => {
     if (!requireAdmin(request, reply)) return;
     const { id: providerId } = request.params as { id: string };
-    if (!getProvider(providerId)) return reply.code(404).send({ error: { message: 'Provider not found.' } });
-    deleteProvider(providerId);
-    return reply.send({ ok: true });
+    const provider = getProvider(providerId);
+    if (!provider) return reply.code(404).send({ error: { message: 'Provider not found.' } });
+
+    const affected = routesUsingProvider(providerId);
+    // A route that still names a deleted provider would be a broken alias, so
+    // the delete is refused until the operator has seen which routes change.
+    const confirmed = String((request.query as { removeTargets?: string }).removeTargets ?? '') === 'true';
+    if (affected.length > 0 && !confirmed) {
+      const aliases = affected.map((entry) => entry.route.alias);
+      return reply.code(409).send({
+        error: {
+          code: 'provider_in_use',
+          message: `${provider.name} is used by ${affected.length} route${affected.length === 1 ? '' : 's'}: ${aliases.join(', ')}. Delete it and remove those targets, or take it out of the routes first.`,
+          routes: affected.map((entry) => ({
+            id: entry.route.id,
+            alias: entry.route.alias,
+            enabled: Boolean(entry.route.enabled),
+            removedTargets: entry.targets.length - entry.kept.length,
+            remainingTargets: entry.kept.length,
+            disabled: entry.kept.length === 0,
+          })),
+        },
+      });
+    }
+
+    // One transaction: prune the provider's targets from the affected routes,
+    // disable (never delete) a route that is left with none, then remove the
+    // provider. Its models cascade, and unrelated routes are untouched.
+    const removeProvider = db.transaction((routes: typeof affected) => {
+      for (const entry of routes) {
+        db.prepare('UPDATE routes SET targets = ?, enabled = ?, updated_at = ? WHERE id = ?').run(
+          JSON.stringify(entry.kept),
+          entry.kept.length === 0 ? 0 : entry.route.enabled,
+          nowMs(),
+          entry.route.id,
+        );
+      }
+      deleteProvider(providerId);
+    });
+    removeProvider(affected);
+
+    return reply.send({
+      ok: true,
+      routesUpdated: affected.length,
+      routesDisabled: affected.filter((entry) => entry.kept.length === 0).map((entry) => entry.route.alias),
+    });
   });
 
   app.post('/api/providers/:id/test', async (request, reply) => {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BadgeCheck, FileQuestion, Info, KeyRound, Plus, RefreshCw, ShieldAlert, Star, Trash2 } from 'lucide-react';
+import { BadgeCheck, FileQuestion, Info, KeyRound, Plus, RefreshCw, ShieldAlert, Trash2 } from 'lucide-react';
 import { PageHeader } from '../components/Shell.tsx';
 import { Badge, Button, Card, CopyButton, EmptyState, Field, Input, Modal, Select, Spinner, Tabs, useToast } from '../components/ui.tsx';
 import { del, get, patch, post } from '../lib/api.ts';
@@ -131,17 +131,11 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
   };
 
   return (
-    <Card className={client.flagship ? 'border-ember-500/25' : undefined}>
+    <Card>
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line/70 px-5 py-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-[14px] font-medium text-ink">{client.name}</h3>
-            {client.flagship ? (
-              <Badge tone="accent">
-                <Star className="h-3 w-3" />
-                flagship
-              </Badge>
-            ) : null}
             <StatusBadge status={client.status} />
           </div>
           <p className="mt-1.5 max-w-2xl text-[12.5px] leading-relaxed text-slate-500">{client.summary}</p>
@@ -316,14 +310,23 @@ export default function Clients() {
     try {
       const parsed = Number(budget);
       const budgetUsd = Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
-      let clientId = pick;
-      let clientName = clients.find((client) => client.id === pick)?.name ?? pick;
+
       if (pick === CUSTOM_OPTION) {
-        const created = await post<{ client: { id: string; name: string } }>('/api/clients', { name });
-        clientId = created.client.id;
-        clientName = created.client.name;
+        // One request: the registration and its first key are written together,
+        // so a failed key cannot leave a registered client nobody can use.
+        const created = await post<{ client: { id: string; name: string }; key?: string }>('/api/clients', {
+          name,
+          budgetUsd,
+          provision: true,
+        });
+        if (created.key) setRevealed({ name: created.client.name, key: created.key });
+        closeRegister();
+        await load();
+        return;
       }
-      const issued = await post<{ key?: string }>(`/api/clients/${encodeURIComponent(clientId)}/provision`, { budgetUsd });
+
+      const clientName = clients.find((client) => client.id === pick)?.name ?? pick;
+      const issued = await post<{ key?: string }>(`/api/clients/${encodeURIComponent(pick)}/provision`, { budgetUsd });
       if (issued.key) {
         setRevealed({ name: clientName, key: issued.key });
         closeRegister();
@@ -339,10 +342,9 @@ export default function Clients() {
     }
   };
 
-  const flagship = useMemo(() => clients.filter((client) => client.flagship), [clients]);
   const custom = useMemo(() => clients.filter((client) => client.category === 'custom'), [clients]);
-  // Flagship and custom clients are shown in their own sections, so they are not repeated in the category list.
-  const visible = clients.filter((client) => client.category === category && !client.flagship);
+  // Custom clients have their own section, so they are not repeated in the category list.
+  const visible = clients.filter((client) => client.category === category);
 
   return (
     <>
@@ -396,21 +398,10 @@ export default function Clients() {
             </section>
           ) : null}
 
-          {flagship.length ? (
-            <section className="mb-6">
-              <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ember-400">Flagship</h2>
-              <div className="space-y-3">
-                {flagship.map((client) => (
-                  <ClientCard key={client.id} client={client} onChanged={load} onKey={(clientName, key) => setRevealed({ name: clientName, key })} />
-                ))}
-              </div>
-            </section>
-          ) : null}
-
           <div className="mb-3 flex items-center justify-between">
             <Tabs tabs={CATEGORIES.map((item) => ({ id: item.id, label: item.label }))} value={category} onChange={setCategory} />
             <span className="hidden text-[11.5px] text-slate-600 sm:block">
-              Replace <code className="font-mono text-slate-500">ndg_your_gateway_key</code> with a provisioned key
+              Every example reads the key from <code className="font-mono text-slate-500">NEVERDARK_API_KEY</code>
             </span>
           </div>
 

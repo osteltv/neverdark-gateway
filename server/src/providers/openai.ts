@@ -16,6 +16,57 @@ function headers(provider: ProviderRow): Record<string, string> {
   return result;
 }
 
+/**
+ * True when the base URL points at OpenRouter, whose `/models` catalogue is
+ * public: listing models there proves the endpoint answers, not that the key is
+ * valid, so it cannot be used as a connection test.
+ */
+function isOpenRouter(baseUrl: string): boolean {
+  try {
+    const host = new URL(baseUrl).hostname.toLowerCase();
+    return host === 'openrouter.ai' || host.endsWith('.openrouter.ai');
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Verify an OpenRouter credential against the authenticated key endpoint.
+ *
+ * `GET {baseUrl}/key` answers 401 for a rejected key and 200 with the key's
+ * own metadata for an accepted one. The response body is never echoed into the
+ * error message, and only the presence of `data` is checked, so nothing the key
+ * carries can reach a log, a response or the diagnostics report.
+ */
+async function verifyOpenRouterKey(provider: ProviderRow, signal?: AbortSignal): Promise<void> {
+  const res = await fetch(joinUrl(provider.base_url, 'key'), { method: 'GET', headers: headers(provider), signal });
+  if (!res.ok) {
+    const text = await readErrorBody(res);
+    throw new UpstreamError(describeUpstreamError(res.status, text), res.status, isRetryableStatus(res.status));
+  }
+  let parsed: unknown;
+  try {
+    parsed = await res.json();
+  } catch {
+    throw new UpstreamError('The key endpoint answered with a body that is not JSON.', 502, false);
+  }
+  const data = (parsed as { data?: unknown } | null)?.data;
+  if (!data || typeof data !== 'object') {
+    throw new UpstreamError('The key endpoint answered without the key metadata it documents.', 502, false);
+  }
+}
+
+/**
+ * Convert a per-token price from a catalogue into USD per 1M tokens, the unit
+ * the gateway stores. Anything that is not a finite, non-negative number stays
+ * unknown rather than becoming a price of zero.
+ */
+function perMillion(value: unknown): number | undefined {
+  const parsed = typeof value === 'number' ? value : typeof value === 'string' && value.trim() ? Number(value) : NaN;
+  if (!Number.isFinite(parsed) || parsed < 0) return undefined;
+  return parsed * 1_000_000;
+}
+
 function mapFinish(reason: string | null | undefined, hasTools: boolean): FinishReason {
   if (hasTools) return 'tool_calls';
   switch (reason) {
@@ -149,16 +200,32 @@ export const openaiAdapter: Adapter = {
     }
     const json = (await res.json()) as any;
     const items = Array.isArray(json?.data) ? json.data : Array.isArray(json?.models) ? json.models : [];
+    // OpenRouter publishes per-token prices in its catalogue; they are the only
+    // prices the gateway can take from a provider rather than from an operator.
+    const withPrices = isOpenRouter(provider.base_url);
     return items
-      .map((item: any) => ({
-        id: String(item?.id ?? item?.name ?? '').replace(/^models\//, ''),
-        displayName: item?.display_name ?? item?.name,
-        contextWindow: item?.context_window ?? item?.context_length ?? undefined,
-      }))
+      .map((item: any) => {
+        const inputPrice = withPrices ? perMillion(item?.pricing?.prompt) : undefined;
+        const outputPrice = withPrices ? perMillion(item?.pricing?.completion) : undefined;
+        return {
+          id: String(item?.id ?? item?.name ?? '').replace(/^models\//, ''),
+          displayName: item?.display_name ?? item?.name,
+          contextWindow: item?.context_window ?? item?.context_length ?? undefined,
+          inputPrice,
+          outputPrice,
+        };
+      })
       .filter((item: { id: string }) => item.id.length > 0);
   },
 
   async probe(provider, signal) {
+    // OpenRouter serves its model catalogue publicly, so a successful list is
+    // not evidence of a valid key. Every other OpenAI-compatible host is probed
+    // through the model list, which those providers do authenticate.
+    if (isOpenRouter(provider.base_url)) {
+      await verifyOpenRouterKey(provider, signal);
+      return;
+    }
     await this.listModels(provider, signal);
   },
 };

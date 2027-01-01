@@ -131,8 +131,22 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
       if (bound.error) return reply.code(400).send({ error: { message: bound.error } });
       client = bound.clientId;
     }
-    // An explicit budget wins; otherwise the operator's default applies (0 = none).
-    const budget = typeof body.budgetUsd === 'number' && body.budgetUsd > 0 ? body.budgetUsd : readDefaultKeyBudgetUsd();
+    // An explicitly supplied budget always wins — including an explicit 0, which
+    // means "no budget configured" and must not be silently replaced by the
+    // default. Only a field that is genuinely absent falls back to the default.
+    const supplied = (body as { budgetUsd?: unknown }).budgetUsd;
+    let budget: number;
+    if (supplied === undefined) {
+      budget = readDefaultKeyBudgetUsd();
+    } else if (typeof supplied === 'number' && Number.isFinite(supplied) && supplied >= 0) {
+      budget = supplied;
+    } else {
+      // Null, a string, a negative number or anything else is refused rather
+      // than quietly becoming the default budget.
+      return reply.code(400).send({
+        error: { message: 'Budget must be a number of US dollars, zero or more. Omit it to use the default budget.' },
+      });
+    }
     const generated = newGatewayKey();
     db.prepare(
       'INSERT INTO api_keys (id, name, key_hash, key_prefix, budget_usd, spend_usd, enabled, created_at, request_count, client) VALUES (?, ?, ?, ?, ?, 0, 1, ?, 0, ?)',
@@ -171,8 +185,12 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
 
   app.get('/api/requests', async (request, reply) => {
     if (!requireAdmin(request, reply)) return;
-    const query = request.query as { limit?: string; status?: string; search?: string; client?: string };
+    const query = request.query as { limit?: string; offset?: string; status?: string; search?: string; client?: string };
     const limit = Math.min(Math.max(Number(query.limit ?? 50), 1), 200);
+    // `offset` is additive: an existing caller that sends only `limit` gets the
+    // same first page it always did, plus `hasMore` telling it whether older
+    // records exist beyond it.
+    const offset = Math.max(Number(query.offset ?? 0) || 0, 0);
     const clauses: string[] = [];
     const params: unknown[] = [];
     if (query.status === 'success' || query.status === 'error') {
@@ -191,11 +209,16 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
       params.push(like, like, like, like, like);
     }
     const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+    // One extra row answers "is there another page?" without a second count
+    // query. `id` breaks ties between records written in the same millisecond,
+    // so a page boundary can never repeat or skip a row.
     const rows = db
-      .prepare(`SELECT * FROM requests ${where} ORDER BY ts DESC LIMIT ?`)
-      .all(...params, limit) as RequestRow[];
+      .prepare(`SELECT * FROM requests ${where} ORDER BY ts DESC, id DESC LIMIT ? OFFSET ?`)
+      .all(...params, limit + 1, offset) as RequestRow[];
+    const hasMore = rows.length > limit;
+    const page = hasMore ? rows.slice(0, limit) : rows;
     const clientNames = clientNameIndex();
-    return reply.send({ requests: rows.map((row) => publicRequest(row, clientNames)) });
+    return reply.send({ requests: page.map((row) => publicRequest(row, clientNames)), hasMore, offset, limit });
   });
 
   app.get('/api/requests/:id', async (request, reply) => {

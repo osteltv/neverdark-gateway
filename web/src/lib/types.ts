@@ -185,7 +185,6 @@ export interface GatewayClient {
   id: string;
   name: string;
   category: 'coding-agent' | 'sdk' | 'editor' | 'custom';
-  flagship: boolean;
   status: ClientStatus;
   summary: string;
   connect: string | null;

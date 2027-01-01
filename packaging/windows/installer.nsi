@@ -15,7 +15,10 @@ Unicode true
 !include "FileFunc.nsh"
 
 !define APP_NAME "Neverdark Gateway"
-!define APP_VERSION "0.2.1"
+; The version is passed by build-installer.sh from the root package manifest.
+!ifndef APP_VERSION
+  !define APP_VERSION "0.0.0"
+!endif
 !define APP_EXE "Neverdark Gateway.exe"
 !define APP_REGKEY "Software\Neverdark Gateway"
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Neverdark Gateway"

@@ -1,4 +1,4 @@
-import { Activity, RefreshCw, ShieldAlert } from 'lucide-react';
+import { Activity, AlertTriangle, RefreshCw, ShieldAlert } from 'lucide-react';
 import { Badge, Button, Card, CardHeader, CopyButton, EmptyState } from '../ui.tsx';
 import { formatBytes, formatDateTime, formatDuration, relativeTime } from '../../lib/format.ts';
 import type { Diagnostics } from '../../lib/types.ts';
@@ -12,10 +12,13 @@ import type { Diagnostics } from '../../lib/types.ts';
 export function DiagnosticsCard({
   diagnostics,
   loading,
+  error = null,
   onRefresh,
 }: {
   diagnostics: Diagnostics | null;
   loading: boolean;
+  /** Set when the last diagnostics request failed, so an empty panel is never mistaken for a healthy instance. */
+  error?: string | null;
   onRefresh: () => void;
 }) {
   const openCircuits = diagnostics?.circuits.filter((circuit) => circuit.state !== 'closed') ?? [];
@@ -81,7 +84,11 @@ export function DiagnosticsCard({
             <Activity className="h-3.5 w-3.5" />
             Circuit breakers
           </div>
-          {openCircuits.length === 0 ? (
+          {!diagnostics ? (
+            <p className="text-[12px] text-slate-600">
+              {error ? 'Circuit state is unavailable — diagnostics did not load.' : 'Waiting for diagnostics…'}
+            </p>
+          ) : openCircuits.length === 0 ? (
             <p className="text-[12px] text-slate-600">All circuits closed — no target is being failed over right now.</p>
           ) : (
             <div className="space-y-1.5">
@@ -100,7 +107,19 @@ export function DiagnosticsCard({
             <ShieldAlert className="h-3.5 w-3.5" />
             Recent failures
           </div>
-          {!diagnostics || diagnostics.recentErrors.length === 0 ? (
+          {error ? (
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2.5 text-[12px] text-rose-400">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+              <span className="min-w-0 flex-1">Diagnostics could not be loaded: {error}</span>
+              <Button size="sm" variant="subtle" onClick={onRefresh} loading={loading}>
+                Retry
+              </Button>
+            </div>
+          ) : !diagnostics ? (
+            <div className="rounded-xl border border-line">
+              <EmptyState title="Diagnostics not loaded yet" description="Press refresh to read this instance's runtime state." />
+            </div>
+          ) : diagnostics.recentErrors.length === 0 ? (
             <div className="rounded-xl border border-line">
               <EmptyState title="No failed requests recorded" description="Upstream failures appear here with their status and message." />
             </div>

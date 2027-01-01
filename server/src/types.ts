@@ -128,6 +128,9 @@ export interface AttemptRecord {
 export interface Adapter {
   chat(provider: ProviderRow, req: ChatRequest, signal: AbortSignal): Promise<ChatResult>;
   stream(provider: ProviderRow, req: ChatRequest, signal: AbortSignal): AsyncGenerator<StreamEvent>;
-  listModels(provider: ProviderRow, signal: AbortSignal): Promise<{ id: string; displayName?: string; contextWindow?: number }[]>;
+  listModels(
+    provider: ProviderRow,
+    signal: AbortSignal,
+  ): Promise<{ id: string; displayName?: string; contextWindow?: number; inputPrice?: number; outputPrice?: number }[]>;
   probe(provider: ProviderRow, signal: AbortSignal): Promise<void>;
 }

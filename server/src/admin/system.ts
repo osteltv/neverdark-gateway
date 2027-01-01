@@ -64,7 +64,12 @@ function onboardingSteps() {
     },
     {
       id: 'provider',
-      done: enabledProviders.length > 0,
+      // Done only when a provider has actually answered its connection test, or
+      // when the enabled providers have not been tested at all (the documented
+      // behaviour for a fresh install). A provider whose last test failed is
+      // never evidence that the step is complete, and an installation whose
+      // tests all failed stays incomplete until one passes.
+      done: verified.length > 0 || (enabledProviders.length > 0 && failed.length === 0),
       count: enabledProviders.length,
       at: lastVerified,
       note:
@@ -72,7 +77,9 @@ function onboardingSteps() {
           ? failed.length > 0
             ? 'The connection test failed. Check the key and base URL, then test again.'
             : 'Not tested yet. Run the connection test on the provider to confirm it answers.'
-          : null,
+          : failed.length > 0
+            ? `${failed.length} of ${enabledProviders.length} enabled providers failed their last connection test.`
+            : null,
     },
     {
       id: 'models',
