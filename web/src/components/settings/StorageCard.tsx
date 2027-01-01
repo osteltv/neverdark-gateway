@@ -1,3 +1,5 @@
+import { locale } from '../../i18n/index.ts';
+import { t } from '../../i18n/index.ts';
 import { Database, Download, HardDrive, Trash2 } from 'lucide-react';
 import { Button, Card, CardHeader, EmptyState } from '../ui.tsx';
 import { formatBytes, relativeTime } from '../../lib/format.ts';
@@ -68,7 +70,7 @@ export function StorageCard({
             </Select>
           </label>
           <p>Runs while the gateway is open. Keeps seven scheduled copies. Manual and recovery copies stay until deleted.</p>
-          <p>Last scheduled copy: {settings.lastScheduledBackup ? new Date(settings.lastScheduledBackup).toLocaleString() : 'None'}</p>
+          <p>Last scheduled copy: {settings.lastScheduledBackup ? new Date(settings.lastScheduledBackup).toLocaleString(locale) : 'None'}</p>
           {settings.scheduledBackupError && <p role="alert">{settings.scheduledBackupError}</p>}
         </div>
         <div className="divide-y divide-line/60 rounded-xl border border-line">
@@ -96,7 +98,7 @@ export function StorageCard({
 
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-[12px] font-medium uppercase tracking-[0.1em] text-slate-500">Backups</span>
+            <span className="text-[12px] font-medium uppercase tracking-[0.1em] text-slate-500">{t('Backups')}</span>
             <Button size="sm" variant="secondary" onClick={() => void onCreate()} loading={creating}>
               Create backup
             </Button>

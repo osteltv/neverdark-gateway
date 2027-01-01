@@ -207,3 +207,13 @@
 @utility animate-soft-pulse {
   animation: ndg-pulse 2.2s ease-in-out infinite;
 }
+
+html:not(:lang(en)) :is(button,nav a,h1,h2,label) { overflow-wrap: anywhere; letter-spacing: normal; }
+html:not(:lang(en)) nav a { white-space: normal; }
+html[dir=rtl] .text-left { text-align: start; }
+html[dir=rtl] .text-right { text-align: end; }
+html[dir=rtl] :is(code,pre,.font-mono,input[type=url],input[type=number],input[type=email]) {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+}

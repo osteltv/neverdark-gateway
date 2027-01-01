@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.ts';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Trash2, TriangleAlert, Waypoints } from 'lucide-react';
@@ -86,7 +87,7 @@ export function StepRoute({ data, refresh }: StepProps) {
           <p className="mt-1.5 text-[12px] leading-relaxed text-slate-400">
             A route needs at least one discovered, enabled model. Finish provider setup first, or add it later from{' '}
             <Link to="/routes" className="text-slate-300 underline decoration-line hover:text-ember-400">
-              Routes
+              {t('Routes')}
             </Link>
             .
           </p>

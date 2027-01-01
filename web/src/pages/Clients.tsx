@@ -1,3 +1,5 @@
+import { requestCount } from '../i18n/index.ts';
+import { t } from '../i18n/index.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BadgeCheck, FileQuestion, Info, KeyRound, Plus, RefreshCw, ShieldAlert, Trash2, TriangleAlert } from 'lucide-react';
@@ -167,7 +169,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
               <span className="font-mono text-slate-300">{client.key.budgetUsd !== 'unlimited' ? `${formatUsd(client.key.budgetUsd)} est.` : 'unlimited'}</span>
               {' · '}spent <span className="font-mono text-slate-300">{formatUsd(client.key.spendUsd)}</span>
               {' · '}
-              <span className="font-mono text-slate-300">{formatNumber(client.key.requestCount)}</span> requests
+              <span className="font-mono text-slate-300">{requestCount(client.key.requestCount)}</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Input
@@ -363,7 +365,7 @@ export default function Clients() {
     <>
       <PageHeader
         eyebrow="Integrations"
-        title="Clients"
+        title={t('Clients')}
         description="Any application, agent, script or SDK that can send an authenticated request is a client. The presets below are optional templates; register your own and it is managed the same way."
         actions={
           <>
@@ -373,7 +375,7 @@ export default function Clients() {
             </Button>
             <Button size="sm" variant="secondary" onClick={() => void load()} loading={loading}>
               <RefreshCw className="h-3.5 w-3.5" />
-              Refresh
+              {t('Refresh')}
             </Button>
           </>
         }
@@ -396,7 +398,7 @@ export default function Clients() {
             </p>
           </div>
           <Button variant="secondary" onClick={() => void saveBaseUrl()} loading={saving} disabled={draftBaseUrl === baseUrl}>
-            Save
+            {t('Save')}
           </Button>
         </div>
       </Card>
@@ -414,7 +416,7 @@ export default function Clients() {
             action={
               <Button variant="secondary" onClick={() => void load()}>
                 <RefreshCw className="h-3.5 w-3.5" />
-                Retry
+                {t('Retry')}
               </Button>
             }
           />
@@ -477,7 +479,7 @@ export default function Clients() {
         footer={
           <>
             <Button variant="ghost" onClick={closeRegister}>
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button
               variant="primary"
@@ -505,7 +507,7 @@ export default function Clients() {
           </Field>
 
           {pick === CUSTOM_OPTION ? (
-            <Field label="Name" hint="Letters, digits, spaces and . _ & + ( ) ' - — for example: My Website.">
+            <Field label={t('Name')} hint="Letters, digits, spaces and . _ & + ( ) ' - — for example: My Website.">
               <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="My Website" autoComplete="off" />
             </Field>
           ) : null}

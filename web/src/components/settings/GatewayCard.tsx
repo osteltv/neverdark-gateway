@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.ts';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Database, Server, Waypoints } from 'lucide-react';
@@ -55,7 +56,7 @@ export function GatewayCard({
           <div className="flex gap-2">
             <Input value={baseUrl} onChange={(event) => setBaseUrl(event.target.value)} placeholder="http://localhost:8787" />
             <Button variant="secondary" onClick={() => void save()} loading={saving} disabled={!dirty}>
-              Save
+              {t('Save')}
             </Button>
           </div>
         </Field>

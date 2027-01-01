@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.ts';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, CircleAlert, KeyRound, Lock, Server, ShieldCheck, Waypoints, Zap } from 'lucide-react';
 import { Badge, cn } from '../ui.tsx';
@@ -241,10 +242,10 @@ export function StepComplete({ data }: { data: WizardData }) {
       ) : null}
 
       <p className="mt-4 text-[11.5px] leading-relaxed text-slate-600">
-        The dashboard keeps this checklist as ongoing setup progress, and each screen — <Link to="/providers" className="text-slate-400 underline decoration-line hover:text-ember-400">Providers</Link>,{' '}
-        <Link to="/routes" className="text-slate-400 underline decoration-line hover:text-ember-400">Routes</Link>,{' '}
-        <Link to="/clients" className="text-slate-400 underline decoration-line hover:text-ember-400">Clients</Link>,{' '}
-        <Link to="/playground" className="text-slate-400 underline decoration-line hover:text-ember-400">Playground</Link> — remains available.
+        The dashboard keeps this checklist as ongoing setup progress, and each screen — <Link to="/providers" className="text-slate-400 underline decoration-line hover:text-ember-400">{t('Providers')}</Link>,{' '}
+        <Link to="/routes" className="text-slate-400 underline decoration-line hover:text-ember-400">{t('Routes')}</Link>,{' '}
+        <Link to="/clients" className="text-slate-400 underline decoration-line hover:text-ember-400">{t('Clients')}</Link>,{' '}
+        <Link to="/playground" className="text-slate-400 underline decoration-line hover:text-ember-400">{t('Playground')}</Link> — remains available.
       </p>
     </div>
   );

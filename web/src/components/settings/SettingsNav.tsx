@@ -1,3 +1,4 @@
+import { label as localLabel } from '../../i18n/index.ts';
 import type { ComponentType, ReactNode } from 'react';
 import { Activity, Database, Gauge, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import { cn } from '../ui.tsx';
@@ -101,7 +102,7 @@ export function SettingsNav({
                 className={cn('h-4 w-4 shrink-0 lg:mt-0.5', selected ? 'text-ember-400' : 'text-slate-600 group-hover:text-slate-500')}
               />
               <span className="min-w-0">
-                <span className="block whitespace-nowrap text-[12.5px] font-medium lg:whitespace-normal lg:text-[13px]">{category.label}</span>
+                <span className="block whitespace-nowrap text-[12.5px] font-medium lg:whitespace-normal lg:text-[13px]">{localLabel(category.label)}</span>
                 <span className="mt-0.5 hidden text-[11.5px] leading-snug text-slate-600 lg:block">{category.blurb}</span>
               </span>
             </button>
@@ -137,7 +138,7 @@ export function SettingsSection({
     >
       <div>
         <h2 id={`settings-${category.id}-heading`} className="text-[15px] font-semibold tracking-tight text-ink">
-          {category.label}
+          {localLabel(category.label)}
         </h2>
         <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-slate-500">{category.description}</p>
       </div>

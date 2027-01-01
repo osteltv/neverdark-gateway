@@ -1,3 +1,5 @@
+import { locale } from '../i18n/index.ts';
+import { t } from '../i18n/index.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CornerDownLeft, Eraser, Gauge, RefreshCw, Sparkles, Square, Terminal, TriangleAlert, Zap } from 'lucide-react';
@@ -234,7 +236,7 @@ export default function Playground() {
     <>
       <PageHeader
         eyebrow="Test bench"
-        title="Playground"
+        title={t('Playground')}
         description="Send a prompt through the real routing pipeline. Responses stream from whichever provider the router selected."
         actions={
           <>
@@ -268,7 +270,7 @@ export default function Playground() {
               The playground cannot tell whether a model is available until this succeeds.
             </p>
             <Button className="mt-4" variant="primary" onClick={() => void loadModels()}>
-              <RefreshCw className="h-3.5 w-3.5" /> Retry
+              <RefreshCw className="h-3.5 w-3.5" /> {t('Retry')}
             </Button>
           </div>
         </Card>
@@ -392,11 +394,11 @@ export default function Playground() {
                 {busy ? (
                   <Button variant="danger" onClick={stop} className="h-[46px]">
                     <Square className="h-3.5 w-3.5" />
-                    Stop
+                    {t('Stop')}
                   </Button>
                 ) : (
                   <Button variant="primary" onClick={() => void send()} disabled={!input.trim()} className="h-[46px]">
-                    Send
+                    {t('Send')}
                     <CornerDownLeft className="h-3.5 w-3.5" />
                   </Button>
                 )}
@@ -412,7 +414,7 @@ export default function Playground() {
                   <label className="block">
                     <span className="mb-1.5 flex items-center justify-between text-[12px] text-slate-400">
                       Temperature
-                      <span className="font-mono text-slate-500">{temperature.toFixed(1)}</span>
+                      <span className="font-mono text-slate-500">{temperature.toLocaleString(locale, {minimumFractionDigits:1, maximumFractionDigits:1})}</span>
                     </span>
                     <input
                       type="range"

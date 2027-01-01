@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Activity, ArrowRight, RefreshCw, Search, Trash2, X } from 'lucide-react';
@@ -150,7 +151,7 @@ export default function Requests() {
           <>
             <Button size="sm" variant="secondary" onClick={() => void load()} loading={loading}>
               <RefreshCw className="h-3.5 w-3.5" />
-              Refresh
+              {t('Refresh')}
             </Button>
             <Button size="sm" variant="danger" onClick={() => void clearAll()} disabled={requests.length === 0}>
               <Trash2 className="h-3.5 w-3.5" />
@@ -192,7 +193,7 @@ export default function Requests() {
             {error}
           </span>
           <Button size="sm" variant="subtle" onClick={() => void load()} loading={loading}>
-            Retry
+            {t('Retry')}
           </Button>
         </div>
       ) : null}
@@ -238,7 +239,7 @@ export default function Requests() {
                   <th className="hidden px-3 py-2.5 text-right font-medium md:table-cell">Tokens</th>
                   <th className="px-3 py-2.5 text-right font-medium">Latency</th>
                   <th className="px-3 py-2.5 text-right font-medium">Cost</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Status</th>
+                  <th className="px-4 py-2.5 text-right font-medium">{t('Status')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line/50">

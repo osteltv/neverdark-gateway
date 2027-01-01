@@ -1,3 +1,4 @@
+import { locale } from '../i18n/index.ts';
 import { useId, useMemo, useState } from 'react';
 import { cn } from './ui.tsx';
 
@@ -22,7 +23,7 @@ export function AreaChart({
   height = 190,
   primaryLabel = 'requests',
   secondaryLabel,
-  valueFormatter = (value: number) => value.toLocaleString(),
+  valueFormatter = (value: number) => value.toLocaleString(locale),
 }: {
   points: ChartPoint[];
   height?: number;
@@ -154,7 +155,7 @@ export function Sparkline({ values, tone = '#ff8a3d', height = 34 }: { values: n
 
 export function BarList({
   items,
-  valueFormatter = (value: number) => value.toLocaleString(),
+  valueFormatter = (value: number) => value.toLocaleString(locale),
 }: {
   items: { label: string; sublabel?: string; value: number; tone?: string }[];
   valueFormatter?: (value: number) => string;

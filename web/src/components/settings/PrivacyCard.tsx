@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.ts';
 import { useEffect, useState } from 'react';
 import { EyeOff, Trash2 } from 'lucide-react';
 import { Button, Card, CardHeader, Field, Input, Switch, useToast } from '../ui.tsx';
@@ -88,7 +89,7 @@ export function PrivacyCard({
             <Input type="number" min={0} max={limits?.retentionMaxDays ?? 3650} value={days} onChange={(event) => setDays(event.target.value)} className="max-w-[120px]" />
             <span className="self-center text-[12.5px] text-slate-500">days</span>
             <Button variant="secondary" onClick={() => void saveDays()} loading={savingDays} disabled={!daysDirty}>
-              Save
+              {t('Save')}
             </Button>
           </div>
         </Field>

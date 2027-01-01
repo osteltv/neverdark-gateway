@@ -1,4 +1,5 @@
 """Run from a built Neverdark checkout with Python Playwright and Microsoft Edge."""
+import json
 import os
 import re
 import secrets
@@ -88,6 +89,39 @@ def exercise(browser, base):
     page.unroute("**/api/system/updates", offline)
     expect(banner).to_have_count(0, timeout=10000)
     print("PASS delayed checking, available, up-to-date and failed without reload")
+    catalog = json.loads(Path("web/src/i18n/catalog.json").read_text(encoding="utf8"))
+    assert len(catalog) == 44
+    assert catalog["yo"]["messages"]["Language"] == "Èdè"
+    page.goto("/settings")
+    language = page.locator("#ndg-language")
+    expect(language).to_have_value("en")
+    expect(language.locator("option")).to_have_count(44)
+    for code, resource in catalog.items():
+        messages = resource["messages"]
+        assert messages.keys() == catalog["en"]["messages"].keys() and all(v.strip() for v in messages.values())
+        language.select_option(code)
+        expect(page.locator("html")).to_have_attribute("lang",code)
+        rtl = code in ("ar","he","fa","ur")
+        expect(page.locator("html")).to_have_attribute("dir","rtl" if rtl else "ltr")
+        expect(page.locator("main h1")).to_have_text(messages["Settings"])
+        expect(page.locator('aside a[href="/providers"]')).to_have_text(messages["Providers"])
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), code
+        assert page.locator("aside nav a").evaluate_all("els => els.every(e => e.scrollWidth <= e.clientWidth+1)"), code
+    language.select_option("yo")
+    page.reload()
+    expect(language).to_have_value("yo")
+    expect(page.locator("main h1")).to_have_text("Ètò")
+    # Restore persistent browser state into a separate session with no live React tree.
+    reopened = browser.new_context(base_url=base,storage_state=context.storage_state(),service_workers="block")
+    reopened.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/") else route.abort())
+    second = reopened.new_page()
+    second.goto("/settings")
+    expect(second.locator("#ndg-language")).to_have_value("yo")
+    reopened.close()
+    page.evaluate("localStorage.setItem('ndg-language','invalid'); document.cookie='ndg-language=invalid; Path=/'")
+    page.reload()
+    expect(language).to_have_value("en")
+    print("PASS 44 languages, navigation, direction, layout, reload and invalid preference fallback")
     context.close()
 
 

@@ -6,7 +6,8 @@ import { ToastProvider } from './components/ui.tsx';
 import { ThemeProvider } from './lib/theme.tsx';
 import './index.css';
 
-createRoot(document.getElementById('root')!).render(
+const root = createRoot(document.getElementById('root')!);
+const render = () => root.render(
   <StrictMode>
     <ThemeProvider>
       <BrowserRouter>
@@ -17,3 +18,5 @@ createRoot(document.getElementById('root')!).render(
     </ThemeProvider>
   </StrictMode>,
 );
+render();
+window.addEventListener('ndg-language', render);

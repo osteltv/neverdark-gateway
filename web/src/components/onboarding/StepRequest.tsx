@@ -1,3 +1,5 @@
+import { locale } from '../../i18n/index.ts';
+import { t } from '../../i18n/index.ts';
 import { useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Play, TriangleAlert } from 'lucide-react';
 import { Badge, Button, Field, Select, Textarea, cn } from '../ui.tsx';
@@ -156,7 +158,7 @@ export function StepRequest({ data, refresh }: StepProps) {
             <span className="text-slate-200">
               {evidence.count} successful request{evidence.count === 1 ? '' : 's'} recorded
             </span>
-            {evidence.at ? ` · last ${new Date(evidence.at).toLocaleString()}` : ''}. This step is complete — send another if you want to see it again.
+            {evidence.at ? ` · last ${new Date(evidence.at).toLocaleString(locale)}` : ''}. This step is complete — send another if you want to see it again.
           </div>
         </div>
       ) : null}
@@ -197,7 +199,7 @@ export function StepRequest({ data, refresh }: StepProps) {
             </Button>
             {busy ? (
               <Button variant="ghost" size="sm" onClick={() => abortRef.current?.abort()}>
-                Stop
+                {t('Stop')}
               </Button>
             ) : null}
             <span className="text-[11.5px] text-slate-600">This is a real call to the provider and may be billed by it.</span>

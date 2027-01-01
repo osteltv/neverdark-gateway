@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.ts';
 import { Activity, AlertTriangle, RefreshCw, ShieldAlert } from 'lucide-react';
 import { Badge, Button, Card, CardHeader, CopyButton, EmptyState } from '../ui.tsx';
 import { formatBytes, formatDateTime, formatDuration, relativeTime } from '../../lib/format.ts';
@@ -112,7 +113,7 @@ export function DiagnosticsCard({
               <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
               <span className="min-w-0 flex-1">Diagnostics could not be loaded: {error}</span>
               <Button size="sm" variant="subtle" onClick={onRefresh} loading={loading}>
-                Retry
+                {t('Retry')}
               </Button>
             </div>
           ) : !diagnostics ? (

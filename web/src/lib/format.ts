@@ -1,16 +1,13 @@
+import { locale, t } from '../i18n/index.ts';
 export function formatNumber(value: number): string {
   if (!Number.isFinite(value)) return '—';
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(value >= 10_000_000 ? 0 : 1)}M`;
-  if (value >= 10_000) return `${(value / 1000).toFixed(value >= 100_000 ? 0 : 1)}k`;
-  return value.toLocaleString('en-US');
+  return new Intl.NumberFormat(locale, value >= 10000 ? { notation:'compact', maximumFractionDigits:1 } : {}).format(value);
 }
 
 export function formatUsd(value: number): string {
   if (!Number.isFinite(value)) return '—';
-  if (value === 0) return '$0.00';
-  if (value < 0.01) return `$${value.toFixed(5)}`;
-  if (value < 10) return `$${value.toFixed(3)}`;
-  return `$${value.toFixed(2)}`;
+  const digits = value === 0 ? 2 : value < 0.01 ? 5 : value < 10 ? 3 : 2;
+  return new Intl.NumberFormat(locale, { style:'currency', currency:'USD', minimumFractionDigits:digits, maximumFractionDigits:digits }).format(value);
 }
 
 export function formatMs(value: number | null | undefined): string {
@@ -20,22 +17,23 @@ export function formatMs(value: number | null | undefined): string {
 }
 
 export function formatPercent(value: number, digits = 1): string {
-  return `${(value * 100).toFixed(digits)}%`;
+  return new Intl.NumberFormat(locale,{style:'percent',minimumFractionDigits:digits,maximumFractionDigits:digits}).format(value);
 }
 
 export function relativeTime(ts: number | null | undefined): string {
-  if (!ts) return 'never';
+  if (!ts) return locale === 'en' ? 'never' : t('Never');
   const diff = Date.now() - ts;
-  if (diff < 5_000) return 'just now';
-  if (diff < 60_000) return `${Math.floor(diff / 1000)}s ago`;
-  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`;
-  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h ago`;
-  if (diff < 7 * 86_400_000) return `${Math.floor(diff / 86_400_000)}d ago`;
-  return new Date(ts).toLocaleDateString();
+  const relative = new Intl.RelativeTimeFormat(locale, {numeric:'auto'});
+  if (diff < 5000) return relative.format(0,'second');
+  if (diff < 60000) return relative.format(-Math.floor(diff/1000),'second');
+  if (diff < 3600000) return relative.format(-Math.floor(diff/60000),'minute');
+  if (diff < 86400000) return relative.format(-Math.floor(diff/3600000),'hour');
+  if (diff < 604800000) return relative.format(-Math.floor(diff/86400000),'day');
+  return new Date(ts).toLocaleDateString(locale);
 }
 
 export function formatDateTime(ts: number): string {
-  return new Date(ts).toLocaleString(undefined, {
+  return new Date(ts).toLocaleString(locale, {
     month: 'short',
     day: '2-digit',
     hour: '2-digit',
@@ -47,9 +45,9 @@ export function formatDateTime(ts: number): string {
 export function formatClock(ts: number, range: string): string {
   const date = new Date(ts);
   if (range === '1h' || range === '24h') {
-    return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
   }
-  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return date.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
 }
 
 export function formatDuration(ms: number): string {

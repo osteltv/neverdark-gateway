@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.ts';
 import { useState } from 'react';
 import { KeyRound, ShieldCheck } from 'lucide-react';
 import { Button, Card, CardHeader, Field, Input, useToast } from '../ui.tsx';
@@ -114,7 +115,7 @@ export function SecurityCard({
               />
               <span className="self-center text-[12.5px] text-slate-500">hours</span>
               <Button variant="secondary" onClick={() => void saveTtl()} loading={savingTtl} disabled={!ttlDirty}>
-                Save
+                {t('Save')}
               </Button>
             </div>
           </Field>

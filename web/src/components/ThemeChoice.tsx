@@ -1,8 +1,9 @@
+import { t } from '../i18n/index.ts';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { cn } from './ui.tsx';
 import { useTheme, type ThemePreference } from '../lib/theme.tsx';
 
-const OPTIONS: { id: ThemePreference; label: string; icon: typeof Sun }[] = [
+const OPTIONS: { id: ThemePreference; label: 'Light' | 'Dark' | 'System'; icon: typeof Sun }[] = [
   { id: 'light', label: 'Light', icon: Sun },
   { id: 'dark', label: 'Dark', icon: Moon },
   { id: 'system', label: 'System', icon: Monitor },
@@ -16,7 +17,7 @@ export function ThemeChoice() {
   const { preference, resolved, setPreference } = useTheme();
 
   return (
-    <div role="radiogroup" aria-label="Appearance" className="grid gap-2 sm:grid-cols-3">
+    <div role="radiogroup" aria-label={t('Appearance')} className="grid gap-2 sm:grid-cols-3">
       {OPTIONS.map((option) => {
         const active = preference === option.id;
         return (
@@ -33,7 +34,7 @@ export function ThemeChoice() {
           >
             <option.icon className={cn('h-4 w-4 shrink-0', active ? 'text-ember-400' : 'text-slate-500')} />
             <span className="min-w-0">
-              <span className={cn('block text-[13px]', active ? 'text-slate-100' : 'text-slate-300')}>{option.label}</span>
+              <span className={cn('block text-[13px]', active ? 'text-slate-100' : 'text-slate-300')}>{t(option.label)}</span>
               <span className="block truncate text-[11px] text-slate-500">
                 {option.id === 'system' ? `Follows your OS · ${resolved}` : option.id === 'light' ? 'Paper surfaces' : 'The original theme'}
               </span>

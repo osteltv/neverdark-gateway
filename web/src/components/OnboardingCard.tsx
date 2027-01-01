@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.ts';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Check, Circle, Rocket, X } from 'lucide-react';
 import { Button, Card, ProgressBar, cn } from './ui.tsx';
@@ -49,7 +50,7 @@ export function OnboardingCard({
           </div>
           {onRetry ? (
             <Button size="sm" variant="secondary" onClick={onRetry} loading={loading}>
-              Retry
+              {t('Retry')}
             </Button>
           ) : null}
         </div>

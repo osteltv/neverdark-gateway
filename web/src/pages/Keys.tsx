@@ -1,3 +1,5 @@
+import { requestCount } from '../i18n/index.ts';
+import { t } from '../i18n/index.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, KeyRound, Plus, RefreshCw, RotateCcw, ShieldCheck, Trash2 } from 'lucide-react';
 import { PageHeader } from '../components/Shell.tsx';
@@ -116,7 +118,7 @@ export default function Keys() {
     <>
       <PageHeader
         eyebrow="Access control"
-        title="API keys"
+        title={t('API keys')}
         description="Keys authenticate clients against the gateway's /v1 endpoints. Each key can carry a spend budget that blocks traffic when reached."
         actions={
           <Button size="sm" variant="primary" onClick={() => setCreateOpen(true)}>
@@ -139,7 +141,7 @@ export default function Keys() {
             action={
               <Button variant="secondary" onClick={() => void load()}>
                 <RefreshCw className="h-3.5 w-3.5" />
-                Retry
+                {t('Retry')}
               </Button>
             }
           />
@@ -175,7 +177,7 @@ export default function Keys() {
                     <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-slate-500">
                       <span className="font-mono text-slate-400">{key.prefix}…</span>
                       {key.client ? <span>bound to <span className="text-slate-400">{key.client}</span></span> : null}
-                      <span>{formatNumber(key.requestCount)} requests</span>
+                      <span>{requestCount(key.requestCount)}</span>
                       <span>last used {relativeTime(key.lastUsedAt)}</span>
                     </div>
                   </div>
@@ -246,7 +248,7 @@ export default function Keys() {
           ) : (
             <>
               <Button variant="ghost" onClick={() => setCreateOpen(false)}>
-                Cancel
+                {t('Cancel')}
               </Button>
               <Button variant="primary" onClick={() => void create()} loading={saving} disabled={name.trim().length < 2}>
                 Create key
@@ -268,7 +270,7 @@ export default function Keys() {
           </div>
         ) : (
           <div className="space-y-4">
-            <Field label="Name" hint="For example: laptop, ci-runner, claude-code.">
+            <Field label={t('Name')} hint="For example: laptop, ci-runner, claude-code.">
               <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="claude-code" autoFocus />
             </Field>
             <div className="flex items-start gap-2 rounded-lg border border-line bg-panel-2/60 px-3 py-2.5 text-[11.5px] leading-relaxed text-slate-500">

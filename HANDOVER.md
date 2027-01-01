@@ -1498,3 +1498,6 @@ Legacy unlimited zeros migrate once to internal -1. Send unlimited explicitly as
 
 ### 13.8 Native endpoints and key reservations
 Opt-in single-target stateless Responses supports streaming and local function definitions. Multipart image edits, variations, audio transcription and translation require model permission. Media and Responses require unlimited keys. Limited keys reserve a full published context per priced fallback, one request at a time. Missing usage, interrupted requests or ambiguous multiple attempts retain a hold. Verify actual provider charges and completion before using Reset spend. Windows checks known Cursor and npm launcher folders as well as PATH. Local server 164/164, acceptance 19/19, both typechecks and build passed.
+
+### 13.9 Localization in progress
+web/src/i18n/catalog.json contains 47 shared labels plus request count forms for all 44 requested locales. All 43 non-English catalogs require native-speaker review. Settings > General > Appearance changes the language for this browser profile. A local preference cookie also supports loopback port changes. Edge exercised switching, reload, restored context, direction and sidebar width. Page-specific prose, errors and native desktop surfaces still need translation. Packaged restart and upgrade persistence remain unverified.

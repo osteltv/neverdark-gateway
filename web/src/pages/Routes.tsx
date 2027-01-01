@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.ts';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, RefreshCw, Route as RouteIcon, Trash2, Waypoints } from 'lucide-react';
 import { PageHeader } from '../components/Shell.tsx';
@@ -184,7 +185,7 @@ export default function RoutesPage() {
           <>
             <Button size="sm" variant="secondary" onClick={() => void load()} loading={loading}>
               <RefreshCw className="h-3.5 w-3.5" />
-              Refresh
+              {t('Refresh')}
             </Button>
             <Button size="sm" variant="primary" onClick={openCreate} disabled={providers.length === 0}>
               <Plus className="h-3.5 w-3.5" />
@@ -201,7 +202,7 @@ export default function RoutesPage() {
             {error}
           </span>
           <Button size="sm" variant="subtle" onClick={() => void load()} loading={loading}>
-            Retry
+            {t('Retry')}
           </Button>
         </div>
       ) : null}
@@ -266,7 +267,7 @@ export default function RoutesPage() {
                     label={`${route.enabled ? 'Disable' : 'Enable'} the ${route.alias} route`}
                   />
                   <Button size="sm" variant="ghost" onClick={() => openEdit(route)}>
-                    Edit
+                    {t('Edit')}
                   </Button>
                   <Button size="sm" variant="ghost" className="text-slate-500 hover:text-rose-400" onClick={() => void remove(route)}>
                     <Trash2 className="h-3.5 w-3.5" />
@@ -310,7 +311,7 @@ export default function RoutesPage() {
         footer={
           <>
             <Button variant="ghost" onClick={() => setModalOpen(false)}>
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button variant="primary" onClick={() => void save()} loading={saving} disabled={!alias || targets.length === 0}>
               {editing ? 'Save route' : 'Create route'}

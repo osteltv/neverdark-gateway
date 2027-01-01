@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.ts';
 import {
   createContext,
   useCallback,
@@ -254,8 +255,8 @@ export function Modal({
           </div>
           <button
             onClick={onClose}
-            aria-label="Close"
-            title="Close"
+            aria-label={t('Close')}
+            title={t('Close')}
             className="rounded-lg p-1 text-slate-500 transition-colors hover:bg-ink/5 hover:text-ink"
           >
             <X className="h-4 w-4" />
@@ -297,7 +298,7 @@ export function Drawer({
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-panel/95 px-5 py-4 backdrop-blur">
           <div className="text-[15px] font-semibold text-ink">{title}</div>
-          <button onClick={onClose} aria-label="Close" title="Close" className="rounded-lg p-1 text-slate-500 hover:bg-ink/5 hover:text-ink">
+          <button onClick={onClose} aria-label={t('Close')} title={t('Close')} className="rounded-lg p-1 text-slate-500 hover:bg-ink/5 hover:text-ink">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -361,7 +362,7 @@ export function CopyButton({ value, label = 'Copy' }: { value: string; label?: s
   return (
     <Button variant="subtle" size="sm" onClick={copy} className="shrink-0">
       {copied ? <Check className="h-3.5 w-3.5 text-mint-400" /> : <Copy className="h-3.5 w-3.5" />}
-      {copied ? 'Copied' : label}
+      {copied ? t('Copied') : label === 'Copy' ? t('Copy') : label}
     </Button>
   );
 }

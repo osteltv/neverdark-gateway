@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.ts';
 import { useState } from 'react';
 import { ArrowRight, Eye, EyeOff, Lock, ShieldCheck, UserRoundPlus, Waypoints, Zap } from 'lucide-react';
 import { Button, Field, Input, useToast } from '../components/ui.tsx';
@@ -113,7 +114,7 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
           </div>
 
           <h2 className="text-[19px] font-semibold tracking-tight text-ink">
-            {setupRequired ? 'Create your administrator account' : 'Sign in'}
+            {setupRequired ? 'Create your administrator account' : t('Sign in')}
           </h2>
           <p className="mt-1.5 text-[13px] leading-relaxed text-slate-500">
             {setupRequired
@@ -122,16 +123,16 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
           </p>
 
           <form onSubmit={submit} className="mt-6 space-y-4">
-            <Field label="Username">
+            <Field label={t('Username')}>
               <Input
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
                 autoComplete="username"
-                placeholder="Your username"
+                placeholder={t('Username')}
                 autoFocus
               />
             </Field>
-            <Field label="Password" hint={setupRequired ? 'At least 10 characters.' : undefined}>
+            <Field label={t('Password')} hint={setupRequired ? 'At least 10 characters.' : undefined}>
               <div className="relative">
                 <Input
                   type={showPassword ? 'text' : 'password'}
@@ -144,8 +145,8 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
                 <button
                   type="button"
                   onClick={() => setShowPassword((value) => !value)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  title={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? t('Hide password') : t('Show password')}
+                  title={showPassword ? t('Hide password') : t('Show password')}
                   className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-500 transition-colors hover:text-slate-200"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -153,7 +154,7 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
               </div>
             </Field>
             {setupRequired ? (
-              <Field label="Confirm password">
+              <Field label={t('Confirm password')}>
                 <Input
                   type={showPassword ? 'text' : 'password'}
                   value={confirm}
@@ -180,7 +181,7 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
             ) : null}
 
             <Button type="submit" variant="primary" className="w-full" loading={busy}>
-              {setupRequired ? 'Create account' : 'Sign in'}
+              {setupRequired ? t('Create account') : t('Sign in')}
               {!busy ? <ArrowRight className="h-4 w-4" /> : null}
             </Button>
           </form>

@@ -1,3 +1,4 @@
+import { t } from './i18n/index.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Shell } from './components/Shell.tsx';
@@ -94,7 +95,7 @@ export default function App() {
           </p>
           <div className="mt-4">
             <Button variant="secondary" onClick={() => void refresh()} loading={checking}>
-              Retry
+              {t('Retry')}
             </Button>
           </div>
         </div>

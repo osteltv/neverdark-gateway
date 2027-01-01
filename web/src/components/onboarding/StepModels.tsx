@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.ts';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RefreshCw, Server, TriangleAlert } from 'lucide-react';
@@ -44,7 +45,7 @@ export function StepModels({ data, refresh }: StepProps) {
         <p className="mt-1.5 text-[12px] leading-relaxed text-slate-400">
           Model discovery reads the catalogue of a provider you have connected. Go back a step and connect one, or finish it later from{' '}
           <Link to="/providers" className="text-slate-300 underline decoration-line hover:text-ember-400">
-            Providers
+            {t('Providers')}
           </Link>
           .
         </p>
@@ -77,7 +78,7 @@ export function StepModels({ data, refresh }: StepProps) {
                 </div>
                 <Button size="sm" variant="secondary" onClick={() => void sync(provider.id, provider.name)} loading={syncing === provider.id}>
                   <RefreshCw className="h-3.5 w-3.5" />
-                  Refresh
+                  {t('Refresh')}
                 </Button>
               </div>
 
@@ -109,7 +110,7 @@ export function StepModels({ data, refresh }: StepProps) {
         A model without a price is recorded as unpriced: its cost is unknown, not zero, and a key that carries a spend budget refuses it until you set a
         price. Prices and enablement live on{' '}
         <Link to="/providers" className="text-slate-400 underline decoration-line hover:text-ember-400">
-          Providers
+          {t('Providers')}
         </Link>
         , and can be changed at any time.
       </p>

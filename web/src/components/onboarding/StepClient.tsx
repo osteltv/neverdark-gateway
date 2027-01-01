@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.ts';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { KeyRound, ShieldAlert } from 'lucide-react';
@@ -118,7 +119,7 @@ export function StepClient({ data, refresh }: StepProps) {
 
         {isCustom ? (
           <div className="mt-3">
-            <Field label="Name" hint="Letters, digits, spaces and . _ & + ( ) ' - — for example: My Website.">
+            <Field label={t('Name')} hint="Letters, digits, spaces and . _ & + ( ) ' - — for example: My Website.">
               <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="My Website" autoComplete="off" />
             </Field>
           </div>
@@ -191,7 +192,7 @@ export function StepClient({ data, refresh }: StepProps) {
       <p className="mt-4 text-[11.5px] leading-relaxed text-slate-600">
         Every client and its configuration live on the{' '}
         <Link to="/clients" className="text-slate-400 underline decoration-line hover:text-ember-400">
-          Clients
+          {t('Clients')}
         </Link>{' '}
         screen, where budgets can be set and keys rotated or revoked.
       </p>

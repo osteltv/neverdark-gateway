@@ -1,3 +1,5 @@
+import { locale } from '../i18n/index.ts';
+import { t } from '../i18n/index.ts';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
@@ -201,13 +203,13 @@ export default function Providers() {
     <>
       <PageHeader
         eyebrow="Connections"
-        title="Providers"
+        title={t('Providers')}
         description="Upstream AI endpoints the gateway can call. Keys are encrypted at rest and never returned by the API."
         actions={
           <>
             <Button size="sm" variant="secondary" onClick={() => void load()} loading={loading}>
               <RefreshCw className="h-3.5 w-3.5" />
-              Refresh
+              {t('Refresh')}
             </Button>
             <Button size="sm" variant="primary" onClick={openCreate}>
               <Plus className="h-3.5 w-3.5" />
@@ -230,7 +232,7 @@ export default function Providers() {
             action={
               <Button variant="secondary" onClick={() => void load()}>
                 <RefreshCw className="h-3.5 w-3.5" />
-                Retry
+                {t('Retry')}
               </Button>
             }
           />
@@ -311,10 +313,10 @@ export default function Providers() {
                   </Button>
                   <Button size="sm" variant="ghost" onClick={() => setDrawer(provider)}>
                     <Settings2 className="h-3.5 w-3.5" />
-                    Models
+                    {t('Models')}
                   </Button>
                   <Button size="sm" variant="ghost" onClick={() => openEdit(provider)}>
-                    Edit
+                    {t('Edit')}
                   </Button>
                   <Button size="sm" variant="ghost" className="ml-auto text-slate-500 hover:text-rose-400" onClick={() => void remove(provider)}>
                     <Trash2 className="h-3.5 w-3.5" />
@@ -339,7 +341,7 @@ export default function Providers() {
         footer={
           <>
             <Button variant="ghost" onClick={() => setModalOpen(false)}>
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button variant="primary" onClick={() => void save()} loading={saving} disabled={!form.name || !form.baseUrl}>
               {editing ? 'Save changes' : 'Add provider'}
@@ -371,7 +373,7 @@ export default function Providers() {
 
         <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Name" hint="Used as the prefix in provider/model references.">
+            <Field label={t('Name')} hint="Used as the prefix in provider/model references.">
               <Input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="anthropic" />
             </Field>
             <Field label="Dialect">
@@ -535,7 +537,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
           action={
             <Button size="sm" variant="secondary" onClick={() => void load()}>
               <RefreshCw className="h-3.5 w-3.5" />
-              Retry
+              {t('Retry')}
             </Button>
           }
         />
@@ -553,7 +555,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
                 <div className="min-w-0">
                   <div className="truncate font-mono text-[12.5px] text-slate-200">{model.modelId}</div>
                   <div className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-600">
-                    {model.contextWindow ? <span>{model.contextWindow.toLocaleString()} ctx</span> : null}
+                    {model.contextWindow ? <span>{model.contextWindow.toLocaleString(locale)} ctx</span> : null}
                     {model.enabled ? (
                       <span className="inline-flex items-center gap-1 text-mint-400">
                         <CheckCircle2 className="h-3 w-3" /> enabled

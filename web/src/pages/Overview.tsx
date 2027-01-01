@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CircleDollarSign, Clock3, Gauge, ListChecks, RefreshCw, Server, Sparkles, Waypoints } from 'lucide-react';
@@ -101,7 +102,7 @@ export default function Overview() {
             <Tabs tabs={RANGES} value={range} onChange={setRange} />
             <Button size="sm" variant="secondary" onClick={() => void load()} loading={loading}>
               <RefreshCw className="h-3.5 w-3.5" />
-              Refresh
+              {t('Refresh')}
             </Button>
           </>
         }
@@ -122,7 +123,7 @@ export default function Overview() {
             {error}
           </span>
           <Button size="sm" variant="subtle" onClick={() => void load()} loading={loading}>
-            Retry
+            {t('Retry')}
           </Button>
         </div>
       ) : null}
@@ -135,7 +136,7 @@ export default function Overview() {
       )}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile
-          label="Requests"
+          label={t('Requests')}
           value={data ? formatNumber(data.totals.requests) : '—'}
           hint={data?.totals.missingUsage ? "Incomplete token usage" : data ? `${formatNumber(data.totals.promptTokens)} in · ${formatNumber(data.totals.completionTokens)} out tokens` : missing}
           icon={<Waypoints className="h-4 w-4" />}
@@ -294,7 +295,7 @@ export default function Overview() {
                   <th className="px-5 py-2.5 font-medium">Time</th>
                   <th className="px-3 py-2.5 font-medium">Model</th>
                   <th className="px-3 py-2.5 font-medium">Provider</th>
-                  <th className="px-3 py-2.5 font-medium">Status</th>
+                  <th className="px-3 py-2.5 font-medium">{t('Status')}</th>
                   <th className="px-3 py-2.5 text-right font-medium">Latency</th>
                   <th className="px-5 py-2.5 text-right font-medium">Cost</th>
                 </tr>

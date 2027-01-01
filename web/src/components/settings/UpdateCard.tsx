@@ -1,3 +1,5 @@
+import { locale } from '../../i18n/index.ts';
+import { t } from '../../i18n/index.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Download, RefreshCw, ShieldCheck, XCircle } from 'lucide-react';
 import { Badge, Button, Card, CardHeader, ProgressBar, Spinner, Switch, useToast } from '../ui.tsx';
@@ -176,7 +178,7 @@ export function UpdateCard({
   return (
     <Card>
       <CardHeader
-        title="Version and updates"
+        title={t('Version and updates')}
         subtitle="The build you are running, and how a newer one is discovered, downloaded and installed."
         action={
           <div className="flex items-center gap-2">
@@ -192,7 +194,7 @@ export function UpdateCard({
             <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
             <span className="min-w-0 flex-1">The update status could not be read: {loadError}</span>
             <Button size="sm" variant="subtle" onClick={() => void refresh()} loading={loading}>
-              Retry
+              {t('Retry')}
             </Button>
           </div>
         ) : null}
@@ -202,7 +204,7 @@ export function UpdateCard({
             <div className="grid gap-x-6 gap-y-2 text-[12px] leading-relaxed sm:grid-cols-2">
               <Fact label="Installed version" value={`v${status.installedVersion}`} mono />
               <Fact label="Available version" value={available ? `v${available.version}` : state === 'up-to-date' ? 'None — this is the latest' : '—'} mono />
-              <Fact label="Status" value={STAGE_LABEL[state]} />
+              <Fact label={t('Status')} value={STAGE_LABEL[state]} />
               <Fact
                 label="Last checked"
                 value={status.lastCheckedAt ? relativeTime(status.lastCheckedAt) : 'Never'}
@@ -250,7 +252,7 @@ export function UpdateCard({
                 <div className="flex items-center justify-between text-[12px]">
                   <span className="font-medium text-ink">{STAGE_LABEL[state]}</span>
                   {progress && progress.percent !== null ? (
-                    <span className="font-mono text-slate-400">{progress.percent.toFixed(1)}%</span>
+                    <span className="font-mono text-slate-400">{progress.percent.toLocaleString(locale, {minimumFractionDigits:1, maximumFractionDigits:1})}%</span>
                   ) : (
                     <span className="text-slate-500">size unknown</span>
                   )}
@@ -310,7 +312,7 @@ export function UpdateCard({
                 <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>
                   Updated and confirmed: this application restarted on version {status.confirmed.version} on{' '}
-                  {new Date(status.confirmed.at).toLocaleString()}.
+                  {new Date(status.confirmed.at).toLocaleString(locale)}.
                 </span>
               </div>
             ) : null}
@@ -364,7 +366,7 @@ export function UpdateCard({
               {state === 'failed' || state === 'unavailable' ? (
                 <Button variant="subtle" size="sm" onClick={retry} loading={busy}>
                   <RefreshCw className="h-3.5 w-3.5" />
-                  Retry
+                  {t('Retry')}
                 </Button>
               ) : null}
             </div>

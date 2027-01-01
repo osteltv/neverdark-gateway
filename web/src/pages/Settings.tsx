@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
@@ -168,7 +169,7 @@ export default function Settings() {
     <>
       <PageHeader
         eyebrow="Configuration"
-        title="Settings"
+        title={t('Settings')}
         description="Appearance, gateway runtime, security, privacy, usage limits, storage and diagnostics for this instance."
       />
 
@@ -189,7 +190,7 @@ export default function Settings() {
             </p>
             <Button variant="secondary" onClick={() => void load()} loading={loading}>
               <RefreshCw className="h-3.5 w-3.5" />
-              Retry
+              {t('Retry')}
             </Button>
           </div>
         </Card>
@@ -203,7 +204,7 @@ export default function Settings() {
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                 <span className="min-w-0 flex-1">These settings were loaded earlier and may be out of date — the last refresh failed: {loadError}</span>
                 <Button size="sm" variant="subtle" onClick={() => void load()} loading={loading}>
-                  Retry
+                  {t('Retry')}
                 </Button>
               </div>
             ) : null}

@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, PlugZap, TriangleAlert } from 'lucide-react';
 import { Badge, Button, Field, Input, Select, StatusDot, cn, useToast } from '../ui.tsx';
@@ -172,7 +173,7 @@ export function StepProvider({ data, refresh }: StepProps) {
           ) : null}
 
           <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
-            <Field label="Name" hint="Letters, digits, hyphen or underscore. Used on the dashboard.">
+            <Field label={t('Name')} hint="Letters, digits, hyphen or underscore. Used on the dashboard.">
               <Input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="openai" autoComplete="off" />
             </Field>
             <Field label="API shape">
@@ -213,7 +214,7 @@ export function StepProvider({ data, refresh }: StepProps) {
             </Button>
             {providers.length > 0 ? (
               <Button variant="ghost" size="sm" onClick={() => setAdding(false)} disabled={saving}>
-                Cancel
+                {t('Cancel')}
               </Button>
             ) : null}
           </div>

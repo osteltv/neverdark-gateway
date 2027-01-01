@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { ChevronDown, Plug, Plus, RefreshCw, Trash2, TriangleAlert } from 'lucide-react';
 import { PageHeader } from '../components/Shell.tsx';
@@ -131,13 +132,13 @@ export default function Mcp() {
     <>
       <PageHeader
         eyebrow="Tooling"
-        title="MCP servers"
+        title={t('MCP servers')}
         description="Register remote Model Context Protocol servers over the Streamable HTTP transport. The gateway performs a real initialize + tools/list handshake to discover their capabilities."
         actions={
           <>
             <Button size="sm" variant="secondary" onClick={() => void load()} loading={loading}>
               <RefreshCw className="h-3.5 w-3.5" />
-              Refresh
+              {t('Refresh')}
             </Button>
             <Button size="sm" variant="primary" onClick={() => setModalOpen(true)}>
               <Plus className="h-3.5 w-3.5" />
@@ -160,7 +161,7 @@ export default function Mcp() {
             action={
               <Button variant="secondary" onClick={() => void load()}>
                 <RefreshCw className="h-3.5 w-3.5" />
-                Retry
+                {t('Retry')}
               </Button>
             }
           />
@@ -249,7 +250,7 @@ export default function Mcp() {
         footer={
           <>
             <Button variant="ghost" onClick={() => setModalOpen(false)}>
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button variant="primary" onClick={() => void add()} loading={saving} disabled={name.trim().length < 2 || !url.trim()}>
               Add and discover
@@ -258,7 +259,7 @@ export default function Mcp() {
         }
       >
         <div className="space-y-4">
-          <Field label="Name">
+          <Field label={t('Name')}>
             <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="Docs server" autoFocus />
           </Field>
           <Field label="Server URL" hint="For example http://127.0.0.1:3001/mcp">

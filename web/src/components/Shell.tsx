@@ -1,3 +1,4 @@
+import { t, label as localLabel } from '../i18n/index.ts';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
@@ -79,7 +80,7 @@ export function Shell({ children, username, onSignOut }: { children: React.React
 
   function resize(event: React.PointerEvent<HTMLDivElement>) {
     if (!resizing.current) return;
-    setSidebarWidth(Math.min(SIDEBAR_MAX, Math.max(SIDEBAR_MIN, event.clientX)));
+    setSidebarWidth(Math.min(SIDEBAR_MAX, Math.max(SIDEBAR_MIN, document.dir === 'rtl' ? window.innerWidth - event.clientX : event.clientX)));
   }
 
   function endResize(event: React.PointerEvent<HTMLDivElement>) {
@@ -128,7 +129,7 @@ export function Shell({ children, username, onSignOut }: { children: React.React
             {({ isActive }) => (
               <>
                 <item.icon className={cn('h-4 w-4 shrink-0', isActive ? 'text-ember-400' : 'text-slate-500 group-hover:text-slate-300')} />
-                <span className="truncate">{item.label}</span>
+                <span className="min-w-0 break-words">{localLabel(item.label)}</span>
               </>
             )}
           </NavLink>
@@ -147,7 +148,7 @@ export function Shell({ children, username, onSignOut }: { children: React.React
         <div className="mt-3 flex items-center justify-between">
           <span className="truncate text-[11.5px] text-slate-500">{username}</span>
           <button onClick={onSignOut} className="text-[11.5px] text-slate-500 transition-colors hover:text-rose-400">
-            Sign out
+            {t('Sign out')}
           </button>
         </div>
       </div>
@@ -158,7 +159,7 @@ export function Shell({ children, username, onSignOut }: { children: React.React
     <div className="flex min-h-screen bg-void">
       <aside
         style={{ width: sidebarWidth }}
-        className="relative hidden shrink-0 border-r border-line bg-panel/60 lg:sticky lg:top-0 lg:block lg:h-screen lg:self-start"
+        className="relative hidden shrink-0 border-e border-line bg-panel/60 lg:sticky lg:top-0 lg:block lg:h-screen lg:self-start"
       >
         {sidebar}
         <div
@@ -171,13 +172,13 @@ export function Shell({ children, username, onSignOut }: { children: React.React
           onPointerUp={endResize}
           onPointerCancel={endResize}
           onDoubleClick={() => setSidebarWidth(SIDEBAR_DEFAULT)}
-          className="absolute inset-y-0 -right-[3px] z-10 hidden w-[6px] cursor-col-resize transition-colors hover:bg-ember-500/40 active:bg-ember-500/60 lg:block"
+          className="absolute inset-y-0 -end-[3px] z-10 hidden w-[6px] cursor-col-resize transition-colors hover:bg-ember-500/40 active:bg-ember-500/60 lg:block"
         />
       </aside>
 
       {mobileOpen ? (
         <div className="fixed inset-0 z-40 flex lg:hidden">
-          <div className="w-[248px] border-r border-line bg-panel">{sidebar}</div>
+          <div className="w-[248px] border-e border-line bg-panel">{sidebar}</div>
           <div className="flex-1 scrim" onClick={() => setMobileOpen(false)} />
         </div>
       ) : null}
@@ -215,7 +216,7 @@ export function PageHeader({
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
         {eyebrow ? <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-ember-400">{eyebrow}</div> : null}
-        <h1 className="text-[22px] font-semibold tracking-tight text-ink">{title}</h1>
+        <h1 className="text-[22px] font-semibold tracking-tight text-ink">{localLabel(title)}</h1>
         {description ? <p className="mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-slate-500">{description}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}

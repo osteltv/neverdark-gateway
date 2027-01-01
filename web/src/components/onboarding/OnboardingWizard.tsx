@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, ChevronLeft, Circle, MinusCircle, Sparkles } from 'lucide-react';
@@ -307,7 +308,7 @@ export function OnboardingWizard() {
               <div className="grid-noise flex items-start justify-between gap-4 border-b border-line/70 px-5 py-4 sm:px-6">
                 <div className="min-w-0">
                   <div className="mb-1 flex items-center gap-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ember-400">Guided setup</span>
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ember-400">{t('Guided setup')}</span>
                     {data && !done && optional ? <Badge tone="neutral">optional</Badge> : null}
                     {data && done ? (
                       <Badge tone="success">
@@ -335,7 +336,7 @@ export function OnboardingWizard() {
                   </div>
                 ) : error ? (
                   <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2.5 text-[12.5px] text-rose-400">
-                    {error} <Button size="sm" onClick={() => void load()} loading={loading}>Retry</Button>
+                    {error} <Button size="sm" onClick={() => void load()} loading={loading}>{t('Retry')}</Button>
                   </div>
                 ) : (
                   body
@@ -356,7 +357,7 @@ export function OnboardingWizard() {
               <div className="flex items-center justify-between gap-3 border-t border-line/70 bg-panel-2/40 px-5 py-3.5 sm:px-6">
                 <Button variant="ghost" size="sm" onClick={goBack} disabled={saving || isFirst || !data} className="gap-1">
                   <ChevronLeft className="h-3.5 w-3.5" />
-                  Back
+                  {t('Back')}
                 </Button>
                 <div className="flex items-center gap-2">
                   {!isLast && data && optional && !done ? (
@@ -374,7 +375,7 @@ export function OnboardingWizard() {
                     </Button>
                   ) : (
                     <Button variant="primary" onClick={goNext} disabled={!data} loading={saving}>
-                      Continue
+                      {t('Continue')}
                     </Button>
                   )}
                 </div>

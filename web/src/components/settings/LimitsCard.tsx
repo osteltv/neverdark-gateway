@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.ts';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Gauge } from 'lucide-react';
@@ -35,7 +36,7 @@ export function LimitsCard({
   return (
     <Card>
       <CardHeader
-        title="Usage and limits"
+        title={t('Usage and limits')}
         subtitle="Budgets are enforced per key. This is what a new key starts with."
         action={<Gauge className="h-4 w-4 text-slate-600" />}
       />
@@ -58,14 +59,14 @@ export function LimitsCard({
             />
             <span className="self-center text-[12.5px] text-slate-500">USD</span>
             <Button variant="secondary" onClick={() => void save()} loading={saving} disabled={!dirty}>
-              Save
+              {t('Save')}
             </Button>
           </div>
         </Field>
         <p className="text-[12px] leading-relaxed text-slate-500">
           Raise, reset or remove a budget on{' '}
           <Link to="/keys" className="text-slate-400 underline decoration-line underline-offset-2 hover:text-ember-400">
-            API keys
+            {t('API keys')}
           </Link>
           . Spend per key is an estimate from editable list prices, not an invoice.
         </p>
