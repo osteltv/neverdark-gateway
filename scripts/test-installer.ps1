@@ -88,9 +88,26 @@ foreach ($pass in 0,1,2,3,4,5,6,7,8) {
   }
   if ((Get-Content $marker) -ne 'keep') { throw 'Profile was changed' }
 }
-$uninstall = Join-Path $target 'Uninstall.exe'
-$proc = Start-Process -FilePath $uninstall -ArgumentList '/S' -PassThru -Wait
-if ($proc.ExitCode -or (Test-Path $shortcutPath) -or (Test-Path $registration) -or (Test-Path $target) -or (Test-Path 'HKCU:\Software\Neverdark Gateway') -or (Get-Content $marker) -ne 'keep') {
-  throw 'Removal or retention failed'
+function Test-FixtureRemoval {
+  $uninstall = Join-Path $target 'Uninstall.exe'
+  $proc = Start-Process -FilePath $uninstall -ArgumentList '/S' -PassThru -Wait
+  if ($proc.ExitCode -or (Test-Path $shortcutPath) -or (Test-Path $registration) -or (Test-Path $target) -or (Test-Path 'HKCU:\Software\Neverdark Gateway') -or (Get-Content $marker) -ne 'keep') {
+    throw 'Removal or retention failed'
+  }
 }
-Write-Output 'NSIS fixture passed fresh setup, failed staging, upgrade, rollback, interrupted swap retry, removal and data retention.'
+Test-FixtureRemoval
+# Reuse the last inert binary. No application or production installer is built here.
+$proc = Start-Process -FilePath $out -ArgumentList '/S' -PassThru -Wait
+if ($proc.ExitCode -or (Get-Content $marker) -ne 'keep' -or
+    (Get-ItemProperty -LiteralPath $registration).DisplayVersion -ne '0.0.8' -or
+    !(Test-Path -LiteralPath $shortcutPath) -or
+    (Get-Content -LiteralPath "$target.ndg-interrupted\unverified.txt") -ne 'preserve') {
+  throw 'Reinstall failed to preserve profile or recovery material'
+}
+$program = Join-Path $target 'Neverdark Gateway.exe'
+if ($shell.CreateShortcut($shortcutPath).TargetPath -ne $program -or
+    (Start-Process -FilePath $program -ArgumentList '--ndg-install-check' -Wait -PassThru).ExitCode -ne 42) {
+  throw 'Reinstalled fixture failed its launch probe'
+}
+Test-FixtureRemoval
+Write-Output 'NSIS fixture passed fresh setup, failed staging, upgrade, rollback, interrupted swap retry, removal, reinstall and data retention.'

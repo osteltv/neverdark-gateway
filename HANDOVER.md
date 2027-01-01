@@ -1645,3 +1645,6 @@ Disconnected discovery aborts. Cancelled tool requests get a bounded notificatio
 
 ### 13.56 Private agent discovery
 The local descriptor lists validated request fields and hides unavailable routes. Missing target records prevent dispatch. Typecheck and 14 client tests passed.
+
+### 13.57 Reinstall fixture
+Hosted CI reuses the last inert binary and checks retained profile and recovery markers, launch, shortcut, version and second removal. No product installer or signed acceptance. PowerShell parse and diff checks passed.
