@@ -72,13 +72,13 @@ export function PrivacyCard({
       <div className="space-y-4 px-5 py-4">
         <div className="flex items-start justify-between gap-4 rounded-xl border border-line px-4 py-3">
           <div className="min-w-0">
-            <div className="text-[12.5px] text-slate-200">Record requests</div>
+            <div className="text-[12.5px] text-slate-200">{t('Record requests')}</div>
             <p className="mt-0.5 text-[11.5px] leading-relaxed text-slate-600">
               When off, no request metadata is written. Spend, request counts and budgets are still accounted, so nothing becomes
               unbudgeted. Prompt and completion text is never stored either way.
             </p>
           </div>
-          <Switch checked={settings.requestLogging} onChange={(next) => void toggleLogging(next)} label="Record requests" disabled={savingSwitch} />
+          <Switch checked={settings.requestLogging} onChange={(next) => void toggleLogging(next)} label={t('Record requests')} disabled={savingSwitch} />
         </div>
 
         <Field

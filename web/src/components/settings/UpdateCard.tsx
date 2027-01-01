@@ -393,7 +393,7 @@ export function UpdateCard({
 
             <div className="flex items-start justify-between gap-4 border-t border-line/70 pt-3">
               <div className="min-w-0">
-                <div className="text-[12px] font-medium text-ink">Check for updates automatically</div>
+                <div className="text-[12px] font-medium text-ink">{t('Check for updates automatically')}</div>
                 <p className="mt-0.5 text-[11.5px] leading-relaxed text-slate-500">
                   Off by default. When on, the gateway asks the release feed once a day and on startup, and shows a notification when a
                   newer signed version exists. It never downloads or installs anything on its own.
@@ -402,7 +402,7 @@ export function UpdateCard({
               <Switch
                 checked={settings.updateAutoCheck}
                 onChange={(value) => void onSave({ updateAutoCheck: value })}
-                label="Check for updates automatically"
+                label={t('Check for updates automatically')}
               />
             </div>
 

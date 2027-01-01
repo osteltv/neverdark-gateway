@@ -63,10 +63,10 @@ export function StorageCard({
       />
       <div className="space-y-4 px-5 py-4">
         <div className="space-y-2 text-sm">
-          <label>Scheduled backups
+          <label>{t('Scheduled backups')}
             <Select value={settings.backupIntervalHours} onChange={e => void onSave({ backupIntervalHours: Number(e.target.value) })}>
-              <option value={0}>Off</option><option value={6}>Every 6 hours</option>
-              <option value={24}>Daily</option><option value={168}>Weekly</option>
+              <option value={0}>{t('Disabled')}</option><option value={6}>{t('Every 6 hours')}</option>
+              <option value={24}>{t('Daily')}</option><option value={168}>{t('Weekly')}</option>
             </Select>
           </label>
           <p>Runs while the gateway is open. Keeps seven scheduled copies. Manual and recovery copies stay until deleted.</p>
@@ -137,7 +137,7 @@ export function StorageCard({
             </div>
           )}
           <div className="mt-4 space-y-2 text-sm">
-            <h3>Restore on next start</h3>
+            <h3>{t('Restore on next start')}</h3>
             <p>Restores providers, routes, client registrations, MCP servers, settings and history.
               Your current administrator, API keys and spend stay in place. All sessions end.
               Restoring can re-enable earlier connections. A recovery copy is made first.</p>
@@ -145,7 +145,7 @@ export function StorageCard({
             {settings.restoreStatus && <p role="status">{settings.restoreStatus}</p>}
             {settings.pendingRestore ? <p>Pending: {settings.pendingRestore}</p> : (
               <Select aria-label="Backup to restore" value={target} onChange={e => { setTarget(e.target.value); setConfirm(''); }}>
-                <option value="">Choose local backup</option>
+                <option value="">{t('Choose local backup')}</option>
                 {backups.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}
               </Select>
             )}
@@ -153,7 +153,7 @@ export function StorageCard({
             {(target || settings.pendingRestore) && <>
               <Input type="password" autoComplete="current-password" placeholder="Current administrator password" value={password} onChange={e => setPassword(e.target.value)} />
               <Button loading={busy} disabled={!password || (!settings.pendingRestore && target !== confirm)} onClick={() => void restore()}>
-                {settings.pendingRestore ? 'Cancel pending restore' : 'Restore on next start'}
+                {settings.pendingRestore ? t('Cancel pending restore') : t('Restore on next start')}
               </Button>
             </>}
             {error && <p role="alert">{error}</p>}

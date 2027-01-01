@@ -243,7 +243,7 @@ export default function Keys() {
         footer={
           created ? (
             <Button variant="primary" onClick={() => { setCreated(null); setCreateOpen(false); }}>
-              Done
+              {t('Done')}
             </Button>
           ) : (
             <>

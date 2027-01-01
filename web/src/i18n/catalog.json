@@ -169,7 +169,16 @@
       "No servers registered": "No servers registered",
       "Credentials require HTTPS.": "Credentials require HTTPS.",
       "Resetting signs out everyone.": "Resetting signs out everyone.",
-      "Password changed. Sign in again.": "Password changed. Sign in again."
+      "Password changed. Sign in again.": "Password changed. Sign in again.",
+      "Scheduled backups": "Scheduled backups",
+      "Every 6 hours": "Every 6 hours",
+      "Daily": "Daily",
+      "Weekly": "Weekly",
+      "Restore on next start": "Restore on next start",
+      "Choose local backup": "Choose local backup",
+      "Cancel pending restore": "Cancel pending restore",
+      "Record requests": "Record requests",
+      "Check for updates automatically": "Check for updates automatically"
     },
     "requests": {
       "one": "{count} request",
@@ -346,7 +355,16 @@
       "No servers registered": "A kò tíì forúkọ olupin sílẹ̀",
       "Credentials require HTTPS.": "HTTPS ṣe pàtàkì fún ìsọfúnni ìwọlé.",
       "Resetting signs out everyone.": "Títún un ṣe máa mú gbogbo ènìyàn jáde.",
-      "Password changed. Sign in again.": "Ọ̀rọ̀ aṣínà ti yí padà. Wọlé lẹ́ẹ̀kan sí i."
+      "Password changed. Sign in again.": "Ọ̀rọ̀ aṣínà ti yí padà. Wọlé lẹ́ẹ̀kan sí i.",
+      "Scheduled backups": "Àwọn àfikún ìpamọ́ tí a ṣètò",
+      "Every 6 hours": "Ní gbogbo wákàtí 6",
+      "Daily": "Lójoojúmọ́",
+      "Weekly": "Lọ́sọ̀ọ̀sẹ̀",
+      "Restore on next start": "Dá padà ní ìbẹ̀rẹ̀ tó kàn",
+      "Choose local backup": "Yan ẹ̀dà ìpamọ́ lórí ẹ̀rọ",
+      "Cancel pending restore": "Fagilé ìmúpadàbọ̀ tó ń dúró",
+      "Record requests": "Ṣàkọsílẹ̀ àwọn ìbéèrè",
+      "Check for updates automatically": "Ṣàyẹ̀wò ìmúdójúìwọ̀n láìfọwọ́yí"
     },
     "requests": {
       "one": "Ìbéèrè {count}",
@@ -523,7 +541,16 @@
       "No servers registered": "Нет зарегистрированных серверов",
       "Credentials require HTTPS.": "Для учётных данных требуется HTTPS.",
       "Resetting signs out everyone.": "Сброс завершит все сеансы.",
-      "Password changed. Sign in again.": "Пароль изменён. Войдите снова."
+      "Password changed. Sign in again.": "Пароль изменён. Войдите снова.",
+      "Scheduled backups": "Резервное копирование по расписанию",
+      "Every 6 hours": "Каждые 6 часов",
+      "Daily": "Ежедневно",
+      "Weekly": "Еженедельно",
+      "Restore on next start": "Восстановить при следующем запуске",
+      "Choose local backup": "Выберите локальную резервную копию",
+      "Cancel pending restore": "Отменить запланированное восстановление",
+      "Record requests": "Записывать запросы",
+      "Check for updates automatically": "Автоматически проверять обновления"
     },
     "requests": {
       "one": "{count} запрос",
@@ -702,7 +729,16 @@
       "No servers registered": "Aucun serveur enregistré",
       "Credentials require HTTPS.": "Les identifiants nécessitent HTTPS.",
       "Resetting signs out everyone.": "La réinitialisation déconnecte tout le monde.",
-      "Password changed. Sign in again.": "Mot de passe modifié. Reconnectez-vous."
+      "Password changed. Sign in again.": "Mot de passe modifié. Reconnectez-vous.",
+      "Scheduled backups": "Sauvegardes planifiées",
+      "Every 6 hours": "Toutes les 6 heures",
+      "Daily": "Chaque jour",
+      "Weekly": "Chaque semaine",
+      "Restore on next start": "Restaurer au prochain démarrage",
+      "Choose local backup": "Choisir une sauvegarde locale",
+      "Cancel pending restore": "Annuler la restauration prévue",
+      "Record requests": "Enregistrer les requêtes",
+      "Check for updates automatically": "Rechercher automatiquement les mises à jour"
     },
     "requests": {
       "one": "{count} requête",
@@ -879,7 +915,16 @@
       "No servers registered": "No hay servidores registrados",
       "Credentials require HTTPS.": "Las credenciales requieren HTTPS.",
       "Resetting signs out everyone.": "El restablecimiento cerrará todas las sesiones.",
-      "Password changed. Sign in again.": "Contraseña cambiada. Vuelve a iniciar sesión."
+      "Password changed. Sign in again.": "Contraseña cambiada. Vuelve a iniciar sesión.",
+      "Scheduled backups": "Copias de seguridad programadas",
+      "Every 6 hours": "Cada 6 horas",
+      "Daily": "Cada día",
+      "Weekly": "Cada semana",
+      "Restore on next start": "Restaurar al próximo inicio",
+      "Choose local backup": "Elegir copia local",
+      "Cancel pending restore": "Cancelar restauración pendiente",
+      "Record requests": "Registrar solicitudes",
+      "Check for updates automatically": "Buscar actualizaciones automáticamente"
     },
     "requests": {
       "one": "{count} solicitud",
@@ -1056,7 +1101,16 @@
       "No servers registered": "Nenhum servidor registrado",
       "Credentials require HTTPS.": "As credenciais exigem HTTPS.",
       "Resetting signs out everyone.": "A redefinição encerra todas as sessões.",
-      "Password changed. Sign in again.": "Senha alterada. Entre novamente."
+      "Password changed. Sign in again.": "Senha alterada. Entre novamente.",
+      "Scheduled backups": "Backups agendados",
+      "Every 6 hours": "A cada 6 horas",
+      "Daily": "Diariamente",
+      "Weekly": "Semanalmente",
+      "Restore on next start": "Restaurar na próxima inicialização",
+      "Choose local backup": "Escolher backup local",
+      "Cancel pending restore": "Cancelar restauração pendente",
+      "Record requests": "Registrar solicitações",
+      "Check for updates automatically": "Verificar atualizações automaticamente"
     },
     "requests": {
       "one": "{count} pedido",
@@ -1233,7 +1287,16 @@
       "No servers registered": "Keine Server registriert",
       "Credentials require HTTPS.": "Zugangsdaten erfordern HTTPS.",
       "Resetting signs out everyone.": "Beim Zurücksetzen werden alle abgemeldet.",
-      "Password changed. Sign in again.": "Passwort geändert. Erneut anmelden."
+      "Password changed. Sign in again.": "Passwort geändert. Erneut anmelden.",
+      "Scheduled backups": "Geplante Sicherungen",
+      "Every 6 hours": "Alle 6 Stunden",
+      "Daily": "Täglich",
+      "Weekly": "Wöchentlich",
+      "Restore on next start": "Beim nächsten Start wiederherstellen",
+      "Choose local backup": "Lokale Sicherung auswählen",
+      "Cancel pending restore": "Geplante Wiederherstellung abbrechen",
+      "Record requests": "Anfragen protokollieren",
+      "Check for updates automatically": "Automatisch nach Updates suchen"
     },
     "requests": {
       "one": "{count} Anfrage",
@@ -1410,7 +1473,16 @@
       "No servers registered": "Nessun server registrato",
       "Credentials require HTTPS.": "Le credenziali richiedono HTTPS.",
       "Resetting signs out everyone.": "Il ripristino disconnette tutti.",
-      "Password changed. Sign in again.": "Password modificata. Accedi di nuovo."
+      "Password changed. Sign in again.": "Password modificata. Accedi di nuovo.",
+      "Scheduled backups": "Backup pianificati",
+      "Every 6 hours": "Ogni 6 ore",
+      "Daily": "Ogni giorno",
+      "Weekly": "Ogni settimana",
+      "Restore on next start": "Ripristina al prossimo avvio",
+      "Choose local backup": "Scegli un backup locale",
+      "Cancel pending restore": "Annulla il ripristino in sospeso",
+      "Record requests": "Registra richieste",
+      "Check for updates automatically": "Cerca aggiornamenti automaticamente"
     },
     "requests": {
       "one": "{count} richiesta",
@@ -1587,7 +1659,16 @@
       "No servers registered": "Geen servers geregistreerd",
       "Credentials require HTTPS.": "Inloggegevens vereisen HTTPS.",
       "Resetting signs out everyone.": "Bij het resetten wordt iedereen afgemeld.",
-      "Password changed. Sign in again.": "Wachtwoord gewijzigd. Meld je opnieuw aan."
+      "Password changed. Sign in again.": "Wachtwoord gewijzigd. Meld je opnieuw aan.",
+      "Scheduled backups": "Geplande back-ups",
+      "Every 6 hours": "Elke 6 uur",
+      "Daily": "Dagelijks",
+      "Weekly": "Wekelijks",
+      "Restore on next start": "Bij volgende start herstellen",
+      "Choose local backup": "Lokale back-up kiezen",
+      "Cancel pending restore": "Gepland herstel annuleren",
+      "Record requests": "Verzoeken vastleggen",
+      "Check for updates automatically": "Automatisch op updates controleren"
     },
     "requests": {
       "one": "{count} verzoek",
@@ -1764,7 +1845,16 @@
       "No servers registered": "Brak zarejestrowanych serwerów",
       "Credentials require HTTPS.": "Dane logowania wymagają HTTPS.",
       "Resetting signs out everyone.": "Resetowanie wyloguje wszystkich.",
-      "Password changed. Sign in again.": "Hasło zmienione. Zaloguj się ponownie."
+      "Password changed. Sign in again.": "Hasło zmienione. Zaloguj się ponownie.",
+      "Scheduled backups": "Zaplanowane kopie zapasowe",
+      "Every 6 hours": "Co 6 godzin",
+      "Daily": "Codziennie",
+      "Weekly": "Co tydzień",
+      "Restore on next start": "Przywróć przy następnym uruchomieniu",
+      "Choose local backup": "Wybierz lokalną kopię",
+      "Cancel pending restore": "Anuluj zaplanowane przywracanie",
+      "Record requests": "Rejestruj żądania",
+      "Check for updates automatically": "Automatycznie sprawdzaj aktualizacje"
     },
     "requests": {
       "one": "{count} żądanie",
@@ -1943,7 +2033,16 @@
       "No servers registered": "Немає зареєстрованих серверів",
       "Credentials require HTTPS.": "Для облікових даних потрібен HTTPS.",
       "Resetting signs out everyone.": "Скидання завершить усі сеанси.",
-      "Password changed. Sign in again.": "Пароль змінено. Увійдіть знову."
+      "Password changed. Sign in again.": "Пароль змінено. Увійдіть знову.",
+      "Scheduled backups": "Резервування за розкладом",
+      "Every 6 hours": "Кожні 6 годин",
+      "Daily": "Щодня",
+      "Weekly": "Щотижня",
+      "Restore on next start": "Відновити під час наступного запуску",
+      "Choose local backup": "Виберіть локальну копію",
+      "Cancel pending restore": "Скасувати заплановане відновлення",
+      "Record requests": "Записувати запити",
+      "Check for updates automatically": "Автоматично перевіряти оновлення"
     },
     "requests": {
       "one": "{count} запит",
@@ -2122,7 +2221,16 @@
       "No servers registered": "Kayıtlı sunucu yok",
       "Credentials require HTTPS.": "Kimlik bilgileri HTTPS gerektirir.",
       "Resetting signs out everyone.": "Sıfırlama tüm oturumları kapatır.",
-      "Password changed. Sign in again.": "Parola değiştirildi. Yeniden oturum açın."
+      "Password changed. Sign in again.": "Parola değiştirildi. Yeniden oturum açın.",
+      "Scheduled backups": "Zamanlanmış yedekler",
+      "Every 6 hours": "6 saatte bir",
+      "Daily": "Günlük",
+      "Weekly": "Haftalık",
+      "Restore on next start": "Sonraki açılışta geri yükle",
+      "Choose local backup": "Yerel yedek seç",
+      "Cancel pending restore": "Bekleyen geri yüklemeyi iptal et",
+      "Record requests": "İstekleri kaydet",
+      "Check for updates automatically": "Güncellemeleri otomatik denetle"
     },
     "requests": {
       "one": "{count} istek",
@@ -2299,7 +2407,16 @@
       "No servers registered": "لا توجد خوادم مسجلة",
       "Credentials require HTTPS.": "تتطلب بيانات الاعتماد HTTPS.",
       "Resetting signs out everyone.": "تؤدي إعادة التعيين إلى تسجيل خروج الجميع.",
-      "Password changed. Sign in again.": "تم تغيير كلمة المرور. سجّل الدخول مجددًا."
+      "Password changed. Sign in again.": "تم تغيير كلمة المرور. سجّل الدخول مجددًا.",
+      "Scheduled backups": "النسخ الاحتياطية المجدولة",
+      "Every 6 hours": "كل ٦ ساعات",
+      "Daily": "يوميًا",
+      "Weekly": "أسبوعيًا",
+      "Restore on next start": "استعادة عند التشغيل التالي",
+      "Choose local backup": "اختر نسخة احتياطية محلية",
+      "Cancel pending restore": "إلغاء الاستعادة المعلقة",
+      "Record requests": "تسجيل الطلبات",
+      "Check for updates automatically": "البحث تلقائيًا عن التحديثات"
     },
     "requests": {
       "one": "طلب واحد",
@@ -2480,7 +2597,16 @@
       "No servers registered": "אין שרתים רשומים",
       "Credentials require HTTPS.": "פרטי כניסה מחייבים HTTPS.",
       "Resetting signs out everyone.": "האיפוס ינתק את כולם.",
-      "Password changed. Sign in again.": "הסיסמה שונתה. יש להתחבר שוב."
+      "Password changed. Sign in again.": "הסיסמה שונתה. יש להתחבר שוב.",
+      "Scheduled backups": "גיבויים מתוזמנים",
+      "Every 6 hours": "כל 6 שעות",
+      "Daily": "מדי יום",
+      "Weekly": "מדי שבוע",
+      "Restore on next start": "שחזור בהפעלה הבאה",
+      "Choose local backup": "בחירת גיבוי מקומי",
+      "Cancel pending restore": "ביטול שחזור ממתין",
+      "Record requests": "רישום בקשות",
+      "Check for updates automatically": "בדיקה אוטומטית של עדכונים"
     },
     "requests": {
       "one": "בקשה אחת",
@@ -2658,7 +2784,16 @@
       "No servers registered": "कोई सर्वर पंजीकृत नहीं",
       "Credentials require HTTPS.": "लॉगिन जानकारी के लिए HTTPS आवश्यक है।",
       "Resetting signs out everyone.": "रीसेट करने से सभी साइन आउट हो जाएँगे।",
-      "Password changed. Sign in again.": "पासवर्ड बदल गया है। फिर से साइन इन करें।"
+      "Password changed. Sign in again.": "पासवर्ड बदल गया है। फिर से साइन इन करें।",
+      "Scheduled backups": "निर्धारित बैकअप",
+      "Every 6 hours": "हर 6 घंटे",
+      "Daily": "रोज़",
+      "Weekly": "हर सप्ताह",
+      "Restore on next start": "अगली बार शुरू होने पर बहाल करें",
+      "Choose local backup": "स्थानीय बैकअप चुनें",
+      "Cancel pending restore": "लंबित बहाली रद्द करें",
+      "Record requests": "अनुरोध दर्ज करें",
+      "Check for updates automatically": "अपडेट अपने आप जाँचें"
     },
     "requests": {
       "one": "{count} अनुरोध",
@@ -2835,7 +2970,16 @@
       "No servers registered": "কোনো সার্ভার নিবন্ধিত নেই",
       "Credentials require HTTPS.": "পরিচয়পত্রের জন্য HTTPS আবশ্যক।",
       "Resetting signs out everyone.": "রিসেট করলে সবাই সাইন আউট হয়ে যাবেন।",
-      "Password changed. Sign in again.": "পাসওয়ার্ড বদলেছে। আবার সাইন ইন করুন।"
+      "Password changed. Sign in again.": "পাসওয়ার্ড বদলেছে। আবার সাইন ইন করুন।",
+      "Scheduled backups": "নির্ধারিত ব্যাকআপ",
+      "Every 6 hours": "প্রতি ৬ ঘণ্টা",
+      "Daily": "প্রতিদিন",
+      "Weekly": "প্রতি সপ্তাহে",
+      "Restore on next start": "পরের বার চালু হলে পুনরুদ্ধার করুন",
+      "Choose local backup": "স্থানীয় ব্যাকআপ বাছুন",
+      "Cancel pending restore": "অপেক্ষমাণ পুনরুদ্ধার বাতিল করুন",
+      "Record requests": "অনুরোধ রেকর্ড করুন",
+      "Check for updates automatically": "স্বয়ংক্রিয়ভাবে আপডেট খুঁজুন"
     },
     "requests": {
       "one": "{count}টি অনুরোধ",
@@ -3012,7 +3156,16 @@
       "No servers registered": "کوئی سرور رجسٹرڈ نہیں",
       "Credentials require HTTPS.": "اسناد کے لیے HTTPS ضروری ہے۔",
       "Resetting signs out everyone.": "ری سیٹ کرنے سے سب سائن آؤٹ ہو جائیں گے۔",
-      "Password changed. Sign in again.": "پاس ورڈ بدل گیا۔ دوبارہ سائن ان کریں۔"
+      "Password changed. Sign in again.": "پاس ورڈ بدل گیا۔ دوبارہ سائن ان کریں۔",
+      "Scheduled backups": "طے شدہ بیک اپ",
+      "Every 6 hours": "ہر ۶ گھنٹے",
+      "Daily": "روزانہ",
+      "Weekly": "ہفتہ وار",
+      "Restore on next start": "اگلی بار شروع ہونے پر بحال کریں",
+      "Choose local backup": "مقامی بیک اپ منتخب کریں",
+      "Cancel pending restore": "زیر التوا بحالی منسوخ کریں",
+      "Record requests": "درخواستیں ریکارڈ کریں",
+      "Check for updates automatically": "خودکار طور پر اپ ڈیٹس تلاش کریں"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -3189,7 +3342,16 @@
       "No servers registered": "尚未注册服务器",
       "Credentials require HTTPS.": "凭据需要 HTTPS。",
       "Resetting signs out everyone.": "重置会让所有人退出登录。",
-      "Password changed. Sign in again.": "密码已更改。请重新登录。"
+      "Password changed. Sign in again.": "密码已更改。请重新登录。",
+      "Scheduled backups": "定时备份",
+      "Every 6 hours": "每 6 小时",
+      "Daily": "每天",
+      "Weekly": "每周",
+      "Restore on next start": "下次启动时恢复",
+      "Choose local backup": "选择本地备份",
+      "Cancel pending restore": "取消待执行的恢复",
+      "Record requests": "记录请求",
+      "Check for updates automatically": "自动检查更新"
     },
     "requests": {
       "one": "{count} 个请求",
@@ -3366,7 +3528,16 @@
       "No servers registered": "尚未註冊伺服器",
       "Credentials require HTTPS.": "憑證需要 HTTPS。",
       "Resetting signs out everyone.": "重設會讓所有人登出。",
-      "Password changed. Sign in again.": "密碼已變更。請重新登入。"
+      "Password changed. Sign in again.": "密碼已變更。請重新登入。",
+      "Scheduled backups": "排程備份",
+      "Every 6 hours": "每 6 小時",
+      "Daily": "每天",
+      "Weekly": "每週",
+      "Restore on next start": "下次啟動時還原",
+      "Choose local backup": "選擇本機備份",
+      "Cancel pending restore": "取消待執行的還原",
+      "Record requests": "記錄請求",
+      "Check for updates automatically": "自動檢查更新"
     },
     "requests": {
       "one": "{count} 個請求",
@@ -3543,7 +3714,16 @@
       "No servers registered": "登録済みサーバーなし",
       "Credentials require HTTPS.": "認証情報には HTTPS が必要です。",
       "Resetting signs out everyone.": "リセットすると全員がサインアウトします。",
-      "Password changed. Sign in again.": "パスワードを変更しました。再度サインインしてください。"
+      "Password changed. Sign in again.": "パスワードを変更しました。再度サインインしてください。",
+      "Scheduled backups": "定期バックアップ",
+      "Every 6 hours": "6 時間ごと",
+      "Daily": "毎日",
+      "Weekly": "毎週",
+      "Restore on next start": "次回起動時に復元",
+      "Choose local backup": "ローカルバックアップを選択",
+      "Cancel pending restore": "復元予約を取り消す",
+      "Record requests": "リクエストを記録",
+      "Check for updates automatically": "更新を自動確認"
     },
     "requests": {
       "one": "リクエスト {count} 件",
@@ -3720,7 +3900,16 @@
       "No servers registered": "등록된 서버 없음",
       "Credentials require HTTPS.": "인증 정보에는 HTTPS가 필요합니다.",
       "Resetting signs out everyone.": "재설정하면 모두 로그아웃됩니다.",
-      "Password changed. Sign in again.": "비밀번호가 변경되었습니다. 다시 로그인하세요."
+      "Password changed. Sign in again.": "비밀번호가 변경되었습니다. 다시 로그인하세요.",
+      "Scheduled backups": "예약 백업",
+      "Every 6 hours": "6시간마다",
+      "Daily": "매일",
+      "Weekly": "매주",
+      "Restore on next start": "다음 시작 시 복원",
+      "Choose local backup": "로컬 백업 선택",
+      "Cancel pending restore": "예약된 복원 취소",
+      "Record requests": "요청 기록",
+      "Check for updates automatically": "업데이트 자동 확인"
     },
     "requests": {
       "one": "요청 {count}건",
@@ -3897,7 +4086,16 @@
       "No servers registered": "Belum ada server terdaftar",
       "Credentials require HTTPS.": "Kredensial memerlukan HTTPS.",
       "Resetting signs out everyone.": "Pengaturan ulang akan mengakhiri semua sesi.",
-      "Password changed. Sign in again.": "Kata sandi diubah. Masuk lagi."
+      "Password changed. Sign in again.": "Kata sandi diubah. Masuk lagi.",
+      "Scheduled backups": "Pencadangan terjadwal",
+      "Every 6 hours": "Setiap 6 jam",
+      "Daily": "Setiap hari",
+      "Weekly": "Setiap minggu",
+      "Restore on next start": "Pulihkan saat mulai berikutnya",
+      "Choose local backup": "Pilih cadangan lokal",
+      "Cancel pending restore": "Batalkan pemulihan tertunda",
+      "Record requests": "Catat permintaan",
+      "Check for updates automatically": "Periksa pembaruan otomatis"
     },
     "requests": {
       "one": "{count} permintaan",
@@ -4074,7 +4272,16 @@
       "No servers registered": "Tiada pelayan berdaftar",
       "Credentials require HTTPS.": "Kelayakan memerlukan HTTPS.",
       "Resetting signs out everyone.": "Penetapan semula menamatkan semua sesi.",
-      "Password changed. Sign in again.": "Kata laluan diubah. Log masuk semula."
+      "Password changed. Sign in again.": "Kata laluan diubah. Log masuk semula.",
+      "Scheduled backups": "Sandaran berjadual",
+      "Every 6 hours": "Setiap 6 jam",
+      "Daily": "Setiap hari",
+      "Weekly": "Setiap minggu",
+      "Restore on next start": "Pulihkan pada permulaan seterusnya",
+      "Choose local backup": "Pilih sandaran tempatan",
+      "Cancel pending restore": "Batalkan pemulihan tertunda",
+      "Record requests": "Rekod permintaan",
+      "Check for updates automatically": "Semak kemas kini secara automatik"
     },
     "requests": {
       "one": "{count} permintaan",
@@ -4251,7 +4458,16 @@
       "No servers registered": "Hakuna seva zilizosajiliwa",
       "Credentials require HTTPS.": "Taarifa za kuingia zinahitaji HTTPS.",
       "Resetting signs out everyone.": "Kuweka upya kutawaondoa wote kwenye akaunti.",
-      "Password changed. Sign in again.": "Nenosiri limebadilishwa. Ingia tena."
+      "Password changed. Sign in again.": "Nenosiri limebadilishwa. Ingia tena.",
+      "Scheduled backups": "Nakala rudufu zilizoratibiwa",
+      "Every 6 hours": "Kila saa 6",
+      "Daily": "Kila siku",
+      "Weekly": "Kila wiki",
+      "Restore on next start": "Rejesha programu itakapoanza tena",
+      "Choose local backup": "Chagua nakala rudufu ya ndani",
+      "Cancel pending restore": "Ghairi urejeshaji unaosubiri",
+      "Record requests": "Rekodi maombi",
+      "Check for updates automatically": "Tafuta masasisho kiotomatiki"
     },
     "requests": {
       "one": "Ombi {count}",
@@ -4428,7 +4644,16 @@
       "No servers registered": "Chưa đăng ký máy chủ nào",
       "Credentials require HTTPS.": "Thông tin xác thực yêu cầu HTTPS.",
       "Resetting signs out everyone.": "Đặt lại sẽ đăng xuất mọi người.",
-      "Password changed. Sign in again.": "Đã đổi mật khẩu. Hãy đăng nhập lại."
+      "Password changed. Sign in again.": "Đã đổi mật khẩu. Hãy đăng nhập lại.",
+      "Scheduled backups": "Sao lưu theo lịch",
+      "Every 6 hours": "Mỗi 6 giờ",
+      "Daily": "Hằng ngày",
+      "Weekly": "Hằng tuần",
+      "Restore on next start": "Khôi phục ở lần khởi động sau",
+      "Choose local backup": "Chọn bản sao lưu cục bộ",
+      "Cancel pending restore": "Hủy khôi phục đang chờ",
+      "Record requests": "Ghi lại yêu cầu",
+      "Check for updates automatically": "Tự động kiểm tra cập nhật"
     },
     "requests": {
       "one": "{count} yêu cầu",
@@ -4605,7 +4830,16 @@
       "No servers registered": "Enweghị sava edebanyere aha",
       "Credentials require HTTPS.": "Nkọwa nbanye chọrọ HTTPS.",
       "Resetting signs out everyone.": "Ịtọgharị ga-eme ka onye ọ bụla pụọ.",
-      "Password changed. Sign in again.": "Agbanweela okwuntụghe. Banye ọzọ."
+      "Password changed. Sign in again.": "Agbanweela okwuntụghe. Banye ọzọ.",
+      "Scheduled backups": "Oyiri ndabere ahaziri oge",
+      "Every 6 hours": "Kwa awa isii",
+      "Daily": "Kwa ụbọchị",
+      "Weekly": "Kwa izu",
+      "Restore on next start": "Weghachite mgbe ọzọ a malitere",
+      "Choose local backup": "Họrọ oyiri ndabere dị na ngwaọrụ",
+      "Cancel pending restore": "Kagbuo mweghachi na-echere",
+      "Record requests": "Dekọọ arịrịọ",
+      "Check for updates automatically": "Lelee mmelite na-akpaghị aka"
     },
     "requests": {
       "one": "Arịrịọ {count}",
@@ -4782,7 +5016,16 @@
       "No servers registered": "Babu sabar da aka yi wa rajista",
       "Credentials require HTTPS.": "Bayanan shiga suna buƙatar HTTPS.",
       "Resetting signs out everyone.": "Sake saitawa zai fitar da kowa.",
-      "Password changed. Sign in again.": "An canza kalmar sirri. Sake shiga."
+      "Password changed. Sign in again.": "An canza kalmar sirri. Sake shiga.",
+      "Scheduled backups": "Ajiyar kwafi bisa jadawali",
+      "Every 6 hours": "Kowane awa 6",
+      "Daily": "Kullum",
+      "Weekly": "Kowane mako",
+      "Restore on next start": "Maido a farawa na gaba",
+      "Choose local backup": "Zaɓi ajiyar cikin na’ura",
+      "Cancel pending restore": "Soke maidowa da ke jira",
+      "Record requests": "Rubuta buƙatu",
+      "Check for updates automatically": "Duba sabuntawa ta atomatik"
     },
     "requests": {
       "one": "Buƙata {count}",
@@ -4959,7 +5202,16 @@
       "No servers registered": "Awekho amaseva abhalisiwe",
       "Credentials require HTTPS.": "Imininingwane yokungena idinga i-HTTPS.",
       "Resetting signs out everyone.": "Ukusetha kabusha kuzokhipha wonke umuntu.",
-      "Password changed. Sign in again.": "Iphasiwedi ishintshiwe. Ngena futhi."
+      "Password changed. Sign in again.": "Iphasiwedi ishintshiwe. Ngena futhi.",
+      "Scheduled backups": "Izipele ezihleliwe",
+      "Every 6 hours": "Njalo emahoreni angu-6",
+      "Daily": "Nsuku zonke",
+      "Weekly": "Masonto onke",
+      "Restore on next start": "Buyisela ekuqaleni okulandelayo",
+      "Choose local backup": "Khetha isipele sendawo",
+      "Cancel pending restore": "Khansela ukubuyisela okulindile",
+      "Record requests": "Rekhoda izicelo",
+      "Check for updates automatically": "Hlola izibuyekezo ngokuzenzakalela"
     },
     "requests": {
       "one": "Isicelo esisodwa",
@@ -5136,7 +5388,16 @@
       "No servers registered": "Akukho seva zibhalisiweyo",
       "Credentials require HTTPS.": "Iinkcukacha zokungena zifuna i-HTTPS.",
       "Resetting signs out everyone.": "Ukuseta kwakhona kuya kukhupha wonke umntu.",
-      "Password changed. Sign in again.": "Igama lokugqitha litshintshiwe. Ngena kwakhona."
+      "Password changed. Sign in again.": "Igama lokugqitha litshintshiwe. Ngena kwakhona.",
+      "Scheduled backups": "Iikopi ezigciniweyo ezicwangcisiweyo",
+      "Every 6 hours": "Qho kwiiyure ezi-6",
+      "Daily": "Yonke imihla",
+      "Weekly": "Veki nganye",
+      "Restore on next start": "Buyisela ekuqaliseni okulandelayo",
+      "Choose local backup": "Khetha ikopi yasekuhlaleni",
+      "Cancel pending restore": "Rhoxisa ukubuyisela okulindileyo",
+      "Record requests": "Rekhoda izicelo",
+      "Check for updates automatically": "Jonga uhlaziyo ngokuzenzekelayo"
     },
     "requests": {
       "one": "Isicelo esinye",
@@ -5313,7 +5574,16 @@
       "No servers registered": "Geen bedieners geregistreer nie",
       "Credentials require HTTPS.": "Aanmeldbesonderhede vereis HTTPS.",
       "Resetting signs out everyone.": "Herstel meld almal af.",
-      "Password changed. Sign in again.": "Wagwoord verander. Meld weer aan."
+      "Password changed. Sign in again.": "Wagwoord verander. Meld weer aan.",
+      "Scheduled backups": "Geskeduleerde rugsteun",
+      "Every 6 hours": "Elke 6 uur",
+      "Daily": "Daagliks",
+      "Weekly": "Weekliks",
+      "Restore on next start": "Herstel met volgende aanvang",
+      "Choose local backup": "Kies plaaslike rugsteun",
+      "Cancel pending restore": "Kanselleer hangende herstel",
+      "Record requests": "Teken versoeke aan",
+      "Check for updates automatically": "Soek outomaties na opdaterings"
     },
     "requests": {
       "one": "{count} versoek",
@@ -5490,7 +5760,16 @@
       "No servers registered": "የተመዘገበ አገልጋይ የለም",
       "Credentials require HTTPS.": "የመግቢያ መረጃ HTTPS ይፈልጋል።",
       "Resetting signs out everyone.": "ዳግም ማቀናበር ሁሉንም ከመለያ ያስወጣል።",
-      "Password changed. Sign in again.": "የይለፍ ቃሉ ተቀይሯል። እንደገና ይግቡ።"
+      "Password changed. Sign in again.": "የይለፍ ቃሉ ተቀይሯል። እንደገና ይግቡ።",
+      "Scheduled backups": "የታቀዱ ምትኬዎች",
+      "Every 6 hours": "በየ6 ሰዓቱ",
+      "Daily": "በየቀኑ",
+      "Weekly": "በየሳምንቱ",
+      "Restore on next start": "በሚቀጥለው ጅምር መልስ",
+      "Choose local backup": "የአካባቢ ምትኬ ይምረጡ",
+      "Cancel pending restore": "የሚጠብቀውን መመለስ ሰርዝ",
+      "Record requests": "ጥያቄዎችን መዝግብ",
+      "Check for updates automatically": "ዝማኔዎችን በራስ ሰር ፈልግ"
     },
     "requests": {
       "one": "{count} ጥያቄ",
@@ -5667,7 +5946,16 @@
       "No servers registered": "سروری ثبت نشده است",
       "Credentials require HTTPS.": "اطلاعات ورود به HTTPS نیاز دارد.",
       "Resetting signs out everyone.": "بازنشانی همه را از حساب خارج می‌کند.",
-      "Password changed. Sign in again.": "گذرواژه تغییر کرد. دوباره وارد شوید."
+      "Password changed. Sign in again.": "گذرواژه تغییر کرد. دوباره وارد شوید.",
+      "Scheduled backups": "پشتیبان‌گیری زمان‌بندی‌شده",
+      "Every 6 hours": "هر ۶ ساعت",
+      "Daily": "روزانه",
+      "Weekly": "هفتگی",
+      "Restore on next start": "بازیابی در اجرای بعدی",
+      "Choose local backup": "انتخاب نسخهٔ پشتیبان محلی",
+      "Cancel pending restore": "لغو بازیابی در انتظار",
+      "Record requests": "ثبت درخواست‌ها",
+      "Check for updates automatically": "بررسی خودکار به‌روزرسانی‌ها"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -5844,7 +6132,16 @@
       "No servers registered": "ไม่มีเซิร์ฟเวอร์ที่ลงทะเบียน",
       "Credentials require HTTPS.": "ข้อมูลรับรองต้องใช้ HTTPS",
       "Resetting signs out everyone.": "การรีเซ็ตจะทำให้ทุกคนออกจากระบบ",
-      "Password changed. Sign in again.": "เปลี่ยนรหัสผ่านแล้ว โปรดเข้าสู่ระบบอีกครั้ง"
+      "Password changed. Sign in again.": "เปลี่ยนรหัสผ่านแล้ว โปรดเข้าสู่ระบบอีกครั้ง",
+      "Scheduled backups": "สำรองข้อมูลตามกำหนด",
+      "Every 6 hours": "ทุก 6 ชั่วโมง",
+      "Daily": "ทุกวัน",
+      "Weekly": "ทุกสัปดาห์",
+      "Restore on next start": "กู้คืนเมื่อเริ่มครั้งถัดไป",
+      "Choose local backup": "เลือกข้อมูลสำรองในเครื่อง",
+      "Cancel pending restore": "ยกเลิกการกู้คืนที่รอดำเนินการ",
+      "Record requests": "บันทึกคำขอ",
+      "Check for updates automatically": "ตรวจหาการอัปเดตอัตโนมัติ"
     },
     "requests": {
       "one": "{count} คำขอ",
@@ -6021,7 +6318,16 @@
       "No servers registered": "Δεν υπάρχουν καταχωρισμένοι διακομιστές",
       "Credentials require HTTPS.": "Τα διαπιστευτήρια απαιτούν HTTPS.",
       "Resetting signs out everyone.": "Η επαναφορά αποσυνδέει όλους τους χρήστες.",
-      "Password changed. Sign in again.": "Ο κωδικός άλλαξε. Συνδεθείτε ξανά."
+      "Password changed. Sign in again.": "Ο κωδικός άλλαξε. Συνδεθείτε ξανά.",
+      "Scheduled backups": "Προγραμματισμένα αντίγραφα",
+      "Every 6 hours": "Κάθε 6 ώρες",
+      "Daily": "Καθημερινά",
+      "Weekly": "Εβδομαδιαία",
+      "Restore on next start": "Επαναφορά στην επόμενη εκκίνηση",
+      "Choose local backup": "Επιλογή τοπικού αντιγράφου",
+      "Cancel pending restore": "Ακύρωση εκκρεμούς επαναφοράς",
+      "Record requests": "Καταγραφή αιτημάτων",
+      "Check for updates automatically": "Αυτόματος έλεγχος ενημερώσεων"
     },
     "requests": {
       "one": "{count} αίτημα",
@@ -6198,7 +6504,16 @@
       "No servers registered": "Niciun server înregistrat",
       "Credentials require HTTPS.": "Datele de autentificare necesită HTTPS.",
       "Resetting signs out everyone.": "Resetarea deconectează toți utilizatorii.",
-      "Password changed. Sign in again.": "Parola a fost schimbată. Autentificați-vă din nou."
+      "Password changed. Sign in again.": "Parola a fost schimbată. Autentificați-vă din nou.",
+      "Scheduled backups": "Copii programate",
+      "Every 6 hours": "La fiecare 6 ore",
+      "Daily": "Zilnic",
+      "Weekly": "Săptămânal",
+      "Restore on next start": "Restaurează la următoarea pornire",
+      "Choose local backup": "Alege o copie locală",
+      "Cancel pending restore": "Anulează restaurarea în așteptare",
+      "Record requests": "Înregistrează cererile",
+      "Check for updates automatically": "Caută actualizări automat"
     },
     "requests": {
       "one": "{count} cerere",
@@ -6376,7 +6691,16 @@
       "No servers registered": "Žádný registrovaný server",
       "Credentials require HTTPS.": "Přihlašovací údaje vyžadují HTTPS.",
       "Resetting signs out everyone.": "Obnovení všechny odhlásí.",
-      "Password changed. Sign in again.": "Heslo změněno. Přihlaste se znovu."
+      "Password changed. Sign in again.": "Heslo změněno. Přihlaste se znovu.",
+      "Scheduled backups": "Plánované zálohy",
+      "Every 6 hours": "Každých 6 hodin",
+      "Daily": "Denně",
+      "Weekly": "Týdně",
+      "Restore on next start": "Obnovit při příštím spuštění",
+      "Choose local backup": "Vybrat místní zálohu",
+      "Cancel pending restore": "Zrušit čekající obnovu",
+      "Record requests": "Zaznamenávat požadavky",
+      "Check for updates automatically": "Automaticky vyhledat aktualizace"
     },
     "requests": {
       "one": "{count} požadavek",
@@ -6554,7 +6878,16 @@
       "No servers registered": "Inga registrerade servrar",
       "Credentials require HTTPS.": "Inloggningsuppgifter kräver HTTPS.",
       "Resetting signs out everyone.": "Återställning loggar ut alla.",
-      "Password changed. Sign in again.": "Lösenordet har ändrats. Logga in igen."
+      "Password changed. Sign in again.": "Lösenordet har ändrats. Logga in igen.",
+      "Scheduled backups": "Schemalagda säkerhetskopior",
+      "Every 6 hours": "Var sjätte timme",
+      "Daily": "Dagligen",
+      "Weekly": "Varje vecka",
+      "Restore on next start": "Återställ vid nästa start",
+      "Choose local backup": "Välj lokal säkerhetskopia",
+      "Cancel pending restore": "Avbryt väntande återställning",
+      "Record requests": "Logga förfrågningar",
+      "Check for updates automatically": "Sök automatiskt efter uppdateringar"
     },
     "requests": {
       "one": "{count} förfrågan",
@@ -6731,7 +7064,16 @@
       "No servers registered": "Ingen registrerede servere",
       "Credentials require HTTPS.": "Loginoplysninger kræver HTTPS.",
       "Resetting signs out everyone.": "Nulstilling logger alle ud.",
-      "Password changed. Sign in again.": "Adgangskoden er ændret. Log ind igen."
+      "Password changed. Sign in again.": "Adgangskoden er ændret. Log ind igen.",
+      "Scheduled backups": "Planlagte sikkerhedskopier",
+      "Every 6 hours": "Hver 6. time",
+      "Daily": "Dagligt",
+      "Weekly": "Ugentligt",
+      "Restore on next start": "Gendan ved næste start",
+      "Choose local backup": "Vælg lokal sikkerhedskopi",
+      "Cancel pending restore": "Annuller ventende gendannelse",
+      "Record requests": "Log anmodninger",
+      "Check for updates automatically": "Søg automatisk efter opdateringer"
     },
     "requests": {
       "one": "{count} anmodning",
@@ -6908,7 +7250,16 @@
       "No servers registered": "Ei rekisteröityjä palvelimia",
       "Credentials require HTTPS.": "Tunnukset edellyttävät HTTPS-yhteyttä.",
       "Resetting signs out everyone.": "Nollaus kirjaa kaikki ulos.",
-      "Password changed. Sign in again.": "Salasana vaihdettu. Kirjaudu uudelleen."
+      "Password changed. Sign in again.": "Salasana vaihdettu. Kirjaudu uudelleen.",
+      "Scheduled backups": "Ajoitetut varmuuskopiot",
+      "Every 6 hours": "6 tunnin välein",
+      "Daily": "Päivittäin",
+      "Weekly": "Viikoittain",
+      "Restore on next start": "Palauta seuraavassa käynnistyksessä",
+      "Choose local backup": "Valitse paikallinen varmuuskopio",
+      "Cancel pending restore": "Peru odottava palautus",
+      "Record requests": "Kirjaa pyynnöt",
+      "Check for updates automatically": "Tarkista päivitykset automaattisesti"
     },
     "requests": {
       "one": "{count} pyyntö",
@@ -7085,7 +7436,16 @@
       "No servers registered": "Ingen registrerte servere",
       "Credentials require HTTPS.": "Påloggingsinformasjon krever HTTPS.",
       "Resetting signs out everyone.": "Tilbakestilling logger alle ut.",
-      "Password changed. Sign in again.": "Passordet er endret. Logg inn igjen."
+      "Password changed. Sign in again.": "Passordet er endret. Logg inn igjen.",
+      "Scheduled backups": "Planlagte sikkerhetskopier",
+      "Every 6 hours": "Hver 6. time",
+      "Daily": "Daglig",
+      "Weekly": "Ukentlig",
+      "Restore on next start": "Gjenopprett ved neste oppstart",
+      "Choose local backup": "Velg lokal sikkerhetskopi",
+      "Cancel pending restore": "Avbryt ventende gjenoppretting",
+      "Record requests": "Logg forespørsler",
+      "Check for updates automatically": "Se etter oppdateringer automatisk"
     },
     "requests": {
       "one": "{count} forespørsel",
@@ -7262,7 +7622,16 @@
       "No servers registered": "Нема регистрованих сервера",
       "Credentials require HTTPS.": "Приступни подаци захтевају HTTPS.",
       "Resetting signs out everyone.": "Поништавање одјављује све кориснике.",
-      "Password changed. Sign in again.": "Лозинка је промењена. Пријавите се поново."
+      "Password changed. Sign in again.": "Лозинка је промењена. Пријавите се поново.",
+      "Scheduled backups": "Заказане резервне копије",
+      "Every 6 hours": "Сваких 6 сати",
+      "Daily": "Сваког дана",
+      "Weekly": "Сваке недеље",
+      "Restore on next start": "Врати при следећем покретању",
+      "Choose local backup": "Изабери локалну копију",
+      "Cancel pending restore": "Откажи заказано враћање",
+      "Record requests": "Бележи захтеве",
+      "Check for updates automatically": "Аутоматски тражи ажурирања"
     },
     "requests": {
       "one": "{count} захтев",
@@ -7440,7 +7809,16 @@
       "No servers registered": "Nema registriranih poslužitelja",
       "Credentials require HTTPS.": "Vjerodajnice zahtijevaju HTTPS.",
       "Resetting signs out everyone.": "Ponovno postavljanje odjavljuje sve korisnike.",
-      "Password changed. Sign in again.": "Lozinka je promijenjena. Ponovno se prijavite."
+      "Password changed. Sign in again.": "Lozinka je promijenjena. Ponovno se prijavite.",
+      "Scheduled backups": "Zakazane sigurnosne kopije",
+      "Every 6 hours": "Svakih 6 sati",
+      "Daily": "Dnevno",
+      "Weekly": "Tjedno",
+      "Restore on next start": "Vrati pri sljedećem pokretanju",
+      "Choose local backup": "Odaberi lokalnu kopiju",
+      "Cancel pending restore": "Otkaži zakazano vraćanje",
+      "Record requests": "Bilježi zahtjeve",
+      "Check for updates automatically": "Automatski provjeri ažuriranja"
     },
     "requests": {
       "one": "{count} zahtjev",
@@ -7618,7 +7996,16 @@
       "No servers registered": "Nincs regisztrált szerver",
       "Credentials require HTTPS.": "A hitelesítési adatokhoz HTTPS szükséges.",
       "Resetting signs out everyone.": "A visszaállítás mindenkit kijelentkeztet.",
-      "Password changed. Sign in again.": "A jelszó megváltozott. Jelentkezzen be újra."
+      "Password changed. Sign in again.": "A jelszó megváltozott. Jelentkezzen be újra.",
+      "Scheduled backups": "Ütemezett mentések",
+      "Every 6 hours": "6 óránként",
+      "Daily": "Naponta",
+      "Weekly": "Hetente",
+      "Restore on next start": "Visszaállítás a következő indításkor",
+      "Choose local backup": "Helyi mentés kiválasztása",
+      "Cancel pending restore": "Függő visszaállítás törlése",
+      "Record requests": "Kérések naplózása",
+      "Check for updates automatically": "Frissítések automatikus keresése"
     },
     "requests": {
       "one": "{count} kérés",
@@ -7795,7 +8182,16 @@
       "No servers registered": "Walang nakarehistrong server",
       "Credentials require HTTPS.": "Kailangan ng HTTPS para sa mga kredensyal.",
       "Resetting signs out everyone.": "Masa-sign out ang lahat kapag nag-reset.",
-      "Password changed. Sign in again.": "Napalitan na ang password. Mag-sign in muli."
+      "Password changed. Sign in again.": "Napalitan na ang password. Mag-sign in muli.",
+      "Scheduled backups": "Mga nakaiskedyul na backup",
+      "Every 6 hours": "Bawat 6 na oras",
+      "Daily": "Araw-araw",
+      "Weekly": "Linggo-linggo",
+      "Restore on next start": "Ibalik sa susunod na pagsisimula",
+      "Choose local backup": "Pumili ng lokal na backup",
+      "Cancel pending restore": "Kanselahin ang nakabinbing pagpapanumbalik",
+      "Record requests": "Itala ang mga kahilingan",
+      "Check for updates automatically": "Awtomatikong maghanap ng mga update"
     },
     "requests": {
       "one": "{count} kahilingan",

@@ -1,3 +1,7 @@
+import ts from 'typescript';
+import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import menus from '../../desktop/src/menu.json';
 import catalog from '../../web/src/i18n/catalog.json';
@@ -78,4 +82,21 @@ it('flags unexpected English copies in shared and desktop translations', () => {
     }
   }
   expect(unexpected).toEqual([]);
+});
+
+it('requires translated JSX for catalog labels and control descriptions', () => {
+  const root = fileURLToPath(new URL('../../web/src/', import.meta.url));
+  const raw: string[] = [];
+  for (const file of readdirSync(root, {recursive:true, encoding:'utf8'})) {
+    if (!file.endsWith('.tsx')) continue;
+    const source = ts.createSourceFile(file, readFileSync(join(root,file),'utf8'), ts.ScriptTarget.Latest, true);
+    function visit(node: ts.Node) {
+      const visible = ts.isJsxText(node) || (ts.isStringLiteral(node) && ts.isJsxAttribute(node.parent)
+        && ['label','placeholder','aria-label','title','alt','subtitle'].includes(node.parent.name.getText(source)));
+      if (visible && Object.hasOwn(catalog.en.messages,node.text.trim())) raw.push(file + ' / ' + node.text.trim());
+      ts.forEachChild(node,visit);
+    }
+    visit(source);
+  }
+  expect(raw).toEqual([]);
 });

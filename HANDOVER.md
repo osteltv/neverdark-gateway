@@ -1600,3 +1600,6 @@ The sign-in command passes only the selected locale. Passwords stay in hidden te
 
 ### 13.41 Windows recovery
 Added an eighth inert installer case for interruption before activation followed by missing recovery tooling. See docs/windows-acceptance.md for independent VM checks. PowerShell syntax passed locally. Packaged Windows acceptance remains pending.
+
+### 13.42 Settings translations
+Nine more settings messages in all locales. JSX checks caught the key dialog completion button. Five localization tests, typechecks and web build passed. Uncatalogued prose and native review remain outstanding.
