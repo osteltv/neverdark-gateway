@@ -14,20 +14,9 @@ exports[`requires translated JSX for catalog labels and control descriptions 1`]
   "components/Shell.tsx": [
     "Neverdark",
     "Gateway",
-    "up",
-  ],
-  "components/ThemeChoice.tsx": [
-    "Paper surfaces",
-    "The original theme",
   ],
   "components/UpdateBanner.tsx": [
-    "Update status unavailable. Retrying automatically.",
     "· Neverdark Gateway",
-    "Dismiss the update notification",
-  ],
-  "components/charts.tsx": [
-    "No traffic in this window yet",
-    "Nothing to rank yet.",
   ],
   "components/onboarding/SimpleSteps.tsx": [
     "Neverdark Gateway sits between the AI clients you use and the providers that answer them. It holds the provider keys, routes each request to a model you chose, and records what happened — all on this computer.",

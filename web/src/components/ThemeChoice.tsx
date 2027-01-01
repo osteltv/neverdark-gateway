@@ -28,15 +28,15 @@ export function ThemeChoice() {
             aria-checked={active}
             onClick={() => setPreference(option.id)}
             className={cn(
-              'flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-colors',
+              'flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-start transition-colors',
               active ? 'border-ember-500/60 bg-ember-500/10' : 'border-line bg-sunken hover:border-slate-600',
             )}
           >
             <option.icon className={cn('h-4 w-4 shrink-0', active ? 'text-ember-400' : 'text-slate-500')} />
             <span className="min-w-0">
               <span className={cn('block text-[13px]', active ? 'text-slate-100' : 'text-slate-300')}>{t(option.label)}</span>
-              <span className="block truncate text-[11px] text-slate-500">
-                {option.id === 'system' ? `Follows your OS · ${resolved}` : option.id === 'light' ? 'Paper surfaces' : 'The original theme'}
+              <span className="block break-words text-[11px] text-slate-500">
+                {option.id === 'system' ? t('Follows your system')+' · '+t(resolved==='light'?'Light':'Dark') : option.id === 'light' ? t('Light background') : t('Original theme')}
               </span>
             </span>
           </button>

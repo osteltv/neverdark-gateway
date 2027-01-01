@@ -1,4 +1,4 @@
-import { locale } from '../i18n/index.ts';
+import { locale, t } from '../i18n/index.ts';
 import { useId, useMemo, useState } from 'react';
 import { cn } from './ui.tsx';
 
@@ -45,7 +45,7 @@ export function AreaChart({
   const active = hover !== null ? points[hover] : null;
 
   if (points.length === 0) {
-    return <div className="flex h-[190px] items-center justify-center text-[13px] text-slate-600">No traffic in this window yet</div>;
+    return <div className="flex h-[190px] items-center justify-center text-[13px] text-slate-600">{t('No traffic in this period')}</div>;
   }
 
   return (
@@ -162,7 +162,7 @@ export function BarList({
 }) {
   const max = Math.max(1, ...items.map((item) => item.value));
   if (items.length === 0) {
-    return <p className="px-5 py-8 text-center text-[13px] text-slate-600">Nothing to rank yet.</p>;
+    return <p className="px-5 py-8 text-center text-[13px] text-slate-600">{t('Nothing to rank yet.')}</p>;
   }
   return (
     <div className="space-y-3">

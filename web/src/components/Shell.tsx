@@ -145,7 +145,7 @@ export function Shell({ children, username, onSignOut }: { children: React.React
             <span className="h-1.5 w-1.5 rounded-full bg-mint-400" />
             {info ? `v${info.version}` : '—'}
           </span>
-          <span>{info ? formatDuration(info.uptimeMs) : '—'} up</span>
+          <span>{t('Uptime')} · <bdi>{info ? formatDuration(info.uptimeMs) : '—'}</bdi></span>
         </div>
         <div className="mt-2 truncate font-mono text-[10.5px] text-slate-600">{info?.baseUrl ?? ''}</div>
         <div className="mt-3 flex items-center justify-between">

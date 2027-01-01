@@ -121,3 +121,41 @@ it('localizes latency, uptime and transfer sizes across the catalog',()=>{
   }
   expect(measure('de',1.5,'second',2)).toContain('1,50');
 });
+
+it('rejects duplicate JSON keys before imports can overwrite them',()=>{
+  for (const file of ['../../web/src/i18n/catalog.json','../../desktop/src/menu.json']) {
+    const raw=readFileSync(new URL(file,import.meta.url),'utf8');
+    JSON.parse(raw);
+    function check(node:ts.Node) {
+      if(ts.isObjectLiteralExpression(node)){
+        const keys=new Set<string>();
+        for(const field of node.properties){
+          if(!field.name || !ts.isStringLiteral(field.name)) throw new Error('Invalid JSON member');
+          if(keys.has(field.name.text)) throw new Error(file+' duplicate '+field.name.text);
+          keys.add(field.name.text);
+        }
+      }
+      ts.forEachChild(node,check);
+    }
+    check(ts.parseJsonText(file,raw));
+  }
+});
+
+it('preserves interpolation tokens and well-formed plural messages',()=>{
+  const tokens=(s:string)=>(s.match(/\{[\w.-]+\}/g)??[]).sort().join('|');
+  // These forms spell out the count in the target language.
+  const spelled=new Set(['ar.zero','ar.one','ar.two','he.one','he.two','zu.one','xh.one']);
+  for (const code of Object.keys(catalog) as (keyof typeof catalog)[]) {
+    for(const [set,english] of [[catalog[code].messages,catalog.en.messages],[menus[code],menus.en]] as const){
+      for(const [key,value] of Object.entries(set)){
+        if(!value.trim() || /[\u0000\ufffd]/.test(value) || tokens(value)!==tokens((english as Record<string,string>)[key]))
+          throw new Error(code+' invalid translation '+key);
+      }
+    }
+    for(const [form,value] of Object.entries(catalog[code].requests)){
+      expect(['zero','one','two','few','many','other']).toContain(form);
+      expect(value.trim()).toBeTruthy();
+      expect(tokens(value)).toBe(spelled.has(code+'.'+form)?'':'{count}');
+    }
+  }
+});

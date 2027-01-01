@@ -1648,3 +1648,6 @@ The local descriptor lists validated request fields and hides unavailable routes
 
 ### 13.57 Reinstall fixture
 Hosted CI reuses the last inert binary and checks retained profile and recovery markers, launch, shortcut, version and second removal. No product installer or signed acceptance. PowerShell parse and diff checks passed.
+
+### 13.58 Shared interface localization
+Localized chart states, appearance, uptime and the update banner. Added duplicate key, plural and interpolation checks plus live Edge assertions. Eight localization tests, typechecks and production build passed locally. Native review is pending.

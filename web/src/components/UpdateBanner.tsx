@@ -1,4 +1,4 @@
-import { t, locale } from '../i18n/index.ts';
+import { t } from '../i18n/index.ts';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpCircle, X } from 'lucide-react';
@@ -66,7 +66,7 @@ export function UpdateBanner() {
 
   if (unreachable) return (
     <div role="status" className="mb-4 text-sm text-amber-400">
-      {locale==='en' ? 'Update status unavailable. Retrying automatically.' : t('Update server unavailable')} <Link className="underline" to="/settings?section=system">{t('Update settings')}</Link>
+      {t('Update status unavailable. Retrying automatically.')} <Link className="underline" to="/settings?section=system">{t('Update settings')}</Link>
     </div>
   );
   if (!update) return null;
@@ -93,7 +93,7 @@ export function UpdateBanner() {
       </Link>
       <button
         type="button"
-        aria-label="Dismiss the update notification"
+        aria-label={t('Dismiss the update notification')}
         className="text-ember-400/70 hover:text-ember-400"
         onClick={() => setDismissed(notice)}
       >

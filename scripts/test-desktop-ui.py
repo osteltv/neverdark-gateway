@@ -120,6 +120,9 @@ def exercise(browser, base):
         expect(page.locator("html")).to_have_attribute("lang",code)
         rtl = code in ("ar","he","fa","ur")
         expect(page.locator("html")).to_have_attribute("dir","rtl" if rtl else "ltr")
+        themes = page.get_by_role("radiogroup", name=messages["Appearance"], exact=True)
+        for key in ("Light background","Original theme","Follows your system"):
+            expect(themes).to_contain_text(messages[key])
         separator = page.get_by_role("separator", name=messages["Resize sidebar"])
         expect(separator).to_be_visible()
         if code in ("en", "ar"):
@@ -136,9 +139,11 @@ def exercise(browser, base):
     state.update(state="available", available={"version":"9.9.9","sha256":"a"*64,"minimumVersion":"0.2.3"})
     offer = page.get_by_role("link", name="Wo àtúnṣe")
     expect(offer).to_be_visible(timeout=10000)
+    expect(page.get_by_role("button", name=catalog["yo"]["messages"]["Dismiss the update notification"])).to_be_visible()
     expect(offer.locator("..")).to_contain_text("9.9.9")
     language.select_option("ar")
     expect(page.get_by_role("link",name="عرض التحديث")).to_be_visible()
+    expect(page.get_by_role("button", name=catalog["ar"]["messages"]["Dismiss the update notification"])).to_be_visible()
     language.select_option("yo")
     state.update(state="up-to-date", available=None)
     page.reload()

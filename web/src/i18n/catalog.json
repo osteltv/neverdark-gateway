@@ -203,7 +203,15 @@
       "Load older requests": "Load older requests",
       "Routing attempts": "Routing attempts",
       "Settings could not be loaded": "Settings could not be loaded",
-      "Request log cleared.": "Request log cleared."
+      "Request log cleared.": "Request log cleared.",
+      "Uptime": "Uptime",
+      "Light background": "Light background",
+      "Original theme": "Original theme",
+      "Follows your system": "Follows your system",
+      "Dismiss the update notification": "Dismiss the update notification",
+      "Update status unavailable. Retrying automatically.": "Update status unavailable. Retrying automatically.",
+      "No traffic in this period": "No traffic in this period",
+      "Nothing to rank yet.": "Nothing to rank yet."
     },
     "requests": {
       "one": "{count} request",
@@ -414,7 +422,15 @@
       "Load older requests": "Gbé àwọn ìbéèrè àtijọ́ wọlé",
       "Routing attempts": "Ìgbìyànjú yíyan ọ̀nà",
       "Settings could not be loaded": "Kò ṣeé gbé àwọn ètò wọlé",
-      "Request log cleared.": "A ti pa àkọsílẹ̀ ìbéèrè rẹ́."
+      "Request log cleared.": "A ti pa àkọsílẹ̀ ìbéèrè rẹ́.",
+      "Uptime": "Àkókò iṣẹ́",
+      "Light background": "Àwọ̀ abẹ́ tó mọ́",
+      "Original theme": "Àṣà àkọ́kọ́",
+      "Follows your system": "Ó ń tẹ̀ lé ètò ẹ̀rọ rẹ",
+      "Dismiss the update notification": "Pa ìfitónilétí ìmúdójúìwọ̀n dé",
+      "Update status unavailable. Retrying automatically.": "Ipò ìmúdójúìwọ̀n kò hàn. A ó tún gbìyànjú láìfọwọ́yí.",
+      "No traffic in this period": "Kò sí ìbéèrè ní àkókò yìí",
+      "Nothing to rank yet.": "Kò tíì sí ohun tí a lè tò."
     },
     "requests": {
       "one": "Ìbéèrè {count}",
@@ -625,7 +641,15 @@
       "Load older requests": "Загрузить более ранние запросы",
       "Routing attempts": "Попытки маршрутизации",
       "Settings could not be loaded": "Не удалось загрузить настройки",
-      "Request log cleared.": "Журнал запросов очищен."
+      "Request log cleared.": "Журнал запросов очищен.",
+      "Uptime": "Время работы",
+      "Light background": "Светлый фон",
+      "Original theme": "Исходная тема",
+      "Follows your system": "Как в системе",
+      "Dismiss the update notification": "Скрыть уведомление об обновлении",
+      "Update status unavailable. Retrying automatically.": "Статус обновления недоступен. Повторим автоматически.",
+      "No traffic in this period": "Нет запросов за этот период",
+      "Nothing to rank yet.": "Пока нет данных для рейтинга."
     },
     "requests": {
       "one": "{count} запрос",
@@ -838,7 +862,15 @@
       "Load older requests": "Charger les requêtes antérieures",
       "Routing attempts": "Tentatives de routage",
       "Settings could not be loaded": "Impossible de charger les paramètres",
-      "Request log cleared.": "Journal des requêtes effacé."
+      "Request log cleared.": "Journal des requêtes effacé.",
+      "Uptime": "Durée de fonctionnement",
+      "Light background": "Fond clair",
+      "Original theme": "Thème d’origine",
+      "Follows your system": "Selon votre système",
+      "Dismiss the update notification": "Masquer la notification de mise à jour",
+      "Update status unavailable. Retrying automatically.": "État de mise à jour indisponible. Nouvelle tentative automatique.",
+      "No traffic in this period": "Aucun trafic sur cette période",
+      "Nothing to rank yet.": "Aucun classement pour le moment."
     },
     "requests": {
       "one": "{count} requête",
@@ -1049,7 +1081,15 @@
       "Load older requests": "Cargar solicitudes anteriores",
       "Routing attempts": "Intentos de enrutamiento",
       "Settings could not be loaded": "No se pudo cargar la configuración",
-      "Request log cleared.": "Registro de solicitudes borrado."
+      "Request log cleared.": "Registro de solicitudes borrado.",
+      "Uptime": "Tiempo de actividad",
+      "Light background": "Fondo claro",
+      "Original theme": "Tema original",
+      "Follows your system": "Según el sistema",
+      "Dismiss the update notification": "Descartar el aviso de actualización",
+      "Update status unavailable. Retrying automatically.": "Estado de actualización no disponible. Se reintentará automáticamente.",
+      "No traffic in this period": "Sin tráfico en este período",
+      "Nothing to rank yet.": "Aún no hay datos para clasificar."
     },
     "requests": {
       "one": "{count} solicitud",
@@ -1260,7 +1300,15 @@
       "Load older requests": "Carregar solicitações anteriores",
       "Routing attempts": "Tentativas de roteamento",
       "Settings could not be loaded": "Não foi possível carregar as configurações",
-      "Request log cleared.": "Registro de solicitações apagado."
+      "Request log cleared.": "Registro de solicitações apagado.",
+      "Uptime": "Tempo de atividade",
+      "Light background": "Fundo claro",
+      "Original theme": "Tema original",
+      "Follows your system": "Segue o sistema",
+      "Dismiss the update notification": "Dispensar aviso de atualização",
+      "Update status unavailable. Retrying automatically.": "Estado da atualização indisponível. Nova tentativa automática.",
+      "No traffic in this period": "Sem tráfego neste período",
+      "Nothing to rank yet.": "Ainda não há dados para classificar."
     },
     "requests": {
       "one": "{count} pedido",
@@ -1471,7 +1519,15 @@
       "Load older requests": "Ältere Anfragen laden",
       "Routing attempts": "Routingversuche",
       "Settings could not be loaded": "Einstellungen konnten nicht geladen werden",
-      "Request log cleared.": "Anfrageprotokoll geleert."
+      "Request log cleared.": "Anfrageprotokoll geleert.",
+      "Uptime": "Betriebszeit",
+      "Light background": "Heller Hintergrund",
+      "Original theme": "Ursprüngliches Design",
+      "Follows your system": "Wie im System",
+      "Dismiss the update notification": "Update-Hinweis ausblenden",
+      "Update status unavailable. Retrying automatically.": "Update-Status nicht verfügbar. Automatischer Neuversuch.",
+      "No traffic in this period": "Keine Anfragen in diesem Zeitraum",
+      "Nothing to rank yet.": "Noch keine Rangliste verfügbar."
     },
     "requests": {
       "one": "{count} Anfrage",
@@ -1682,7 +1738,15 @@
       "Load older requests": "Carica richieste precedenti",
       "Routing attempts": "Tentativi di instradamento",
       "Settings could not be loaded": "Impossibile caricare le impostazioni",
-      "Request log cleared.": "Registro delle richieste cancellato."
+      "Request log cleared.": "Registro delle richieste cancellato.",
+      "Uptime": "Tempo di attività",
+      "Light background": "Sfondo chiaro",
+      "Original theme": "Tema originale",
+      "Follows your system": "Segue il sistema",
+      "Dismiss the update notification": "Nascondi la notifica di aggiornamento",
+      "Update status unavailable. Retrying automatically.": "Stato aggiornamento non disponibile. Nuovo tentativo automatico.",
+      "No traffic in this period": "Nessun traffico in questo periodo",
+      "Nothing to rank yet.": "Nessun dato per la classifica."
     },
     "requests": {
       "one": "{count} richiesta",
@@ -1893,7 +1957,15 @@
       "Load older requests": "Oudere verzoeken laden",
       "Routing attempts": "Routeringspogingen",
       "Settings could not be loaded": "Instellingen laden mislukt",
-      "Request log cleared.": "Verzoekenlogboek gewist."
+      "Request log cleared.": "Verzoekenlogboek gewist.",
+      "Uptime": "Bedrijfstijd",
+      "Light background": "Lichte achtergrond",
+      "Original theme": "Oorspronkelijk thema",
+      "Follows your system": "Volgt het systeem",
+      "Dismiss the update notification": "Updatemelding sluiten",
+      "Update status unavailable. Retrying automatically.": "Updatestatus niet beschikbaar. Automatische nieuwe poging.",
+      "No traffic in this period": "Geen verkeer in deze periode",
+      "Nothing to rank yet.": "Nog geen gegevens voor een ranglijst."
     },
     "requests": {
       "one": "{count} verzoek",
@@ -2104,7 +2176,15 @@
       "Load older requests": "Wczytaj starsze żądania",
       "Routing attempts": "Próby trasowania",
       "Settings could not be loaded": "Nie udało się wczytać ustawień",
-      "Request log cleared.": "Wyczyszczono dziennik żądań."
+      "Request log cleared.": "Wyczyszczono dziennik żądań.",
+      "Uptime": "Czas pracy",
+      "Light background": "Jasne tło",
+      "Original theme": "Pierwotny motyw",
+      "Follows your system": "Zgodnie z systemem",
+      "Dismiss the update notification": "Ukryj powiadomienie o aktualizacji",
+      "Update status unavailable. Retrying automatically.": "Stan aktualizacji niedostępny. Próba zostanie ponowiona automatycznie.",
+      "No traffic in this period": "Brak ruchu w tym okresie",
+      "Nothing to rank yet.": "Brak danych do rankingu."
     },
     "requests": {
       "one": "{count} żądanie",
@@ -2317,7 +2397,15 @@
       "Load older requests": "Завантажити попередні запити",
       "Routing attempts": "Спроби маршрутизації",
       "Settings could not be loaded": "Не вдалося завантажити налаштування",
-      "Request log cleared.": "Журнал запитів очищено."
+      "Request log cleared.": "Журнал запитів очищено.",
+      "Uptime": "Час роботи",
+      "Light background": "Світле тло",
+      "Original theme": "Початкова тема",
+      "Follows your system": "Як у системі",
+      "Dismiss the update notification": "Приховати сповіщення про оновлення",
+      "Update status unavailable. Retrying automatically.": "Стан оновлення недоступний. Спробу буде повторено автоматично.",
+      "No traffic in this period": "Немає запитів за цей період",
+      "Nothing to rank yet.": "Ще немає даних для рейтингу."
     },
     "requests": {
       "one": "{count} запит",
@@ -2530,7 +2618,15 @@
       "Load older requests": "Eski istekleri yükle",
       "Routing attempts": "Yönlendirme denemeleri",
       "Settings could not be loaded": "Ayarlar yüklenemedi",
-      "Request log cleared.": "İstek günlüğü temizlendi."
+      "Request log cleared.": "İstek günlüğü temizlendi.",
+      "Uptime": "Çalışma süresi",
+      "Light background": "Açık arka plan",
+      "Original theme": "Özgün tema",
+      "Follows your system": "Sisteme göre",
+      "Dismiss the update notification": "Güncelleme bildirimini kapat",
+      "Update status unavailable. Retrying automatically.": "Güncelleme durumu alınamadı. Otomatik olarak yeniden denenecek.",
+      "No traffic in this period": "Bu dönemde trafik yok",
+      "Nothing to rank yet.": "Henüz sıralanacak veri yok."
     },
     "requests": {
       "one": "{count} istek",
@@ -2741,7 +2837,15 @@
       "Load older requests": "تحميل الطلبات الأقدم",
       "Routing attempts": "محاولات التوجيه",
       "Settings could not be loaded": "تعذر تحميل الإعدادات",
-      "Request log cleared.": "تم مسح سجل الطلبات."
+      "Request log cleared.": "تم مسح سجل الطلبات.",
+      "Uptime": "مدة التشغيل",
+      "Light background": "خلفية فاتحة",
+      "Original theme": "السمة الأصلية",
+      "Follows your system": "حسب النظام",
+      "Dismiss the update notification": "إخفاء إشعار التحديث",
+      "Update status unavailable. Retrying automatically.": "حالة التحديث غير متاحة. ستُعاد المحاولة تلقائيًا.",
+      "No traffic in this period": "لا توجد طلبات في هذه الفترة",
+      "Nothing to rank yet.": "لا توجد بيانات للترتيب بعد."
     },
     "requests": {
       "one": "طلب واحد",
@@ -2956,7 +3060,15 @@
       "Load older requests": "טעינת בקשות ישנות יותר",
       "Routing attempts": "ניסיונות ניתוב",
       "Settings could not be loaded": "טעינת ההגדרות נכשלה",
-      "Request log cleared.": "יומן הבקשות נוקה."
+      "Request log cleared.": "יומן הבקשות נוקה.",
+      "Uptime": "זמן פעילות",
+      "Light background": "רקע בהיר",
+      "Original theme": "ערכת הנושא המקורית",
+      "Follows your system": "לפי המערכת",
+      "Dismiss the update notification": "סגירת הודעת העדכון",
+      "Update status unavailable. Retrying automatically.": "מצב העדכון אינו זמין. יתבצע ניסיון חוזר אוטומטי.",
+      "No traffic in this period": "אין תעבורה בתקופה זו",
+      "Nothing to rank yet.": "אין עדיין נתונים לדירוג."
     },
     "requests": {
       "one": "בקשה אחת",
@@ -3168,7 +3280,15 @@
       "Load older requests": "पुराने अनुरोध लोड करें",
       "Routing attempts": "रूटिंग के प्रयास",
       "Settings could not be loaded": "सेटिंग लोड नहीं हो सकीं",
-      "Request log cleared.": "अनुरोध लॉग साफ़ किया गया।"
+      "Request log cleared.": "अनुरोध लॉग साफ़ किया गया।",
+      "Uptime": "सक्रिय समय",
+      "Light background": "हल्की पृष्ठभूमि",
+      "Original theme": "मूल थीम",
+      "Follows your system": "सिस्टम के अनुसार",
+      "Dismiss the update notification": "अपडेट की सूचना बंद करें",
+      "Update status unavailable. Retrying automatically.": "अपडेट की स्थिति उपलब्ध नहीं है। फिर से अपने आप कोशिश होगी।",
+      "No traffic in this period": "इस अवधि में कोई ट्रैफ़िक नहीं",
+      "Nothing to rank yet.": "रैंकिंग के लिए अभी डेटा नहीं है।"
     },
     "requests": {
       "one": "{count} अनुरोध",
@@ -3379,7 +3499,15 @@
       "Load older requests": "পুরোনো অনুরোধ লোড করুন",
       "Routing attempts": "রাউটিং প্রচেষ্টা",
       "Settings could not be loaded": "সেটিংস লোড করা যায়নি",
-      "Request log cleared.": "অনুরোধের লগ মুছে ফেলা হয়েছে।"
+      "Request log cleared.": "অনুরোধের লগ মুছে ফেলা হয়েছে।",
+      "Uptime": "চালু থাকার সময়",
+      "Light background": "হালকা পটভূমি",
+      "Original theme": "মূল থিম",
+      "Follows your system": "সিস্টেম অনুযায়ী",
+      "Dismiss the update notification": "আপডেট বিজ্ঞপ্তি বন্ধ করুন",
+      "Update status unavailable. Retrying automatically.": "আপডেটের অবস্থা জানা যায়নি। স্বয়ংক্রিয়ভাবে আবার চেষ্টা হবে।",
+      "No traffic in this period": "এই সময়ে কোনো ট্রাফিক নেই",
+      "Nothing to rank yet.": "ক্রম নির্ধারণের মতো তথ্য এখনও নেই।"
     },
     "requests": {
       "one": "{count}টি অনুরোধ",
@@ -3590,7 +3718,15 @@
       "Load older requests": "پرانی درخواستیں لوڈ کریں",
       "Routing attempts": "روٹنگ کی کوششیں",
       "Settings could not be loaded": "ترتیبات لوڈ نہیں ہو سکیں",
-      "Request log cleared.": "درخواستوں کا لاگ صاف ہو گیا۔"
+      "Request log cleared.": "درخواستوں کا لاگ صاف ہو گیا۔",
+      "Uptime": "فعال وقت",
+      "Light background": "ہلکا پس منظر",
+      "Original theme": "اصل تھیم",
+      "Follows your system": "سسٹم کے مطابق",
+      "Dismiss the update notification": "اپ ڈیٹ کی اطلاع بند کریں",
+      "Update status unavailable. Retrying automatically.": "اپ ڈیٹ کی کیفیت دستیاب نہیں۔ خود بخود دوبارہ کوشش ہوگی۔",
+      "No traffic in this period": "اس مدت میں کوئی ٹریفک نہیں",
+      "Nothing to rank yet.": "درجہ بندی کے لیے ابھی ڈیٹا نہیں۔"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -3801,7 +3937,15 @@
       "Load older requests": "加载更早的请求",
       "Routing attempts": "路由尝试",
       "Settings could not be loaded": "无法加载设置",
-      "Request log cleared.": "请求日志已清空。"
+      "Request log cleared.": "请求日志已清空。",
+      "Uptime": "运行时间",
+      "Light background": "浅色背景",
+      "Original theme": "原始主题",
+      "Follows your system": "跟随系统",
+      "Dismiss the update notification": "关闭更新通知",
+      "Update status unavailable. Retrying automatically.": "无法获取更新状态。正在自动重试。",
+      "No traffic in this period": "此时段内没有流量",
+      "Nothing to rank yet.": "暂无排名数据。"
     },
     "requests": {
       "one": "{count} 个请求",
@@ -4012,7 +4156,15 @@
       "Load older requests": "載入較早的請求",
       "Routing attempts": "路由嘗試",
       "Settings could not be loaded": "無法載入設定",
-      "Request log cleared.": "已清除請求記錄。"
+      "Request log cleared.": "已清除請求記錄。",
+      "Uptime": "運作時間",
+      "Light background": "淺色背景",
+      "Original theme": "原始主題",
+      "Follows your system": "跟隨系統",
+      "Dismiss the update notification": "關閉更新通知",
+      "Update status unavailable. Retrying automatically.": "無法取得更新狀態。正在自動重試。",
+      "No traffic in this period": "此期間沒有流量",
+      "Nothing to rank yet.": "尚無排名資料。"
     },
     "requests": {
       "one": "{count} 個請求",
@@ -4223,7 +4375,15 @@
       "Load older requests": "以前のリクエストを読み込む",
       "Routing attempts": "ルーティングの試行",
       "Settings could not be loaded": "設定を読み込めませんでした",
-      "Request log cleared.": "リクエストログを消去しました。"
+      "Request log cleared.": "リクエストログを消去しました。",
+      "Uptime": "稼働時間",
+      "Light background": "明るい背景",
+      "Original theme": "元のテーマ",
+      "Follows your system": "システムに合わせる",
+      "Dismiss the update notification": "更新通知を閉じる",
+      "Update status unavailable. Retrying automatically.": "更新状態を取得できません。自動的に再試行します。",
+      "No traffic in this period": "この期間の通信はありません",
+      "Nothing to rank yet.": "ランキングのデータがまだありません。"
     },
     "requests": {
       "one": "リクエスト {count} 件",
@@ -4434,7 +4594,15 @@
       "Load older requests": "이전 요청 불러오기",
       "Routing attempts": "라우팅 시도",
       "Settings could not be loaded": "설정을 불러올 수 없습니다",
-      "Request log cleared.": "요청 로그를 지웠습니다."
+      "Request log cleared.": "요청 로그를 지웠습니다.",
+      "Uptime": "가동 시간",
+      "Light background": "밝은 배경",
+      "Original theme": "기본 테마",
+      "Follows your system": "시스템 설정 따르기",
+      "Dismiss the update notification": "업데이트 알림 닫기",
+      "Update status unavailable. Retrying automatically.": "업데이트 상태를 확인할 수 없습니다. 자동으로 다시 시도합니다.",
+      "No traffic in this period": "이 기간에는 트래픽이 없습니다",
+      "Nothing to rank yet.": "아직 순위를 매길 데이터가 없습니다."
     },
     "requests": {
       "one": "요청 {count}건",
@@ -4645,7 +4813,15 @@
       "Load older requests": "Muat permintaan lama",
       "Routing attempts": "Percobaan perutean",
       "Settings could not be loaded": "Pengaturan gagal dimuat",
-      "Request log cleared.": "Log permintaan dihapus."
+      "Request log cleared.": "Log permintaan dihapus.",
+      "Uptime": "Waktu aktif",
+      "Light background": "Latar cerah",
+      "Original theme": "Tema asli",
+      "Follows your system": "Ikuti sistem",
+      "Dismiss the update notification": "Tutup notifikasi pembaruan",
+      "Update status unavailable. Retrying automatically.": "Status pembaruan tidak tersedia. Mencoba lagi secara otomatis.",
+      "No traffic in this period": "Tidak ada lalu lintas pada periode ini",
+      "Nothing to rank yet.": "Belum ada data untuk diperingkat."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -4856,7 +5032,15 @@
       "Load older requests": "Muatkan permintaan lama",
       "Routing attempts": "Percubaan penghalaan",
       "Settings could not be loaded": "Tetapan gagal dimuatkan",
-      "Request log cleared.": "Log permintaan dikosongkan."
+      "Request log cleared.": "Log permintaan dikosongkan.",
+      "Uptime": "Masa aktif",
+      "Light background": "Latar cerah",
+      "Original theme": "Tema asal",
+      "Follows your system": "Ikut sistem",
+      "Dismiss the update notification": "Tutup pemberitahuan kemas kini",
+      "Update status unavailable. Retrying automatically.": "Status kemas kini tidak tersedia. Mencuba semula secara automatik.",
+      "No traffic in this period": "Tiada trafik dalam tempoh ini",
+      "Nothing to rank yet.": "Belum ada data untuk diberi kedudukan."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -5067,7 +5251,15 @@
       "Load older requests": "Pakia maombi ya zamani",
       "Routing attempts": "Majaribio ya kuelekeza",
       "Settings could not be loaded": "Mipangilio imeshindwa kupakiwa",
-      "Request log cleared.": "Kumbukumbu ya maombi imefutwa."
+      "Request log cleared.": "Kumbukumbu ya maombi imefutwa.",
+      "Uptime": "Muda wa kufanya kazi",
+      "Light background": "Mandharinyuma mepesi",
+      "Original theme": "Mandhari asili",
+      "Follows your system": "Hufuata mfumo wako",
+      "Dismiss the update notification": "Funga arifa ya sasisho",
+      "Update status unavailable. Retrying automatically.": "Hali ya sasisho haipatikani. Inajaribu tena kiotomatiki.",
+      "No traffic in this period": "Hakuna maombi katika kipindi hiki",
+      "Nothing to rank yet.": "Bado hakuna data ya kupanga."
     },
     "requests": {
       "one": "Ombi {count}",
@@ -5278,7 +5470,15 @@
       "Load older requests": "Tải yêu cầu cũ hơn",
       "Routing attempts": "Lần thử định tuyến",
       "Settings could not be loaded": "Không thể tải cài đặt",
-      "Request log cleared.": "Đã xóa nhật ký yêu cầu."
+      "Request log cleared.": "Đã xóa nhật ký yêu cầu.",
+      "Uptime": "Thời gian hoạt động",
+      "Light background": "Nền sáng",
+      "Original theme": "Giao diện gốc",
+      "Follows your system": "Theo hệ thống",
+      "Dismiss the update notification": "Đóng thông báo cập nhật",
+      "Update status unavailable. Retrying automatically.": "Không có trạng thái cập nhật. Đang tự động thử lại.",
+      "No traffic in this period": "Không có lưu lượng trong khoảng này",
+      "Nothing to rank yet.": "Chưa có dữ liệu để xếp hạng."
     },
     "requests": {
       "one": "{count} yêu cầu",
@@ -5489,7 +5689,15 @@
       "Load older requests": "Bunye arịrịọ ochie",
       "Routing attempts": "Mgbalị ịhọrọ ụzọ",
       "Settings could not be loaded": "Enweghị ike ibunye ntọala",
-      "Request log cleared.": "Ehichapụla ndekọ arịrịọ."
+      "Request log cleared.": "Ehichapụla ndekọ arịrịọ.",
+      "Uptime": "Oge ọrụ",
+      "Light background": "Ndabere na-enwu",
+      "Original theme": "Ọdịdị mbụ",
+      "Follows your system": "Na-eso sistemụ gị",
+      "Dismiss the update notification": "Mechie ngosi mmelite",
+      "Update status unavailable. Retrying automatically.": "Ọnọdụ mmelite adịghị. A ga-anwale ọzọ na-akpaghị aka.",
+      "No traffic in this period": "Enweghị arịrịọ n’oge a",
+      "Nothing to rank yet.": "Enweghị ihe a ga-ahazi n’usoro ugbu a."
     },
     "requests": {
       "one": "Arịrịọ {count}",
@@ -5700,7 +5908,15 @@
       "Load older requests": "Loda tsofaffin buƙatu",
       "Routing attempts": "Ƙoƙarin zaɓar hanya",
       "Settings could not be loaded": "An kasa loda saituna",
-      "Request log cleared.": "An share rajistar buƙatu."
+      "Request log cleared.": "An share rajistar buƙatu.",
+      "Uptime": "Lokacin aiki",
+      "Light background": "Fage mai haske",
+      "Original theme": "Salo na asali",
+      "Follows your system": "Yana bin tsarin na’ura",
+      "Dismiss the update notification": "Rufe sanarwar sabuntawa",
+      "Update status unavailable. Retrying automatically.": "Ba a iya samun matsayin sabuntawa ba. Za a sake gwadawa ta atomatik.",
+      "No traffic in this period": "Babu buƙatu a wannan lokaci",
+      "Nothing to rank yet.": "Babu abin da za a jera tukuna."
     },
     "requests": {
       "one": "Buƙata {count}",
@@ -5911,7 +6127,15 @@
       "Load older requests": "Layisha izicelo ezindala",
       "Routing attempts": "Imizamo yokuqondisa",
       "Settings could not be loaded": "Izilungiselelo azilayishekanga",
-      "Request log cleared.": "Ilogi yezicelo isuliwe."
+      "Request log cleared.": "Ilogi yezicelo isuliwe.",
+      "Uptime": "Isikhathi sokusebenza",
+      "Light background": "Ingemuva elikhanyayo",
+      "Original theme": "Itimu yokuqala",
+      "Follows your system": "Ilandela isistimu yakho",
+      "Dismiss the update notification": "Vala isaziso sesibuyekezo",
+      "Update status unavailable. Retrying automatically.": "Isimo sesibuyekezo asitholakali. Kuzanywa futhi ngokuzenzakalela.",
+      "No traffic in this period": "Azikho izicelo kulesi sikhathi",
+      "Nothing to rank yet.": "Akukabi khona okungahlelwa ngokwezinga."
     },
     "requests": {
       "one": "Isicelo esisodwa",
@@ -6122,7 +6346,15 @@
       "Load older requests": "Layisha izicelo ezindala",
       "Routing attempts": "Imizamo yokukhetha indlela",
       "Settings could not be loaded": "Akukwazekanga ukulayisha iisetingi",
-      "Request log cleared.": "Ilog yezicelo icinyiwe."
+      "Request log cleared.": "Ilog yezicelo icinyiwe.",
+      "Uptime": "Ixesha lokusebenza",
+      "Light background": "Imvelaphi ekhanyayo",
+      "Original theme": "Umxholo wokuqala",
+      "Follows your system": "Ilandela inkqubo yakho",
+      "Dismiss the update notification": "Vala isaziso sohlaziyo",
+      "Update status unavailable. Retrying automatically.": "Imeko yohlaziyo ayifumaneki. Kuzanywa kwakhona ngokuzenzekelayo.",
+      "No traffic in this period": "Akukho zicelo ngeli xesha",
+      "Nothing to rank yet.": "Akukabikho nto yokubekwa ngokwenqanaba."
     },
     "requests": {
       "one": "Isicelo esinye",
@@ -6333,7 +6565,15 @@
       "Load older requests": "Laai ouer versoeke",
       "Routing attempts": "Roeteringspogings",
       "Settings could not be loaded": "Kon nie instellings laai nie",
-      "Request log cleared.": "Versoeklogboek skoongemaak."
+      "Request log cleared.": "Versoeklogboek skoongemaak.",
+      "Uptime": "Bedryfstyd",
+      "Light background": "Ligte agtergrond",
+      "Original theme": "Oorspronklike tema",
+      "Follows your system": "Volg die stelsel",
+      "Dismiss the update notification": "Maak opdateringskennisgewing toe",
+      "Update status unavailable. Retrying automatically.": "Opdateringstatus nie beskikbaar nie. Probeer outomaties weer.",
+      "No traffic in this period": "Geen verkeer in hierdie tydperk nie",
+      "Nothing to rank yet.": "Nog geen data vir ranglys nie."
     },
     "requests": {
       "one": "{count} versoek",
@@ -6544,7 +6784,15 @@
       "Load older requests": "የቆዩ ጥያቄዎችን ጫን",
       "Routing attempts": "የመንገድ ምርጫ ሙከራዎች",
       "Settings could not be loaded": "ቅንብሮችን መጫን አልተቻለም",
-      "Request log cleared.": "የጥያቄ መዝገቡ ጸድቷል።"
+      "Request log cleared.": "የጥያቄ መዝገቡ ጸድቷል።",
+      "Uptime": "የሥራ ጊዜ",
+      "Light background": "ብሩህ ዳራ",
+      "Original theme": "የመጀመሪያው ገጽታ",
+      "Follows your system": "ስርዓቱን ይከተላል",
+      "Dismiss the update notification": "የዝማኔ ማሳወቂያውን ዝጋ",
+      "Update status unavailable. Retrying automatically.": "የዝማኔ ሁኔታ አይገኝም። በራስ ሰር እንደገና ይሞከራል።",
+      "No traffic in this period": "በዚህ ጊዜ ጥያቄ የለም",
+      "Nothing to rank yet.": "ገና የሚመደብ መረጃ የለም።"
     },
     "requests": {
       "one": "{count} ጥያቄ",
@@ -6755,7 +7003,15 @@
       "Load older requests": "بارگیری درخواست‌های قدیمی‌تر",
       "Routing attempts": "تلاش‌های مسیریابی",
       "Settings could not be loaded": "بارگیری تنظیمات ممکن نشد",
-      "Request log cleared.": "گزارش درخواست‌ها پاک شد."
+      "Request log cleared.": "گزارش درخواست‌ها پاک شد.",
+      "Uptime": "مدت کارکرد",
+      "Light background": "پس‌زمینه روشن",
+      "Original theme": "پوسته اصلی",
+      "Follows your system": "مطابق سیستم",
+      "Dismiss the update notification": "بستن اعلان به‌روزرسانی",
+      "Update status unavailable. Retrying automatically.": "وضعیت به‌روزرسانی در دسترس نیست. تلاش مجدد خودکار انجام می‌شود.",
+      "No traffic in this period": "در این بازه ترافیکی نیست",
+      "Nothing to rank yet.": "هنوز داده‌ای برای رتبه‌بندی نیست."
     },
     "requests": {
       "one": "{count} درخواست",
@@ -6966,7 +7222,15 @@
       "Load older requests": "โหลดคำขอเก่า",
       "Routing attempts": "ความพยายามกำหนดเส้นทาง",
       "Settings could not be loaded": "โหลดการตั้งค่าไม่ได้",
-      "Request log cleared.": "ล้างบันทึกคำขอแล้ว"
+      "Request log cleared.": "ล้างบันทึกคำขอแล้ว",
+      "Uptime": "เวลาทำงาน",
+      "Light background": "พื้นหลังสว่าง",
+      "Original theme": "ธีมดั้งเดิม",
+      "Follows your system": "ตามระบบ",
+      "Dismiss the update notification": "ปิดการแจ้งเตือนอัปเดต",
+      "Update status unavailable. Retrying automatically.": "ไม่พบสถานะการอัปเดต กำลังลองอีกครั้งโดยอัตโนมัติ",
+      "No traffic in this period": "ไม่มีการรับส่งข้อมูลในช่วงนี้",
+      "Nothing to rank yet.": "ยังไม่มีข้อมูลสำหรับจัดอันดับ"
     },
     "requests": {
       "one": "{count} คำขอ",
@@ -7177,7 +7441,15 @@
       "Load older requests": "Φόρτωση παλαιότερων αιτημάτων",
       "Routing attempts": "Προσπάθειες δρομολόγησης",
       "Settings could not be loaded": "Αποτυχία φόρτωσης ρυθμίσεων",
-      "Request log cleared.": "Το αρχείο αιτημάτων εκκαθαρίστηκε."
+      "Request log cleared.": "Το αρχείο αιτημάτων εκκαθαρίστηκε.",
+      "Uptime": "Χρόνος λειτουργίας",
+      "Light background": "Φωτεινό φόντο",
+      "Original theme": "Αρχικό θέμα",
+      "Follows your system": "Όπως στο σύστημα",
+      "Dismiss the update notification": "Κλείσιμο ειδοποίησης ενημέρωσης",
+      "Update status unavailable. Retrying automatically.": "Η κατάσταση ενημέρωσης δεν είναι διαθέσιμη. Αυτόματη επανάληψη.",
+      "No traffic in this period": "Καμία κίνηση αυτή την περίοδο",
+      "Nothing to rank yet.": "Δεν υπάρχουν ακόμη δεδομένα κατάταξης."
     },
     "requests": {
       "one": "{count} αίτημα",
@@ -7388,7 +7660,15 @@
       "Load older requests": "Încarcă cereri mai vechi",
       "Routing attempts": "Încercări de rutare",
       "Settings could not be loaded": "Setările nu au putut fi încărcate",
-      "Request log cleared.": "Jurnalul cererilor a fost șters."
+      "Request log cleared.": "Jurnalul cererilor a fost șters.",
+      "Uptime": "Durată de funcționare",
+      "Light background": "Fundal deschis",
+      "Original theme": "Tema inițială",
+      "Follows your system": "Urmează sistemul",
+      "Dismiss the update notification": "Închide notificarea de actualizare",
+      "Update status unavailable. Retrying automatically.": "Starea actualizării nu este disponibilă. Se reîncearcă automat.",
+      "No traffic in this period": "Fără trafic în această perioadă",
+      "Nothing to rank yet.": "Nu există încă date pentru clasament."
     },
     "requests": {
       "one": "{count} cerere",
@@ -7600,7 +7880,15 @@
       "Load older requests": "Načíst starší požadavky",
       "Routing attempts": "Pokusy o směrování",
       "Settings could not be loaded": "Nastavení nelze načíst",
-      "Request log cleared.": "Protokol požadavků vymazán."
+      "Request log cleared.": "Protokol požadavků vymazán.",
+      "Uptime": "Doba provozu",
+      "Light background": "Světlé pozadí",
+      "Original theme": "Původní motiv",
+      "Follows your system": "Podle systému",
+      "Dismiss the update notification": "Zavřít oznámení o aktualizaci",
+      "Update status unavailable. Retrying automatically.": "Stav aktualizace není dostupný. Pokus se automaticky zopakuje.",
+      "No traffic in this period": "V tomto období žádný provoz",
+      "Nothing to rank yet.": "Zatím nejsou údaje pro žebříček."
     },
     "requests": {
       "one": "{count} požadavek",
@@ -7812,7 +8100,15 @@
       "Load older requests": "Läs in äldre förfrågningar",
       "Routing attempts": "Dirigeringsförsök",
       "Settings could not be loaded": "Kunde inte läsa in inställningarna",
-      "Request log cleared.": "Förfrågningsloggen har rensats."
+      "Request log cleared.": "Förfrågningsloggen har rensats.",
+      "Uptime": "Drifttid",
+      "Light background": "Ljus bakgrund",
+      "Original theme": "Ursprungligt tema",
+      "Follows your system": "Följer systemet",
+      "Dismiss the update notification": "Stäng uppdateringsaviseringen",
+      "Update status unavailable. Retrying automatically.": "Uppdateringsstatus saknas. Försöker igen automatiskt.",
+      "No traffic in this period": "Ingen trafik under perioden",
+      "Nothing to rank yet.": "Inget att rangordna ännu."
     },
     "requests": {
       "one": "{count} förfrågan",
@@ -8023,7 +8319,15 @@
       "Load older requests": "Indlæs ældre anmodninger",
       "Routing attempts": "Ruteforsøg",
       "Settings could not be loaded": "Indstillingerne kunne ikke indlæses",
-      "Request log cleared.": "Anmodningsloggen er ryddet."
+      "Request log cleared.": "Anmodningsloggen er ryddet.",
+      "Uptime": "Driftstid",
+      "Light background": "Lys baggrund",
+      "Original theme": "Oprindeligt tema",
+      "Follows your system": "Følger systemet",
+      "Dismiss the update notification": "Luk opdateringsbeskeden",
+      "Update status unavailable. Retrying automatically.": "Opdateringsstatus er ikke tilgængelig. Prøver igen automatisk.",
+      "No traffic in this period": "Ingen trafik i perioden",
+      "Nothing to rank yet.": "Intet at rangere endnu."
     },
     "requests": {
       "one": "{count} anmodning",
@@ -8234,7 +8538,15 @@
       "Load older requests": "Lataa vanhempia pyyntöjä",
       "Routing attempts": "Reititysyritykset",
       "Settings could not be loaded": "Asetuksia ei voitu ladata",
-      "Request log cleared.": "Pyyntöloki tyhjennetty."
+      "Request log cleared.": "Pyyntöloki tyhjennetty.",
+      "Uptime": "Käyntiaika",
+      "Light background": "Vaalea tausta",
+      "Original theme": "Alkuperäinen teema",
+      "Follows your system": "Järjestelmän mukaan",
+      "Dismiss the update notification": "Sulje päivitysilmoitus",
+      "Update status unavailable. Retrying automatically.": "Päivityksen tila ei ole saatavilla. Yritetään automaattisesti uudelleen.",
+      "No traffic in this period": "Ei liikennettä tällä ajanjaksolla",
+      "Nothing to rank yet.": "Ei vielä tietoja vertailuun."
     },
     "requests": {
       "one": "{count} pyyntö",
@@ -8445,7 +8757,15 @@
       "Load older requests": "Last inn eldre forespørsler",
       "Routing attempts": "Rutingsforsøk",
       "Settings could not be loaded": "Kunne ikke laste inn innstillingene",
-      "Request log cleared.": "Forespørselsloggen er tømt."
+      "Request log cleared.": "Forespørselsloggen er tømt.",
+      "Uptime": "Oppetid",
+      "Light background": "Lys bakgrunn",
+      "Original theme": "Opprinnelig tema",
+      "Follows your system": "Følger systemet",
+      "Dismiss the update notification": "Lukk oppdateringsvarselet",
+      "Update status unavailable. Retrying automatically.": "Oppdateringsstatus er utilgjengelig. Prøver igjen automatisk.",
+      "No traffic in this period": "Ingen trafikk i perioden",
+      "Nothing to rank yet.": "Ingenting å rangere ennå."
     },
     "requests": {
       "one": "{count} forespørsel",
@@ -8656,7 +8976,15 @@
       "Load older requests": "Учитај старије захтеве",
       "Routing attempts": "Покушаји рутирања",
       "Settings could not be loaded": "Није могуће учитати подешавања",
-      "Request log cleared.": "Дневник захтева је очишћен."
+      "Request log cleared.": "Дневник захтева је очишћен.",
+      "Uptime": "Време рада",
+      "Light background": "Светла позадина",
+      "Original theme": "Изворна тема",
+      "Follows your system": "Прати систем",
+      "Dismiss the update notification": "Затвори обавештење о ажурирању",
+      "Update status unavailable. Retrying automatically.": "Статус ажурирања није доступан. Покушај се аутоматски понавља.",
+      "No traffic in this period": "Нема саобраћаја у овом периоду",
+      "Nothing to rank yet.": "Још нема података за рангирање."
     },
     "requests": {
       "one": "{count} захтев",
@@ -8868,7 +9196,15 @@
       "Load older requests": "Učitaj starije zahtjeve",
       "Routing attempts": "Pokušaji usmjeravanja",
       "Settings could not be loaded": "Učitavanje postavki nije uspjelo",
-      "Request log cleared.": "Zapisnik zahtjeva je očišćen."
+      "Request log cleared.": "Zapisnik zahtjeva je očišćen.",
+      "Uptime": "Vrijeme rada",
+      "Light background": "Svijetla pozadina",
+      "Original theme": "Izvorna tema",
+      "Follows your system": "Prati sustav",
+      "Dismiss the update notification": "Zatvori obavijest o ažuriranju",
+      "Update status unavailable. Retrying automatically.": "Status ažuriranja nije dostupan. Pokušaj će se automatski ponoviti.",
+      "No traffic in this period": "Nema prometa u ovom razdoblju",
+      "Nothing to rank yet.": "Još nema podataka za rangiranje."
     },
     "requests": {
       "one": "{count} zahtjev",
@@ -9080,7 +9416,15 @@
       "Load older requests": "Korábbi kérések betöltése",
       "Routing attempts": "Útválasztási kísérletek",
       "Settings could not be loaded": "Nem sikerült betölteni a beállításokat",
-      "Request log cleared.": "A kérésnapló törölve."
+      "Request log cleared.": "A kérésnapló törölve.",
+      "Uptime": "Üzemidő",
+      "Light background": "Világos háttér",
+      "Original theme": "Eredeti téma",
+      "Follows your system": "A rendszert követi",
+      "Dismiss the update notification": "Frissítési értesítés bezárása",
+      "Update status unavailable. Retrying automatically.": "A frissítés állapota nem érhető el. Automatikus újrapróbálkozás.",
+      "No traffic in this period": "Nincs forgalom ebben az időszakban",
+      "Nothing to rank yet.": "Még nincs rangsorolható adat."
     },
     "requests": {
       "one": "{count} kérés",
@@ -9291,7 +9635,15 @@
       "Load older requests": "Mag-load ng mga lumang kahilingan",
       "Routing attempts": "Mga pagtatangka sa pagruruta",
       "Settings could not be loaded": "Hindi ma-load ang mga setting",
-      "Request log cleared.": "Nabura na ang log ng mga kahilingan."
+      "Request log cleared.": "Nabura na ang log ng mga kahilingan.",
+      "Uptime": "Tagal ng paggana",
+      "Light background": "Maliwanag na background",
+      "Original theme": "Orihinal na tema",
+      "Follows your system": "Sumusunod sa system",
+      "Dismiss the update notification": "Isara ang abiso ng update",
+      "Update status unavailable. Retrying automatically.": "Hindi makuha ang katayuan ng update. Awtomatikong susubukang muli.",
+      "No traffic in this period": "Walang trapiko sa panahong ito",
+      "Nothing to rank yet.": "Wala pang datos para sa pagraranggo."
     },
     "requests": {
       "one": "{count} kahilingan",
