@@ -71,7 +71,8 @@ def exercise(browser, base):
     for action in [page.get_by_role("button", name="Skip for now"), leave]:
         with page.expect_response(lambda r: r.request.method == "PATCH" and r.status == 503):
             action.click()
-        expect(page.get_by_role("alert")).to_contain_text("Test save failed")
+        expect(page.get_by_role("alert")).to_contain_text("Save failed")
+        expect(page.get_by_role("alert")).not_to_contain_text("Test save failed")
         expect(draft).to_have_value("unsaved-provider")
         expect(page).to_have_url(base + "/setup")
     page.unroute(settings, fail_write)
@@ -79,7 +80,8 @@ def exercise(browser, base):
     expect(draft).to_have_count(0)
     page.route(settings, fail_write)
     leave.click()
-    expect(page.get_by_role("alert")).to_contain_text("Test save failed")
+    expect(page.get_by_role("alert")).to_contain_text("Save failed")
+    expect(page.get_by_role("alert")).not_to_contain_text("Test save failed")
     expect(page).to_have_url(base + "/setup")
     page.unroute(settings, fail_write)
     leave.click()

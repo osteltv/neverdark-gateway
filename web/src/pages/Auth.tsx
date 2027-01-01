@@ -1,9 +1,9 @@
 import { Language } from '../i18n/Language.tsx';
-import { locale, t, label as localLabel } from '../i18n/index.ts';
+import { locale, t, type Message } from '../i18n/index.ts';
 import { useState } from 'react';
 import { ArrowRight, Eye, EyeOff, Lock, ShieldCheck, Waypoints, Zap } from 'lucide-react';
 import { Button, Field, Input, useToast } from '../components/ui.tsx';
-import { post } from '../lib/api.ts';
+import { ApiRequestError, post } from '../lib/api.ts';
 
 const REMEMBER_KEY = 'ndg_remember';
 
@@ -24,7 +24,7 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
   const [confirm, setConfirm] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(initialRemember);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Message | null>(null);
   const [busy, setBusy] = useState(false);
   const toast = useToast();
 
@@ -50,7 +50,7 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
       toast.push({message:'Signed in.'}, 'success');
       onDone();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error');
+      setError(err instanceof ApiRequestError ? (!setupRequired && err.status === 401 ? 'Incorrect username or password.' : setupRequired ? 'Creation failed' : 'Failed') : 'Cannot reach the gateway API');
     } finally {
       setBusy(false);
     }
@@ -174,7 +174,7 @@ export default function AuthPage({ setupRequired, onDone }: { setupRequired: boo
             </label>
 
             {error ? (
-              <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[12.5px] text-rose-400">{localLabel(error)}</div>
+              <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[12.5px] text-rose-400">{t(error)}</div>
             ) : null}
 
             <Button type="submit" variant="primary" className="w-full" loading={busy}>

@@ -91,52 +91,16 @@ exports[`requires translated JSX for catalog labels and control descriptions 1`]
     "Updates are discovered, downloaded, verified and installed from inside the application — see the card above. Your data directory is never part of an installer: it is kept across an update and an uninstall, and the master key stays with it, because stored provider credentials cannot be decrypted without it.",
     "Scope and known limits",
   ],
-  "components/settings/AppearanceCard.tsx": [
-    "Applied immediately, on every screen, and remembered in this browser.",
-    "Dark stays the default. System follows your operating system's light or dark setting and keeps following it while this page is open.",
-  ],
-  "components/settings/DiagnosticsCard.tsx": [
-    "What this instance is doing right now, and the errors it has recorded.",
-    "Refresh diagnostics",
-    "Copy report",
-    "Started",
-    "Circuit breakers",
-    "Circuit state is unavailable — diagnostics did not load.",
-    "Waiting for diagnostics…",
-    "All circuits closed — no target is being failed over right now.",
-    "Recent failures",
-    "Diagnostics could not be loaded:",
-    "Diagnostics not loaded yet",
-    "Press refresh to read this instance's runtime state.",
-    "No failed requests recorded",
-    "Upstream failures appear here with their status and message.",
-    "no model",
-    "Unknown error",
-  ],
   "components/settings/GatewayCard.tsx": [
-    "Gateway",
-    "Where clients reach this instance and how it is running.",
-    "Public base URL",
-    "Printed in client configuration and copy buttons. It does not change where the server listens.",
+    "· API",
     "http://localhost:8787",
-    "Endpoints",
+    "API",
     "v{}",
-    "Manage providers and models →",
   ],
   "components/settings/LimitsCard.tsx": [
-    "Budgets are enforced per key. This is what a new key starts with.",
-    "Requests per minute per key",
-    "1–60,000. All gateway endpoints share the same limit per key. Counters reset at each minute boundary.",
+    "/ min ·",
     "USD",
     "USD",
-    "Raise, reset or remove a budget on",
-    ". Spend per key is an estimate from editable list prices, not an invoice.",
-  ],
-  "components/settings/PrivacyCard.tsx": [
-    "When off, no request metadata is written. Spend, request counts and budgets are still accounted, so nothing becomes unbudgeted. Prompt and completion text is never stored either way.",
-  ],
-  "components/settings/SettingsNav.tsx": [
-    "Settings categories",
   ],
   "components/settings/StorageCard.tsx": [
     "Storage",
@@ -374,10 +338,6 @@ exports[`requires translated JSX for catalog labels and control descriptions 1`]
   "pages/Routes.tsx": [
     "A–Z a–z 0–9 . : - _",
     "fast",
-  ],
-  "pages/Settings.tsx": [
-    "Appearance, gateway runtime, security, privacy, usage limits, storage and diagnostics for this instance.",
-    "The gateway API did not return this instance's settings, so nothing is shown rather than defaults that are not actually stored.",
   ],
 }
 `;

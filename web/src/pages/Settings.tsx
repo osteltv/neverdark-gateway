@@ -68,7 +68,7 @@ export default function Settings() {
     } catch (error) {
       // Kept as a visible error: an empty diagnostics panel would read as a
       // healthy instance with no failures rather than a failed request.
-      const message = error instanceof Error ? error.message : 'Could not load diagnostics';
+      const message = 'Loading failed';
       setDiagnosticsError(message);
       toast.push({subject:'System and diagnostics',message:'Loading failed',cause:error}, 'error');
     } finally {
@@ -100,7 +100,7 @@ export default function Settings() {
     } catch (error) {
       // Anything already on screen stays: a failed refresh must not wipe the
       // settings the operator is looking at, it is reported above them.
-      const message = error instanceof Error ? error.message : 'Could not load settings';
+      const message = 'Loading failed';
       setLoadError(message);
       toast.push({subject:'Settings',message:'Loading failed',cause:error}, 'error');
     } finally {
@@ -170,7 +170,7 @@ export default function Settings() {
       <PageHeader
         eyebrow={t('Configuration')}
         title={t('Settings')}
-        description="Appearance, gateway runtime, security, privacy, usage limits, storage and diagnostics for this instance."
+        description={[t('General'), t('Security and access'), t('Privacy and data'), t('Usage and limits'), t('System and diagnostics')].join(' · ')}
       />
 
       {loading && !settings ? (
@@ -185,8 +185,7 @@ export default function Settings() {
               {t('Settings could not be loaded')}
             </div>
             <p className="max-w-2xl text-[12.5px] leading-relaxed text-slate-500">
-              The gateway API did not return this instance's settings, so nothing is shown rather than defaults that are not
-              actually stored. {loadError ? <span className="font-mono text-[11.5px] text-slate-400">{loadError}</span> : null}
+              {t('Settings could not be loaded')} · {t('Retry')}
             </p>
             <Button variant="secondary" onClick={() => void load()} loading={loading}>
               <RefreshCw className="h-3.5 w-3.5" />
@@ -202,7 +201,7 @@ export default function Settings() {
             {loadError ? (
               <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-2.5 text-[12px] text-amber-400">
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                <span className="min-w-0 flex-1">{t('Refresh failed. Displayed data may be outdated.')} · <bdi>{loadError}</bdi></span>
+                <span className="min-w-0 flex-1">{t('Refresh failed. Displayed data may be outdated.')}</span>
                 <Button size="sm" variant="subtle" onClick={() => void load()} loading={loading}>
                   {t('Retry')}
                 </Button>

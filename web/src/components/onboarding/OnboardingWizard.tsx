@@ -93,7 +93,7 @@ export function OnboardingWizard() {
       }
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'The gateway API did not answer.');
+      setError('Loading failed');
     } finally {
       setLoading(false);
     }
@@ -119,7 +119,7 @@ export function OnboardingWizard() {
         await refresh().catch(() => toast.push({subject:'Guided setup',message:'Saved',note:'Loading failed'}, 'error'));
         return true;
       } catch (err) {
-        setSaveError(err instanceof Error ? err.message : 'Could not save setup progress');
+        setSaveError('Save failed');
         return false;
       } finally {
         savingRef.current = false;
@@ -338,14 +338,14 @@ export function OnboardingWizard() {
                   </div>
                 ) : error ? (
                   <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2.5 text-[12.5px] text-rose-400">
-                    {error} <Button size="sm" onClick={() => void load()} loading={loading}>{t('Retry')}</Button>
+                    {t('Loading failed')} <Button size="sm" onClick={() => void load()} loading={loading}>{t('Retry')}</Button>
                   </div>
                 ) : (
                   body
                 )}
                 {saveError && (
                   <p role="alert" className="mt-3 rounded-lg bg-rose-500/10 p-3 text-sm text-rose-400">
-                    {saveError} {t('Your entries are still here. Try again.')}
+                    {t('Save failed')} {t('Your entries are still here. Try again.')}
                   </p>
                 )}
                 {data && optional && !done ? (

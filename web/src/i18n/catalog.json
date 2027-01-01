@@ -299,7 +299,10 @@
       "Balance": "Balance",
       "New line": "New line",
       "Alias already in use.": "Alias already in use.",
-      "Administrator requests count toward usage without a client key.": "Administrator requests count toward usage without a client key."
+      "Administrator requests count toward usage without a client key.": "Administrator requests count toward usage without a client key.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.",
+      "All endpoints share one limit per key. Resets every minute.": "All endpoints share one limit per key. Resets every minute.",
+      "For client setup only. Does not change the listening address.": "For client setup only. Does not change the listening address."
     },
     "requests": {
       "one": "{count} request",
@@ -606,7 +609,10 @@
       "Balance": "Ìwọ̀ntúnwọ̀nsì",
       "New line": "Ìlà tuntun",
       "Alias already in use.": "A ti ń lo orúkọ àfikún yìí.",
-      "Administrator requests count toward usage without a client key.": "A ka ìbéèrè alábòójútó mọ́ ìlò láìsí kọ́kọ́rọ́ oníbàárà."
+      "Administrator requests count toward usage without a client key.": "A ka ìbéèrè alábòójútó mọ́ ìlò láìsí kọ́kọ́rọ́ oníbàárà.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Pípa á dá ìforúkọsílẹ̀ dátà àpèjúwe dúró. Ìṣirò, ìnáwó àti ètò owó ṣì wà. A kì í fi ìbéèrè àti ìdáhùn pamọ́.",
+      "All endpoints share one limit per key. Resets every minute.": "Gbogbo ojú àbáwọlé pín ààlà kan fún kọ́kọ́rọ́ kọ̀ọ̀kan. Ó bẹ̀rẹ̀ sí í ka láti òdo ní ìṣẹ́jú kọ̀ọ̀kan.",
+      "For client setup only. Does not change the listening address.": "Fún ètò oníbàárà nìkan. Kò yí àdírẹ́sì ìtẹ́tísí padà."
     },
     "requests": {
       "one": "Ìbéèrè {count}",
@@ -913,7 +919,10 @@
       "Balance": "Баланс",
       "New line": "Новая строка",
       "Alias already in use.": "Псевдоним уже занят.",
-      "Administrator requests count toward usage without a client key.": "Запросы администратора учитываются без клиентского ключа."
+      "Administrator requests count toward usage without a client key.": "Запросы администратора учитываются без клиентского ключа.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "При отключении метаданные не записываются. Учёт запросов, расходов и бюджетов продолжается. Тексты запросов и ответов никогда не сохраняются.",
+      "All endpoints share one limit per key. Resets every minute.": "Общий лимит для всех методов каждого ключа сбрасывается каждую минуту.",
+      "For client setup only. Does not change the listening address.": "Только для настройки клиентов. Адрес прослушивания не меняется."
     },
     "requests": {
       "one": "{count} запрос",
@@ -1222,7 +1231,10 @@
       "Balance": "Équilibre",
       "New line": "Nouvelle ligne",
       "Alias already in use.": "Alias déjà utilisé.",
-      "Administrator requests count toward usage without a client key.": "Les requêtes de l’administrateur sont comptabilisées sans clé client."
+      "Administrator requests count toward usage without a client key.": "Les requêtes de l’administrateur sont comptabilisées sans clé client.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Désactiver arrête la journalisation des métadonnées. Les compteurs, coûts et budgets restent actifs. Les messages et réponses ne sont jamais enregistrés.",
+      "All endpoints share one limit per key. Resets every minute.": "Limite commune à tous les points de terminaison par clé, réinitialisée chaque minute.",
+      "For client setup only. Does not change the listening address.": "Configuration des clients uniquement. Ne modifie pas l’adresse d’écoute."
     },
     "requests": {
       "one": "{count} requête",
@@ -1529,7 +1541,10 @@
       "Balance": "Equilibrio",
       "New line": "Nueva línea",
       "Alias already in use.": "El alias ya está en uso.",
-      "Administrator requests count toward usage without a client key.": "Las solicitudes del administrador cuentan para el uso sin clave de cliente."
+      "Administrator requests count toward usage without a client key.": "Las solicitudes del administrador cuentan para el uso sin clave de cliente.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Al desactivar se dejan de registrar metadatos. Se mantienen recuentos, costes y presupuestos. Nunca se guardan mensajes ni respuestas.",
+      "All endpoints share one limit per key. Resets every minute.": "Todos los endpoints comparten un límite por clave. Se reinicia cada minuto.",
+      "For client setup only. Does not change the listening address.": "Solo para configurar clientes. No cambia la dirección de escucha."
     },
     "requests": {
       "one": "{count} solicitud",
@@ -1836,7 +1851,10 @@
       "Balance": "Equilíbrio",
       "New line": "Nova linha",
       "Alias already in use.": "Alias já em uso.",
-      "Administrator requests count toward usage without a client key.": "As solicitações do administrador são contabilizadas sem chave de cliente."
+      "Administrator requests count toward usage without a client key.": "As solicitações do administrador são contabilizadas sem chave de cliente.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Desativar interrompe o registro de metadados. Contagens, custos e orçamentos continuam ativos. Mensagens e respostas nunca são salvas.",
+      "All endpoints share one limit per key. Resets every minute.": "Todos os endpoints compartilham um limite por chave. Reinicia a cada minuto.",
+      "For client setup only. Does not change the listening address.": "Apenas para configurar clientes. Não altera o endereço de escuta."
     },
     "requests": {
       "one": "{count} pedido",
@@ -2143,7 +2161,10 @@
       "Balance": "Ausgewogen",
       "New line": "Neue Zeile",
       "Alias already in use.": "Alias bereits vergeben.",
-      "Administrator requests count toward usage without a client key.": "Administratoranfragen zählen auch ohne Clientschlüssel zur Nutzung."
+      "Administrator requests count toward usage without a client key.": "Administratoranfragen zählen auch ohne Clientschlüssel zur Nutzung.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Deaktivieren stoppt die Aufzeichnung von Metadaten. Zähler, Kosten und Budgets bleiben aktiv. Eingaben und Antworten werden nie gespeichert.",
+      "All endpoints share one limit per key. Resets every minute.": "Ein Limit je Schlüssel für alle Endpunkte. Wird jede Minute zurückgesetzt.",
+      "For client setup only. Does not change the listening address.": "Nur zur Clientkonfiguration. Die Empfangsadresse bleibt unverändert."
     },
     "requests": {
       "one": "{count} Anfrage",
@@ -2450,7 +2471,10 @@
       "Balance": "Equilibrio",
       "New line": "Nuova riga",
       "Alias already in use.": "Alias già in uso.",
-      "Administrator requests count toward usage without a client key.": "Le richieste dell’amministratore sono conteggiate senza chiave client."
+      "Administrator requests count toward usage without a client key.": "Le richieste dell’amministratore sono conteggiate senza chiave client.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Disattivando si interrompe il registro dei metadati. Conteggi, costi e budget restano attivi. Messaggi e risposte non vengono mai salvati.",
+      "All endpoints share one limit per key. Resets every minute.": "Un limite per chiave condiviso da tutti gli endpoint. Si azzera ogni minuto.",
+      "For client setup only. Does not change the listening address.": "Solo per configurare i client. Non cambia l’indirizzo di ascolto."
     },
     "requests": {
       "one": "{count} richiesta",
@@ -2757,7 +2781,10 @@
       "Balance": "Evenwicht",
       "New line": "Nieuwe regel",
       "Alias already in use.": "Alias al in gebruik.",
-      "Administrator requests count toward usage without a client key.": "Beheerdersverzoeken tellen mee voor gebruik zonder clientsleutel."
+      "Administrator requests count toward usage without a client key.": "Beheerdersverzoeken tellen mee voor gebruik zonder clientsleutel.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Uit stopt het loggen van metadata. Tellingen, kosten en budgetten blijven gelden. Invoer en antwoorden worden nooit opgeslagen.",
+      "All endpoints share one limit per key. Resets every minute.": "Alle eindpunten delen één limiet per sleutel. Elke minuut wordt de teller gewist.",
+      "For client setup only. Does not change the listening address.": "Alleen voor clientconfiguratie. Het luisteradres blijft gelijk."
     },
     "requests": {
       "one": "{count} verzoek",
@@ -3064,7 +3091,10 @@
       "Balance": "Równowaga",
       "New line": "Nowy wiersz",
       "Alias already in use.": "Alias jest już zajęty.",
-      "Administrator requests count toward usage without a client key.": "Żądania administratora są wliczane do użycia bez klucza klienta."
+      "Administrator requests count toward usage without a client key.": "Żądania administratora są wliczane do użycia bez klucza klienta.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Wyłączenie zatrzymuje zapis metadanych. Liczniki, koszty i budżety nadal obowiązują. Treść pytań i odpowiedzi nie jest zapisywana.",
+      "All endpoints share one limit per key. Resets every minute.": "Wszystkie punkty końcowe mają wspólny limit na klucz. Zerowanie co minutę.",
+      "For client setup only. Does not change the listening address.": "Tylko do konfiguracji klientów. Nie zmienia adresu nasłuchiwania."
     },
     "requests": {
       "one": "{count} żądanie",
@@ -3373,7 +3403,10 @@
       "Balance": "Баланс",
       "New line": "Новий рядок",
       "Alias already in use.": "Псевдонім уже зайнято.",
-      "Administrator requests count toward usage without a client key.": "Запити адміністратора враховуються без клієнтського ключа."
+      "Administrator requests count toward usage without a client key.": "Запити адміністратора враховуються без клієнтського ключа.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Вимкнення зупиняє запис метаданих. Облік запитів, витрат і бюджетів триває. Текст запитів і відповідей ніколи не зберігається.",
+      "All endpoints share one limit per key. Resets every minute.": "Спільний ліміт усіх кінцевих точок для кожного ключа скидається щохвилини.",
+      "For client setup only. Does not change the listening address.": "Лише для налаштування клієнтів. Адреса прослуховування не змінюється."
     },
     "requests": {
       "one": "{count} запит",
@@ -3682,7 +3715,10 @@
       "Balance": "Denge",
       "New line": "Yeni satır",
       "Alias already in use.": "Takma ad kullanımda.",
-      "Administrator requests count toward usage without a client key.": "Yönetici istekleri istemci anahtarı olmadan kullanıma sayılır."
+      "Administrator requests count toward usage without a client key.": "Yönetici istekleri istemci anahtarı olmadan kullanıma sayılır.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Kapalıyken üst veriler kaydedilmez. Sayaçlar, maliyetler ve bütçeler geçerlidir. İstemler ve yanıtlar asla saklanmaz.",
+      "All endpoints share one limit per key. Resets every minute.": "Tüm uç noktalar anahtar başına tek sınırı paylaşır. Her dakika sıfırlanır.",
+      "For client setup only. Does not change the listening address.": "Yalnızca istemci ayarı içindir. Dinleme adresini değiştirmez."
     },
     "requests": {
       "one": "{count} istek",
@@ -3989,7 +4025,10 @@
       "Balance": "توازن",
       "New line": "سطر جديد",
       "Alias already in use.": "الاسم المستعار مستخدم بالفعل.",
-      "Administrator requests count toward usage without a client key.": "تُحتسب طلبات المسؤول ضمن الاستخدام دون مفتاح عميل."
+      "Administrator requests count toward usage without a client key.": "تُحتسب طلبات المسؤول ضمن الاستخدام دون مفتاح عميل.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "يوقف التعطيل تسجيل البيانات الوصفية. يستمر احتساب الطلبات والتكاليف وتطبيق الميزانيات. لا تُحفظ نصوص الطلبات والردود أبدًا.",
+      "All endpoints share one limit per key. Resets every minute.": "تشترك كل نقاط النهاية في حد لكل مفتاح يُصفّر كل دقيقة.",
+      "For client setup only. Does not change the listening address.": "لإعداد العملاء فقط. لا يغيّر عنوان الاستماع."
     },
     "requests": {
       "one": "طلب واحد",
@@ -4300,7 +4339,10 @@
       "Balance": "איזון",
       "New line": "שורה חדשה",
       "Alias already in use.": "הכינוי כבר בשימוש.",
-      "Administrator requests count toward usage without a client key.": "בקשות מנהל נספרות בשימוש ללא מפתח לקוח."
+      "Administrator requests count toward usage without a client key.": "בקשות מנהל נספרות בשימוש ללא מפתח לקוח.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "כיבוי מפסיק רישום מטא־נתונים. הספירה, העלויות והתקציבים נשארים בתוקף. בקשות ותשובות לעולם אינן נשמרות.",
+      "All endpoints share one limit per key. Resets every minute.": "לכל מפתח מגבלה משותפת לכל נקודות הקצה. מתאפסת מדי דקה.",
+      "For client setup only. Does not change the listening address.": "להגדרת לקוחות בלבד. כתובת ההאזנה לא משתנה."
     },
     "requests": {
       "one": "בקשה אחת",
@@ -4608,7 +4650,10 @@
       "Balance": "संतुलन",
       "New line": "नई पंक्ति",
       "Alias already in use.": "उपनाम पहले से उपयोग में है।",
-      "Administrator requests count toward usage without a client key.": "व्यवस्थापक के अनुरोध क्लाइंट कुंजी के बिना भी उपयोग में गिने जाते हैं।"
+      "Administrator requests count toward usage without a client key.": "व्यवस्थापक के अनुरोध क्लाइंट कुंजी के बिना भी उपयोग में गिने जाते हैं।",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "बंद करने से मेटाडेटा दर्ज नहीं होगा। गिनती, लागत और बजट लागू रहेंगे। संदेश और उत्तर कभी सहेजे नहीं जाते।",
+      "All endpoints share one limit per key. Resets every minute.": "सभी एंडपॉइंट की प्रति कुंजी एक सीमा है। हर मिनट रीसेट होती है।",
+      "For client setup only. Does not change the listening address.": "केवल क्लाइंट सेटअप के लिए। सुनने का पता नहीं बदलता।"
     },
     "requests": {
       "one": "{count} अनुरोध",
@@ -4915,7 +4960,10 @@
       "Balance": "ভারসাম্য",
       "New line": "নতুন লাইন",
       "Alias already in use.": "ছদ্মনামটি ইতিমধ্যে ব্যবহৃত।",
-      "Administrator requests count toward usage without a client key.": "ক্লায়েন্ট কী ছাড়াই প্রশাসকের অনুরোধ ব্যবহারে গণনা হয়।"
+      "Administrator requests count toward usage without a client key.": "ক্লায়েন্ট কী ছাড়াই প্রশাসকের অনুরোধ ব্যবহারে গণনা হয়।",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "বন্ধ করলে মেটাডেটা লেখা থামে। গণনা, খরচ ও বাজেট কার্যকর থাকে। বার্তা ও উত্তর কখনও সংরক্ষিত হয় না।",
+      "All endpoints share one limit per key. Resets every minute.": "প্রতি কীতে সব এন্ডপয়েন্টের এক সীমা। প্রতি মিনিটে শূন্য হয়।",
+      "For client setup only. Does not change the listening address.": "শুধু ক্লায়েন্ট সেটআপের জন্য। শোনার ঠিকানা বদলায় না।"
     },
     "requests": {
       "one": "{count}টি অনুরোধ",
@@ -5222,7 +5270,10 @@
       "Balance": "توازن",
       "New line": "نئی سطر",
       "Alias already in use.": "عرف پہلے سے استعمال میں ہے۔",
-      "Administrator requests count toward usage without a client key.": "منتظم کی درخواستیں کلائنٹ کلید کے بغیر استعمال میں شمار ہوتی ہیں۔"
+      "Administrator requests count toward usage without a client key.": "منتظم کی درخواستیں کلائنٹ کلید کے بغیر استعمال میں شمار ہوتی ہیں۔",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "بند کرنے سے میٹا ڈیٹا کا اندراج رک جاتا ہے۔ گنتی، اخراجات اور بجٹ لاگو رہتے ہیں۔ پیغامات اور جوابات کبھی محفوظ نہیں ہوتے۔",
+      "All endpoints share one limit per key. Resets every minute.": "ہر کلید کے تمام اینڈ پوائنٹس کی مشترکہ حد ہر منٹ دوبارہ شروع ہوتی ہے۔",
+      "For client setup only. Does not change the listening address.": "صرف کلائنٹ کی ترتیب کے لیے۔ سننے کا پتہ نہیں بدلتا۔"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -5529,7 +5580,10 @@
       "Balance": "均衡",
       "New line": "换行",
       "Alias already in use.": "别名已被使用。",
-      "Administrator requests count toward usage without a client key.": "管理员请求无需客户端密钥，仍计入用量。"
+      "Administrator requests count toward usage without a client key.": "管理员请求无需客户端密钥，仍计入用量。",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "关闭后不再记录元数据。计数、费用和预算仍然有效。永不保存提示词和回复。",
+      "All endpoints share one limit per key. Resets every minute.": "每个密钥的所有端点共享一个限额。每分钟重置。",
+      "For client setup only. Does not change the listening address.": "仅用于客户端配置。不会更改监听地址。"
     },
     "requests": {
       "one": "{count} 个请求",
@@ -5836,7 +5890,10 @@
       "Balance": "均衡",
       "New line": "換行",
       "Alias already in use.": "別名已被使用。",
-      "Administrator requests count toward usage without a client key.": "管理員請求無需用戶端金鑰，仍計入用量。"
+      "Administrator requests count toward usage without a client key.": "管理員請求無需用戶端金鑰，仍計入用量。",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "關閉後停止記錄中繼資料。計數、費用與預算仍然有效。永不儲存提示詞和回覆。",
+      "All endpoints share one limit per key. Resets every minute.": "每個金鑰的所有端點共用同一限額。每分鐘重設。",
+      "For client setup only. Does not change the listening address.": "僅供用戶端設定。不會變更監聽位址。"
     },
     "requests": {
       "one": "{count} 個請求",
@@ -6143,7 +6200,10 @@
       "Balance": "バランス",
       "New line": "改行",
       "Alias already in use.": "この別名は使用中です。",
-      "Administrator requests count toward usage without a client key.": "管理者のリクエストはクライアントキーなしで使用量に加算されます。"
+      "Administrator requests count toward usage without a client key.": "管理者のリクエストはクライアントキーなしで使用量に加算されます。",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "オフにするとメタデータの記録を停止します。件数、費用、予算の管理は継続します。入力と応答は保存されません。",
+      "All endpoints share one limit per key. Resets every minute.": "全エンドポイントでキーごとの上限を共有し、毎分リセットします。",
+      "For client setup only. Does not change the listening address.": "クライアント設定専用です。待受アドレスは変わりません。"
     },
     "requests": {
       "one": "リクエスト {count} 件",
@@ -6450,7 +6510,10 @@
       "Balance": "균형",
       "New line": "줄 바꿈",
       "Alias already in use.": "이미 사용 중인 별칭입니다.",
-      "Administrator requests count toward usage without a client key.": "관리자 요청은 클라이언트 키 없이도 사용량에 포함됩니다."
+      "Administrator requests count toward usage without a client key.": "관리자 요청은 클라이언트 키 없이도 사용량에 포함됩니다.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "끄면 메타데이터 기록이 중지됩니다. 횟수, 비용, 예산은 계속 적용됩니다. 입력과 응답은 저장하지 않습니다.",
+      "All endpoints share one limit per key. Resets every minute.": "모든 엔드포인트가 키별 한도를 공유합니다. 매분 초기화됩니다.",
+      "For client setup only. Does not change the listening address.": "클라이언트 설정 전용입니다. 수신 주소는 변경되지 않습니다."
     },
     "requests": {
       "one": "요청 {count}건",
@@ -6757,7 +6820,10 @@
       "Balance": "Seimbang",
       "New line": "Baris baru",
       "Alias already in use.": "Alias sudah digunakan.",
-      "Administrator requests count toward usage without a client key.": "Permintaan administrator dihitung dalam penggunaan tanpa kunci klien."
+      "Administrator requests count toward usage without a client key.": "Permintaan administrator dihitung dalam penggunaan tanpa kunci klien.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Menonaktifkan menghentikan pencatatan metadata. Hitungan, biaya, dan anggaran tetap berlaku. Pesan dan balasan tidak pernah disimpan.",
+      "All endpoints share one limit per key. Resets every minute.": "Semua endpoint berbagi batas per kunci. Direset tiap menit.",
+      "For client setup only. Does not change the listening address.": "Hanya untuk konfigurasi klien. Alamat dengar tidak berubah."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -7064,7 +7130,10 @@
       "Balance": "Seimbang",
       "New line": "Baris baharu",
       "Alias already in use.": "Alias sudah digunakan.",
-      "Administrator requests count toward usage without a client key.": "Permintaan pentadbir dikira dalam penggunaan tanpa kunci klien."
+      "Administrator requests count toward usage without a client key.": "Permintaan pentadbir dikira dalam penggunaan tanpa kunci klien.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Mematikan menghentikan log metadata. Kiraan, kos dan bajet masih terpakai. Mesej dan jawapan tidak pernah disimpan.",
+      "All endpoints share one limit per key. Resets every minute.": "Semua titik akhir berkongsi had setiap kunci. Ditetapkan semula setiap minit.",
+      "For client setup only. Does not change the listening address.": "Untuk tetapan klien sahaja. Alamat mendengar tidak berubah."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -7371,7 +7440,10 @@
       "Balance": "Uwiano",
       "New line": "Mstari mpya",
       "Alias already in use.": "Jina mbadala linatumika tayari.",
-      "Administrator requests count toward usage without a client key.": "Maombi ya msimamizi huhesabiwa katika matumizi bila ufunguo wa kiteja."
+      "Administrator requests count toward usage without a client key.": "Maombi ya msimamizi huhesabiwa katika matumizi bila ufunguo wa kiteja.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Kuzima husitisha kurekodi metadata. Hesabu, gharama na bajeti huendelea kutumika. Ujumbe na majibu havihifadhiwi kamwe.",
+      "All endpoints share one limit per key. Resets every minute.": "Vituo vyote hushiriki kikomo kwa kila ufunguo. Hesabu huanza upya kila dakika.",
+      "For client setup only. Does not change the listening address.": "Kwa kusanidi viteja tu. Anwani ya kusikiliza haibadiliki."
     },
     "requests": {
       "one": "Ombi {count}",
@@ -7678,7 +7750,10 @@
       "Balance": "Cân bằng",
       "New line": "Dòng mới",
       "Alias already in use.": "Bí danh đã được dùng.",
-      "Administrator requests count toward usage without a client key.": "Yêu cầu quản trị được tính vào mức sử dụng mà không cần khóa máy khách."
+      "Administrator requests count toward usage without a client key.": "Yêu cầu quản trị được tính vào mức sử dụng mà không cần khóa máy khách.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Tắt để dừng ghi siêu dữ liệu. Vẫn tính số lượt, chi phí và áp dụng ngân sách. Không bao giờ lưu lời nhắc hay phản hồi.",
+      "All endpoints share one limit per key. Resets every minute.": "Mỗi khóa có một giới hạn chung cho mọi điểm cuối. Đặt lại mỗi phút.",
+      "For client setup only. Does not change the listening address.": "Chỉ để cấu hình máy khách. Không thay đổi địa chỉ lắng nghe."
     },
     "requests": {
       "one": "{count} yêu cầu",
@@ -7985,7 +8060,10 @@
       "Balance": "Ntụle nhata",
       "New line": "Ahịrị ọhụrụ",
       "Alias already in use.": "A na-eji aha ọzọ a eme ihe.",
-      "Administrator requests count toward usage without a client key.": "A na-agụ arịrịọ onye nchịkwa n’ojiji na-enweghị igodo ngwa ahịa."
+      "Administrator requests count toward usage without a client key.": "A na-agụ arịrịọ onye nchịkwa n’ojiji na-enweghị igodo ngwa ahịa.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Ịgbanyụ na-akwụsị ide metadata. Ngụkọta, ụgwọ na mmefu ego ka na-arụ ọrụ. A naghị echekwa ozi na azịza.",
+      "All endpoints share one limit per key. Resets every minute.": "Ebe njikọ niile nwere otu oke maka igodo ọ bụla. Ọ na-amalite ọzọ kwa nkeji.",
+      "For client setup only. Does not change the listening address.": "Naanị maka nhazi ngwa ahịa. Ọ naghị agbanwe adreesị nnabata."
     },
     "requests": {
       "one": "Arịrịọ {count}",
@@ -8292,7 +8370,10 @@
       "Balance": "Daidaito",
       "New line": "Sabon layi",
       "Alias already in use.": "Ana amfani da laƙabin.",
-      "Administrator requests count toward usage without a client key.": "Ana ƙirga buƙatun mai gudanarwa a amfani ba tare da maɓallin manhaja ba."
+      "Administrator requests count toward usage without a client key.": "Ana ƙirga buƙatun mai gudanarwa a amfani ba tare da maɓallin manhaja ba.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Kashewa yana dakatar da rubuta metadata. Ƙidaya, kuɗi da kasafi suna ci gaba. Ba a taɓa adana saƙonni da amsoshi ba.",
+      "All endpoints share one limit per key. Resets every minute.": "Duk wuraren haɗi suna da iyaka ɗaya ga kowane maɓalli. Ana sake farawa kowane minti.",
+      "For client setup only. Does not change the listening address.": "Don saita manhajar abokin ciniki kawai. Ba ya canza adireshin karɓa."
     },
     "requests": {
       "one": "Buƙata {count}",
@@ -8599,7 +8680,10 @@
       "Balance": "Ibhalansi",
       "New line": "Umugqa omusha",
       "Alias already in use.": "Igama elibambile seliyasetshenziswa.",
-      "Administrator requests count toward usage without a client key.": "Izicelo zomlawuli zibalwa ekusetshenzisweni ngaphandle kokhiye weklayenti."
+      "Administrator requests count toward usage without a client key.": "Izicelo zomlawuli zibalwa ekusetshenzisweni ngaphandle kokhiye weklayenti.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Ukuvala kumisa ukuqoshwa kwemethadatha. Izibalo, izindleko nesabelomali kusasebenza. Imiyalezo nezimpendulo akugcinwa.",
+      "All endpoints share one limit per key. Resets every minute.": "Zonke izindawo zokuxhuma zabelana ngomkhawulo wokhiye ngamunye. Uqala kabusha njalo ngomzuzu.",
+      "For client setup only. Does not change the listening address.": "Okokusetha iklayenti kuphela. Ikheli lokwamukela alishintshi."
     },
     "requests": {
       "one": "Isicelo esisodwa",
@@ -8906,7 +8990,10 @@
       "Balance": "Ulungelelwano",
       "New line": "Umgca omtsha",
       "Alias already in use.": "Eli gama lisetyenziswa kakade.",
-      "Administrator requests count toward usage without a client key.": "Izicelo zomlawuli zibalwa kusetyenziso ngaphandle kwesitshixo somxhasi."
+      "Administrator requests count toward usage without a client key.": "Izicelo zomlawuli zibalwa kusetyenziso ngaphandle kwesitshixo somxhasi.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Ukucima kumisa ukubhalwa kwemethadatha. Amanani, iindleko nohlahlo lwabiwo-mali zisasebenza. Imiyalezo neempendulo azigcinwa.",
+      "All endpoints share one limit per key. Resets every minute.": "Zonke iindawo zoqhagamshelo zabelana ngomda wesitshixo ngasinye. Uqala kwakhona ngomzuzu ngamnye.",
+      "For client setup only. Does not change the listening address.": "Yokuseta umxhasi kuphela. Idilesi yokwamkela ayitshintshi."
     },
     "requests": {
       "one": "Isicelo esinye",
@@ -9213,7 +9300,10 @@
       "Balance": "Balans",
       "New line": "Nuwe reël",
       "Alias already in use.": "Skuilnaam reeds in gebruik.",
-      "Administrator requests count toward usage without a client key.": "Administrateurversoeke tel sonder ’n kliëntsleutel by gebruik."
+      "Administrator requests count toward usage without a client key.": "Administrateurversoeke tel sonder ’n kliëntsleutel by gebruik.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Afskakel stop die aanteken van metadata. Tellings, koste en begrotings geld steeds. Invoer en antwoorde word nooit gestoor nie.",
+      "All endpoints share one limit per key. Resets every minute.": "Alle eindpunte deel een limiet per sleutel. Dit herstel elke minuut.",
+      "For client setup only. Does not change the listening address.": "Net vir kliëntopstelling. Die luisteradres bly dieselfde."
     },
     "requests": {
       "one": "{count} versoek",
@@ -9520,7 +9610,10 @@
       "Balance": "ሚዛን",
       "New line": "አዲስ መስመር",
       "Alias already in use.": "ተለዋጭ ስሙ በጥቅም ላይ ነው።",
-      "Administrator requests count toward usage without a client key.": "የአስተዳዳሪ ጥያቄዎች ያለ ደንበኛ ቁልፍ በአጠቃቀም ውስጥ ይቆጠራሉ።"
+      "Administrator requests count toward usage without a client key.": "የአስተዳዳሪ ጥያቄዎች ያለ ደንበኛ ቁልፍ በአጠቃቀም ውስጥ ይቆጠራሉ።",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "ሲጠፋ ሜታዳታ አይመዘገብም። ቆጠራ፣ ወጪና በጀት ይቀጥላሉ። ጥያቄና መልስ ፈጽሞ አይቀመጡም።",
+      "All endpoints share one limit per key. Resets every minute.": "ሁሉም መገናኛዎች በየቁልፉ አንድ ገደብ ይጋራሉ። በየደቂቃው ይጀምራል።",
+      "For client setup only. Does not change the listening address.": "ለደንበኛ ማዋቀር ብቻ። የመቀበያ አድራሻ አይቀየርም።"
     },
     "requests": {
       "one": "{count} ጥያቄ",
@@ -9827,7 +9920,10 @@
       "Balance": "تعادل",
       "New line": "خط جدید",
       "Alias already in use.": "نام مستعار در حال استفاده است.",
-      "Administrator requests count toward usage without a client key.": "درخواست‌های مدیر بدون کلید کارخواه در مصرف محاسبه می‌شوند."
+      "Administrator requests count toward usage without a client key.": "درخواست‌های مدیر بدون کلید کارخواه در مصرف محاسبه می‌شوند.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "خاموش کردن، ثبت فراداده را متوقف می‌کند. شمارش، هزینه و بودجه همچنان اعمال می‌شوند. پیام‌ها و پاسخ‌ها هرگز ذخیره نمی‌شوند.",
+      "All endpoints share one limit per key. Resets every minute.": "همهٔ نقاط پایانی برای هر کلید یک سقف مشترک دارند که هر دقیقه بازنشانی می‌شود.",
+      "For client setup only. Does not change the listening address.": "فقط برای تنظیم کارخواه است. نشانی شنود تغییر نمی‌کند."
     },
     "requests": {
       "one": "{count} درخواست",
@@ -10134,7 +10230,10 @@
       "Balance": "สมดุล",
       "New line": "ขึ้นบรรทัดใหม่",
       "Alias already in use.": "ใช้นามแฝงนี้อยู่แล้ว",
-      "Administrator requests count toward usage without a client key.": "คำขอของผู้ดูแลระบบนับรวมในการใช้งานโดยไม่ต้องใช้คีย์ไคลเอนต์"
+      "Administrator requests count toward usage without a client key.": "คำขอของผู้ดูแลระบบนับรวมในการใช้งานโดยไม่ต้องใช้คีย์ไคลเอนต์",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "เมื่อปิดจะหยุดบันทึกข้อมูลกำกับ ยังคงนับจำนวน ค่าใช้จ่าย และบังคับใช้งบประมาณ ไม่เก็บข้อความหรือคำตอบเลย",
+      "All endpoints share one limit per key. Resets every minute.": "ทุกปลายทางใช้ขีดจำกัดร่วมกันต่อคีย์ รีเซ็ตทุกนาที",
+      "For client setup only. Does not change the listening address.": "สำหรับตั้งค่าไคลเอนต์เท่านั้น ไม่เปลี่ยนที่อยู่รับฟัง"
     },
     "requests": {
       "one": "{count} คำขอ",
@@ -10441,7 +10540,10 @@
       "Balance": "Ισορροπία",
       "New line": "Νέα γραμμή",
       "Alias already in use.": "Το ψευδώνυμο χρησιμοποιείται ήδη.",
-      "Administrator requests count toward usage without a client key.": "Τα αιτήματα διαχειριστή προσμετρώνται στη χρήση χωρίς κλειδί πελάτη."
+      "Administrator requests count toward usage without a client key.": "Τα αιτήματα διαχειριστή προσμετρώνται στη χρήση χωρίς κλειδί πελάτη.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Η απενεργοποίηση σταματά την καταγραφή μεταδεδομένων. Μετρήσεις, κόστος και προϋπολογισμοί ισχύουν ακόμη. Μηνύματα και απαντήσεις δεν αποθηκεύονται ποτέ.",
+      "All endpoints share one limit per key. Resets every minute.": "Όλα τα σημεία πρόσβασης μοιράζονται ένα όριο ανά κλειδί. Μηδενίζεται κάθε λεπτό.",
+      "For client setup only. Does not change the listening address.": "Μόνο για ρύθμιση πελάτη. Η διεύθυνση ακρόασης δεν αλλάζει."
     },
     "requests": {
       "one": "{count} αίτημα",
@@ -10748,7 +10850,10 @@
       "Balance": "Echilibru",
       "New line": "Rând nou",
       "Alias already in use.": "Alias deja folosit.",
-      "Administrator requests count toward usage without a client key.": "Cererile administratorului sunt contorizate fără cheie de client."
+      "Administrator requests count toward usage without a client key.": "Cererile administratorului sunt contorizate fără cheie de client.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Dezactivarea oprește înregistrarea metadatelor. Numărătoarea, costurile și bugetele rămân active. Mesajele și răspunsurile nu sunt salvate niciodată.",
+      "All endpoints share one limit per key. Resets every minute.": "Toate punctele finale au o limită comună pe cheie. Se resetează în fiecare minut.",
+      "For client setup only. Does not change the listening address.": "Doar pentru configurarea clientului. Adresa de ascultare nu se schimbă."
     },
     "requests": {
       "one": "{count} cerere",
@@ -11056,7 +11161,10 @@
       "Balance": "Rovnováha",
       "New line": "Nový řádek",
       "Alias already in use.": "Alias se již používá.",
-      "Administrator requests count toward usage without a client key.": "Požadavky správce se započítávají do využití bez klíče klienta."
+      "Administrator requests count toward usage without a client key.": "Požadavky správce se započítávají do využití bez klíče klienta.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Vypnutí zastaví zápis metadat. Počty, náklady a rozpočty stále platí. Dotazy a odpovědi se nikdy neukládají.",
+      "All endpoints share one limit per key. Resets every minute.": "Všechny koncové body sdílejí limit pro každý klíč. Nuluje se každou minutu.",
+      "For client setup only. Does not change the listening address.": "Pouze pro nastavení klienta. Adresa naslouchání se nemění."
     },
     "requests": {
       "one": "{count} požadavek",
@@ -11364,7 +11472,10 @@
       "Balance": "Balans",
       "New line": "Ny rad",
       "Alias already in use.": "Aliaset används redan.",
-      "Administrator requests count toward usage without a client key.": "Administratörsanrop räknas in i användningen utan klientnyckel."
+      "Administrator requests count toward usage without a client key.": "Administratörsanrop räknas in i användningen utan klientnyckel.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Avstängning stoppar loggning av metadata. Antal, kostnader och budgetar gäller fortfarande. Frågor och svar sparas aldrig.",
+      "All endpoints share one limit per key. Resets every minute.": "Alla slutpunkter delar en gräns per nyckel. Nollställs varje minut.",
+      "For client setup only. Does not change the listening address.": "Endast för klientinställningar. Lyssningsadressen ändras inte."
     },
     "requests": {
       "one": "{count} förfrågan",
@@ -11671,7 +11782,10 @@
       "Balance": "Balance mellem mål",
       "New line": "Ny linje",
       "Alias already in use.": "Aliasset er i brug.",
-      "Administrator requests count toward usage without a client key.": "Administratoranmodninger tæller med i forbruget uden klientnøgle."
+      "Administrator requests count toward usage without a client key.": "Administratoranmodninger tæller med i forbruget uden klientnøgle.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Deaktivering stopper logning af metadata. Antal, priser og budgetter gælder stadig. Spørgsmål og svar gemmes aldrig.",
+      "All endpoints share one limit per key. Resets every minute.": "Alle slutpunkter deler én grænse pr. nøgle. Nulstilles hvert minut.",
+      "For client setup only. Does not change the listening address.": "Kun til klientopsætning. Lytteadressen ændres ikke."
     },
     "requests": {
       "one": "{count} anmodning",
@@ -11978,7 +12092,10 @@
       "Balance": "Tasapaino",
       "New line": "Uusi rivi",
       "Alias already in use.": "Alias on jo käytössä.",
-      "Administrator requests count toward usage without a client key.": "Ylläpitäjän pyynnöt lasketaan käyttöön ilman asiakasavainta."
+      "Administrator requests count toward usage without a client key.": "Ylläpitäjän pyynnöt lasketaan käyttöön ilman asiakasavainta.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Poistaminen käytöstä lopettaa metatietojen kirjaamisen. Laskenta, kulut ja budjetit pysyvät voimassa. Syötteitä ja vastauksia ei tallenneta koskaan.",
+      "All endpoints share one limit per key. Resets every minute.": "Kaikilla päätepisteillä on yhteinen avainkohtainen raja. Se nollataan minuutin välein.",
+      "For client setup only. Does not change the listening address.": "Vain asiakkaan asetuksiin. Kuunteluosoite ei muutu."
     },
     "requests": {
       "one": "{count} pyyntö",
@@ -12285,7 +12402,10 @@
       "Balance": "Balanse",
       "New line": "Ny linje",
       "Alias already in use.": "Aliaset er i bruk.",
-      "Administrator requests count toward usage without a client key.": "Administratorforespørsler teller med i bruken uten klientnøkkel."
+      "Administrator requests count toward usage without a client key.": "Administratorforespørsler teller med i bruken uten klientnøkkel.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Avslåing stopper logging av metadata. Antall, kostnader og budsjetter gjelder fortsatt. Spørsmål og svar lagres aldri.",
+      "All endpoints share one limit per key. Resets every minute.": "Alle endepunkter deler én grense per nøkkel. Nullstilles hvert minutt.",
+      "For client setup only. Does not change the listening address.": "Kun for klientoppsett. Lytteadressen endres ikke."
     },
     "requests": {
       "one": "{count} forespørsel",
@@ -12592,7 +12712,10 @@
       "Balance": "Равнотежа",
       "New line": "Нови ред",
       "Alias already in use.": "Псеудоним је већ у употреби.",
-      "Administrator requests count toward usage without a client key.": "Захтеви администратора улазе у потрошњу без клијентског кључа."
+      "Administrator requests count toward usage without a client key.": "Захтеви администратора улазе у потрошњу без клијентског кључа.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Искључивање зауставља бележење метаподатака. Бројање, трошкови и буџети и даље важе. Поруке и одговори се никада не чувају.",
+      "All endpoints share one limit per key. Resets every minute.": "Све крајње тачке деле ограничење по кључу. Бројач се ресетује сваког минута.",
+      "For client setup only. Does not change the listening address.": "Само за подешавање клијента. Адреса слушања се не мења."
     },
     "requests": {
       "one": "{count} захтев",
@@ -12900,7 +13023,10 @@
       "Balance": "Ravnoteža",
       "New line": "Novi redak",
       "Alias already in use.": "Pseudonim se već koristi.",
-      "Administrator requests count toward usage without a client key.": "Zahtjevi administratora ulaze u potrošnju bez ključa klijenta."
+      "Administrator requests count toward usage without a client key.": "Zahtjevi administratora ulaze u potrošnju bez ključa klijenta.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Isključivanje zaustavlja bilježenje metapodataka. Brojanje, troškovi i proračuni ostaju aktivni. Poruke i odgovori nikad se ne spremaju.",
+      "All endpoints share one limit per key. Resets every minute.": "Sve krajnje točke dijele ograničenje po ključu. Brojač se poništava svake minute.",
+      "For client setup only. Does not change the listening address.": "Samo za postavljanje klijenta. Adresa slušanja se ne mijenja."
     },
     "requests": {
       "one": "{count} zahtjev",
@@ -13208,7 +13334,10 @@
       "Balance": "Egyensúly",
       "New line": "Új sor",
       "Alias already in use.": "Ez az álnév már foglalt.",
-      "Administrator requests count toward usage without a client key.": "A rendszergazdai kérések ügyfélkulcs nélkül is beleszámítanak a használatba."
+      "Administrator requests count toward usage without a client key.": "A rendszergazdai kérések ügyfélkulcs nélkül is beleszámítanak a használatba.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Kikapcsolva leáll a metaadatok naplózása. A számlálás, a költségek és a keretek továbbra is érvényesek. A rendszer sosem tárolja a kérdéseket és válaszokat.",
+      "All endpoints share one limit per key. Resets every minute.": "A végpontok kulcsonként közös korlátot használnak. Percenként nullázódik.",
+      "For client setup only. Does not change the listening address.": "Csak az ügyfél beállításához. A figyelési cím nem változik."
     },
     "requests": {
       "one": "{count} kérés",
@@ -13515,7 +13644,10 @@
       "Balance": "Balanse",
       "New line": "Bagong linya",
       "Alias already in use.": "Ginagamit na ang alias.",
-      "Administrator requests count toward usage without a client key.": "Kasama sa paggamit ang mga kahilingan ng administrador kahit walang key ng kliyente."
+      "Administrator requests count toward usage without a client key.": "Kasama sa paggamit ang mga kahilingan ng administrador kahit walang key ng kliyente.",
+      "Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.": "Kapag naka-off, hihinto ang pag-log ng metadata. Patuloy ang bilang, gastos at badyet. Hindi iniimbak ang mensahe at sagot.",
+      "All endpoints share one limit per key. Resets every minute.": "Iisa ang limitasyon ng lahat ng endpoint bawat key. Nire-reset bawat minuto.",
+      "For client setup only. Does not change the listening address.": "Para sa pag-set up ng kliyente lang. Hindi nagbabago ang address na pinakikinggan."
     },
     "requests": {
       "one": "{count} kahilingan",

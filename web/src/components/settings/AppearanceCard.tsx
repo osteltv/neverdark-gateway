@@ -9,15 +9,14 @@ export function AppearanceCard() {
     <Card>
       <CardHeader
         title={t('Appearance')}
-        subtitle="Applied immediately, on every screen, and remembered in this browser."
+        subtitle={t('Language') + ' · ' + t('Appearance')}
         action={<Palette className="h-4 w-4 text-slate-600" />}
       />
       <div className="space-y-3 px-5 py-4">
         <Language />
         <ThemeChoice />
         <p className="text-[12px] leading-relaxed text-slate-500">
-          Dark stays the default. System follows your operating system's light or dark setting and keeps following it while this
-          page is open.
+          {t('Dark')} · {t('Original theme')} / {t('System')} · {t('Follows your system')}
         </p>
       </div>
     </Card>

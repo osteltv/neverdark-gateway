@@ -38,11 +38,11 @@ export function LimitsCard({
     <Card>
       <CardHeader
         title={t('Usage and limits')}
-        subtitle="Budgets are enforced per key. This is what a new key starts with."
+        subtitle={t('Default budget for a new key')}
         action={<Gauge className="h-4 w-4 text-slate-600" />}
       />
       <div className="space-y-3 px-5 py-4">
-        <Field label="Requests per minute per key" hint="1–60,000. All gateway endpoints share the same limit per key. Counters reset at each minute boundary.">
+        <Field label={t('Requests') + ' / min · ' + t('API key')} hint={'1–' + (60000).toLocaleString(locale) + ' · ' + t('All endpoints share one limit per key. Resets every minute.')}>
           <Input type="number" min={1} max={60000} value={rpm} onChange={(event) => setRpm(event.target.value)} />
         </Field>
         <Field
@@ -65,11 +65,11 @@ export function LimitsCard({
           </div>
         </Field>
         <p className="text-[12px] leading-relaxed text-slate-500">
-          Raise, reset or remove a budget on{' '}
+          {t('Edit')} · {t('Budget')} →{' '}
           <Link to="/keys" className="text-slate-400 underline decoration-line underline-offset-2 hover:text-ember-400">
             {t('API keys')}
           </Link>
-          . Spend per key is an estimate from editable list prices, not an invoice.
+           · {t('Estimated spend')} · {t('API key')}
         </p>
       </div>
     </Card>

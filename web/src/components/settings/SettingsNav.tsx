@@ -81,7 +81,7 @@ export function SettingsNav({
   onSelect: (id: SettingsCategoryId) => void;
 }) {
   return (
-    <nav aria-label="Settings categories" className="lg:w-[236px] lg:shrink-0">
+    <nav aria-label={t('Settings')} className="lg:w-[236px] lg:shrink-0">
       <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:sticky lg:top-4 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0">
         {SETTINGS_CATEGORIES.map((category) => {
           const selected = category.id === active;

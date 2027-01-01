@@ -74,8 +74,7 @@ export function PrivacyCard({
           <div className="min-w-0">
             <div className="text-[12.5px] text-slate-200">{t('Record requests')}</div>
             <p className="mt-0.5 text-[11.5px] leading-relaxed text-slate-600">
-              When off, no request metadata is written. Spend, request counts and budgets are still accounted, so nothing becomes
-              unbudgeted. Prompt and completion text is never stored either way.
+              {t('Off stops metadata logging. Counts, costs and budgets still apply. Prompts and replies are never stored.')}
             </p>
           </div>
           <Switch checked={settings.requestLogging} onChange={(next) => void toggleLogging(next)} label={t('Record requests')} disabled={savingSwitch} />

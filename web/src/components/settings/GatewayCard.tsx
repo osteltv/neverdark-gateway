@@ -44,14 +44,14 @@ export function GatewayCard({
   return (
     <Card>
       <CardHeader
-        title="Gateway"
-        subtitle="Where clients reach this instance and how it is running."
+        title={t('Local AI gateway')}
+        subtitle={t('Clients') + ' · API'}
         action={<Server className="h-4 w-4 text-slate-600" />}
       />
       <div className="space-y-3 px-5 py-4">
         <Field
-          label="Public base URL"
-          hint="Printed in client configuration and copy buttons. It does not change where the server listens."
+          label={t('Base URL') + ' · ' + t('Clients')}
+          hint={t('For client setup only. Does not change the listening address.')}
         >
           <div className="flex gap-2">
             <Input value={baseUrl} onChange={(event) => setBaseUrl(event.target.value)} placeholder="http://localhost:8787" />
@@ -65,19 +65,19 @@ export function GatewayCard({
           {[
             {
               icon: Waypoints,
-              label: 'Listening on',
+              label: t('Local AI gateway'),
               value: runtime ? `${runtime.host}:${runtime.port}` : '—',
               note: 'Set by HOST and PORT; change them in the environment and restart.',
             },
             {
               icon: Database,
-              label: 'Database',
+              label: t('Data'),
               value: runtime ? `${formatBytes(runtime.dbBytes)} · ${runtime.dbPath}` : '—',
               note: runtime && runtime.walBytes > 0 ? `${formatBytes(runtime.walBytes)} write-ahead log` : 'SQLite, local file',
             },
             {
               icon: Server,
-              label: 'Runtime',
+              label: t('System'),
               value: runtime ? `Node ${runtime.node} · ${runtime.platform}/${runtime.arch}` : '—',
               note: info ? `${formatDuration(info.uptimeMs)} uptime` : '',
             },
@@ -95,13 +95,13 @@ export function GatewayCard({
 
         <div className="rounded-xl border border-line">
           <div className="flex items-center justify-between border-b border-line/70 px-4 py-2.5">
-            <span className="text-[11px] uppercase tracking-[0.1em] text-slate-600">Endpoints</span>
+            <span className="text-[11px] uppercase tracking-[0.1em] text-slate-600">API</span>
             <Badge tone="neutral">{info ? `v${info.version}` : '—'}</Badge>
           </div>
           <div className="divide-y divide-line/60">
             {[
-              { path: info?.endpoints.openai ?? '/v1/chat/completions', label: 'OpenAI-compatible chat' },
-              { path: info?.endpoints.models ?? '/v1/models', label: 'Model list' },
+              { path: info?.endpoints.openai ?? '/v1/chat/completions', label: 'OpenAI API' },
+              { path: info?.endpoints.models ?? '/v1/models', label: t('Models') },
               { path: info?.endpoints.anthropic ?? '/v1/messages', label: 'Anthropic Messages' },
             ].map((endpoint) => (
               <div key={endpoint.path} className="flex items-center justify-between gap-2 px-4 py-2">
@@ -117,7 +117,7 @@ export function GatewayCard({
 
         <div className="flex flex-wrap items-center gap-3 text-[12px]">
           <Link to="/providers" className="text-slate-500 transition-colors hover:text-ember-400">
-            Manage providers and models →
+            {t('Providers')} · {t('Models')} →
           </Link>
           <span className="text-slate-600">
             {metric('Providers',info?.counts.providers ?? 0)} · {metric('Models',info?.counts.models ?? 0)} · {metric('Routes',info?.counts.routes ?? 0)}

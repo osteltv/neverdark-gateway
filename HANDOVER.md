@@ -1687,3 +1687,6 @@ Translated credentials, discovery, pricing units and permissions in 44 catalogs.
 
 ### 13.70 Routing and Playground
 Added render-time strategy explanations, localized request states and an explicit JSX technical allowlist. Added browser checks covering provider setup, routing and Playground. Local localization tests 9/9, typechecks and web build passed.
+
+### 13.71 Advanced settings and recovery
+Localized metadata and quota guidance. Diagnostic copies omit raw exception strings. Browser checks now require safe failure feedback while preserving drafts. Nine localization tests, typechecks and build passed.
