@@ -200,9 +200,9 @@ table, so they survive a restart, and each value is read at the moment it matter
   the percentage is `null` and the interface shows an indeterminate bar. Speed only from real transfer data. No timers.
 - **Nothing happens without an explicit action.** A check never downloads; a download never installs; installation starts
   only from the operator's `Download and Install`. Automatic checking is off by default.
-- **The production feed is GitHub Releases** (`releases/latest/download/update-manifest.json`). Nothing in this repository
-  publishes a release, tag or manifest. A local test feed is only honoured with `NDG_UPDATE_ALLOW_TEST_FEED=1`, is never the
-  default and is never packaged.
+- **Private updates only from 0.2.5.** Require NDG_UPDATE_FEED_URL. Never fall back to a public feed.
+  Optional NDG_UPDATE_FEED_TOKEN is for same-origin HTTPS only. Never print or package it. Keep the production
+  trust anchor unchanged. Only the disposable signed upgrade job may use the isolated test feed and fixture signer.
 - **The shell installs, the gateway verifies.** The gateway sends the installer path over private child IPC after verifying the
   artifact; `desktop/src/main.js` launches only a `.exe` inside `<data dir>/updates`, stops the gateway through its stdin
   contract and closes, and the installer's finish page starts the new version. The next start confirms the version from the

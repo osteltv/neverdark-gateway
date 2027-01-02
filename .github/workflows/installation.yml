@@ -22,11 +22,11 @@ jobs:
       - uses: actions/checkout@v5
         with:
           path: prior
-          ref: f778f032ff377963f7894cdc776814d06b617e5e
+          ref: 270a1c0b55016afab759a3181acab6e574590241
           persist-credentials: false
       - working-directory: prior
         run: ./scripts/accept-install.ps1 -Build
-      - name: Private signed update from installed 0.2.3 using test trust only
+      - name: Private signed update from installed 0.2.4 using test trust only
         run: |
           python -m pip install --disable-pip-version-check playwright==1.56.0 psutil pywin32
           if ($LASTEXITCODE) { throw 'Test tooling unavailable' }

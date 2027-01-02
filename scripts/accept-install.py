@@ -303,10 +303,19 @@ def private_feed():
             with path.open('rb') as src:
                 shutil.copyfileobj(src,self.wfile)
     feed = ThreadingHTTPServer(('127.0.0.1',0),Feed)
-    root = f'http://127.0.0.1:{feed.server_port}'
+    import ssl
+    cert, keyfile = tmp/'feed.crt', tmp/'feed.key'
+    subprocess.run(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-days','1',
+                    '-subj','/CN=localhost','-addext','subjectAltName=IP:127.0.0.1',
+                    '-keyout',keyfile,'-out',cert],check=True,stderr=subprocess.DEVNULL)
+    tls=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    tls.load_cert_chain(cert,keyfile)
+    feed.socket=tls.wrap_socket(feed.socket,server_side=True)
+    os.environ['NODE_EXTRA_CA_CERTS']=str(cert)
+    root = f'https://127.0.0.1:{feed.server_port}'
     digest = Path(str(candidate)+'.sha256').read_text().strip().lower()
     manifest.write_text(json.dumps(dict(manifestVersion=1,product='neverdark-gateway',version=current,
-        platform='win32-x64', minimumVersion='0.2.3',downloadUrl=root+'/candidate.exe',
+        platform='win32-x64', minimumVersion='0.2.4',downloadUrl=root+'/candidate.exe',
         size=candidate.stat().st_size,sha256=digest,notes=None,releasedAt=None)),encoding='utf8')
     subprocess.run(['node','--import','tsx','scripts/update-sign.mjs','--manifest',manifest,
                     '--key',fixture/'test-signing-key.pem'],check=True)
@@ -377,9 +386,9 @@ if __name__=='__main__':
     with sync_playwright() as pw:
         browser=pw.chromium.launch(channel='msedge',headless=True)
         if sys.argv[1]=='signed':
-            install('0.2.3')
+            install('0.2.4')
             feed,offer=private_feed()
-            start('0.2.3')
+            start('0.2.4')
             login(True)
             seed()
             apply_private_update(offer)

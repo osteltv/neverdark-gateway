@@ -17,7 +17,7 @@ import { createReadStream } from 'node:fs';
 import { rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { downloadArtifact, type DownloadProgress } from './download.ts';
-import { fetchUpdateManifest, resolveFeedUrl, PRODUCTION_FEED_URL } from './feed.ts';
+import { fetchUpdateManifest, resolveFeedUrl, privateUpdateFetch } from './feed.ts';
 import {
   assessManifest,
   loadPublicKey,
@@ -178,7 +178,7 @@ export class UpdateManager {
     return {
       installedVersion: this.currentVersion,
       platform: this.platform,
-      feedUrl: feed ? feed.url : PRODUCTION_FEED_URL,
+      feedUrl: feed ? new URL(feed.url).origin : '',
       testFeed: feed ? feed.testFeed : false,
       trustKeyConfigured: trust !== null,
       trustKeyFingerprint: trust ? publicKeyFingerprint(trust) : null,
@@ -192,7 +192,7 @@ export class UpdateManager {
             size: this.manifest.size,
             sha256: this.manifest.sha256,
             releasedAt: this.manifest.releasedAt,
-            downloadUrl: this.manifest.downloadUrl,
+            downloadUrl: new URL(this.manifest.downloadUrl).origin,
             minimumVersion: this.manifest.minimumVersion,
           }
         : null,
@@ -255,6 +255,8 @@ export class UpdateManager {
         );
       }
 
+      if (!this.env.NDG_UPDATE_FEED_URL?.trim())
+        return this.fail('feed_invalid', 'Private update feed not configured.', 'not-configured');
       let feed: { url: string; testFeed: boolean };
       try {
         feed = resolveFeedUrl(this.env);
@@ -264,7 +266,7 @@ export class UpdateManager {
 
       let document: Record<string, unknown>;
       try {
-        document = await fetchUpdateManifest({ url: feed.url, fetchImpl: this.fetchImpl });
+        document = await fetchUpdateManifest({ url: feed.url, fetchImpl: privateUpdateFetch(this.env, this.fetchImpl) });
       } catch (error) {
         const code = error instanceof UpdateError ? error.code : 'feed_unreachable';
         const message = error instanceof Error ? error.message : 'The update server could not be reached.';
@@ -335,7 +337,7 @@ export class UpdateManager {
         destination,
         expectedSha256: manifest.sha256,
         expectedSize: manifest.size,
-        fetchImpl: this.fetchImpl,
+        fetchImpl: privateUpdateFetch(this.env, this.fetchImpl),
         signal: this.controller.signal,
         now: this.now,
         onProgress: (progress) => {

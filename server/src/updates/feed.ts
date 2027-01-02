@@ -1,22 +1,6 @@
-/**
- * Where update manifests come from.
- *
- * The production feed is the latest GitHub Release of this repository: the
- * release carries an `update-manifest.json` asset, and the `releases/latest/
- * download/<asset>` URL always resolves to the newest published release. Nothing
- * is published by this build — the feed simply stops existing until a release is
- * created, and an unreachable feed is reported as such.
- *
- * A local test feed is supported for development and for the update tests. It is
- * never the default, and a loopback or plain-HTTP feed is only honoured when
- * `NDG_UPDATE_ALLOW_TEST_FEED=1` is set explicitly, so a shipped build cannot be
- * pointed at a test feed by accident.
- */
-
+// Private distribution only. Unconfigured installations must make no external request.
 import { MAX_MANIFEST_BYTES, parseManifestDocument, UpdateError } from './manifest.ts';
 
-export const PRODUCTION_FEED_URL =
-  'https://github.com/osteltv/neverdark-gateway/releases/latest/download/update-manifest.json';
 
 export { MAX_MANIFEST_BYTES };
 
@@ -33,7 +17,7 @@ function isLoopbackHost(hostname: string): boolean {
 /** Resolves the feed to use, refusing a test feed that was not opted into. */
 export function resolveFeedUrl(env: NodeJS.ProcessEnv = process.env): FeedResolution {
   const configured = (env.NDG_UPDATE_FEED_URL ?? '').trim();
-  if (!configured) return { url: PRODUCTION_FEED_URL, testFeed: false };
+  if (!configured) throw new UpdateError('feed_invalid', 'Configure NDG_UPDATE_FEED_URL for private updates.');
 
   let parsed: URL;
   try {
@@ -44,6 +28,8 @@ export function resolveFeedUrl(env: NodeJS.ProcessEnv = process.env): FeedResolu
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
     throw new UpdateError('feed_invalid', 'The update feed must be served over http or https.');
   }
+  if (parsed.username || parsed.password || parsed.hash || (env.NDG_UPDATE_FEED_TOKEN && parsed.protocol !== 'https:'))
+    throw new UpdateError('feed_invalid', 'Use a private HTTPS feed without embedded credentials.');
   const testFeed = parsed.protocol === 'http:' || isLoopbackHost(parsed.hostname);
   if (testFeed && env.NDG_UPDATE_ALLOW_TEST_FEED !== '1') {
     throw new UpdateError(
@@ -126,4 +112,21 @@ export async function fetchUpdateManifest(options: FetchManifestOptions): Promis
   }
 
   return parseManifestDocument(text);
+}
+// Scoped to a single configured HTTPS origin. Never forward credentials on redirect.
+export function privateUpdateFetch(env: NodeJS.ProcessEnv, transport: typeof fetch = fetch): typeof fetch {
+  const feed = resolveFeedUrl(env);
+  const token = env.NDG_UPDATE_FEED_TOKEN?.trim();
+  return async (input, init) => {
+    const url = new URL(input instanceof Request ? input.url : String(input));
+    if (url.username || url.password || url.hash ||
+        (url.protocol !== 'https:' && !feed.testFeed) ||
+        (token && (url.protocol !== 'https:' || url.origin !== new URL(feed.url).origin))) {
+      throw new UpdateError('feed_invalid', 'Update destination is not permitted.');
+    }
+    const headers = new Headers(init?.headers);
+    headers.set('Cache-Control', 'no-store');
+    if (token) headers.set('Authorization', 'Bearer ' + token);
+    return transport(input, { ...init, headers, redirect: 'error' });
+  };
 }

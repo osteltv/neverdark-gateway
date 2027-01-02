@@ -8,7 +8,7 @@ import type { AddressInfo } from 'node:net';
 
 import { compareVersions, isAtLeastVersion, isNewerVersion, parseVersion } from '../src/updates/version.ts';
 import { assessManifest, canonicalManifestBytes, publicKeyFingerprint, verifyManifestSignature } from '../src/updates/manifest.ts';
-import { PRODUCTION_FEED_URL, resolveFeedUrl } from '../src/updates/feed.ts';
+import { privateUpdateFetch, resolveFeedUrl } from '../src/updates/feed.ts';
 import { downloadArtifact } from '../src/updates/download.ts';
 import { UpdateManager } from '../src/updates/manager.ts';
 import { readUpdateState } from '../src/updates/state.ts';
@@ -190,11 +190,25 @@ describe('version comparison', () => {
 });
 
 describe('update feed configuration', () => {
-  it('defaults to the published GitHub Releases feed and is not a test feed', () => {
-    const resolution = resolveFeedUrl({});
-    expect(resolution.url).toBe(PRODUCTION_FEED_URL);
-    expect(resolution.testFeed).toBe(false);
-    expect(PRODUCTION_FEED_URL).toContain('osteltv/neverdark-gateway/releases/latest/download/update-manifest.json');
+  it('never contacts a public default and rejects embedded credentials', () => {
+    expect(() => resolveFeedUrl({})).toThrow(/configure/i);
+    expect(() => resolveFeedUrl({NDG_UPDATE_FEED_URL:'https://user:pass@example.test/manifest'})).toThrow();
+  });
+
+  it('only sends bearer credentials over HTTPS to the configured origin without redirects', async () => {
+    const env = {NDG_UPDATE_FEED_URL:'https://updates.example.test/manifest',NDG_UPDATE_FEED_TOKEN:'fixture'};
+    let requests = 0;
+    const get = privateUpdateFetch(env, async (_, options) => {
+      requests++;
+      expect(new Headers(options?.headers).get('authorization')).toBe('Bearer fixture');
+      expect(options?.redirect).toBe('error');
+      return new Response();
+    });
+    await get(env.NDG_UPDATE_FEED_URL);
+    await get('https://updates.example.test/setup.exe');
+    await expect(get('https://other.example.test/setup.exe')).rejects.toThrow();
+    await expect(get('http://updates.example.test/setup.exe')).rejects.toThrow();
+    expect(requests).toBe(2);
   });
 
   it('refuses a local or plain-HTTP feed unless it was explicitly allowed', () => {
@@ -215,7 +229,7 @@ describe('update feed configuration', () => {
     const { manager } = managerFor({ feedUrl: feed.url });
     const status = manager.status();
     expect(status.testFeed).toBe(true);
-    expect(status.feedUrl).toBe(feed.url);
+    expect(status.feedUrl).toBe(new URL(feed.url).origin);
     expect(status.canInstall).toBe(false);
   });
 });

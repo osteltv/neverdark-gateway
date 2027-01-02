@@ -231,7 +231,8 @@ export function UpdateCard({
               <div className="flex gap-2 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-[12px] leading-relaxed text-amber-400">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>
-                  {t('Updates cannot be verified')} · Ed25519 · {t('Key')} · {t('Unavailable')} → {t('Disabled')}
+                  {status.error?.code === 'feed_invalid' ? <>{t('Base URL')} · {t('Unavailable')}</> :
+                    <>{t('Updates cannot be verified')} · Ed25519 · {t('Key')} · {t('Unavailable')} → {t('Disabled')}</>}
                 </span>
               </div>
             ) : null}
