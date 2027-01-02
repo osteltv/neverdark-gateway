@@ -74,13 +74,13 @@ Resources:
             Action: s3:PutObject
             Resource: !Sub '${Origin.Arn}/windows/Neverdark-Gateway-Setup-*.exe'
             Condition:
-              Null: {'s3:if-none-match': 'true'}
+              'Null': {'s3:if-none-match': 'true'}
           - Effect: Deny
             Principal: '*'
             Action: s3:PutObject
             Resource: !Sub '${Origin.Arn}/windows/update-manifest.json'
             Condition:
-              Null: {'s3:if-none-match': 'true', 's3:if-match': 'true'}
+              'Null': {'s3:if-none-match': 'true', 's3:if-match': 'true'}
 Outputs:
   Bucket:
     Value: !Ref Origin
