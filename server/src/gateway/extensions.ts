@@ -6,7 +6,7 @@ import { once } from 'node:events';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { config } from '../env.ts';
 import { ApiError, openaiErrorPayload } from '../errors.ts';
-import { resolveRoute } from '../routing.ts';
+import { recordFailure, recordSuccess, resolveRoute } from '../routing.ts';
 import { getProvider, findModel } from '../providers/index.ts';
 import { headers } from '../providers/openai.ts';
 import { joinUrl } from '../providers/http.ts';
@@ -124,8 +124,8 @@ export async function registerExtensions(app: FastifyInstance) {
         } else if (Buffer.isBuffer(request.body)) throw unsupported('Use application/json.');
         if (typeof body?.model !== 'string' || !body.model.trim())
           throw new ApiError(400, 'invalid_request_error', 'A model or route is required.');
-        // Select a native target once. Retained turns cannot move to another destination.
-        const resolution = resolveRoute(body.model.trim(),undefined,t=>{
+        const alias=body.model.trim();
+        const resolveNative=()=>resolveRoute(alias,undefined,t=>{
           if (endpoint!=='responses') return false;
           const m=findModel(t.providerId,t.model);
           const p=getProvider(t.providerId);
@@ -139,14 +139,23 @@ export async function registerExtensions(app: FastifyInstance) {
               body.tool_choice!=null && !features.has('tool_choice') ||
               input.some(i=>Array.isArray(i?.content) && i.content.some((c:any)=>c?.type==='input_image')) && !features.has('image_url') ||
               format && format!=='text' && !features.has(format) ||
-              body.max_output_tokens!=null && (!m.context_window || Number(body.max_output_tokens)>=m.context_window)) return false;
+              body.max_output_tokens!=null && (!Number.isSafeInteger(body.max_output_tokens) || Number(body.max_output_tokens)<1 || !Number.isSafeInteger(m.context_window) || Number(body.max_output_tokens)>=Number(m.context_window))) return false;
           return matchesHistory(owner(request,key.id),JSON.stringify([p.id,p.base_url,t.model,body.model]),body);
         });
+        const resolution=resolveNative();
         const automatic=resolution.strategy==='auto';
         if (automatic && !resolution.targets.length)
           throw unsupported('No eligible automatic target for this endpoint and conversation.');
         if (!automatic && resolution.targets.length !== 1) throw unsupported('Select one explicit provider/model or single-target route.');
-        const target = resolution.targets[0];
+        // A retry must still match the original destination approval and live permissions.
+        for (const [index,target] of resolution.targets.entries()) {
+        if (index) {
+          signal.throwIfAborted();
+          const live=resolveNative();
+          if (live.strategy!=='auto' || !live.targets.some(t=>t.providerId===target.providerId &&
+              t.model===target.model && t.destination===target.destination))
+            throw unsupported('Automatic target no longer available.');
+        }
         const provider = getProvider(target.providerId);
         const model = findModel(target.providerId, target.model);
         if (!provider?.enabled || provider.kind !== 'openai' || !model?.enabled ||
@@ -230,6 +239,10 @@ export async function registerExtensions(app: FastifyInstance) {
           if (!response.ok) {
             await response.body?.cancel();
             status = response.status >= 400 ? response.status : 502;
+            if (automatic && (status===429 || status===503)) {
+              recordFailure(target,'HTTP '+status);
+              if (index+1<resolution.targets.length) continue;
+            }
             throw new ApiError(status, 'upstream_error', 'Provider rejected ' + endpoint + ' (HTTP ' + status + ').');
           }
           if (streaming) {
@@ -331,7 +344,9 @@ export async function registerExtensions(app: FastifyInstance) {
           return reply.header('Cache-Control','no-store').send(result);
         } finally {
           if (client.signal.aborted && status!==200) status=499;
+          if (automatic && status===200) recordSuccess(target);
           account();
+        }
         }
       } catch (error) {
         const failure = error instanceof ApiError ? error : timeout.aborted

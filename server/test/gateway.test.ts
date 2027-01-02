@@ -326,7 +326,7 @@ describe('gateway end to end', () => {
       }
       if(req.url?.endsWith('/responses')) {
         res.setHeader('content-type','application/json');
-        return res.end(JSON.stringify({object:'response',id:'resp_auto',model:body.model,status:'completed',output:[]}));
+        return res.end(JSON.stringify({object:'response',id:'resp_auto_'+hits.length,model:body.model,status:'completed',output:[]}));
       }
       const usage={prompt_tokens:2,completion_tokens:1,total_tokens:3};
       if (reading) {
@@ -440,8 +440,23 @@ describe('gateway end to end', () => {
       expect(hits).toHaveLength(6);
       resetCircuits();
       for (const id of ids) await admin('models/'+id,{endpoints:['responses'],chatFeatures:['chat/completions','stream','tools','tool_choice','parallel_tool_calls']},'PATCH');
+      const nativeStart=hits.length;
+      failure=503;
       const native=await call(base,'/v1/responses',{method:'POST',bearer:key,body:{model,input:'hello'}});
       expect(native.json).toMatchObject({model,status:'completed'});
+      expect(hits.length).toBe(nativeStart+2);
+      expect(hits[nativeStart]).not.toEqual(hits[nativeStart+1]);
+      const turn=async(previous_response_id?:string)=>fetch(base+'/v1/responses',{
+        method:'POST',headers:{authorization:'Bearer '+key,'content-type':'application/json','x-ndg-local-continuation':'true'},
+        body:JSON.stringify({model,input:'continue',previous_response_id})
+      });
+      const retained=await (await turn()).json() as {id:string};
+      expect(retained.id).toMatch(/^resp_auto_/);
+      const pinned=hits.at(-1);
+      resetCircuits();
+      const next=await (await turn(retained.id)).json();
+      expect(next).toMatchObject({model,previous_response_id:retained.id});
+      expect(hits.at(-1)).toBe(pinned);
       const ask=(history:unknown[],stream=false)=>call(base,'/v1/gateway/agent/chat/completions',{method:'POST',bearer:key,
         body:{model,messages:history,stream,parallel_tool_calls:true,tools:[{type:'function',function:{name:'read'}}]}});
       const answer=(await ask(messages)).json;

@@ -33,7 +33,7 @@ export function eligible(model: ModelRow, request?: ChatRequest): boolean {
   if (!request) return true;
   if (request.stream && !features.has('stream')) return false;
   if (request.max_tokens != null && (!Number.isSafeInteger(request.max_tokens) || request.max_tokens < 1 ||
-      !model.context_window || request.max_tokens >= model.context_window)) return false;
+      !Number.isSafeInteger(model.context_window) || !model.context_window || request.max_tokens >= model.context_window)) return false;
   if (request.parallel_tool_calls!=null && !features.has('parallel_tool_calls')) return false;
   if (request.tool_choice != null && !features.has('tool_choice')) return false;
   if ((request.tools?.length || request.tool_choice != null) && !features.has('tools')) return false;
