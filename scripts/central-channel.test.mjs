@@ -7,6 +7,8 @@ const url='https://dfixture.cloudfront.net/windows/update-manifest.json';
 const bytes=Buffer.from('metadata');
 const doc={version:'0.2.5'};
 test('packaged fallback is credential-free and never overrides a custom channel',()=>{
+  assert.equal(channel.channelEnvironment({},()=>null).NDG_UPDATE_FEED_URL,
+    'https://d239z3v0ovmj0k.cloudfront.net/windows/update-manifest.json');
   assert.equal(channel.channelEnvironment({},()=>url).NDG_UPDATE_FEED_URL,url);
   for (const name of ['NDG_UPDATE_FEED_URL','NDG_UPDATE_FEED_TOKEN'])
     assert.deepEqual(channel.channelEnvironment({[name]:'existing'},()=>url),{});

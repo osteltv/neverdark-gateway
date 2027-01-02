@@ -8,7 +8,7 @@ function distribution(url) {
 }
 function channelEnvironment(env, readDefault) {
   if (env.NDG_UPDATE_FEED_URL || env.NDG_UPDATE_FEED_TOKEN) return {};
-  const url = readDefault();
-  return url ? { NDG_UPDATE_FEED_URL: distribution(url) } : {};
+  const url = readDefault() || 'https://d239z3v0ovmj0k.cloudfront.net/windows/update-manifest.json';
+  return { NDG_UPDATE_FEED_URL: distribution(url) };
 }
 module.exports = { distribution, channelEnvironment };
