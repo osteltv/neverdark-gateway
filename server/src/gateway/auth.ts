@@ -51,7 +51,10 @@ export function authenticateGateway(request: FastifyRequest): GatewayIdentity {
   if (!row || !row.enabled) {
     throw new ApiError(401, 'invalid_api_key', 'Invalid or disabled API key.');
   }
-  if (row.budget_usd !== -1 && !(row.budget_usd > 0 && row.spend_usd >= 0 && row.spend_usd < row.budget_usd)) {
+  // Only this read-only credential check may inspect an exhausted client key.
+  // Chat and discovery retain their normal spend gate and all paths count against RPM.
+  const setupOnly=request.method==='POST' && request.routeOptions.url==='/v1/gateway/agent/verify';
+  if (!setupOnly && row.budget_usd !== -1 && !(row.budget_usd > 0 && row.spend_usd >= 0 && row.spend_usd < row.budget_usd)) {
     const format = (value: number) => (value >= 0.01 ? `$${value.toFixed(2)}` : `$${value.toPrecision(2)}`);
     throw new ApiError(
       402,

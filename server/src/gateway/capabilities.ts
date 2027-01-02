@@ -4,7 +4,7 @@ import { readRateLimit } from '../settings.ts';
 import type { FastifyInstance } from 'fastify';
 import { config } from '../env.ts';
 import { db, getSetting } from '../db.ts';
-import { openaiErrorPayload } from '../errors.ts';
+import { ApiError, openaiErrorPayload } from '../errors.ts';
 import { authenticateGateway, type GatewayIdentity } from './auth.ts';
 import { findModel, listProviders, listModels } from '../providers/index.ts';
 
@@ -203,15 +203,43 @@ export function buildCapabilities(identity: GatewayIdentity): GatewayCapabilitie
   };
 }
 
+function agentModels(identity:GatewayIdentity) {
+  const {models,key}=buildCapabilities(identity);
+  const reserved=new Set((db.prepare('SELECT alias FROM routes').all() as {alias:string}[]).map(row=>row.alias));
+  const available=models.filter(model=>model.source==='route'
+    ? knownAgentTargets(resolveRoute(model.id).targets) : !reserved.has(model.id));
+  return {available,key};
+}
+
 export async function registerCapabilitiesRoute(app: FastifyInstance): Promise<void> {
+  app.post(agentBase+'/verify',{bodyLimit:8192},async(request,reply)=>{
+    reply.header('Cache-Control','no-store');
+    try {
+      const identity=authenticateAgent(request);
+      const body=request.body as {client?:unknown;model?:unknown};
+      if (!body || typeof body.client!=='string' || Object.keys(body).some(k=>k!=='client' && k!=='model') ||
+          (body.model!==undefined && (typeof body.model!=='string' || !body.model.trim())))
+        throw new ApiError(400,'invalid_request_error','Supply a client ID and optional model or route.');
+      if (body.client!==identity.client) throw new ApiError(403,'client_mismatch','Use the key issued to this client.');
+      const {available,key}=agentModels(identity);
+      const selected=available.find(m=>m.id===body.model);
+      if (body.model!==undefined && !selected)
+        throw new ApiError(404,'model_not_found','Select an enabled model or route.');
+      return {object:'gateway.agent.verification',client:identity.client,credentialVerified:true,
+        model:selected?.id??null,models:available.map(({id,source,priced})=>({id,source,priced})),
+        budgetUsd:key.budgetUsd,remainingUsd:key.remainingUsd,requestsPerMinute:readRateLimit(),
+        restriction:key.remainingUsd!==null && key.remainingUsd<=0 ? 'budget_exceeded' :
+          selected && !selected.priced && key.budgetUsd!=='unlimited' ? 'unpriced_model' : null};
+    } catch(error) {
+      const failure=openaiErrorPayload(error as Error);
+      return reply.code(failure.status).send(failure.body);
+    }
+  });
   app.get(agentBase, async (request,reply)=>{
     reply.header('Cache-Control','no-store');
     try {
       const identity=authenticateAgent(request);
-      const {models,key}=buildCapabilities(identity);
-      const reserved=new Set((db.prepare('SELECT alias FROM routes').all() as {alias:string}[]).map(row=>row.alias));
-      const available=models.filter(model=>model.source==='route'
-        ? knownAgentTargets(resolveRoute(model.id).targets) : !reserved.has(model.id));
+      const {available,key}=agentModels(identity);
       return {object:'gateway.agent',inputs:agentInputs,version:1,client:identity.client,
         chatCompletions:agentBase+'/chat/completions',streaming:true,
         responseModels:identity.budgetUsd===-1 ? available.filter(model=>model.source==='provider' &&

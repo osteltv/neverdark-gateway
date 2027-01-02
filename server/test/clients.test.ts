@@ -386,6 +386,36 @@ describe('first-class clients', () => {
   // Registration and key issuance are one write. A refused key request must not
   // leave a client behind: a registration with no key is unusable, looks
   // registered, and blocks the retry with a duplicate-name error.
+  it('checks custom client credentials on loopback without spending or authorizing a chat',async()=>{
+    const {db}=await import('../src/db.ts');
+    const path='/v1/gateway/agent';
+    const issued=await call(base,'/api/clients',{method:'POST',jar,body:{name:'Offline editor',provision:true,budgetUsd:0}});
+    expect(issued.status).toBe(201);
+    const {key,client:{id}}=issued.json;
+    const verify=(body:object,bearer=key)=>call(base,path+'/verify',{method:'POST',body:{client:id,...body},bearer});
+    const before=agentHits;
+    expect((await verify({},'invalid')).status).toBe(401);
+    expect((await verify({client:'other'})).status).toBe(403);
+    expect((await verify({model:'missing-route'})).status).toBe(404);
+    expect((await verify({messages:[]})).status).toBe(400);
+    const checked=await verify({model:'mock/alpha'});
+    expect(checked.status).toBe(200);
+    expect(checked.json).toMatchObject({client:id,credentialVerified:true,model:'mock/alpha',remainingUsd:0,restriction:'budget_exceeded'});
+    expect(checked.text).not.toContain('sk-test');
+    expect(checked.text).not.toContain(key);
+    expect((await call(base,path,{bearer:key})).status).toBe(402);
+    const chat=()=>call(base,path+'/chat/completions',{method:'POST',bearer:key,
+      body:{model:'mock/alpha',messages:[{role:'user',content:'hello'}]}});
+    expect((await chat()).status).toBe(402);
+    db.prepare('UPDATE api_keys SET budget_usd=1,spend_usd=1 WHERE client=?').run(id);
+    expect((await verify({})).json.restriction).toBe('budget_exceeded');
+    expect((await chat()).status).toBe(402);
+    expect(agentHits).toBe(before);
+    await call(base,'/api/clients/'+id,{method:'DELETE',jar});
+    expect((await verify({})).status).toBe(401);
+    expect((await chat()).status).toBe(401);
+  });
+
   it('leaves no half-registered client behind when the key request is refused', async () => {
     const refused = await call(base, '/api/keys', {
       method: 'POST',

@@ -1744,3 +1744,6 @@ Preserve scoped 404 status without a response body and return ordered pageMetada
 
 ### 13.89 MCP HTTP regression
 The real HTTP fixture checks HTTP 400 with zero tool executions for invalid arguments and HTTP 502 for malformed tool results. Settings tests 23/23 and typecheck passed.
+
+### 13.90 Client verification
+POST /v1/gateway/agent/verify takes client and optional model. Only this rate-limited check accepts exhausted dedicated credentials for diagnosis. Discovery and dispatch still enforce spend limits. 16 client tests and server typecheck passed.
