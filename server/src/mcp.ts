@@ -60,6 +60,17 @@ function sseReader(id:unknown) {
   };
 }
 
+class McpFailure extends Error {
+  constructor(readonly code:string, message:string, readonly status=502,readonly rpcCode?:number) { super(message); }
+}
+export function mcpFailure(error:unknown, signal:AbortSignal) {
+  const issue=signal.aborted ? (signal.reason?.name==='TimeoutError' ?
+    new McpFailure('mcp_timeout','MCP request timed out.',504) :
+    new McpFailure('mcp_cancelled','MCP request cancelled.',499)) :
+    error instanceof McpFailure ? error : new McpFailure('mcp_invalid_response','Invalid or unsupported MCP response.');
+  return {status:issue.status,error:{code:issue.code,message:issue.message,rpcCode:issue.rpcCode}};
+}
+
 async function rpc(
   url: string,
   headers: Record<string, string>,
@@ -75,7 +86,9 @@ async function rpc(
   if (sessionId) requestHeaders['mcp-session-id'] = sessionId;
 
   if (payload.method !== 'initialize') requestHeaders['mcp-protocol-version'] = headers['mcp-protocol-version'] ?? PROTOCOL_VERSION;
-  const res = await postMcp(url, requestHeaders, JSON.stringify(payload), signal);
+  signal.throwIfAborted();
+  const transport=()=>new McpFailure('mcp_transport','MCP transport failed.');
+  const res = await postMcp(url, requestHeaders, JSON.stringify(payload), signal).catch(()=>{signal.throwIfAborted(); throw transport();});
   const returnedSession = res.headers.get('mcp-session-id') ?? sessionId;
   if (returnedSession !== null && (!/^[!-~]{1,256}$/.test(returnedSession) ||
       sessionId !== null && returnedSession !== sessionId)) {
@@ -84,7 +97,8 @@ async function rpc(
   }
   if (!res.ok || payload.id == null) {
     await res.body?.cancel();
-    if (!res.ok) throw new Error('MCP HTTP status ' + res.status);
+    if (!res.ok) throw res.status===404 && sessionId ?
+      new McpFailure('mcp_session_expired','MCP session expired. Refresh discovery.',409) : transport();
     return { json: null, sessionId: returnedSession };
   }
   if (!res.body) throw new Error('Empty MCP response');
@@ -95,14 +109,18 @@ async function rpc(
   let bytes = 0;
   try {
     while (true) {
-      const { value, done } = await reader.read();
+      const { value, done } = await reader.read().catch(()=>{signal.throwIfAborted(); throw transport();});
+      signal.throwIfAborted();
       bytes += value?.byteLength ?? 0;
       if (bytes > 1024 * 1024) throw new Error('MCP response exceeds 1 MiB');
       const chunk=decoder.decode(value, { stream: !done });
       if (!stream) body+=chunk;
       if (stream || done) {
         const json: any = stream ? stream(chunk) : JSON.parse(body);
-        if (json && json.id === payload.id && json.jsonrpc === '2.0' && !Object.hasOwn(json,'method') && !Object.hasOwn(json,'error') && json.result) {
+        if (json?.id===payload.id && json.jsonrpc==='2.0' && !Object.hasOwn(json,'method') &&
+            !Object.hasOwn(json,'result') && Number.isSafeInteger(json.error?.code) && typeof json.error.message==='string')
+          throw new McpFailure('mcp_protocol','MCP server rejected the request.',502,json.error.code);
+        if (json && json.id === payload.id && json.jsonrpc === '2.0' && !Object.hasOwn(json,'method') && !Object.hasOwn(json,'error') && json.result && typeof json.result==='object' && !Array.isArray(json.result)) {
           const encoded = JSON.stringify(json);
           if (Object.entries(headers).some(([k, v]) => k !== 'mcp-protocol-version' && v &&
               encoded.includes(v.replace(/^Bearer /i, '')))) throw new Error('MCP echoed credentials');
@@ -128,7 +146,7 @@ async function openSession(
     null,
     signal,
   );
-  if (!['2024-11-05', '2025-03-26', PROTOCOL_VERSION, '2025-11-25'].includes(init.json?.result?.protocolVersion)) throw new Error('Unsupported MCP protocol version');
+
 
   headers = { ...headers, 'mcp-protocol-version': init.json.result.protocolVersion };
   const close = async () => {
@@ -139,6 +157,7 @@ async function openSession(
     } catch { /* Optional session termination. Never retry the tool. */ }
   };
   try {
+    if (!['2024-11-05', '2025-03-26', PROTOCOL_VERSION, '2025-11-25'].includes(init.json?.result?.protocolVersion)) throw new Error('Unsupported MCP protocol version');
     await rpc(url, headers, { jsonrpc: '2.0', method: 'notifications/initialized' }, init.sessionId, signal);
     const all:any[]=[];
     const seen=new Set<string>();
@@ -354,13 +373,15 @@ function supported(tool: any): boolean {
 }
 
 export async function invokeTool(url: string, headers: Record<string, string>, tool: McpTool, args: unknown, signal: AbortSignal, stillApproved:()=>boolean = ()=>true) {
-  const input = validator(tool.inputSchema).parse(args);
+  const parsed=validator(tool.inputSchema).safeParse(args);
+  if (!parsed.success) throw new McpFailure('mcp_invalid_arguments','Invalid tool arguments.',400);
+  const input=parsed.data;
   const session = await openSession(url, headers, signal);
   try {
     const matches = session.tools.filter(item => item.name === tool.name);
     if (matches.length !== 1 || !matches[0].executable || JSON.stringify(matches[0]) !== JSON.stringify(tool))
-      throw new Error('Tool changed. Refresh discovery.');
-    if (signal.aborted || !stillApproved()) throw new Error('Confirmation expired.');
+      throw new McpFailure('mcp_changed','Tool changed. Refresh discovery.',409);
+    if (signal.aborted || !stillApproved()) throw new McpFailure('mcp_confirmation','Confirmation expired.',409);
     const negotiated={...headers,'mcp-protocol-version':session.protocolVersion};
     let called:RpcResponse;
     try {

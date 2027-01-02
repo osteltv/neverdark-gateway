@@ -1726,3 +1726,6 @@ Accept bounded UTF-8 text and JSON blobs, inspect decoded values and keep origin
 
 ### 13.83 Client credential withdrawal
 Revoke retained Responses and abort active background requests on key rotation, disable, revocation or registration removal. Client, connectivity and gateway suites 48/48 plus server typecheck passed using isolated loopback services.
+
+### 13.84 MCP failures
+Expose safe categories and numeric protocol error codes. Preserve tool-level isError results. MCP tests 17/17 and server typecheck passed.

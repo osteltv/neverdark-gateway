@@ -4,7 +4,7 @@ import http from 'node:http';
 import { EventEmitter } from 'node:events';
 import {destination,postMcp} from '../src/mcpTransport.ts';
 import * as transport from '../src/mcpTransport.ts';
-import {discoverMcpServer,invokeTool,validator,toolResult} from '../src/mcp.ts';
+import {mcpFailure,discoverMcpServer,invokeTool,validator,toolResult} from '../src/mcp.ts';
 
 afterEach(() => { vi.restoreAllMocks(); });
 it('rejects local, special, metadata and mapped addresses', async () => {
@@ -212,4 +212,20 @@ it('validates decoded MCP resources without replacing their wire data',()=>{
   expect(()=>toolResult(wrap('application/octet-stream','fixture-secret'),undefined,['Bearer fixture-secret'])).toThrow();
   expect(()=>toolResult(wrap('text/plain','/home/example/private'))).toThrow();
   expect(()=>toolResult({content:[{type:'resource',resource:{uri:'urn:x',mimeType:'image/png',text:'x'}}]})).toThrow();
+});
+
+it('distinguishes protocol, transport, timeout and malformed replies without forwarding diagnostics',async()=>{
+  const rpc=vi.spyOn(transport,'postMcp');
+  const signal=new AbortController().signal;
+  const failure=async()=>discoverMcpServer('https://fixture.example',{},signal).catch(e=>mcpFailure(e,signal));
+  rpc.mockResolvedValueOnce(Response.json({jsonrpc:'2.0',id:1,error:{code:-32602,message:'/home/private'}}));
+  const protocol=await failure();
+  expect(protocol).toMatchObject({error:{code:'mcp_protocol',rpcCode:-32602}});
+  expect(JSON.stringify(protocol)).not.toContain('private');
+  rpc.mockRejectedValueOnce(new Error('private'));
+  expect(await failure()).toMatchObject({error:{code:'mcp_transport'}});
+  rpc.mockResolvedValueOnce(Response.json({jsonrpc:'2.0',id:2,result:{}}));
+  expect(await failure()).toMatchObject({error:{code:'mcp_invalid_response'}});
+  expect(mcpFailure(null,AbortSignal.abort(new DOMException('','TimeoutError'))).status).toBe(504);
+  expect(mcpFailure(null,AbortSignal.abort()).status).toBe(499);
 });

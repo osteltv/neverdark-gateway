@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { db, id, nowMs } from '../db.ts';
 import { getAdmin, requireAdmin } from './auth.ts';
 import { decryptSecret, encryptSecret } from '../crypto.ts';
-import { invokeTool, discoverMcpServer, type McpTool } from '../mcp.ts';
+import { mcpFailure, invokeTool, discoverMcpServer, type McpTool } from '../mcp.ts';
 
 interface McpRow {
   id: string;
@@ -95,7 +95,7 @@ export async function registerMcpRoutes(app: FastifyInstance): Promise<void> {
 
     if (!row.enabled) return reply.code(409).send({ error: { message: 'Server is disabled.' } });
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 20_000);
+    const timer = setTimeout(() => controller.abort(new DOMException('Timeout','TimeoutError')), 20_000);
     const disconnect = () => controller.abort();
     reply.raw.once('close',disconnect);
     try {
@@ -111,10 +111,11 @@ export async function registerMcpRoutes(app: FastifyInstance): Promise<void> {
       return reply.send({ server: publicServer(updated), serverInfo: result.serverInfo, protocolVersion: result.protocolVersion });
     } catch (error) {
       if (reply.raw.destroyed) return;
-      const message = controller.signal.aborted ? 'Discovery timed out.' : 'MCP discovery failed. Check authentication, transport and protocol version.';
+      const failure=mcpFailure(error,controller.signal);
+      const message=failure.error.message;
       db.prepare('UPDATE mcp_servers SET status = ?, last_error = ?, checked_at = ? WHERE id = ?').run('error', message.slice(0, 400), nowMs(), serverId);
       const updated = db.prepare('SELECT * FROM mcp_servers WHERE id = ?').get(serverId) as McpRow;
-      return reply.code(502).send({ server: publicServer(updated), error: { message } });
+      return reply.code(failure.status).send({ server: publicServer(updated), error: failure.error });
     } finally {
       clearTimeout(timer);
       reply.raw.off('close',disconnect);
@@ -131,7 +132,7 @@ export async function registerMcpRoutes(app: FastifyInstance): Promise<void> {
     if (!tool?.executable || body.confirmed !== true || body.checkedAt !== row.checked_at)
       return reply.code(400).send({ error: { message: 'Refresh and confirm a supported tool.' } });
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 20000);
+    const timer = setTimeout(() => controller.abort(new DOMException('Timeout','TimeoutError')), 20000);
     const disconnect = () => controller.abort();
     reply.raw.once('close', disconnect);
     try {
@@ -143,9 +144,11 @@ export async function registerMcpRoutes(app: FastifyInstance): Promise<void> {
           current.url===row.url && current.headers_enc===row.headers_enc && current.tools===row.tools);
       });
       return reply.header('Cache-Control', 'no-store').send(result);
-    } catch {
-      const reason = controller.signal.aborted ? 'Tool timed out or disconnected.' : 'Check arguments, tool schema, server and permissions.';
-      return reply.code(controller.signal.aborted ? 504 : 502).send({ error: { message: reason + ' Check remote effects before retrying.' } });
+    } catch (error) {
+      if (reply.raw.destroyed) return;
+      const failure=mcpFailure(error,controller.signal);
+      return reply.code(failure.status).send({error:{...failure.error,
+        message:failure.error.message+' Check remote effects before retrying.'}});
     } finally {
       clearTimeout(timer);
       reply.raw.off('close', disconnect);
