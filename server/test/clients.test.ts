@@ -442,3 +442,16 @@ it('keeps selected model text out of terminal code and checks the saved profile 
   expect(command.indexOf('Profile differs')).toBeLessThan(command.indexOf('Read-Host'));
   expect(command).not.toMatch(/Set-Content|Out-File|WriteAllText/);
 });
+
+it('checks loopback Codex identity and model without redirects before launch',async()=>{
+  const {terminalSession}=await import('../../web/src/lib/terminalSession.ts');
+  const {codexProfile}=await import('../src/clients/registry.ts');
+  const script=terminalSession(codexProfile('http://127.0.0.1:8787/v1','local/$name')!);
+  expect(script).not.toContain('$name');
+  expect(script).toContain('http://127.0.0.1:8787/v1/gateway/agent');
+  expect(script).toContain('UseProxy = $false');
+  expect(script).toContain('AllowAutoRedirect = $false');
+  expect(script).toContain('$info.client -cne "codex-cli"');
+  expect(script.indexOf('$info.responseModels')).toBeLessThan(script.indexOf('codex --profile'));
+  expect(terminalSession(codexProfile('https://example.org/v1','model')!)).not.toContain('GetAsync');
+});

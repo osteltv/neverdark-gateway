@@ -686,6 +686,10 @@ describe('gateway end to end', () => {
       const provisionWorker=async()=> (await call(base,clientPath+'/provision',
         {jar,method:'POST',body:{budgetUsd:'unlimited',rotate:true}})).json.key;
       let credential=await provisionWorker();
+      const descriptor=await call(base,'/v1/gateway/agent',{bearer:credential});
+      expect(descriptor.json.client).toBe('codex-cli');
+      expect(descriptor.json.responseModels).toContain('mock/beta');
+      expect(descriptor.json.responseModels).not.toContain('mock/alpha');
       for (const rotate of [true,false]) {
         const active=await (await turn({input:'hold',background:true},credential)).json() as any;
         await expect.poll(()=>upstreamState.waiting).toBe(rotate?3:4);

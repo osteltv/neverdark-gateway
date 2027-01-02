@@ -214,6 +214,8 @@ export async function registerCapabilitiesRoute(app: FastifyInstance): Promise<v
         ? knownAgentTargets(resolveRoute(model.id).targets) : !reserved.has(model.id));
       return {object:'gateway.agent',inputs:agentInputs,version:1,client:identity.client,
         chatCompletions:agentBase+'/chat/completions',streaming:true,
+        responseModels:identity.budgetUsd===-1 ? available.filter(model=>model.source==='provider' &&
+          model.endpoints?.includes('responses')).map(model=>model.id) : [],
         requestsPerMinute:readRateLimit(),budgetUsd:key.budgetUsd,remainingUsd:key.remainingUsd,
         models:available.map(({id,source,priced})=>({id,source,priced}))};
     } catch (error) {

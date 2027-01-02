@@ -1735,3 +1735,6 @@ Admin POST /api/mcp/:id/resources accepts confirmed list, templates and read ope
 
 ### 13.86 MCP client output
 Confirmed tool calls accept optional clientFormat chat or responses and callId. Submit clientItem manually only after reviewing data. Content uses JSON text, with no provider call by the admin route. Gateway and MCP tests 41/41, typecheck passed.
+
+### 13.87 Loopback Codex launch
+Direct loopback profile preflight checks registered client and eligible Responses models without provider requests. Client suites 49/49 and both typechecks passed. Generated PowerShell with stub launcher passed matching and rejected mismatched identity.
