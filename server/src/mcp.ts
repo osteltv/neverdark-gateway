@@ -27,6 +27,7 @@ export interface McpDiscoveryResult {
   serverInfo: { name: string; version: string } | null;
   protocolVersion: string | null;
   tools: McpTool[];
+  pageMetadata?: (Record<string,unknown>|null)[];
 }
 
 interface RpcResponse {
@@ -90,7 +91,7 @@ async function rpc(
   const transport=()=>new McpFailure('mcp_transport','MCP transport failed.');
   const res = await postMcp(url, requestHeaders, JSON.stringify(payload), signal).catch(()=>{signal.throwIfAborted(); throw transport();});
   const returnedSession = res.headers.get('mcp-session-id') ?? sessionId;
-  if (returnedSession !== null && (!/^[!-~]{1,256}$/.test(returnedSession) ||
+  if (returnedSession !== null && ((payload.method!=='initialize' && sessionId===null) ||!/^[!-~]{1,256}$/.test(returnedSession) ||
       sessionId !== null && returnedSession !== sessionId)) {
     await res.body?.cancel();
     throw new Error('Invalid MCP session');
@@ -177,6 +178,7 @@ async function openSession(
         throw error;
       }
     }
+    const pageMetadata:(Record<string,unknown>|null)[]=[];
     async function list(method:string,field:string,key:string) {
       const all:any[]=[];
       const seen=new Set<string>();
@@ -186,6 +188,9 @@ async function openSession(
       do {
         const result=await request(method,cursor ? {cursor} : {});
         bytes+=Buffer.byteLength(JSON.stringify(result));
+        const meta=metadata.optional().parse(result._meta);
+        inspectResult(meta,[...Object.values(headers).filter(v=>v!==init.json.result.protocolVersion),init.sessionId??'']);
+        pageMetadata.push(meta??null);
         const rows=result[field];
         if (!Array.isArray(rows) || bytes>1024*1024 || all.length+rows.length>1024)
           throw new Error('Invalid or oversized MCP list');
@@ -217,7 +222,7 @@ async function openSession(
         // forwarding arbitrary icons or vendor metadata to the dashboard.
         definitionHash: createHash('sha256').update(JSON.stringify(tool)).digest('hex'),
     }));
-    return {close, list, request, sessionId:init.sessionId,serverInfo:init.json.result.serverInfo ?? null,
+    return {close, list, request, pageMetadata, sessionId:init.sessionId,serverInfo:init.json.result.serverInfo ?? null,
       protocolVersion:init.json.result.protocolVersion,tools};
   } catch (error) {
     await close();
@@ -226,9 +231,9 @@ async function openSession(
 }
 
 export async function discoverMcpServer(url: string, headers: Record<string, string>, signal: AbortSignal): Promise<McpDiscoveryResult> {
-  const { serverInfo, protocolVersion, tools, close } = await openSession(url, headers, signal);
+  const { serverInfo, protocolVersion, tools, close, pageMetadata } = await openSession(url, headers, signal);
   await close();
-  return { serverInfo, protocolVersion, tools };
+  return { serverInfo, protocolVersion, tools, pageMetadata };
 }
 
 // Compile a bounded subset without executing code, fetching references or interpreting server regexes.
@@ -525,7 +530,7 @@ export async function resourceOperation(url:string,headers:Record<string,string>
     if (!approved()) throw new McpFailure('mcp_confirmation','Confirmation expired.',409);
     if (listingTemplates) {
       const templates=template.array().parse(entries);
-      if (!expansion) return {resourceTemplates:templates};
+      if (!expansion) return {resourceTemplates:templates,pageMetadata:session.pageMetadata};
       const {uriTemplate,variables}=expansion;
       const used=new Set<string>();
       const expanded=uriTemplate.replace(/\{([A-Za-z0-9_]+)\}/g,(_,name)=>{
@@ -541,7 +546,7 @@ export async function resourceOperation(url:string,headers:Record<string,string>
         throw new McpFailure('mcp_template','Confirm an advertised simple URI template and its exact expansion.',400);
     } else {
       const resources=listing.array().parse(entries);
-      if (operation==='list') return {resources};
+      if (operation==='list') return {resources,pageMetadata:session.pageMetadata};
       if (!target || !resources.some(item=>item.uri===target))
         throw new McpFailure('mcp_unlisted','Confirm a listed resource URI.',400);
     }

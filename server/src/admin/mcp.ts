@@ -108,7 +108,8 @@ export async function registerMcpRoutes(app: FastifyInstance): Promise<void> {
         serverId,
       );
       const updated = db.prepare('SELECT * FROM mcp_servers WHERE id = ?').get(serverId) as McpRow;
-      return reply.send({ server: publicServer(updated), serverInfo: result.serverInfo, protocolVersion: result.protocolVersion });
+      return reply.header('Cache-Control','no-store').send({ server: publicServer(updated), serverInfo: result.serverInfo,
+        protocolVersion: result.protocolVersion, pageMetadata:result.pageMetadata });
     } catch (error) {
       if (reply.raw.destroyed) return;
       const failure=mcpFailure(error,controller.signal);

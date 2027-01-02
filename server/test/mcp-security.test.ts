@@ -248,11 +248,12 @@ it('isolates concurrent resource sessions, validates pages, preserves read metad
     const result=msg.method==='initialize'?{protocolVersion:'2025-06-18',capabilities:{resources:{}}}:
       msg.method==='resources/read'?{contents:[{uri:msg.params.uri,text:'hello',mimeType:'text/plain',annotations:{priority:0}}],_meta:{optional:null}}:
       msg.method==='resources/templates/list'?{resourceTemplates:[{name:suffix,uriTemplate:'urn:'+suffix+':{id}'}],nextCursor:last?null:sid+'-next'}:
-      {resources:[{name:suffix,uri:'urn:'+suffix}],nextCursor:last?null:sid+'-next'};
+      {resources:[{name:suffix,uri:'urn:'+suffix}],_meta:{part:suffix},nextCursor:last?null:sid+'-next'};
     return Response.json({jsonrpc:'2.0',id:msg.id,result},{headers:{'mcp-session-id':sid}});
   });
   const run=(op:'list'|'templates'|'read',uri?:string)=>resourceOperation('https://example.org',{},new AbortController().signal,op,uri,()=>true);
   const [list,templates,read]=await Promise.all([run('list'),run('templates'),run('read','urn:b')]);
+  expect(list).toMatchObject({pageMetadata:[{part:'a'},{part:'b'}]});
   expect('resources' in list && list.resources).toHaveLength(2);
   expect('resourceTemplates' in templates && templates.resourceTemplates).toHaveLength(2);
   expect(read).toMatchObject({contents:[{uri:'urn:b',text:'hello',annotations:{priority:0}}],_meta:{optional:null}});
@@ -268,4 +269,22 @@ it('isolates concurrent resource sessions, validates pages, preserves read metad
   await expect(run('list')).rejects.toMatchObject({code:'mcp_session_expired'});
   expect(active.size).toBe(0);
   expect(new Set(closes).size).toBe(8);
+});
+
+it('preserves session expiry at the HTTP boundary without exposing a remote body',async()=>{
+  const destroy=vi.fn();
+  vi.spyOn(http,'request').mockImplementation(((_url:URL,_opts:any,cb:any)=>
+    Object.assign(new EventEmitter(),{end:()=>cb({statusCode:404,destroy})})) as any);
+  const signal=new AbortController().signal;
+  const response=await postMcp('http://8.8.8.8',{'mcp-session-id':'fixture'},'{}',signal);
+  expect(response.status).toBe(404);
+  expect(response.body).toBeNull();
+  expect(destroy).toHaveBeenCalledOnce();
+  await expect(postMcp('http://8.8.8.8',{},'{}',signal)).rejects.toThrow('refused');
+});
+
+it('retains empty and nullable structured fields and rejects ambiguous binary blocks',()=>{
+  const empty={content:[],structuredContent:{optional:null},_meta:{detail:null}};
+  expect(toolResult(empty)).toMatchObject(empty);
+  expect(()=>toolResult({content:[{type:'resource',resource:{uri:'urn:x',text:'x',blob:'AQI='}}]})).toThrow();
 });

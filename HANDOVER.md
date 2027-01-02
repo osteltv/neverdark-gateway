@@ -1738,3 +1738,6 @@ Confirmed tool calls accept optional clientFormat chat or responses and callId. 
 
 ### 13.87 Loopback Codex launch
 Direct loopback profile preflight checks registered client and eligible Responses models without provider requests. Client suites 49/49 and both typechecks passed. Generated PowerShell with stub launcher passed matching and rejected mismatched identity.
+
+### 13.88 MCP transport and metadata
+Preserve scoped 404 status without a response body and return ordered pageMetadata. MCP plus gateway 43/43 and server typecheck passed.

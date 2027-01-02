@@ -37,6 +37,12 @@ export async function postMcp(raw: string, headers: Record<string,string>, body:
       headers: {...headers, host:url.host, 'content-length': Buffer.byteLength(body)},
     }, res => {
       const status = res.statusCode ?? 500;
+      // Preserve only the status of an expired negotiated session, never its body.
+      if (status===404 && headers['mcp-session-id']) {
+        res.destroy();
+        resolve(new Response(null,{status}));
+        return;
+      }
       if (status < 200 || status >= 300) { res.destroy(); reject(new Error('MCP request refused')); return; }
       const responseHeaders = new Headers();
       for (const key of ['content-type','mcp-session-id']) {
