@@ -25,8 +25,8 @@ jobs:
         env:
           NDG_LOOP: ${{ matrix.client }}
         run: |
-          package=opencode-ai
-          if [ "$NDG_LOOP" = pi ]; then package=@mariozechner/pi-coding-agent; fi
+          package=opencode-ai@1.19.6
+          if [ "$NDG_LOOP" = pi ]; then package=@mariozechner/pi-coding-agent@0.73.1; fi
           npm install --prefix "$RUNNER_TEMP/client" "$package" --no-audit --no-fund
           npm list --prefix "$RUNNER_TEMP/client" --depth=0
           export PATH="$RUNNER_TEMP/client/node_modules/.bin:$PATH"

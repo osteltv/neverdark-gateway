@@ -8,8 +8,9 @@ export async function agentLoop(base:string,key:string) {
   const pi=process.env.NDG_LOOP==='pi';
   const cwd=mkdtempSync(join(tmpdir(),'ndg-loop-'));
   const endpoint=base+'/v1/gateway/agent';
-  const prompt='Read marker.txt and reply with its contents.';
+  const prompt='Read marker.txt and second.txt and reply with the final marker.';
   writeFileSync(join(cwd,'marker.txt'),'fixture-marker-581');
+  writeFileSync(join(cwd,'second.txt'),'second-marker-792');
   const model='autocode';
   const config=pi ? {providers:{ndg:{baseUrl:endpoint,api:'openai-completions',apiKey:'NDG_LOOP_KEY',
     models:[{id:model,name:model,contextWindow:4096,maxTokens:1024,reasoning:false,input:['text']}]}}}
@@ -27,8 +28,7 @@ export async function agentLoop(base:string,key:string) {
     const child=run(pi?'pi':'opencode',args,{cwd,env,timeout:40000,killSignal:'SIGKILL'});
     child.child.stdin?.end();
     const result=await child;
-    console.log('marker',result.stdout.includes('fixture-marker-581'),result.stderr.includes('fixture-marker-581'));
-    return result.stdout.includes('fixture-marker-581');
+    return result.stdout.includes('second-marker-792');
   } catch (e:any) {
     console.log('client exit',e.code,e.signal,String(e.stderr).match(/invalid|unsupported|not found|configuration|timeout|unauthorized|error|4\d\d|5\d\d/gi)?.slice(0,8));
     return false;

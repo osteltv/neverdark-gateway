@@ -252,12 +252,6 @@ describe('gateway end to end', () => {
     upstream = started.server;
     const { buildServer } = await import('../src/index.ts');
     app = await buildServer();
-    if(process.env.NDG_LOOP) app.addHook('onResponse',async(request,reply)=>{
-      if(request.url.endsWith('/agent/chat/completions')) {
-        const b=request.body as any;
-        console.log('request schema',reply.statusCode,Object.keys(b).join(','),b.messages?.map((m:any)=>m.role+':'+Object.keys(m).join('/')).join(','),b.max_tokens);
-      }
-    });
     await app.listen({ port: 0, host: '127.0.0.1' });
     const address = app.server.address() as AddressInfo;
     base = `http://127.0.0.1:${address.port}`;
@@ -300,6 +294,7 @@ describe('gateway end to end', () => {
     const { resolveRoute, resetCircuits, executeChat, recordFailure } = await import('../src/routing.ts');
     const hits:string[]=[];
     let failure=0;
+    const toolPaths:string[]=[];
     let external=false;
     let observed=false;
     const fn=(id:string)=>({id,type:'function',function:{name:'read',arguments:'{"path":"marker.txt"}'}});
@@ -312,7 +307,9 @@ describe('gateway end to end', () => {
       }
       const body=JSON.parse(raw);
       hits.push(req.url!);
-      if(failure) {
+      const reading=body.tools?.some((t:any)=>t.function.name==='read');
+      if (external && reading) toolPaths.push(req.url!);
+      if(failure && (!external || reading)) {
         const status=failure;
         failure=0;
         if(status===998) {
@@ -332,14 +329,18 @@ describe('gateway end to end', () => {
         return res.end(JSON.stringify({object:'response',id:'resp_auto',model:body.model,status:'completed',output:[]}));
       }
       const usage={prompt_tokens:2,completion_tokens:1,total_tokens:3};
-      if (body.tools?.some((t:any)=>t.function.name==='read')) {
+      if (reading) {
         const tool=body.messages.find((m:any)=>m.role==='tool' && m.tool_call_id==='read1');
-        const done=JSON.stringify(tool ?? {}).includes('fixture-marker-581');
+        const firstRead=JSON.stringify(tool ?? {}).includes('fixture-marker-581');
+        const second=body.messages.find((m:any)=>m.role==='tool' && m.tool_call_id==='read2');
+        const done=firstRead && (!external || JSON.stringify(second ?? {}).includes('second-marker-792'));
         if (done && body.stream) observed=true;
-        const calls=external?[fn('read1')]:[fn('read1'),fn('read2')];
-        if(process.env.NDG_LOOP==='opencode' && external) calls[0].function.arguments=JSON.stringify({filePath:'marker.txt'});
+        const calls=external?[fn(firstRead?'read2':'read1')]:[fn('read1'),fn('read2')];
+        if(external) calls[0].function.arguments=JSON.stringify({
+          [process.env.NDG_LOOP==='opencode'?'filePath':'path']:firstRead?'second.txt':'marker.txt'
+        });
         const finish_reason=done?'stop':'tool_calls';
-        const message=done?{role:'assistant',content:'fixture-marker-581'}:{role:'assistant',content:null,tool_calls:calls};
+        const message=done?{role:'assistant',content:external?'second-marker-792':'fixture-marker-581'}:{role:'assistant',content:null,tool_calls:calls};
         if (!body.stream) {
           res.setHeader('content-type','application/json');
           return res.end(JSON.stringify({choices:[{index:0,message,finish_reason}],usage}));
@@ -347,7 +348,7 @@ describe('gateway end to end', () => {
         res.writeHead(200,{'content-type':'text/event-stream'});
         const emit=(delta:any,finish_reason:string|null=null)=>res.write('data: '+JSON.stringify({choices:[{index:0,delta,finish_reason}]})+'\n\n');
         emit({role:'assistant'});
-        if(done) emit({content:'fixture-marker-581'});
+        if(done) emit({content:message.content});
         else {
           emit({tool_calls:calls.map((c,index)=>({...c,index,function:{name:'read',arguments:'{'}}))});
           emit({tool_calls:calls.map((c,index)=>({index,function:{arguments:c.function.arguments.slice(1)}})).reverse()});
@@ -466,12 +467,12 @@ describe('gateway end to end', () => {
         resetCircuits();
         external=true;
         failure=503;
-        const start=hits.length;
-        console.log('starting loop');
+        observed=false;
         const ok=await agentLoop(base,key);
-        console.log('agent loop',process.env.NDG_LOOP,{ok,observed,paths:hits.slice(start, start+5)});
+        console.log('agent loop',process.env.NDG_LOOP,{ok,observed,toolPaths});
         expect(observed && ok).toBe(true);
-        expect(hits[start]).not.toEqual(hits[start+1]);
+        expect(toolPaths).toHaveLength(4);
+        expect(toolPaths[0]).not.toEqual(toolPaths[1]);
       }
       resetCircuits();
       const first=routes()[0];
