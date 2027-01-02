@@ -399,10 +399,22 @@ that client, with its own budget, so the traffic it produces is a real aggregati
 from a user agent. Provisioning, budget changes, key rotation and revocation all happen there, and the plaintext key is
 shown exactly once.
 
+### Local desktop HTTP clients
+
+1. On the loopback dashboard open **Clients → Register client → Custom app**. Choose a dedicated name and copy the issued gateway key once. Keep the initial zero budget for setup.
+2. Open the client's **Configuration** section. Test the key locally and select a listed model or route. Save the selection to reuse it. A successful check verifies the credential and available target only.
+3. Choose **Download · Postman v2.1**. The collection contains verification and discovery requests. Selecting a target adds JSON and streaming chat examples. Inspect the loopback address before using it, especially after restarting the desktop gateway.
+4. Import the collection into a local workspace using the client's collection importer. In Insomnia use the Scratch Pad workspace actions menu. The specification editor expects OpenAPI documents. Set `NEVERDARK_API_KEY` in a private, unsynced environment and select that environment. Keep provider credentials out of the client.
+5. Send `POST /verify` first. A 401 means the client key is missing, invalid or disabled. A 403 can indicate a client mismatch or proxy. A 404 can indicate a stale target. Recheck the client ID, direct loopback connection and model list. A 402 blocks spending. Check pricing, budget and outstanding reservations before retrying. Never clear a reservation without accounting for possible charges.
+6. Only when you intend to send a request, replace `<TEXT>` and send one chat example. Use **Requests** to check the client, resolved model, route and reported usage. Cancelling cannot reverse upstream work. Revoke the key in **Clients** and remove it from the private environment when finished.
+
+**Acceptance scope.** Insomnia Desktop 13.3.0 on Windows imported six requests from two combined exports through a temporary loopback URL. Direct JSON and routed SSE completed against a simulated provider. The dedicated client recorded 12 input and 6 output tokens across those two successes. A zero budget blocked chat, cancellation disconnected the upstream socket, and the revoked key returned 401. A stream interruption retained its budget reservation pending reconciliation. Native file import, Postman itself and dedicated AI desktop assistants were not verified in that exercise. Use a disposable environment for third-party testing because clients can update themselves.
+
 Each client carries a verification status that says what has actually been done:
 
 | Status | Meaning |
 | --- | --- |
+| `contract` | generic gateway contract for a registered custom client, with external application status unknown |
 | `tested` | exercised by this repository's automated tests |
 | `documented` | configuration taken from the client's own documentation; not run here |
 | `unverified` | declared, but no verified configuration exists yet |

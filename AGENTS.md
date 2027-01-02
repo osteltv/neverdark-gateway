@@ -247,7 +247,7 @@ Use scripts/test-desktop-ui.py with a built web app, Python Playwright and Edge.
 
 Keep launcher detection, registration, saved target and authenticated key checks distinct. Only POST /v1/gateway/agent/verify can diagnose a zero or exhausted dedicated key without spending. Keep direct loopback, client matching and rate limits on that check. Never dispatch to a provider from verification. A saved target is an example for the client and must never override request routing. Verify HTTP behavior with server/test/clients.test.ts. Keep credentials out of examples and browser storage.
 
-The next acceptance task is importing the configuration in an independent compatible desktop client against an isolated upstream. The browser and HTTP fixtures cannot establish installation or live external integration.
+Insomnia Desktop 13.3.0 exercised the generic HTTP contract through a loopback collection URL. See README for the tested scope. Preserve separate evidence for desktop HTTP clients, AI assistants and packaged Windows installation. Use a disposable VM with externally enforced network isolation for future third-party desktop acceptance. A temporary profile and proxy flags did not contain Insomnia's updater. Next, verify native file import in that environment.
 
 ## Style
 

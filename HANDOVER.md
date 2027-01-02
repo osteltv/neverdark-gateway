@@ -1762,3 +1762,6 @@ Clients exports Postman v2.1 requests with an environment placeholder. Insomnia 
 
 ### 13.95 Stream history
 An interrupted Insomnia stream logged error with 200 after headers. History now captures the terminal failure. HTTP regressions distinguish 502 from 499. Gateway, connectivity and client suites 52/52 and server typecheck passed.
+
+### 13.96 Insomnia acceptance
+Insomnia 13.3.0 imported combined exports by loopback URL in Scratch Pad. Two successes recorded 12 input and 6 output fixture tokens at zero cost. An interrupted stream retained a hold. After checking zero cost the disposable fixture reservation was cleared. Cancel Request disconnected the upstream and logged 499. Revocation returned 401 without dispatch. No production provider used. Insomnia staged its own 13.5.0 update despite profile isolation. Use an egress-blocked disposable VM for file import follow-up. No direct AI assistant or installer acceptance.
