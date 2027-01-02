@@ -1,0 +1,55 @@
+name: Windows 0.2.7 acceptance
+on:
+  push:
+    branches: [windows-onboarding-menu-91ea9755ca]
+permissions:
+  contents: read
+jobs:
+  signed:
+    if: github.repository == 'osteltv/neverdark-gateway' && contains(github.event.head_commit.message, '[candidate027]')
+    runs-on: windows-2025
+    timeout-minutes: 40
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      NDG_DISTRIBUTION_URL: https://d239z3v0ovmj0k.cloudfront.net/windows/update-manifest.json
+      NDG_TEST_BASELINE: '0.2.6'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: ./scripts/accept-install.ps1 -Build
+      - name: Transfer only encrypted candidate
+        run: |
+          $setup = "$env:RUNNER_TEMP/Neverdark-Gateway-Setup-0.2.7.exe"
+          if ((Get-FileHash $setup).Hash -ne (Get-Content "$setup.sha256")) { throw 'Changed installer' }
+          if ((Get-Content releases/windows/win-unpacked/resources/payload/update-feed.txt -Raw) -cne $env:NDG_DISTRIBUTION_URL) { throw 'Feed mismatch' }
+          go install filippo.io/age/cmd/age@v1.4.0
+          if ($LASTEXITCODE) { throw 'Encryption unavailable' }
+          & "$(go env GOPATH)/bin/age.exe" -r age1pq1spy4mutjct5uhxts630crgyytxz6d4l6d3ju260zmxuuv23kqlfqf4x6zhkvcpssefz7g393l496vvamt2lhcwk0mjwaxavp9rnzpv5fcxjejuz88232yvxq03aevcgetp8qwua3k94xsezneeqmdqnx5q8k48f4z9ysj7rehafzhnlxyp8hrjpvxf67ys4u85vzszdxpkzmg73j7yvcrdxd4t5v9e4k4svd5ahnkh8rdjcqm4v3zlns95rmn0dc4shv6ueakqdqy3tsdcq8vd82u7txg2axlga9gvce0q5vd02w2nzl8sargjeuynlhzvckjvm24dek55nt50psxl8xg3nze8u6ugw9e2alhw9vy3v2n7hexp909fpvtg3kccas0ecekaewnt2l7x660xrkd8myzv9j8wcl0s2zlvlr7gqtt9qgl7xc8faxsgv26wchwce4z9j3vzeh0vd8s89qsq6s4cpmetfmzdgnheueghsh5txx29zua4gqr8w4vu4l8ql926vtudc3hl3hmnrgef9cj7l9jeyd6f3qf0a30sgyvv690gjl8qrad9myh9nfhvdshdnht3q3rzm9nf3rr252vhr59kjfwerhxps88e2e38phgvdgp2a4ewn3nj4turpq50syang5caw8kxhqq7vrhjujzx6r96f4hp85zfs0yxnlh56454p9l8nyvxy42wedss6yzdsqlwzch7ssyv7rgfcvtp4fhg983jc8dgqkx83ne04p67hc3fmvfkv8p6tpwv5ze0afk7rl2lrcv6nh0v5xqlj8gxvm0g2cc0zt8v4sxsl626vwym9xcwzetxchnmp4y94fc8ejwwf92cr9jsrpcyw8n87tqs9pga8ywqn2669wgn3pg2569x7qzexss3evsqnfwgwpxhpuqfgfe2ld5xx0msenu8zkucen5c9f28y7gevu6xkvfmx2hz0xkmdff8vpkzpyp4zpghje6fm28v4erth9ddvh2pc0c4uetjlt9l3xcpr2y204kxuyptmz6jkfztxpvf6557s7sgmj0ldm2zeukyu8p82f8fsk67qjsvsq8zdeqz8sj9kn5z4rjzn23yc3a8sxtat4geejqfncrjqe8sssttvn4hznzvvqe2xk7tzgmryrhdvuq8ax8yyerdmhh7g9mg2yq8x65l2cyng2ye8wmpgcqwfm9rws83f0q3r0q50evdz3pwgsrggvr5ckszmuya3gvx6arysk2ks4y68hc8zem3gvpvj0pqpdqfvzsm3eencg7fkkeuf27c4suj5mtc5yhjvh32mf5qp2pqyv4ps6tdg4nnuz7fmsd4gsln3juuu5yz3zy3hc5jlyw79ulpcyrs560ahvh28ze9an23s80vs4nfgkc9l583wh5fr40d3zuk4z6qvcvsf9fwe5cs8t79njg43y785v5sj95yn3cwjpxny3ncrxvap5pvpak0nwupq3s7f287tgcwnrze508taddycrg4fknhx9x7tp0f9uwadwvsh4nkjuqgnvgt3vfukdd2hdzhy5qpfc6k4c67xc3zqlwwy402q67tr9x7tte02tn0jhccdzynxyckfguuzg5dhu8n4qndpdt3hkmvat27j3tpn33m79q2ew5zdceef0dxrf8464kgee2t67nzzlw5dzeztqve8gtvx03fk3uap0twmj50wq9kqe0q0cvpjqyjagv39p6kfv0jeeqg6espkf7quxl6t9ja9qh0aqw7kqymkdvy0pf0qfqfa9h4x4wdw2jng4wgv4q5sw6wj3l8tnehq6cf8wyjlrrx5aswyp5qtv9jemg404ltqyees6hh235xngx08sn634586h4s78la8zh3lzhn9fe5mlm808qjh2gl0d9r37gux2qmlchxgh9jwsne3pvtz4ztula6xsdc5cy5cap54ksmgp -o "$setup.age" $setup
+          if ($LASTEXITCODE) { throw 'Encryption failed' }
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: encrypted027
+          path: ${{ runner.temp }}/Neverdark-Gateway-Setup-0.2.7.exe.age
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/checkout@v5
+        with:
+          path: prior
+          ref: 055871e98b2a586429d3a3ce17406fae7ae3f314
+          persist-credentials: false
+      - name: Verify published baseline before running it
+        run: |
+          $setup = "$env:RUNNER_TEMP/Neverdark-Gateway-Setup-0.2.6.exe"
+          $hash = '35b5b51e400f3b25488efa13931e967659947352113acb9d1659635711cec1e4'
+          Invoke-WebRequest -MaximumRedirection 0 -Uri 'https://d239z3v0ovmj0k.cloudfront.net/windows/Neverdark-Gateway-Setup-0.2.6.exe' -OutFile $setup
+          if ((Get-FileHash $setup).Hash -ne $hash) { throw 'Baseline mismatch' }
+          Set-Content "$setup.sha256" $hash -Encoding ascii
+      - name: Private signed update from installed 0.2.6 using test trust only
+        run: |
+          python -m pip install --disable-pip-version-check playwright==1.56.0 psutil pywin32
+          if ($LASTEXITCODE) { throw 'Test tooling unavailable' }
+          python -u scripts/accept-install.py signed
