@@ -148,11 +148,25 @@ def start(version):
     print('PASS installed Electron launch and gateway health', version)
 
 
+def move_fixture(source,destination):
+    assert destination.parent == source.parent and not destination.exists()
+    for attempt in range(60):
+        try:
+            source.rename(destination)
+            return
+        except PermissionError:
+            if attempt==59:
+                raise
+            time.sleep(.5)
+
+
 def stop():
     context.close()
     subprocess.run(['pwsh','-NoProfile','-Command',
         f'$p=Get-Process -Id {app.pid}; if (!$p.CloseMainWindow()) {{ exit 1 }}'], check=True)
     app.wait(timeout=35)
+    # The Electron browser process can exit slightly before its helpers.
+    time.sleep(2)
     assert not record.exists()
     print('PASS desktop shutdown and PID cleanup')
 
@@ -267,7 +281,7 @@ if __name__=='__main__':
         # Quarantine any leftovers from the fresh test for the lifetime of this VM.
         for folder in (profile,target):
             if folder.exists():
-                folder.rename(tmp/('fresh-'+folder.parent.name))
+                move_fixture(folder,folder.with_name('ndg-fresh-'+secrets.token_hex(8)))
     assert not target.exists() and not profile.exists()
     upgrade=sys.argv[1]=='upgrade'
     previous='0.2.2' if upgrade else current
@@ -298,7 +312,7 @@ if __name__=='__main__':
             # Simulate interruption between the two same-volume NSIS renames.
             backup=target.with_name(target.name+'.ndg-previous')
             assert not backup.exists() and not record.exists()
-            target.rename(backup)
+            move_fixture(target,backup)
             install(current)
             assert not backup.exists()
             start(current)

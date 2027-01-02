@@ -1776,3 +1776,6 @@ Run 53255021546 passed fresh installation, restart and functional checks, then r
 
 ### 13.99 Installer cleanup
 VM run 53255713597 isolated electron_wer.dll left after uninstall. Remove only that known Electron file, check staged entries against cleanup rules, exercise the file in the inert fixture, and simulate interrupted activation on the disposable VM. Use relative Node manifest paths in the temporary 0.2.2 staging script.
+
+### 13.100 Installed reinstall passed
+Run 53256317162 passed uninstall, reinstall and retained state after the helper cleanup fix. A transient post-shutdown directory lock and a cross-volume test profile rename prevented the next checks. Bound lock waits and isolate the test profile on its own volume.
