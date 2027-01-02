@@ -24,7 +24,8 @@ profile = Path(os.environ['APPDATA']) / 'Neverdark Gateway'
 record = profile / 'data/desktop-gateway.pid'
 tmp = Path(os.environ['RUNNER_TEMP'])
 account = dict(username='acceptance', password=secrets.token_hex(24), remember=True)
-secret = secrets.token_hex(24)
+# Force the credential guard to defer the last "e" in the streamed word.
+secret = 'e' + secrets.token_hex(24)
 calls = []
 cancelled = threading.Event()
 
@@ -252,8 +253,17 @@ def exercise():
     import http.client
     body['stream']=True
     stream=api.post(endpoint,data=body,headers={'Authorization':'Bearer '+key})
-    assert stream.status==200 and 'fixture' in stream.text() and '[DONE]' in stream.text()
-    assert secret not in stream.text()
+    assert stream.status==200, stream.status
+    wire=stream.text()
+    assert secret not in wire
+    frames=[line[5:].strip() for line in wire.splitlines() if line.startswith('data:')]
+    assert frames and frames[-1]=='[DONE]'
+    events=[json.loads(frame) for frame in frames[:-1]]
+    assert all('error' not in event for event in events)
+    text=''.join(choice['delta'].get('content','') for event in events for choice in event['choices'])
+    assert text=='fixture'
+    assert events[-1]['usage']['total_tokens']==3
+    print('PASS assembled SSE content, usage and terminal event')
     usage=next(c for c in request('/api/clients')['clients'] if c['id']=='fixture-agent')['usage']
     assert usage['promptTokens']>=4 and usage['completionTokens']>=2 and usage['costUsd']==0
     body['messages'][0]['content']='cancel'
@@ -291,17 +301,21 @@ if __name__=='__main__':
         browser=pw.chromium.launch(channel='msedge',headless=True)
         install(previous)
         start(previous)
-        login(True)
-        seed()
-        stop()
+        try:
+            login(True)
+            seed()
+        finally:
+            stop()
         if upgrade:
             install(current)
         start(current)
         login(False)
-        verify()
-        if not upgrade:
-            exercise()
-        stop()
+        try:
+            verify()
+            if not upgrade:
+                exercise()
+        finally:
+            stop()
         remove()
         install(current)
         start(current)
