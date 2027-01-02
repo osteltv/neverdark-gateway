@@ -233,6 +233,15 @@ export async function registerExtensions(app: FastifyInstance) {
                         ? code : 'upstream_error',
                       message:'Provider stopped the response. Check for charges before retrying.',param:null};
                   }
+                  signal.throwIfAborted();
+                  if (event.type==='response.created' && event.response?.status!=null &&
+                      !['queued','in_progress'].includes(event.response.status)) throw new Error('Bad creation state');
+                  if (event.type==='response.in_progress' && event.response?.status!=='in_progress')
+                    throw new Error('Bad progress state');
+                  if (event.type==='response.failed' && event.response) {
+                    event.response.error={code:'upstream_error',message:'Provider failed. Check charges before retrying.'};
+                    delete event.error;
+                  } else if (event.error!=null || event.response?.error!=null) throw new Error('Unexpected event error');
                   if (event.type==='response.created' && (sequence!==-1 || typeof event.response?.id!=='string' || !event.response.id))
                     throw new Error('Invalid response creation');
                   if (declared && declared!==event.type) throw new Error('Event name mismatch');
@@ -242,6 +251,8 @@ export async function registerExtensions(app: FastifyInstance) {
                   if (!Number.isSafeInteger(event.sequence_number) || event.sequence_number <= sequence) throw new Error('Out of order');
                   sequence = event.sequence_number;
                   if (event.response?.id) {
+                    if (typeof event.response.id!=='string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(event.response.id))
+                      throw new Error('Invalid stream id');
                     if (responseId && responseId !== event.response.id) throw new Error('Changed response');
                     responseId = event.response.id;
                     if (lifecycle!.previous) event.response.previous_response_id=lifecycle!.previous;
@@ -250,9 +261,7 @@ export async function registerExtensions(app: FastifyInstance) {
                   if (terminal) {
                     if (event.type !== 'response.'+event.response?.status) throw new Error('Mismatched status');
                     status = lifecycle!.finish(event.response);
-                    const {input_tokens:a,output_tokens:b} = event.response.usage ?? {};
-                    if ([a,b].every(n => Number.isSafeInteger(n) && n >= 0))
-                      usage = {prompt_tokens:a,completion_tokens:b,total_tokens:a+b};
+                    usage=responseUsage(event.response);
                   }
                   if (!reply.raw.write('event: '+event.type+'\ndata: '+JSON.stringify(event)+'\n\n'))
                     await once(reply.raw,'drain',{signal});
@@ -293,9 +302,11 @@ export async function registerExtensions(app: FastifyInstance) {
           const completion = endpoint === 'embeddings' ? 0 : result.usage?.output_tokens;
           if (!media && endpoint !== 'images/generations' && [prompt, completion].every(n => Number.isSafeInteger(n) && n >= 0))
             usage = { prompt_tokens: prompt, completion_tokens: completion, total_tokens: prompt + completion };
+          signal.throwIfAborted();
           status = lifecycle ? lifecycle.finish(result) : 200;
           return reply.header('Cache-Control','no-store').send(result);
         } finally {
+          if (client.signal.aborted && status!==200) status=499;
           account();
         }
       } catch (error) {

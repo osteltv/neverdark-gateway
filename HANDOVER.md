@@ -1717,3 +1717,6 @@ Only client-side functions and function namespaces are forwarded. Hosted tools l
 
 ### 13.80 Local background Responses
 Send background:true with X-NDG-Local-Continuation: true and omit stream and store:false. Local memory only, up to 15 minutes, two active jobs per credential and four globally. GET /v1/responses/{id} and POST /v1/responses/{id}/cancel use the original credential. Aborting cannot reverse provider charges. Gateway tests 23/23 and server typecheck passed.
+
+### 13.81 Responses continuation and terminal validation
+Three-turn local tool replay, malformed outputs, stream identity, cancellation races and expiry covered. Gateway and retention tests 25/25, server typecheck passed. No live provider acceptance.

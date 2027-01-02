@@ -58,6 +58,13 @@ function startUpstream(): Promise<{ server: http.Server; port: number }> {
       }
       if (url.pathname === '/v1/responses' && parsed.stream) {
         res.writeHead(200, {'content-type':'text/event-stream'});
+        if (parsed.input==='changed-id' || parsed.input==='failed-detail') {
+          res.write('data: '+JSON.stringify({type:'response.created',response:{id:'resp_start',status:'in_progress'}})+'\n\n');
+          const failed=parsed.input==='failed-detail';
+          return res.end('data: '+JSON.stringify({type:failed?'response.failed':'response.completed',
+            response:{object:'response',id:failed?'resp_start':'other',status:failed?'failed':'completed',output:[],
+              error:failed?{message:'private diagnostics'}:null}})+'\n\n');
+        }
         if (parsed.input==='provider-error' || parsed.input==='duplicate-start') {
           const start={type:'response.created',response:{id:'resp_start'}};
           res.write('data: '+JSON.stringify(start)+'\n\n');
@@ -77,6 +84,12 @@ function startUpstream(): Promise<{ server: http.Server; port: number }> {
         return res.end('data: {"type":"response.completed","response":{"object":"response","id":"resp_stream","status":"completed","output":[],"usage":{"input_tokens":1,"output_tokens":2}}}\n\n');
       }
       if (url.pathname === '/v1/responses') {
+        if (parsed.input==='bad-usage' || parsed.input==='bad-output' || parsed.input==='failure-body') {
+          return res.end(JSON.stringify({object:'response',id:'resp_bad',status:parsed.input==='failure-body'?'failed':'completed',
+            usage:parsed.input==='bad-usage'?{input_tokens:2,output_tokens:-1}:null,
+            output:parsed.input==='bad-output'?[{id:'bad',type:'function_call',call_id:''}]:[],
+            error:parsed.input==='failure-body'?{message:'private diagnostics'}:null}));
+        }
         if (parsed.input==='hold') {
           upstreamState.waiting++;
           res.once('close',()=>{ upstreamState.disconnected++; });
@@ -583,7 +596,7 @@ describe('gateway end to end', () => {
       expect((await turn(follow)).status).toBe(404);
       // Exercise cancellation over real sockets, using a dedicated key and the normal rate limiter.
       const worker=other.json.key;
-      const launch=(input:string,fields:object={})=>turn({input,background:true,...fields},worker);
+      const launch=(input:unknown,fields:object={})=>turn({input,background:true,...fields},worker);
       const poll=(id:string,method='GET',bearer=worker)=>call(base,'/v1/responses/'+id+
         (method==='POST'?'/cancel':''),{method,bearer,body:method==='GET'?undefined:{}});
       expect((await send('responses',{input:'test',background:true})).status).toBe(400);
@@ -609,6 +622,27 @@ describe('gateway end to end', () => {
       const failed=await (await launch('private failure')).json() as any;
       await expect.poll(async ()=>(await poll(failed.id)).json.status).toBe('failed');
       expect((await poll(failed.id)).text).not.toContain('private upstream details');
+      const toolJob=await (await launch('tool',{tools:[{type:'function',name:'lookup'}],
+        tool_choice:{type:'function',name:'lookup'}})).json() as any;
+      await expect.poll(async ()=>(await poll(toolJob.id)).json.status).toBe('completed');
+      const followJob=await (await launch(follow.input,{previous_response_id:toolJob.id})).json() as any;
+      await expect.poll(async ()=>(await poll(followJob.id)).json.status).toBe('completed');
+      const third=await (await launch('continue',{previous_response_id:followJob.id})).json() as any;
+      await expect.poll(async ()=>(await poll(third.id)).json.status).toBe('completed');
+      const chain=(await poll(third.id)).json;
+      expect(chain.previous_response_id).toBe(followJob.id);
+      expect(chain.metadata.input[1]).toMatchObject({id:'fc_retained',call_id:'call1',arguments:'{}'});
+      expect(chain.metadata.input[2]).toMatchObject({type:'function_call_output',call_id:'call1'});
+      expect((await launch('test',{previous_response_id:42})).status).toBe(400);
+      for (const input of ['bad-output','bad-usage']) expect((await turn({input},worker)).status).toBe(502);
+      const safe=await turn({input:'failure-body'},worker);
+      expect(await safe.text()).not.toContain('private diagnostics');
+      for (const input of ['changed-id','failed-detail']) {
+        const events=await (await turn({input,stream:true},worker)).text();
+        expect(events).toContain(input==='changed-id'?'event: error':'event: response.failed');
+        expect(events).not.toContain('private diagnostics');
+        expect(events).not.toContain('event: response.completed');
+      }
       const refusal={type:'refusal',refusal:'Unable to answer.'};
       const replay={type:'message',role:'assistant',status:'completed',content:[refusal]};
       expect((await send('responses',{input:[replay,{role:'user',content:'try another'}]})).status).toBe(200);

@@ -194,6 +194,8 @@ export function prepareResponse(body:Record<string,any>,owner:string,scope:strin
   let priorIds:string[] = [];
   const cacheKey = (id:string)=>JSON.stringify([owner,id]);
   if (previous != null) {
+    if (typeof previous!=='string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(previous))
+      invalid('Invalid previous_response_id.');
     const saved = typeof previous==='string' && history.get(cacheKey(previous));
     if (!saved || saved.scope!==scope || !['completed','incomplete'].includes(saved.result.status) || saved.expires<=Date.now()) throw new ApiError(404,'response_not_found','No local continuation for this key and target.');
     prior = saved.items;
@@ -270,20 +272,44 @@ export function prepareResponse(body:Record<string,any>,owner:string,scope:strin
   function finish(result:any) {
     if (result?.object!=='response' || typeof result.id!=='string' || !result.id || !terminal.has(result.status) ||
         !Array.isArray(result.output)) throw new Error('Malformed terminal response');
+    if (!/^[a-zA-Z0-9_-]{1,128}$/.test(result.id)) throw new Error('Invalid response id');
+    const outputIds=new Set(items.map(item=>item.id).filter(Boolean));
+    for (const item of result.output) {
+      if (!item || !['function_call','message','reasoning'].includes(item.type) ||
+          typeof item.id!=='string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(item.id) || outputIds.has(item.id))
+        throw new Error('Invalid output item');
+      outputIds.add(item.id);
+      if (item.type==='function_call') {
+        if (typeof item.name!=='string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(item.name) ||
+            typeof item.arguments!=='string' || typeof item.call_id!=='string' || !item.call_id.trim() ||
+            seen.has(item.call_id)) throw new Error('Invalid output call');
+        seen.add(item.call_id);
+      } else if (item.type==='message' && (item.role!=='assistant' || !Array.isArray(item.content) ||
+          item.content.some((part:any)=>!(part?.type==='output_text' && typeof part.text==='string') &&
+            !(part?.type==='refusal' && typeof part.refusal==='string')))) throw new Error('Invalid message');
+    }
+    if (result.usage!=null) {
+      const {input_tokens:a,output_tokens:b,total_tokens:total}=result.usage;
+      if (![a,b,a+b].every(n=>Number.isSafeInteger(n) && n>=0) || (total!=null && total!==a+b))
+        throw new Error('Invalid usage');
+    }
     if (result.status==='failed') {
       result.error={code:'upstream_error',message:'Provider failed. Check charges before retrying.'};
     } else if (result.status==='cancelled') result.error=null;
     else if (result.error!=null) throw new Error('Unexpected terminal error');
     if (result.background===true || result.store===true) throw new Error('Unexpected upstream persistence');
     if (job) {
-      if (job.controller.signal.aborted || history.get(job.key)?.controller!==job.controller)
+      if (job.controller.signal.aborted || history.get(job.key)?.controller!==job.controller ||
+          history.get(job.key)!.expires<=Date.now())
         throw new Error('Inactive response');
       result={...job.initial,...result,id:job.initial.id,background:true,store:true,
         created_at:job.initial.created_at,previous_response_id:previous ?? null};
     }
     if (previous) result.previous_response_id=previous;
+    else if (result.previous_response_id!=null) throw new Error('Unexpected upstream reference');
     if (remember) {
-      const next = [...items,...result.output];
+      // Plain reasoning summaries cannot be replayed as upstream reasoning state.
+      const next = [...items,...result.output.filter((item:any)=>item.type!=='reasoning' || item.encrypted_content)];
       if (Buffer.byteLength(JSON.stringify([items,result]))>1024*1024) throw new Error('Continuation too large');
       const key=cacheKey(result.id);
       if (!job && history.has(key)) throw new Error('Provider reused response id');
