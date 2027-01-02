@@ -439,9 +439,25 @@ export function toolResult(raw: unknown, outputSchema?: unknown, secrets:string[
   }
   inspect(raw);
   for (const block of result.content) {
-    if (block.type==='image'||block.type==='audio') checkMedia(block.data,block.mimeType);
-    if (block.type==='resource' && block.resource.blob && block.resource.mimeType!=='application/octet-stream')
-      checkMedia(block.resource.blob,block.resource.mimeType ?? '');
+    if (block.type==='image'||block.type==='audio') {
+      checkMedia(block.data,block.mimeType);
+      inspect(Buffer.from(block.data,'base64').toString('utf8'));
+    }
+    if (block.type==='resource') {
+      const {blob,mimeType=''}=block.resource;
+      const textual=mimeType.startsWith('text/') || mimeType==='application/json' || mimeType.endsWith('+json');
+      if (!blob) {
+        if (/^(image|audio)\//.test(mimeType)) throw new Error('Expected binary media');
+        if (mimeType==='application/json' || mimeType.endsWith('+json')) inspect(JSON.parse(block.resource.text!));
+        continue;
+      }
+      const bytes=Buffer.from(blob,'base64');
+      if (!textual && mimeType!=='application/octet-stream') checkMedia(blob,mimeType);
+      // Only inspect decoded data. Preserve the original wire representation.
+      const decoded=new TextDecoder('utf-8',{fatal:textual}).decode(bytes);
+      inspect(decoded);
+      if (mimeType==='application/json' || mimeType.endsWith('+json')) inspect(JSON.parse(decoded));
+    }
   }
   if (outputSchema && !result.isError) validator(outputSchema).parse(result.structuredContent);
   return {...result, structured:result.structuredContent,

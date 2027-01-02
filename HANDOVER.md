@@ -1720,3 +1720,6 @@ Send background:true with X-NDG-Local-Continuation: true and omit stream and sto
 
 ### 13.81 Responses continuation and terminal validation
 Three-turn local tool replay, malformed outputs, stream identity, cancellation races and expiry covered. Gateway and retention tests 25/25, server typecheck passed. No live provider acceptance.
+
+### 13.82 MCP embedded resources
+Accept bounded UTF-8 text and JSON blobs, inspect decoded values and keep original wire content. MCP tests 16/16 and server typecheck passed.

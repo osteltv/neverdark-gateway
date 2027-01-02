@@ -200,3 +200,16 @@ it('cancels only the active negotiated MCP request and closes without replay',as
   expect(events).toEqual(['initialize','notifications/initialized','tools/list','tools/call','notifications/cancelled','close']);
   expect(notices).toEqual([[{jsonrpc:'2.0',method:'notifications/cancelled',params:{requestId:3}},'fixture-session',false]]);
 });
+
+it('validates decoded MCP resources without replacing their wire data',()=>{
+  const wrap=(mimeType:string,data:string)=>({content:[{type:'resource',resource:{
+    uri:'urn:fixture',mimeType,blob:Buffer.from(data).toString('base64')}}]});
+  expect(()=>toolResult({content:[{type:'resource',resource:{uri:'urn:x',mimeType:'application/json',text:'{"api_key":"private"}'}}]})).toThrow();
+  const ok=wrap('application/json','{"name":"Èdè Yorùbá"}');
+  expect(toolResult(ok)).toMatchObject(ok);
+  expect(()=>toolResult(wrap('application/json','{"password":"private"}'))).toThrow();
+  expect(()=>toolResult(wrap('application/json','{'))).toThrow();
+  expect(()=>toolResult(wrap('application/octet-stream','fixture-secret'),undefined,['Bearer fixture-secret'])).toThrow();
+  expect(()=>toolResult(wrap('text/plain','/home/example/private'))).toThrow();
+  expect(()=>toolResult({content:[{type:'resource',resource:{uri:'urn:x',mimeType:'image/png',text:'x'}}]})).toThrow();
+});
