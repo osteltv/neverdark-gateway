@@ -1741,3 +1741,6 @@ Direct loopback profile preflight checks registered client and eligible Response
 
 ### 13.88 MCP transport and metadata
 Preserve scoped 404 status without a response body and return ordered pageMetadata. MCP plus gateway 43/43 and server typecheck passed.
+
+### 13.89 MCP HTTP regression
+The real HTTP fixture checks HTTP 400 with zero tool executions for invalid arguments and HTTP 502 for malformed tool results. Settings tests 23/23 and typecheck passed.

@@ -482,10 +482,14 @@ describe('operator settings', () => {
       const invoke = (data: unknown) => call(base, path + '/call', { jar, method: 'POST', body: data });
       expect((await call(base, path + '/call', { method: 'POST', body })).status).toBe(401);
       expect((await invoke({ ...body, confirmed: false })).status).toBe(400);
-      expect((await invoke({ ...body, arguments: { text: 42 } })).status).toBe(502);
+      const invalid=await invoke({ ...body, arguments: { text: 42 } });
+      expect(invalid.status).toBe(400);
+      expect(invalid.json.error.code).toBe('mcp_invalid_arguments');
       expect(calls).toBe(0);
       expect((await invoke(body)).json.text).toBe('hello');
-      expect((await invoke({ ...body, arguments: { text: 'bad' } })).status).toBe(502);
+      const malformed=await invoke({ ...body, arguments: { text: 'bad' } });
+      expect(malformed.status).toBe(502);
+      expect(malformed.json.error.code).toBe('mcp_invalid_response');
       expect(calls).toBe(2);
     } finally { vi.restoreAllMocks(); fixture.close(); }
   });
