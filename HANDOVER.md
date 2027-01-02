@@ -1765,3 +1765,8 @@ An interrupted Insomnia stream logged error with 200 after headers. History now 
 
 ### 13.96 Insomnia acceptance
 Insomnia 13.3.0 imported combined exports by loopback URL in Scratch Pad. Two successes recorded 12 input and 6 output fixture tokens at zero cost. An interrupted stream retained a hold. After checking zero cost the disposable fixture reservation was cleared. Cancel Request disconnected the upstream and logged 499. Revocation returned 401 without dispatch. No production provider used. Insomnia staged its own 13.5.0 update despite profile isolation. Use an egress-blocked disposable VM for file import follow-up. No direct AI assistant or installer acceptance.
+
+
+### 13.97 Disposable Windows installation
+A development push marked [windows-acceptance] runs scripts/accept-install.ps1 and scripts/accept-install.py in a GitHub-hosted Windows Server VM. No installer upload, signing secret or publishing step. Compare the installed public trust key with the corresponding source revision. Use the same candidate for fresh install and upgrade from rebuilt 96ee9bb. Server results do not certify Windows 10/11 or Authenticode. See the job log for the actual digest and outcomes.
+

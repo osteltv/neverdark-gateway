@@ -1,0 +1,281 @@
+"""Exercise real installed applications only on an ephemeral Windows runner."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import secrets
+import subprocess
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from playwright.sync_api import expect, sync_playwright
+
+if (os.name != 'nt' or os.getenv('RUNNER_ENVIRONMENT') != 'github-hosted'
+        or os.getenv('GITHUB_ACTIONS') != 'true' or not __debug__):
+    raise SystemExit('Requires disposable hosted Windows with assertions enabled')
+
+import winreg
+
+current = json.loads(Path('package.json').read_text())['version']
+target = Path(os.environ['LOCALAPPDATA']) / 'Programs/Neverdark Gateway'
+profile = Path(os.environ['APPDATA']) / 'Neverdark Gateway'
+record = profile / 'data/desktop-gateway.pid'
+tmp = Path(os.environ['RUNNER_TEMP'])
+account = dict(username='acceptance', password=secrets.token_hex(24), remember=True)
+secret = secrets.token_hex(24)
+calls = []
+cancelled = threading.Event()
+
+
+class Provider(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def reply(self, data):
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/json')
+        self.end_headers()
+        self.wfile.write(json.dumps(data).encode())
+
+    def do_GET(self):
+        assert self.path == '/v1/models'
+        self.reply({'data': [{'id': 'local-model'}]})
+
+    def do_POST(self):
+        assert self.headers.get('Authorization') == 'Bearer ' + secret
+        body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        assert body['model'] == 'local-model'
+        calls.append(self.path)
+        if self.path == '/v1/responses':
+            self.reply(dict(id='resp_fixture', object='response', status='completed', output=[
+                dict(id='msg_fixture', type='message', role='assistant', status='completed',
+                     content=[dict(type='output_text', text='fixture', annotations=[])])],
+                usage=dict(input_tokens=2, output_tokens=1, total_tokens=3)))
+            return
+        assert self.path == '/v1/chat/completions'
+        usage = dict(prompt_tokens=2, completion_tokens=1, total_tokens=3)
+        if not body.get('stream'):
+            self.reply(dict(choices=[dict(index=0, message=dict(role='assistant', content='fixture'),
+                                          finish_reason='stop')], usage=usage))
+            return
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/event-stream')
+        self.end_headers()
+        def event(data):
+            self.wfile.write(('data: ' + json.dumps(data) + '\n\n').encode())
+            self.wfile.flush()
+        event(dict(choices=[dict(index=0, delta=dict(content='fixture'))]))
+        if body['messages'][0]['content'] == 'cancel':
+            self.connection.settimeout(12)
+            if not self.connection.recv(1):
+                cancelled.set()
+            return
+        event(dict(choices=[dict(index=0, delta={}, finish_reason='stop')]))
+        event(dict(choices=[], usage=usage))
+        self.wfile.write(b'data: [DONE]\n\n')
+
+
+def install(version):
+    setup = tmp / f'Neverdark-Gateway-Setup-{version}.exe'
+    with setup.open('rb') as src:
+        assert hashlib.file_digest(src, 'sha256').hexdigest() == Path(str(setup)+'.sha256').read_text().strip().lower()
+    subprocess.run([setup, '/S'], check=True, timeout=240)
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r'Software\Neverdark Gateway') as key:
+        assert winreg.QueryValueEx(key, 'Version')[0] == version
+        assert Path(winreg.QueryValueEx(key, 'InstallDir')[0]) == target
+    root = Path('.') if version == current else Path('prior')
+    assert (target/'resources/payload/update-public-key.txt').read_bytes() == (root/'packaging/update-public-key.txt').read_bytes()
+    assert (profile.parent/'Microsoft/Windows/Start Menu/Programs/Neverdark Gateway/Neverdark Gateway.lnk').exists()
+    assert not (target/'.ndg-pending').exists()
+    print('PASS installed version, path, Start menu, trust key', version)
+
+
+def remove():
+    subprocess.run([target/'Uninstall.exe', '/S'], check=True, timeout=90)
+    for _ in range(120):
+        if not (target/'Neverdark Gateway.exe').exists() and not (target/'Uninstall.exe').exists():
+            break
+        time.sleep(.25)
+    else:
+        raise RuntimeError('Removal incomplete')
+    assert (profile/'data').is_dir()
+    print('PASS uninstall retained application profile')
+
+
+def start(version):
+    global app, base, context, api
+    app = subprocess.Popen([target/'Neverdark Gateway.exe'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for _ in range(180):
+        assert app.poll() is None
+        time.sleep(.35)
+        if not record.exists():
+            continue
+        try:
+            info = json.loads(record.read_text(encoding='utf8'))
+            port = int(info['port'])
+            base = f'http://127.0.0.1:{port}'
+            import urllib.request
+            with urllib.request.urlopen(base+'/api/health', timeout=2) as response:
+                health = json.load(response)
+        except (OSError, ValueError):
+            continue
+        assert health['ok'] and health['version'] == version
+        if version == current:
+            assert health['pid'] == info['pid'] and health['instance'] == info['instance']
+        break
+    else:
+        raise RuntimeError('Installed gateway failed to start')
+    context = browser.new_context(base_url=base, service_workers='block')
+    context.route('**/*', lambda route: route.continue_() if route.request.url.startswith(base+'/') else route.abort())
+    api = context.request
+    print('PASS installed Electron launch and gateway health', version)
+
+
+def stop():
+    context.close()
+    subprocess.run(['pwsh','-NoProfile','-Command',
+        f'$p=Get-Process -Id {app.pid}; if (!$p.CloseMainWindow()) {{ exit 1 }}'], check=True)
+    app.wait(timeout=35)
+    assert not record.exists()
+    print('PASS desktop shutdown and PID cleanup')
+
+
+def request(path, body=None, method=None, key=None, expected=None):
+    headers = {'Authorization':'Bearer '+key} if key else {'x-csrf-token':csrf}
+    response = api.fetch(path, data=body, method=method or ('POST' if body is not None else 'GET'),
+                         headers=headers, max_redirects=0, timeout=20000)
+    if expected is not None:
+        assert response.status == expected, (path, response.status, expected)
+        return
+    assert response.ok, (path, response.status)
+    assert secret not in response.text()
+    return response.json()
+
+
+def login(fresh):
+    global csrf
+    assert api.get('/api/auth/session').json()['setupRequired'] == fresh
+    auth = api.post('/api/auth/'+('setup' if fresh else 'login'), data=account)
+    assert auth.ok, auth.status
+    csrf = auth.json()['csrfToken']
+    assert api.get('/api/auth/session').json()['authenticated']
+    print('PASS administrator', 'setup' if fresh else 'login')
+
+
+def seed():
+    global key, provider, model
+    progress = dict(step='complete', skipped=['provider','models','route','client','request'],
+                    completedAt=int(time.time()*1000), dismissedAt=None)
+    request('/api/system/settings', {'onboardingWizard':progress}, 'PATCH')
+    provider = request('/api/providers', dict(name='fixture',kind='openai',apiKey=secret,
+        baseUrl=f'http://127.0.0.1:{up.server_port}/v1'))['provider']['id']
+    models = request('/api/providers/'+provider+'/models')['models']
+    model = next(m['id'] for m in models if m['modelId']=='local-model')
+    request('/api/models/'+model, dict(inputPrice=0,outputPrice=0), 'PATCH')
+    request('/api/routes', dict(alias='local-route',strategy='priority',targets=[dict(providerId=provider,model='local-model')]))
+    key = request('/api/clients',dict(name='Fixture Agent',provision=True,budgetUsd=1))['key']
+    chat = dict(model='local-route',messages=[dict(role='user',content='hello')])
+    assert request('/v1/chat/completions',chat,key=key)['choices'][0]['message']['content']=='fixture'
+    print('PASS provider discovery, client provisioning, routing and chat')
+
+
+def verify():
+    assert request('/api/system/onboarding')['wizard']['completedAt']
+    assert request('/api/requests')['requests']
+    info = next(c for c in request('/api/clients')['clients'] if c['id']=='fixture-agent')
+    assert info['key']['budgetUsd']==1 and info['usage']['requests']>=1
+    chat = dict(model='local-route',messages=[dict(role='user',content='hello')])
+    assert request('/v1/chat/completions',chat,key=key)['usage']['total_tokens']==3
+    print('PASS settings, history, client key, budget, provider credential and route persisted')
+
+
+def exercise():
+    page = context.new_page()
+    page.goto('/')
+    expect(page.locator('main h1')).to_be_visible()
+    page.goto('/settings')
+    picker = page.locator('#ndg-language')
+    catalog = json.loads(Path('web/src/i18n/catalog.json').read_text(encoding='utf8'))
+    assert len(catalog)==44
+    for code, bundle in catalog.items():
+        picker.select_option(code)
+        expect(page.locator('html')).to_have_attribute('lang',code)
+        expect(page.locator('html')).to_have_attribute('dir','rtl' if code in ('ar','he','fa','ur') else 'ltr')
+        expect(page.locator('main h1')).to_have_text(bundle['messages']['Settings'])
+    picker.select_option('en')
+    print('PASS installed dashboard and settings in Edge, 44 languages and direction')
+    endpoint='/v1/gateway/agent/chat/completions'
+    body=dict(model='local-route',messages=[dict(role='user',content='hello')])
+    blocked=request('/api/clients',dict(name='Blocked client',provision=True,budgetUsd=0))['key']
+    before=len(calls)
+    request(endpoint,body,key=blocked,expected=402)
+    request(endpoint,body,key='invalid',expected=401)
+    request('/api/mcp',dict(name='Forbidden',url=f'http://127.0.0.1:{up.server_port}/mcp'),expected=400)
+    assert len(calls)==before
+    print('PASS zero budget, invalid credential and MCP loopback rejection')
+    request('/api/models/'+model,dict(endpoints=['responses']),'PATCH')
+    native=request('/api/clients',dict(name='Native fixture',provision=True,budgetUsd='unlimited'))['key']
+    response=request('/v1/responses',dict(model='fixture/local-model',input='hello'),key=native)
+    assert response['status']=='completed' and response['output'][0]['content'][0]['text']=='fixture'
+    print('PASS native Responses against synthetic upstream')
+    import http.client
+    body['stream']=True
+    stream=api.post(endpoint,data=body,headers={'Authorization':'Bearer '+key})
+    assert stream.status==200 and 'fixture' in stream.text() and '[DONE]' in stream.text()
+    assert secret not in stream.text()
+    usage=next(c for c in request('/api/clients')['clients'] if c['id']=='fixture-agent')['usage']
+    assert usage['promptTokens']>=4 and usage['completionTokens']>=2 and usage['costUsd']==0
+    body['messages'][0]['content']='cancel'
+    # Use a separate test key so an interrupted stream's hold never affects persistence checks.
+    client=http.client.HTTPConnection('127.0.0.1',int(base.rsplit(':',1)[1]),timeout=10)
+    client.request('POST',endpoint,json.dumps(body),{'Content-Type':'application/json','Authorization':'Bearer '+native})
+    response=client.getresponse()
+    assert response.status==200 and response.readline().startswith(b'data:')
+    response.close()
+    client.close()
+    assert cancelled.wait(8)
+    print('PASS stream, usage accounting and upstream cancellation')
+    request('/api/system/settings',dict(requestsPerMinute=1),'PATCH')
+    for _ in range(2):
+        limited=api.get('/v1/gateway/agent',headers={'Authorization':'Bearer '+native})
+    assert limited.status==429
+    request('/api/system/settings',dict(requestsPerMinute=120),'PATCH')
+    request('/api/clients/native-fixture',method='DELETE')
+    request('/v1/gateway/agent',key=native,expected=401)
+    print('PASS rate limit and revocation')
+
+
+if __name__=='__main__':
+    assert not target.exists() and not profile.exists()
+    upgrade=sys.argv[1]=='upgrade'
+    previous='0.2.2' if upgrade else current
+    up=ThreadingHTTPServer(('127.0.0.1',0),Provider)
+    threading.Thread(target=up.serve_forever,daemon=True).start()
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(channel='msedge',headless=True)
+        install(previous)
+        start(previous)
+        login(True)
+        seed()
+        stop()
+        if upgrade:
+            install(current)
+        start(current)
+        login(False)
+        verify()
+        if not upgrade:
+            exercise()
+        stop()
+        remove()
+        install(current)
+        start(current)
+        login(False)
+        verify()
+        stop()
+        remove()
+        browser.close()
+    up.shutdown()
+    up.server_close()
+    print('PASS',sys.argv[1],'and reinstall')
