@@ -1,0 +1,64 @@
+name: Encrypted Windows candidate
+on:
+  push:
+    branches: [windows-onboarding-menu-91ea9755ca]
+permissions:
+  contents: read
+jobs:
+  candidate:
+    if: github.repository == 'osteltv/neverdark-gateway' && contains(github.event.head_commit.message, '[private-candidate]')
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: f778f032ff377963f7894cdc776814d06b617e5e
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Prepare encryption
+        env:
+          RECIPIENT: ${{ secrets.CANDIDATE_AGE_F778F03 }}
+        run: |
+          go install filippo.io/age/cmd/age@v1.4.0
+          if ($LASTEXITCODE) { throw 'Encryption unavailable' }
+          'preflight' | & "$(go env GOPATH)/bin/age.exe" -r ($env:RECIPIENT.Trim()) -o "$env:RUNNER_TEMP/check.age"
+          if ($LASTEXITCODE) { throw 'Invalid recipient' }
+      - name: Build and verify
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          ./scripts/accept-install.ps1 -Build
+          function Read-Machine($file) {
+            $reader = [IO.BinaryReader]::new([IO.File]::OpenRead((Resolve-Path $file).Path))
+            try {
+              if ($reader.ReadUInt16() -ne 0x5a4d) { throw 'Missing MZ' }
+              $reader.BaseStream.Position = 60
+              $reader.BaseStream.Position = $reader.ReadInt32()
+              if ($reader.ReadUInt32() -ne 17744) { throw 'Missing PE' }
+              return $reader.ReadUInt16()
+            } finally { $reader.Dispose() }
+          }
+          $setup = "$env:RUNNER_TEMP/Neverdark-Gateway-Setup-0.2.3.exe"
+          $app = Read-Machine 'releases/windows/win-unpacked/Neverdark Gateway.exe'
+          if ($app -ne 0x8664) { throw 'Expected x64' }
+          Write-Output ('Setup machine {0:X4}, application {1:X4}' -f (Read-Machine $setup), $app)
+          python -m pip install --disable-pip-version-check playwright==1.56.0
+          if ($LASTEXITCODE) { throw 'Browser tooling failed' }
+          python -u scripts/accept-install.py fresh
+      - name: Encrypt tested bytes
+        env:
+          RECIPIENT: ${{ secrets.CANDIDATE_AGE_F778F03 }}
+        run: |
+          $setup = "$env:RUNNER_TEMP/Neverdark-Gateway-Setup-0.2.3.exe"
+          if ((Get-FileHash $setup).Hash -ne (Get-Content "$setup.sha256")) { throw 'Changed installer' }
+          & "$(go env GOPATH)/bin/age.exe" -r ($env:RECIPIENT.Trim()) -o "$setup.age" $setup
+          if ($LASTEXITCODE) { throw 'Encryption failed' }
+          Write-Output "Ciphertext SHA256=$((Get-FileHash "$setup.age").Hash)"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          archive: false
+          path: ${{ runner.temp }}/Neverdark-Gateway-Setup-0.2.3.exe.age
+          if-no-files-found: error
+          retention-days: 7
