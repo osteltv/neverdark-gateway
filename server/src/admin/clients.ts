@@ -1,7 +1,9 @@
 import { revokeLocalResponses } from '../gateway/responses.ts';
 import { parseBudget, publicBudget } from '../settings.ts';
 import type { FastifyInstance } from 'fastify';
-import { db, id, nowMs } from '../db.ts';
+import { resolveRoute } from '../routing.ts';
+import { explicitAgentTarget, knownAgentTargets } from '../gateway/agent.ts';
+import { db, id, nowMs, getSetting, setSetting } from '../db.ts';
 import { requireAdmin } from './auth.ts';
 import { newGatewayKey } from '../crypto.ts';
 import { customClientDefinition, listClientDefinitions } from '../clients/registry.ts';
@@ -130,9 +132,32 @@ export async function registerClientRoutes(app: FastifyInstance): Promise<void> 
     // operator's own registrations in the order they were added.
     const clients = [
       ...listClientDefinitions(baseUrl, options).map(withUsage),
-      ...listCustomClients().map((client) => withUsage(customClientDefinition(baseUrl, client, options))),
+      ...listCustomClients().map((client) => withUsage({
+        ...customClientDefinition(baseUrl,client,options),
+        agentTarget:getSetting('agentTarget:'+client.id),
+      })),
     ];
-    return reply.send({ baseUrl, clients });
+    return reply.header('Cache-Control','no-store').send({ baseUrl, clients });
+  });
+
+  // This is a saved client example only. It never overrides a request or mutates a route.
+  app.patch('/api/clients/:id/agent-target',{bodyLimit:8192},async(request,reply)=>{
+    if (!requireAdmin(request,reply)) return;
+    const {id:client}=request.params as {id:string};
+    if (!findCustomClient(client)) return reply.code(404).send({error:{message:'Unknown custom client.'}});
+    const body=request.body as {model?:unknown};
+    const model=body?.model;
+    if ((model!==null && (typeof model!=='string'||!model.trim())) || Object.keys(body).length!==1)
+      return reply.code(400).send({error:{message:'Select a model or clear the configuration.'}});
+    const setting='agentTarget:'+client;
+    if (model===null) db.prepare('DELETE FROM settings WHERE key=?').run(setting);
+    else {
+      const route=resolveRoute(model);
+      if (!route.targets.length || !(route.alias?knownAgentTargets(route.targets):explicitAgentTarget(model)))
+        return reply.code(404).send({error:{message:'Unknown model or route.'}});
+      setSetting(setting,model);
+    }
+    return reply.send({agentTarget:model});
   });
 
   // Register any application as a client. The presets are templates; this is the
@@ -234,6 +259,7 @@ export async function registerClientRoutes(app: FastifyInstance): Promise<void> 
       });
     }
     (db.prepare('DELETE FROM api_keys WHERE client = ? RETURNING id').pluck().all(clientId) as string[]).forEach(revokeLocalResponses);
+    db.prepare('DELETE FROM settings WHERE key=?').run('agentTarget:'+clientId);
     deleteCustomClient(clientId);
     return reply.send({ ok: true });
   });

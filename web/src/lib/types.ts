@@ -199,6 +199,7 @@ export interface ClientUsage {
 }
 
 export interface GatewayClient {
+  agentTarget?: string|null;
   detected?: boolean | null;
   responseModels?: string[];
   id: string;

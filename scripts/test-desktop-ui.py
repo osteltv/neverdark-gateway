@@ -226,6 +226,10 @@ def exercise(browser, base):
     page.keyboard.press("Escape")
     setup = page.locator("details").filter(has=page.locator('input[type="password"]'))
     setup.locator("summary").click()
+    for theme in ("light","dark"):
+        page.evaluate("value => document.documentElement.dataset.theme = value", theme)
+        expect(setup.locator("pre")).to_be_visible()
+        assert setup.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
     field = setup.locator("input")
     test = setup.get_by_role("button", name="Test connection", exact=True)
     field.fill("invalid")

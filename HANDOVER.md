@@ -1753,3 +1753,6 @@ Clients defaults new registrations to zero, shows a loopback-only check and copy
 
 ### 13.92 Independent local clients
 Two HTTP clients exercise concurrent routing, streaming, usage attribution, session expiry and key isolation against a simulated upstream. Strict OpenAI agent output rejects invalid choices and literal credential echoes across deltas. 17 client tests and server typecheck passed.
+
+### 13.93 Saved local configurations
+Custom clients can save or clear a validated model or alias through the admin-only agent-target endpoint. Configuration examples exclude secrets. Saved choices never change external files or override requests. Verification lasts one minute in the view and checks the key only. Admin expiry and key revocation are independent. Client and localization tests 27/27, both typechecks, web build and Edge passed. Next test the configuration with an independent desktop application and an isolated upstream. No direct Jael or Cursor Chat acceptance.

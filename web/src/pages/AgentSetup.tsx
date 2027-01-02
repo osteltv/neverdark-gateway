@@ -1,19 +1,34 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, CopyButton, Select } from '../components/ui.tsx';
+import { patch } from '../lib/api.ts';
 import { formatUsd } from '../lib/format.ts';
 import { requestCount, t } from '../i18n/index.ts';
 import type { GatewayClient } from '../lib/types.ts';
+
+const configurationKey='NEVERDARK_API_KEY';
 
 type Target = {id:string;source:'route'|'provider';priced:boolean};
 type Check = {client:string;credentialVerified:boolean;models:Target[];remainingUsd:number|null;
   budgetUsd:number|'unlimited';requestsPerMinute:number;model:string|null};
 
-export function AgentSetup({client}:{client:GatewayClient}) {
+export function AgentSetup({client,onChanged}:{client:GatewayClient;onChanged:()=>Promise<void>}) {
   const password=useRef<HTMLInputElement>(null);
   const active=useRef<AbortController|null>(null);
   const [status,setStatus]=useState(0);
   const [check,setCheck]=useState<Check>();
-  const [model,setModel]=useState('');
+  const [model,setModel]=useState(client.agentTarget??'');
+  const [saving,setSaving]=useState(false);
+  const [failed,setFailed]=useState(false);
+  async function save(value:string|null) {
+    setSaving(true);
+    setFailed(false);
+    try {
+      await patch('/api/clients/'+encodeURIComponent(client.id)+'/agent-target',{model:value});
+      setModel(value??'');
+      await onChanged();
+    } catch { setFailed(true); }
+    finally { setSaving(false); }
+  }
   const [stamp,setStamp]=useState('');
   const local=['127.0.0.1','localhost','[::1]'].includes(location.hostname) &&
     ['http:','https:'].includes(location.protocol);
@@ -53,12 +68,18 @@ export function AgentSetup({client}:{client:GatewayClient}) {
   }
   if (!local) return <p>{t('Check the key and base URL.')}</p>;
   const target=check?.models.find(item=>item.id===model);
+  const configured=target?.id ?? (!check && model===client.agentTarget ? model : undefined);
   const configuration=JSON.stringify({client:client.id,discovery:base,verify:base+'/verify',
-    endpoint:base+'/chat/completions',headers:{Authorization:'Bearer <NEVERDARK_API_KEY>','Content-Type':'application/json'},
-    ...(target?{body:{model:target.id,stream:true,messages:[{role:'user',content:'<TEXT>'}]}}:{})},null,2);
+    endpoint:base+'/chat/completions',headers:{Authorization:'Bearer <'+configurationKey+'>','Content-Type':'application/json'},
+    ...(configured?{body:{model:configured,stream:true,messages:[{role:'user',content:'<TEXT>'}]}}:{})},null,2);
   return <details className="min-w-0 space-y-3 rounded-lg border border-line p-3 text-xs text-slate-300"
     onToggle={event=>{if (!event.currentTarget.open && password.current) password.current.value='';}}>
     <summary className="cursor-pointer">{t('AI client')} · {t('Configuration')} · {t('Test connection')}</summary>
+    {client.agentTarget && <div className="flex flex-wrap items-center gap-2">
+      {t('Configuration')} · {t('Saved')} · <bdi className="break-all">{client.agentTarget}</bdi>
+      <Button size="sm" variant="ghost" disabled={saving} onClick={()=>void save(null)}>{t('Clear')}</Button>
+    </div>}
+    {failed && <p role="alert">{t('Save failed')} · {t('Refresh')}</p>}
     <p>{t('Test only the client key locally. No provider request is sent.')}</p>
     <label className="block">{t('Client')} · <bdi>{client.id}</bdi> · {t('API key')}
       <input type="password" dir="ltr" ref={password} autoComplete="off" spellCheck={false}
@@ -83,7 +104,10 @@ export function AgentSetup({client}:{client:GatewayClient}) {
         </option>)}
       </Select>
     </label> : <p>{t('No models available yet')} · {t('Providers')} / {t('Routes')}</p>)}
+    {target && target.id!==client.agentTarget &&
+      <Button size="sm" loading={saving} onClick={()=>void save(target.id)}>{t('Save')} · {t('Configuration')}</Button>}
     {target && !target.priced && <p>{t('Price unknown')} · {t('Limited keys require known prices and enough credit for the full context of every fallback target.')}</p>}
+    <p>{t('API key')} → <bdi dir="ltr">{configurationKey}</bdi> · {t('Client')} → <bdi>{client.id}</bdi></p>
     <div className="flex flex-wrap items-center gap-2">{t('Configuration')} · {t('API key')} ✕
       <CopyButton value={configuration} />
     </div>

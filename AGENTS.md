@@ -241,7 +241,13 @@ npm run typecheck  # tsc --noEmit for server and web
 The integration test boots the real Fastify app on an ephemeral port with `NDG_DATA_DIR` pointed at a temp directory, then
 drives it over HTTP. When adding a route, add it there rather than testing internals.
 
-There is no browser test harness in this repository. UI changes are verified by running the app and using it.
+Use scripts/test-desktop-ui.py with a built web app, Python Playwright and Edge. It runs against an isolated gateway. The custom-client check covers registration, invalid credentials, a zero budget, secret-free configuration and revocation.
+
+### Local agent acceptance
+
+Keep launcher detection, registration, saved target and authenticated key checks distinct. Only POST /v1/gateway/agent/verify can diagnose a zero or exhausted dedicated key without spending. Keep direct loopback, client matching and rate limits on that check. Never dispatch to a provider from verification. A saved target is an example for the client and must never override request routing. Verify HTTP behavior with server/test/clients.test.ts. Keep credentials out of examples and browser storage.
+
+The next acceptance task is importing the configuration in an independent compatible desktop client against an isolated upstream. The browser and HTTP fixtures cannot establish installation or live external integration.
 
 ## Style
 

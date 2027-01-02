@@ -424,6 +424,14 @@ describe('first-class clients', () => {
     const route=await call(base,'/api/routes',{method:'POST',jar,body:{alias:'dual-agent',strategy:'priority',
       targets:[{providerId:providers.json.providers[0].id,model:'alpha'}]}});
     expect(route.status).toBe(201);
+    const save=(model:string|null)=>call(base,'/api/clients/'+left.id+'/agent-target',{method:'PATCH',jar,body:{model}});
+    expect((await save('dual-agent')).json.agentTarget).toBe('dual-agent');
+    expect((await save('missing-route')).status).toBe(404);
+    const saved=async(id:string)=>(await call(base,'/api/clients',{jar})).json.clients.find((c:{id:string})=>c.id===id).agentTarget;
+    expect(await saved(left.id)).toBe('dual-agent');
+    expect(await saved(right.id)).toBeNull();
+    expect((await save(null)).status).toBe(200);
+    expect(await saved(left.id)).toBeNull();
     expect((await left.check(right.id)).status).toBe(403);
     const [json,sse]=await Promise.all([left.chat('dual-agent','first'),right.chat('mock/alpha','second',true)]);
     expect(await json.json()).toMatchObject({usage:{total_tokens:14},choices:[{message:{content:'hello from alpha'}}]});

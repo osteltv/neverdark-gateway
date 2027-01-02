@@ -222,7 +222,7 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
         )}
 
         {client.category==='custom' && client.key?.enabled &&
-          <AgentSetup key={[client.key.id,client.key.prefix,client.key.budgetUsd,client.key.spendUsd].join(':')} client={client} />}
+          <AgentSetup key={[client.key.id,client.key.prefix,client.key.budgetUsd,client.key.spendUsd].join(':')} client={client} onChanged={onChanged} />}
         {client.usage && client.usage.requests > 0 ? <UsageRow client={client} /> : null}
 
         {client.detected != null && (
