@@ -11,6 +11,7 @@ export interface Provider {
   modelCount: number;
   enabledModelCount: number;
   /** Result of the last explicit connection test; null when never tested. */
+  workersAI?: boolean;
   lastTestOk: boolean | null;
   lastTestAt: number | null;
   lastTestError: string | null;

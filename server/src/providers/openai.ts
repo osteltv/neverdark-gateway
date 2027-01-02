@@ -1,3 +1,4 @@
+import { workersAI, workersModels } from './cloudflare.ts';
 import { agentEvents } from './eventStream.ts';
 import { decryptSecret } from '../crypto.ts';
 import type { Adapter, ChatRequest, ChatResult, FinishReason, ProviderRow, StreamEvent, ToolCall } from '../types.ts';
@@ -148,8 +149,15 @@ export const openaiAdapter: Adapter = {
       signal,
     });
     if (!res.ok) throw await upstreamFailure(res);
-    const json = (await res.json()) as any;
+    const json = (await res.json().catch(error => {
+      if (workersAI(provider.base_url)) throw new UpstreamError('Invalid Workers AI response.', 502, false);
+      throw error;
+    })) as any;
     const choice = json?.choices?.[0];
+    if (workersAI(provider.base_url) && (json?.error || json?.success === false ||
+        !Array.isArray(json?.choices) || !choice?.finish_reason || choice?.message?.role !== 'assistant' ||
+        (typeof choice.message.content !== 'string' && !choice.message.tool_calls?.length && typeof choice.message.reasoning_content !== 'string')))
+      throw new UpstreamError('Invalid Workers AI completion.', 502, false);
     if (req.strictAgent && (json?.error || !Array.isArray(json?.choices) || json.choices.length!==1 || !validAgentChoice(choice,false)))
       throw new UpstreamError('Invalid agent completion',502,false);
     if (req.strictAgent) agentText(provider)(choice.message.content,true);
@@ -191,9 +199,10 @@ export const openaiAdapter: Adapter = {
       try {
         chunk = JSON.parse(data);
       } catch {
-        if (req.strictAgent) throw new UpstreamError('Malformed provider stream',502,false);
+        if (req.strictAgent || workersAI(provider.base_url)) throw new UpstreamError('Malformed provider stream',502,false);
         continue;
       }
+      if (workersAI(provider.base_url) && (chunk?.error || chunk?.success === false)) throw new UpstreamError('Workers AI stream failed.', 502, false);
       if (req.strictAgent && (chunk?.error || !Array.isArray(chunk?.choices) || chunk.choices.length>1 ||
           (chunk.choices.length && (!validAgentChoice(chunk.choices[0],true) || finish))))
         throw new UpstreamError('Agent stream failed',502,false);
@@ -229,6 +238,7 @@ export const openaiAdapter: Adapter = {
   },
 
   async listModels(provider, signal) {
+    if (workersAI(provider.base_url)) return workersModels(provider.base_url, headers(provider), signal);
     const res = await fetch(joinUrl(provider.base_url, 'models'), { headers: headers(provider), redirect: 'error', signal });
     if (!res.ok) throw await upstreamFailure(res);
     const json = (await res.json()) as any;
@@ -252,7 +262,13 @@ export const openaiAdapter: Adapter = {
       .filter((item: { id: string }) => item.id.length > 0);
   },
 
-  async probe(provider, signal) {
+  async probe(provider, signal, model?: string) {
+    if (workersAI(provider.base_url)) {
+      if (!headers(provider).authorization) throw new UpstreamError('Workers AI credentials required.', 401, false);
+      if (!model || !/^@[\w.-]+\/[\w./:-]+$/.test(model)) throw new UpstreamError('Select a Workers AI model.', 400, false);
+      await this.chat(provider, { model, messages: [{ role: 'user', content: 'Reply OK' }], max_tokens: 1 }, signal);
+      return;
+    }
     // OpenRouter serves its model catalogue publicly, so a successful list is
     // not evidence of a valid key.
     if (isOpenRouter(provider.base_url)) {

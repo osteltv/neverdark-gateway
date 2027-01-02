@@ -1,3 +1,4 @@
+import { WorkersTest } from '../components/WorkersTest.tsx';
 import { locale, metric } from '../i18n/index.ts';
 import { dialogText, t } from '../i18n/index.ts';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -129,11 +130,11 @@ export default function Providers() {
         });
         toast.push({subject:'Providers', message:'Saved'}, 'success');
       } else {
-        const result = await post<{ modelsSynced: number; syncError: string | null }>('/api/providers', form);
+        const result = await post<{ provider: Provider; modelsSynced: number; syncError: string | null }>('/api/providers', form);
         if (!form.syncModels) {
           toast.push({subject:'Provider',message:'Saved without connecting'}, 'success');
         } else if (result.syncError) {
-          toast.push({subject:'Saved',message:'Discovery failed',note:'Check the key and base URL.'}, 'error');
+          toast.push({subject:'Saved',message:'Discovery failed',note:result.provider.workersAI ? 'Models' : 'Check the key and base URL.'}, 'error');
         } else {
           toast.push({subject:'Provider',message:'Created',countLabel:'Models',count:result.modelsSynced}, 'success');
         }
@@ -317,11 +318,12 @@ export default function Providers() {
                   </div>
                 ) : null}
 
+                {provider.workersAI && <WorkersTest provider={provider} refresh={load} />}
                 <div className="mt-auto flex items-center gap-1.5 px-3 py-2.5">
-                  <Button size="sm" variant="ghost" onClick={() => void test(provider)} loading={testing === provider.id}>
+                  {!provider.workersAI && <Button size="sm" variant="ghost" onClick={() => void test(provider)} loading={testing === provider.id}>
                     <Zap className="h-3.5 w-3.5" />
                     {t('Test connection')}
-                  </Button>
+                  </Button>}
                   <Button size="sm" variant="ghost" onClick={() => setDrawer(provider)}>
                     <Settings2 className="h-3.5 w-3.5" />
                     {t('Models')}

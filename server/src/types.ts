@@ -137,5 +137,5 @@ export interface Adapter {
     provider: ProviderRow,
     signal: AbortSignal,
   ): Promise<{ id: string; displayName?: string; contextWindow?: number; inputPrice?: number; outputPrice?: number }[]>;
-  probe(provider: ProviderRow, signal: AbortSignal): Promise<void>;
+  probe(provider: ProviderRow, signal: AbortSignal, model?: string): Promise<void>;
 }

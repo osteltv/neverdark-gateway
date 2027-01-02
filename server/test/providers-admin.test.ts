@@ -257,6 +257,61 @@ describe('provider administration over HTTP', () => {
     await new Promise<void>((resolve) => upstream.close(() => resolve()));
   });
 
+  it('uses Workers AI account discovery and explicitly confirmed inference only', async () => {
+    const root = 'https://api.cloudflare.com/client/v4/accounts/abc123/ai';
+    const model = '@cf/qwen/qwen3.8-27b';
+    const secret = 'fixture-never-echo-this-token';
+    const provider = await createProvider('workers', {baseUrl: root+'/v1', apiKey: secret});
+    const action = (path:string, body?:unknown) => call(base, '/api/providers/'+provider.id+'/'+path, {method:'POST',jar,body});
+    const original = globalThis.fetch;
+    let status = 200;
+    const calls: string[] = [];
+    globalThis.fetch = async (input, init) => {
+      const url = String(input);
+      if (url.startsWith(base+'/')) return original(input,init);
+      calls.push(url);
+      expect(new Headers(init?.headers).get('authorization')).toBe('Bearer '+secret);
+      expect(init?.redirect).toBe('error');
+      if (status !== 200) return Response.json({success:false,errors:[{message:secret}]},{status});
+      if (url.startsWith(root+'/models/search?')) {
+        const query = new URL(url).searchParams;
+        expect(query.get('task')).toBe('Text Generation');
+        const page = Number(query.get('page'));
+        return Response.json({success:true,result:[{id:'uuid',name:page === 1 ? model : '@cf/test/second'}],result_info:{page,total_pages:2}});
+      }
+      expect(url).toBe(root+'/v1/chat/completions');
+      expect(init?.method).toBe('POST');
+      expect(JSON.parse(String(init?.body))).toMatchObject({model,max_tokens:1,stream:false});
+      return Response.json({choices:[{message:{role:'assistant',content:'OK'},finish_reason:'stop'}]});
+    };
+    try {
+      expect((await action('test',{model})).status).toBe(400);
+      expect(calls).toHaveLength(0);
+      const sync = await action('sync');
+      expect(sync.json.models.map((m:any)=>m.modelId).sort()).toEqual([model,'@cf/test/second']);
+      expect(calls).toHaveLength(2);
+      const confirm = {model,confirmInference:true};
+      expect((await action('test',confirm)).json.ok).toBe(true);
+      for (status of [401,403,400,404,429]) {
+        const response = await action('test',confirm);
+        expect(response.json).toMatchObject({ok:false,status});
+        expect(JSON.stringify(response.json)).not.toContain(secret);
+      }
+      status = 503;
+      const failed = await action('sync');
+      expect(failed.status).toBe(502);
+      expect(JSON.stringify(failed.json)).not.toContain(secret);
+      expect(calls).toHaveLength(9);
+      globalThis.fetch = async (input,init) => String(input).startsWith(base+'/') ? original(input,init) :
+        Response.json({success:false, errors:[{message:secret}]});
+      expect((await action('test',confirm)).json).toMatchObject({ok:false,status:502});
+      expect((await action('sync')).status).toBe(502);
+    } finally {
+      globalThis.fetch = original;
+      await call(base, '/api/providers/'+provider.id, {method:'DELETE',jar});
+    }
+  });
+
   describe('renaming a provider', () => {
     it('applies the creation rules to an edit', async () => {
       const alpha = await createProvider('alpha');

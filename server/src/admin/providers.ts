@@ -1,3 +1,5 @@
+import { workersAI } from '../providers/cloudflare.ts';
+import { UpstreamError } from '../providers/http.ts';
 import type { FastifyInstance } from 'fastify';
 import { db, id, nowMs } from '../db.ts';
 import { requireAdmin } from './auth.ts';
@@ -40,6 +42,7 @@ function publicProvider(provider: ProviderRow) {
     modelCount: models.length,
     enabledModelCount: models.filter((model) => model.enabled).length,
     // Evidence from the last explicit connection test, kept across restarts.
+    workersAI: provider.kind === 'openai' && workersAI(provider.base_url),
     lastTestOk: provider.last_test_ok === null ? null : Boolean(provider.last_test_ok),
     lastTestAt: provider.last_test_at,
     lastTestError: provider.last_test_error,
@@ -247,6 +250,10 @@ export async function registerProviderRoutes(app: FastifyInstance): Promise<void
     const { id: providerId } = request.params as { id: string };
     const provider = getProvider(providerId);
     if (!provider) return reply.code(404).send({ error: { message: 'Provider not found.' } });
+    const cloud = provider.kind === 'openai' && workersAI(provider.base_url);
+    const body = request.body as { confirmInference?: boolean; model?: string } | undefined;
+    if (cloud && (body?.confirmInference !== true || typeof body.model !== 'string' || !body.model.trim()))
+      return reply.code(400).send({ error: { message: 'Confirm inference and select a Workers AI model.' } });
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20_000);
     const started = Date.now();
@@ -262,11 +269,16 @@ export async function registerProviderRoutes(app: FastifyInstance): Promise<void
       return true;
     };
     try {
-      await ADAPTERS[provider.kind].probe(provider, controller.signal);
+      await ADAPTERS[provider.kind].probe(provider, controller.signal, cloud ? body!.model : undefined);
       if (!record(true, null)) return reply.code(409).send({ error: { message: 'Provider changed. Test the current configuration again.' } });
       return reply.send({ ok: true, latencyMs: Date.now() - started });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
+      if (cloud) {
+        const status = error instanceof UpstreamError ? error.status : controller.signal.aborted ? 408 : 502;
+        record(false, 'Workers AI HTTP ' + status);
+        return reply.send({ ok: false, status, latencyMs: Date.now() - started });
+      }
       record(false, message.slice(0, 500));
       return reply.send({
         ok: false,

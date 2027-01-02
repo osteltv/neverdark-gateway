@@ -1,3 +1,4 @@
+import { WorkersTest } from '../WorkersTest.tsx';
 import { t, metric } from '../../i18n/index.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, PlugZap, TriangleAlert } from 'lucide-react';
@@ -67,7 +68,7 @@ export function StepProvider({ data, refresh }: StepProps) {
       setAdding(false);
       await refresh();
       // The provider is stored; ask it directly whether it answers.
-      await test(result.provider);
+      if (!result.provider.workersAI) await test(result.provider);
     } catch (error) {
       toast.push({subject:'Providers', message:'Creation failed', cause:error}, 'error');
     } finally {
@@ -104,11 +105,12 @@ export function StepProvider({ data, refresh }: StepProps) {
                       </div>
                     </div>
                   </div>
-                  <Button size="sm" variant="secondary" onClick={() => void test(provider)} loading={testing === provider.id}>
+                  {!provider.workersAI && <Button size="sm" variant="secondary" onClick={() => void test(provider)} loading={testing === provider.id}>
                     <PlugZap className="h-3.5 w-3.5" />
                     {t('Test connection')}
-                  </Button>
+                  </Button>}
                 </div>
+                {provider.workersAI && <WorkersTest provider={provider} refresh={refresh} />}
                 {result ? (
                   <div
                     className={cn(
@@ -122,7 +124,7 @@ export function StepProvider({ data, refresh }: StepProps) {
                     </span>
                   </div>
                 ) : null}
-                {provider.lastTestOk === false && provider.lastTestError && !result ? (
+                {!provider.workersAI && provider.lastTestOk === false && provider.lastTestError && !result ? (
                   <div className="mt-2.5 rounded-lg border border-rose-500/30 bg-rose-500/[0.07] px-2.5 py-2 text-[11.5px] leading-relaxed text-rose-400">
                     {t('Check the key and base URL.')}
                   </div>
@@ -200,7 +202,7 @@ export function StepProvider({ data, refresh }: StepProps) {
           <div className="mt-3.5 flex items-center gap-2">
             <Button variant="primary" size="sm" onClick={() => void create()} loading={saving} disabled={!form.name.trim() || !form.baseUrl.trim()}>
               <PlugZap className="h-3.5 w-3.5" />
-              {t('Add and test')}
+              {form.baseUrl.includes('api.cloudflare.com/') ? t('Save') : t('Add and test')}
             </Button>
             {providers.length > 0 ? (
               <Button variant="ghost" size="sm" onClick={() => {setForm(EMPTY_FORM); setAdding(false);}} disabled={saving}>
