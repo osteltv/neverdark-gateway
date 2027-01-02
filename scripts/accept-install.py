@@ -120,11 +120,11 @@ def remove():
     print('PASS uninstall retained application profile')
 
 
-def start(version):
+def start(version, existing=None):
     global app, base, context, api
-    app = subprocess.Popen([target/'Neverdark Gateway.exe'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    app = existing or subprocess.Popen([target/'Neverdark Gateway.exe'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(180):
-        assert app.poll() is None
+        assert app.is_running() if existing else app.poll() is None
         time.sleep(.35)
         if not record.exists():
             continue
@@ -286,6 +286,83 @@ def exercise():
     print('PASS rate limit and revocation')
 
 
+def private_feed():
+    import shutil
+    candidate = tmp / f'Neverdark-Gateway-Setup-{current}.exe'
+    manifest = tmp / 'fixture-manifest.json'
+    fixture = Path('server/test/fixtures/update-feed')
+    class Feed(BaseHTTPRequestHandler):
+        def do_GET(self):
+            path = {'/manifest.json':manifest, '/candidate.exe':candidate}.get(self.path)
+            if not path:
+                return self.send_error(404)
+            self.send_response(200)
+            self.send_header('Content-Type','application/json' if path == manifest else 'application/octet-stream')
+            self.send_header('Content-Length',str(path.stat().st_size))
+            self.end_headers()
+            with path.open('rb') as src:
+                shutil.copyfileobj(src,self.wfile)
+    feed = ThreadingHTTPServer(('127.0.0.1',0),Feed)
+    root = f'http://127.0.0.1:{feed.server_port}'
+    digest = Path(str(candidate)+'.sha256').read_text().strip().lower()
+    manifest.write_text(json.dumps(dict(manifestVersion=1,product='neverdark-gateway',version=current,
+        platform='win32-x64', minimumVersion='0.2.3',downloadUrl=root+'/candidate.exe',
+        size=candidate.stat().st_size,sha256=digest,notes=None,releasedAt=None)),encoding='utf8')
+    subprocess.run(['node','--import','tsx','scripts/update-sign.mjs','--manifest',manifest,
+                    '--key',fixture/'test-signing-key.pem'],check=True)
+    threading.Thread(target=feed.serve_forever,daemon=True).start()
+    os.environ.update(NDG_UPDATE_PUBLIC_KEY=(fixture/'test-public-key.txt').read_text().strip(),
+        NDG_UPDATE_ALLOW_TEST_FEED='1', NDG_UPDATE_FEED_URL=root+'/manifest.json')
+    return feed, dict(version=current,sha256=digest)
+
+
+def apply_private_update(offer):
+    import psutil, win32gui, win32process
+    endpoint = '/api/system/updates'
+    check = request(endpoint+'/check',{})['update']
+    assert check['state']=='available', (check['state'],check.get('error'))
+    assert all(check['available'][k]==v for k,v in offer.items())
+    request(endpoint+'/download',offer)
+    for _ in range(120):
+        state = request(endpoint)['update']['state']
+        if state != 'downloading':
+            break
+        time.sleep(.5)
+    assert state=='downloaded',state
+    print('PASS signed discovery, private download and checksum')
+    request(endpoint+'/install',offer)
+    app.wait(timeout=40)
+    context.close()
+    # Advance only this fixture's downloaded NSIS wizard in the disposable VM.
+    for _ in range(240):
+        time.sleep(1)
+        if record.exists():
+            break
+        def advance(hwnd, unused):
+            if not win32gui.IsWindowVisible(hwnd) or win32gui.GetClassName(hwnd)!='#32770':
+                return
+            pid = win32process.GetWindowThreadProcessId(hwnd)[1]
+            try:
+                path = Path(psutil.Process(pid).exe())
+                if path.parent != profile/'data/updates' or path.suffix.lower()!='.exe':
+                    return
+                button = win32gui.GetDlgItem(hwnd,1)
+                if button and win32gui.IsWindowEnabled(button) and win32gui.IsWindowVisible(button):
+                    win32gui.PostMessage(button,0xF5,0,0)
+            except (psutil.Error,win32gui.error):
+                return
+        win32gui.EnumWindows(advance,None)
+    assert record.exists(), 'Installer did not restart Gateway'
+    parent = psutil.Process(json.loads(record.read_text())['pid']).parent()
+    assert Path(parent.exe())==target/'Neverdark Gateway.exe'
+    start(current, parent)
+    login(False)
+    assert request(endpoint)['update']['confirmed']['version']==current
+    verify()
+    print('PASS installer handoff, automatic restart, version confirmation and preserved profile')
+    stop()
+
+
 if __name__=='__main__':
     if sys.argv[1]=='upgrade':
         # Quarantine any leftovers from the fresh test for the lifetime of this VM.
@@ -299,6 +376,18 @@ if __name__=='__main__':
     threading.Thread(target=up.serve_forever,daemon=True).start()
     with sync_playwright() as pw:
         browser=pw.chromium.launch(channel='msedge',headless=True)
+        if sys.argv[1]=='signed':
+            install('0.2.3')
+            feed,offer=private_feed()
+            start('0.2.3')
+            login(True)
+            seed()
+            apply_private_update(offer)
+            feed.shutdown()
+            feed.server_close()
+            remove()
+            browser.close()
+            sys.exit(0)
         install(previous)
         start(previous)
         try:

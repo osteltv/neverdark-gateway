@@ -131,7 +131,7 @@ export async function registerClientRoutes(app: FastifyInstance): Promise<void> 
     // Presets first so the built-in integrations keep their place, then the
     // operator's own registrations in the order they were added.
     const clients = [
-      ...listClientDefinitions(baseUrl, options).map(withUsage),
+      ...listClientDefinitions(baseUrl, options).filter(item => !findCustomClient(item.id)).map(withUsage),
       ...listCustomClients().map((client) => withUsage({
         ...customClientDefinition(baseUrl,client,options),
         agentTarget:getSetting('agentTarget:'+client.id),

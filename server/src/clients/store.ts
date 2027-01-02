@@ -147,9 +147,11 @@ export function clientIds(): string[] {
 /** The name to show for a client id, falling back to the id itself. */
 export function clientDisplayName(clientId: string | null): string | null {
   if (!clientId) return null;
+  const existing = findCustomClient(clientId);
+  if (existing) return existing.name;
   const preset = listClientDefinitions('http://localhost').find((client) => client.id === clientId);
   if (preset) return preset.name;
-  return findCustomClient(clientId)?.name ?? clientId;
+  return clientId;
 }
 
 /** A lookup table for rendering request rows without a query per row. */

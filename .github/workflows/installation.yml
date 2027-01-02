@@ -5,6 +5,32 @@ on:
 permissions:
   contents: read
 jobs:
+  signed:
+    if: github.repository == 'osteltv/neverdark-gateway' && contains(github.event.head_commit.message, '[private-update-test]')
+    runs-on: windows-2025
+    timeout-minutes: 40
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: ./scripts/accept-install.ps1 -Build
+      - uses: actions/checkout@v5
+        with:
+          path: prior
+          ref: f778f032ff377963f7894cdc776814d06b617e5e
+          persist-credentials: false
+      - working-directory: prior
+        run: ./scripts/accept-install.ps1 -Build
+      - name: Private signed update from installed 0.2.3 using test trust only
+        run: |
+          python -m pip install --disable-pip-version-check playwright==1.56.0 psutil pywin32
+          if ($LASTEXITCODE) { throw 'Test tooling unavailable' }
+          python -u scripts/accept-install.py signed
   install:
     if: github.repository == 'osteltv/neverdark-gateway' && contains(github.event.head_commit.message, '[windows-acceptance]')
     runs-on: windows-2025
