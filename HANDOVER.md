@@ -1750,3 +1750,6 @@ POST /v1/gateway/agent/verify takes client and optional model. Only this rate-li
 
 ### 13.91 Local client setup
 Clients defaults new registrations to zero, shows a loopback-only check and copyable secret-free configuration for custom clients. Verification is a temporary credential check only. 10 localization tests, web typecheck, build and Edge workflow passed. New translations await native review.
+
+### 13.92 Independent local clients
+Two HTTP clients exercise concurrent routing, streaming, usage attribution, session expiry and key isolation against a simulated upstream. Strict OpenAI agent output rejects invalid choices and literal credential echoes across deltas. 17 client tests and server typecheck passed.

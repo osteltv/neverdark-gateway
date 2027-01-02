@@ -95,6 +95,38 @@ function body(provider: ProviderRow, req: ChatRequest, stream: boolean): string 
   return JSON.stringify(payload);
 }
 
+// Keep only a possible credential prefix between deltas. Do not delay ordinary text.
+function agentText(provider:ProviderRow) {
+  const secrets=new Set([decryptSecret(provider.api_key_enc)]);
+  for (const [key,value] of Object.entries(headers(provider))) {
+    if (/authorization|api[-_]?key|token|secret|cookie/i.test(key)) secrets.add(value.replace(/^Bearer /i,''));
+  }
+  secrets.delete('');
+  let pending='';
+  return (chunk:string,final=false)=>{
+    const text=pending+chunk;
+    let keep=0;
+    for (const secret of secrets) {
+      if (text.includes(secret)) throw new UpstreamError('Invalid agent response',502,false);
+      if (!final) for(let n=Math.min(text.length,secret.length-1);n>keep;n--) {
+        if(text.endsWith(secret.slice(0,n))) {keep=n;break;}
+      }
+    }
+    pending=text.slice(text.length-keep);
+    return text.slice(0,text.length-keep);
+  };
+}
+
+function validAgentChoice(choice:any,stream:boolean) {
+  const message=stream?choice?.delta:choice?.message;
+  return message && typeof message==='object' && !Array.isArray(message) &&
+    (choice.index==null || choice.index===0) && (message.role==null || message.role==='assistant') &&
+    (stream && message.content==null || typeof message.content==='string') &&
+    (message.tool_calls==null || Array.isArray(message.tool_calls) && !message.tool_calls.length) &&
+    message.function_call==null && (stream && choice.finish_reason==null ||
+      ['stop','length','content_filter'].includes(choice.finish_reason));
+}
+
 function parseToolCalls(raw: any[] | undefined): ToolCall[] {
   if (!Array.isArray(raw)) return [];
   return raw.map((call, index) => ({
@@ -118,8 +150,9 @@ export const openaiAdapter: Adapter = {
     if (!res.ok) throw await upstreamFailure(res);
     const json = (await res.json()) as any;
     const choice = json?.choices?.[0];
-    if (req.strictAgent && (!choice?.finish_reason || typeof choice.message?.content!=='string' || choice.message.tool_calls?.length))
+    if (req.strictAgent && (json?.error || !Array.isArray(json?.choices) || json.choices.length!==1 || !validAgentChoice(choice,false)))
       throw new UpstreamError('Invalid agent completion',502,false);
+    if (req.strictAgent) agentText(provider)(choice.message.content,true);
     const toolCalls = parseToolCalls(choice?.message?.tool_calls);
     const text = typeof choice?.message?.content === 'string'
       ? choice.message.content
@@ -149,6 +182,7 @@ export const openaiAdapter: Adapter = {
     let finish: string | null = null;
     let sawTool = false;
     let usage: { prompt_tokens: number; completion_tokens: number; total_tokens: number } | null = null;
+    const filter=req.strictAgent ? agentText(provider) : null;
     const events=req.strictAgent ? agentEvents(res.body) : sseData(res.body);
     for await (const data of events) {
       if (data==='[DONE]') { if (req.strictAgent) break; continue; }
@@ -161,7 +195,7 @@ export const openaiAdapter: Adapter = {
         continue;
       }
       if (req.strictAgent && (chunk?.error || !Array.isArray(chunk?.choices) || chunk.choices.length>1 ||
-          chunk.choices[0]?.delta?.tool_calls?.length || (finish && chunk.choices.length)))
+          (chunk.choices.length && (!validAgentChoice(chunk.choices[0],true) || finish))))
         throw new UpstreamError('Agent stream failed',502,false);
       if (chunk?.usage) {
         usage = reportedUsage(chunk.usage.prompt_tokens, chunk.usage.completion_tokens, chunk.usage.total_tokens) ?? usage;
@@ -170,7 +204,8 @@ export const openaiAdapter: Adapter = {
       if (!choice) continue;
       const delta = choice.delta ?? {};
       if (typeof delta.content === 'string' && delta.content.length > 0) {
-        yield { type: 'text', text: delta.content };
+        const text=filter ? filter(delta.content) : delta.content;
+        if (text) yield { type: 'text', text };
       }
       if (Array.isArray(delta.tool_calls)) {
         for (const call of delta.tool_calls) {
@@ -187,6 +222,8 @@ export const openaiAdapter: Adapter = {
       if (choice.finish_reason) finish = choice.finish_reason;
     }
     if (req.strictAgent && !finish) throw new UpstreamError('Incomplete provider stream',502,false);
+    const tail=filter?.('',true);
+    if (tail) yield {type:'text',text:tail};
     if (usage) yield { type: 'usage', usage };
     yield { type: 'finish', reason: mapFinish(finish, sawTool) };
   },

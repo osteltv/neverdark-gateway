@@ -32,9 +32,19 @@ function startUpstream(): Promise<{ server: http.Server; port: number }> {
         res.writeHead(401);
         return res.end();
       }
+      const marker=parsed.messages[0].content;
+      if (marker==='malformed' || marker==='echo') {
+        res.writeHead(200,{'content-type':'application/json'});
+        return res.end(JSON.stringify({choices:[{message:{role:'assistant',content:'sk-test'},
+          finish_reason:marker==='malformed'?'bogus':'stop'}]}));
+      }
       if(parsed.stream) {
         res.writeHead(200,{'content-type':'text/event-stream'});
         res.write('data: '+JSON.stringify({choices:[{delta:{content:'reply '+parsed.model}}]})+'\n\n');
+        if (marker==='split-secret' || marker==='broken-delta') {
+          for(const content of marker==='split-secret'?['sk-','test']:[42])
+            res.write('data: '+JSON.stringify({choices:[{delta:{content}}]})+'\n\n');
+        }
         if(parsed.messages[0].content==='cancel') {
           res.once('close',()=>{ cancelled=true; });
           return;
@@ -386,6 +396,63 @@ describe('first-class clients', () => {
   // Registration and key issuance are one write. A refused key request must not
   // leave a client behind: a registration with no key is unusable, looks
   // registered, and blocks the retry with a duplicate-name error.
+  it('isolates two HTTP agents across routing, bad upstream replies, admin expiry and revocation',async()=>{
+    const {db}=await import('../src/db.ts');
+    const {sha256}=await import('../src/crypto.ts');
+    const login=await call(base,'/api/auth/login',{method:'POST',body:{username:'admin',password:'integration-passphrase'}});
+    expect(login.status).toBe(200);
+    const cookie=login.setCookie.find((h:string)=>h.startsWith('ndg_session='))!.split(';')[0];
+    const expired={cookie,csrf:login.json.csrfToken};
+    const path='/v1/gateway/agent';
+    const create=async(name:string)=>{
+      const issued=await call(base,'/api/clients',{method:'POST',jar,body:{name,budgetUsd:'unlimited',provision:true}});
+      expect(issued.status).toBe(201);
+      const {key,client:{id}}=issued.json;
+      // The fixture knows only its own key and the public HTTP contract.
+      const request=(url:string,body?:object)=>fetch(base+url,{redirect:'error',credentials:'omit',
+        method:body?'POST':'GET',headers:{authorization:'Bearer '+key,...(body?{'content-type':'application/json'}:{})},
+        body:body?JSON.stringify(body):undefined});
+      const descriptor=await (await request(path)).json() as any;
+      expect(descriptor.client).toBe(id);
+      expect(descriptor.chatCompletions).toBe(path+'/chat/completions');
+      return {id,check:(client:string)=>request(path+'/verify',{client}),
+        chat:(model:string,content:string,stream=false)=>request(descriptor.chatCompletions,
+          {model,stream,messages:[{role:'user',content}]})};
+    };
+    const [left,right]=await Promise.all([create('Fixture Left'),create('Fixture Right')]);
+    const providers=await call(base,'/api/providers',{jar});
+    const route=await call(base,'/api/routes',{method:'POST',jar,body:{alias:'dual-agent',strategy:'priority',
+      targets:[{providerId:providers.json.providers[0].id,model:'alpha'}]}});
+    expect(route.status).toBe(201);
+    expect((await left.check(right.id)).status).toBe(403);
+    const [json,sse]=await Promise.all([left.chat('dual-agent','first'),right.chat('mock/alpha','second',true)]);
+    expect(await json.json()).toMatchObject({usage:{total_tokens:14},choices:[{message:{content:'hello from alpha'}}]});
+    const stream=await sse.text();
+    expect(stream).toContain('"total_tokens":3');
+    expect(stream).toContain('[DONE]');
+    expect(db.prepare('SELECT client_id,alias,usage_reported FROM requests WHERE client_id IN (?,?) ORDER BY client_id')
+      .all(left.id,right.id)).toEqual([{client_id:left.id,alias:'dual-agent',usage_reported:1},
+        {client_id:right.id,alias:null,usage_reported:1}]);
+    for(const input of ['malformed','echo']){
+      const rejected=await left.chat('mock/alpha',input);
+      expect(rejected.status).toBe(502);
+      expect(await rejected.text()).not.toContain('sk-test');
+    }
+    for(const input of ['split-secret','broken-delta']){
+      const text=await (await right.chat('mock/alpha',input,true)).text();
+      expect(text).toContain('"error"');
+      expect(text).not.toContain('[DONE]');
+      expect(text).not.toContain('sk-');
+    }
+    expect(db.prepare('UPDATE sessions SET expires_at=0 WHERE token_hash=?').run(sha256(cookie.split('=')[1])).changes).toBe(1);
+    expect((await call(base,'/api/clients/'+left.id,{method:'DELETE',jar:expired})).status).toBe(401);
+    expect((await left.check(left.id)).status).toBe(200);
+    expect((await call(base,'/api/clients/'+left.id,{method:'DELETE',jar})).json.revoked).toBe(1);
+    expect((await left.chat('mock/alpha','blocked')).status).toBe(401);
+    expect((await right.check(right.id)).status).toBe(200);
+    await call(base,'/api/clients/'+right.id,{method:'DELETE',jar});
+  });
+
   it('checks custom client credentials on loopback without spending or authorizing a chat',async()=>{
     const {db}=await import('../src/db.ts');
     const path='/v1/gateway/agent';
