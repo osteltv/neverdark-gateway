@@ -37,6 +37,8 @@ export interface GatewayCapabilities {
     imageInput: boolean;
     embeddings: boolean;
     responses: boolean;
+    localBackgroundResponses: boolean;
+    hostedResponseTools: false;
     structuredOutput: boolean;
     mcpToolInvocation: boolean;
   };
@@ -158,6 +160,8 @@ export function buildCapabilities(identity: GatewayIdentity): GatewayCapabilitie
       toolCalls: true,
       imageInput: true,
       embeddings: models.some(model => model.endpoints?.includes('embeddings') && (identity.budgetUsd === -1 || model.priced)),
+      hostedResponseTools: false,
+      localBackgroundResponses: identity.budgetUsd === -1 && models.some(model=>model.endpoints?.includes('responses')),
       responses: identity.budgetUsd === -1 && models.some(model=>model.endpoints?.includes('responses')),
       structuredOutput: false,
       mcpToolInvocation: false,
@@ -190,11 +194,11 @@ export function buildCapabilities(identity: GatewayIdentity): GatewayCapabilitie
     limits: [
       'Additional endpoints require per-model permission and a single target. Responses are stateless by default. Set X-NDG-Local-Continuation: true to retain terminal responses (GET or DELETE /v1/responses/{id}) in memory for up to 15 minutes (32 turns globally, 1 MiB per chain). Media and Responses require unbudgeted keys.',
       'Chat response_format is not translated. Responses text.format and top_logprobs are forwarded to the selected provider without a guarantee of model support.',
-      'GET /v1/responses/{id}/input_items lists locally retained inputs. item_reference resolves retained output IDs for the same credential and target only. No hosted tools, remote files, background execution or upstream storage.',
+      'GET /v1/responses/{id}/input_items lists locally retained inputs. item_reference resolves retained output IDs for the same credential and target only. Local background:true requires the same opt-in header and no streaming. Poll GET /v1/responses/{id}. Cancel with POST /v1/responses/{id}/cancel. Cancellation aborts local work but cannot reverse upstream charges. No hosted tools, remote files or upstream storage.',
       'MCP servers are discovered as metadata. The gateway does not invoke their tools on a client behalf.',
       'Model prices are editable references, so every cost figure is an estimate.',
       'A model with no configured price is recorded as unpriced rather than $0, and a key with a spend budget refuses it until its prices are set.',
-      'Prompt and completion text is never stored: request records hold routing metadata and token counts only.',
+      'Request logs omit content. Opt-in local Responses retention keeps content in process memory until eviction, deletion, expiry or shutdown.',
     ],
   };
 }

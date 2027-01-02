@@ -1714,3 +1714,6 @@ Translated registration, detection, credential and verification labels. Technica
 
 ### 13.79 Hosted tool policy
 Only client-side functions and function namespaces are forwarded. Hosted tools lack per-model authorization and cost bounds. Gateway tests 23/23 and server typecheck passed.
+
+### 13.80 Local background Responses
+Send background:true with X-NDG-Local-Continuation: true and omit stream and store:false. Local memory only, up to 15 minutes, two active jobs per credential and four globally. GET /v1/responses/{id} and POST /v1/responses/{id}/cancel use the original credential. Aborting cannot reverse provider charges. Gateway tests 23/23 and server typecheck passed.

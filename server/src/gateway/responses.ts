@@ -4,9 +4,12 @@ import { ApiError } from '../errors.ts';
 const fields = new Set(('model input instructions tools tool_choice parallel_tool_calls max_output_tokens temperature top_p top_logprobs '+
   'client_metadata metadata text reasoning truncation stream store background previous_response_id include stream_options prompt_cache_key safety_identifier').split(' '));
 const terminal = new Set(['completed','incomplete','failed','cancelled']);
-const history = new Map<string,{expires:number,owner:string,items:any[],inputIds:string[],scope:string,result:any}>();
+const history = new Map<string,{expires:number,owner:string,items:any[],inputIds:string[],scope:string,result:any,controller?:AbortController}>();
 setInterval(() => {
-  for (const [id, entry] of history) if (entry.expires <= Date.now()) history.delete(id);
+  for (const [id, entry] of history) if (entry.expires <= Date.now()) {
+    entry.controller?.abort();
+    history.delete(id);
+  }
 }, 30000).unref();
 
 export function localResponse(owner:string,id:string,remove:boolean) {
@@ -14,8 +17,30 @@ export function localResponse(owner:string,id:string,remove:boolean) {
   const entry=history.get(key);
   if (!entry || entry.expires<=Date.now()) throw new ApiError(404,'response_not_found','Local response missing or expired.');
   if (!remove) return entry.result;
+  if (entry.controller) throw new ApiError(409,'response_in_progress','Cancel the active response before deleting it.');
   history.delete(key);
   return {object:'response.deleted',id,deleted:true};
+}
+
+export function cancelLocal(owner:string,id:string) {
+  const result=localResponse(owner,id,false);
+  const entry=history.get(JSON.stringify([owner,id]))!;
+  if (!entry.controller) {
+    if (result.background === true) return result;
+    invalid('Only local background responses can be cancelled.');
+  }
+  // Publish cancellation before aborting fetch. A late provider reply must never replace it.
+  entry.result={...result,status:'cancelled'};
+  entry.controller.abort();
+  return entry.result;
+}
+
+function reserveSlot() {
+  if (history.size < 32) return;
+  for (const [key,entry] of history) {
+    if (!entry.controller) { history.delete(key); return; }
+  }
+  throw new ApiError(429,'rate_limit_exceeded','Response storage busy.');
 }
 
 // Local item IDs are pagination cursors only. Never send them to a provider.
@@ -210,29 +235,63 @@ export function prepareResponse(body:Record<string,any>,owner:string,scope:strin
     invalid('Local continuation exceeds 1 MiB. Shorten the input before sending.');
   const payload = {...body, input:previous || references.size ? items : body.input, store:false};
   delete (payload as Record<string,unknown>).previous_response_id;
+  const makeInputIds = () => {
+    const used=new Set<string>();
+    const inputIds=items.map((item,index)=>{
+      let id=priorIds[index] ?? item.id;
+      if (typeof id!=='string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(id) || used.has(id))
+        id='item_'+randomUUID();
+      used.add(id);
+      return id;
+    });
+    return inputIds;
+  };
+  let job: {key:string; controller:AbortController; initial:any} | undefined;
+  function start() {
+    const running=[...history.values()].filter(entry=>entry.controller);
+    if (running.length>=4 || running.filter(entry=>entry.owner===owner).length>=2)
+      throw new ApiError(429,'rate_limit_exceeded','Too many active background responses.');
+    const id='resp_'+randomUUID().replaceAll('-','');
+    const initial={id,object:'response',status:'in_progress',model:body.model,created_at:Math.floor(Date.now()/1000),
+      background:true,store:true,previous_response_id:previous ?? null,output:[],usage:null,error:null,incomplete_details:null};
+    job={key:cacheKey(id),controller:new AbortController(),initial};
+    reserveSlot();
+    history.set(job.key,{expires:Date.now()+900000,owner,scope,items,inputIds:makeInputIds(),result:initial,controller:job.controller});
+    return job;
+  }
+  function fail(timeout:boolean) {
+    if (!job) return;
+    const entry=history.get(job.key);
+    if (!entry || entry.controller!==job.controller) return;
+    if (!job.controller.signal.aborted) entry.result={...job.initial,status:'failed',
+      error:{code:timeout?'upstream_timeout':'upstream_error',message:'Provider did not complete the response. Check charges before retrying.'}};
+    delete entry.controller;
+  }
   function finish(result:any) {
     if (result?.object!=='response' || typeof result.id!=='string' || !result.id || !terminal.has(result.status) ||
         !Array.isArray(result.output)) throw new Error('Malformed terminal response');
+    if (result.status==='failed') {
+      result.error={code:'upstream_error',message:'Provider failed. Check charges before retrying.'};
+    } else if (result.status==='cancelled') result.error=null;
+    else if (result.error!=null) throw new Error('Unexpected terminal error');
+    if (result.background===true || result.store===true) throw new Error('Unexpected upstream persistence');
+    if (job) {
+      if (job.controller.signal.aborted || history.get(job.key)?.controller!==job.controller)
+        throw new Error('Inactive response');
+      result={...job.initial,...result,id:job.initial.id,background:true,store:true,
+        created_at:job.initial.created_at,previous_response_id:previous ?? null};
+    }
     if (previous) result.previous_response_id=previous;
     if (remember) {
       const next = [...items,...result.output];
       if (Buffer.byteLength(JSON.stringify([items,result]))>1024*1024) throw new Error('Continuation too large');
       const key=cacheKey(result.id);
-      if (history.has(key)) throw new Error('Provider reused response id');
-      const used=new Set<string>();
-      const inputIds=items.map((item,index)=>{
-        let id=priorIds[index] ?? item.id;
-        if (typeof id!=='string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(id) || used.has(id))
-          id='item_'+randomUUID();
-        used.add(id);
-        return id;
-      });
-      const entry={expires:Date.now()+900000,owner,items:next,inputIds,scope,result};
-      if (history.size>=32) history.delete(history.keys().next().value!);
+      if (!job && history.has(key)) throw new Error('Provider reused response id');
+      const entry={expires:Date.now()+900000,owner,items:next,inputIds:job ? history.get(key)!.inputIds : makeInputIds(),scope,result};
+      if (!job) reserveSlot();
       history.set(key,entry);
-
     }
-    return result.status==='failed' || result.status==='cancelled' ? 502 : 200;
+    return result.status==='failed' ? 502 : result.status==='cancelled' ? 499 : 200;
   }
-  return {payload,finish,previous};
+  return {payload,finish,previous,start,fail};
 }

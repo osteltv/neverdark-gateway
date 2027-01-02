@@ -1,6 +1,6 @@
 import { responseFrames } from '../providers/eventStream.ts';
 import { sha256 } from '../crypto.ts';
-import { localInputs, localResponse, prepareResponse } from './responses.ts';
+import { cancelLocal, localInputs, localResponse, prepareResponse } from './responses.ts';
 import { once } from 'node:events';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { config } from '../env.ts';
@@ -15,7 +15,7 @@ import type { Usage } from '../types.ts';
 
 const unsupported = (message: string) => new ApiError(400, 'unsupported_capability', message);
 
-async function bounded(response: Response): Promise<Buffer> {
+async function bounded(response: Response, limit=32 * 1024 * 1024): Promise<Buffer> {
   const reader = response.body?.getReader();
   if (!reader) throw new Error('Empty response');
   const parts: Uint8Array[] = [];
@@ -25,13 +25,27 @@ async function bounded(response: Response): Promise<Buffer> {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > 32 * 1024 * 1024) throw new Error('Result too large');
+      if (size > limit) throw new Error('Result too large');
       parts.push(value);
     }
   } finally {
     await reader.cancel();
   }
   return Buffer.concat(parts);
+}
+
+function responseUsage(result:any): Usage | undefined {
+  const {input_tokens:a,output_tokens:b}=result?.usage ?? {};
+  if ([a,b,a+b].every(n=>Number.isSafeInteger(n) && n>=0))
+    return {prompt_tokens:a,completion_tokens:b,total_tokens:a+b};
+}
+
+function decodeResponse(data:Buffer,upstreamHeaders:Record<string,string>) {
+  const result=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data));
+  if (Object.entries(upstreamHeaders).some(([name,value]) =>
+      value && !['accept','content-type'].includes(name.toLowerCase()) && JSON.stringify(result).includes(value.replace(/^Bearer /i,''))))
+    throw new Error('Unsafe response');
+  return result;
 }
 
 // Native OpenAI-compatible POSTs only. Never translate a chat request into
@@ -48,6 +62,19 @@ export async function registerExtensions(app: FastifyInstance) {
     try {
       const key=authenticateGateway(request);
       return localInputs(owner(request,key.id),request.params.id,request.query);
+    } catch (error) {
+      const failure=openaiErrorPayload(error as Error);
+      return reply.code(failure.status).send(failure.body);
+    }
+  });
+  app.post<{Params:{id:string}}>('/v1/responses/:id/cancel',async (request,reply)=>{
+    reply.header('Cache-Control','no-store');
+    try {
+      const key=authenticateGateway(request);
+      if (Object.keys(request.query as object).length || (request.body != null &&
+          (typeof request.body!=='object' || Array.isArray(request.body) || Object.keys(request.body).length)))
+        throw unsupported('Cancel accepts no parameters.');
+      return cancelLocal(owner(request,key.id),request.params.id);
     } catch (error) {
       const failure=openaiErrorPayload(error as Error);
       return reply.code(failure.status).send(failure.body);
@@ -107,13 +134,18 @@ export async function registerExtensions(app: FastifyInstance) {
         if (key.budgetUsd !== -1 && (endpoint !== 'embeddings' || !model.priced))
           throw new ApiError(402, 'unpriced_model', 'This operation cannot be billed safely against a key budget.');
         const streaming = endpoint === 'responses' && body.stream === true;
+        const background=endpoint==='responses' && body.background===true;
+        const retain=request.headers['x-ndg-local-continuation']==='true';
+        if (background && (!retain || streaming || body.store===false))
+          throw unsupported('Local background work requires X-NDG-Local-Continuation: true, storage and no streaming.');
         if ((body.stream != null && body.stream !== false && !streaming) ||
-            (body.background != null && body.background !== false) || (body.store != null && body.store !== false) ||
+            (body.background != null && body.background !== false && !background) ||
+            (body.store != null && body.store !== false && !(background && body.store===true)) ||
             (endpoint !== 'responses' && (body.tools || body.include || body.conversation || body.previous_response_id)))
           throw unsupported('Only foreground requests without remote storage are supported.');
         const lifecycle = endpoint === 'responses' ? prepareResponse(body,
           owner(request,key.id), JSON.stringify([provider.id,provider.base_url,model.model_id,body.model]),
-          request.headers['x-ndg-local-continuation'] === 'true') : null;
+          retain) : null;
         if (endpoint === 'audio/speech' && typeof body.voice !== 'string')
           throw unsupported('Choose a named voice.');
         const payload = { ...(lifecycle?.payload ?? body), model: model.model_id };
@@ -132,6 +164,43 @@ export async function registerExtensions(app: FastifyInstance) {
         }
         let usage: Usage | undefined;
         let status = 502;
+        const account = () => {
+          const latencyMs = Date.now() - started;
+          recordRequest(request, {
+            key, alias: resolution.alias, strategy: resolution.strategy, endpoint: '/v1/' + endpoint,
+            providerId: provider.id, providerName: provider.name, model: model.model_id,
+            status: status === 200 ? 'success' : 'error', httpStatus: timeout.aborted ? 504 : status,
+            usage, latencyMs, stream: streaming, attempts: [{ provider: provider.name, model: model.model_id, ok: status === 200, latencyMs }],
+          });
+        };
+        if (background && lifecycle) {
+          signal.throwIfAborted();
+          const job=lifecycle.start();
+          const workSignal=AbortSignal.any([job.controller.signal,timeout]);
+          const execute=async () => {
+            try {
+              const upstream=await fetch(joinUrl(provider.base_url,endpoint),{
+                method:'POST',headers:upstreamHeaders,redirect:'error',signal:workSignal,
+                body:JSON.stringify({...payload,background:false,store:false}),
+              });
+              if (!upstream.ok) {
+                await upstream.body?.cancel();
+                throw new Error('Upstream rejected response');
+              }
+              const result=decodeResponse(await bounded(upstream,1024*1024),upstreamHeaders);
+              usage=responseUsage(result);
+              workSignal.throwIfAborted();
+              status=lifecycle.finish(result);
+            } catch {
+              status=job.controller.signal.aborted ? 499 : timeout.aborted ? 504 : 502;
+              lifecycle.fail(timeout.aborted);
+            } finally {
+              account();
+            }
+          };
+          void execute().catch(()=>app.log.error('Background response accounting failed'));
+          return reply.header('Cache-Control','no-store').send(job.initial);
+        }
         try {
           const response = await fetch(joinUrl(provider.base_url, endpoint), {
             method: 'POST', headers: upstreamHeaders, redirect: 'error', signal, body: form ?? JSON.stringify(payload),
@@ -217,10 +286,7 @@ export async function registerExtensions(app: FastifyInstance) {
             status = 200;
             return reply.type('text/plain; charset=utf-8').send(data);
           }
-          const result = JSON.parse(data.toString('utf8'));
-          if (lifecycle && Object.entries(upstreamHeaders).some(([name,value]) =>
-            value && !['accept','content-type'].includes(name.toLowerCase()) && JSON.stringify(result).includes(value.replace(/^Bearer /i,''))))
-            throw new Error('Unsafe response');
+          const result = lifecycle ? decodeResponse(data,upstreamHeaders) : JSON.parse(data.toString('utf8'));
           if (endpoint === 'responses' ? result?.object !== 'response' : transcript ? typeof result?.text !== 'string' : !Array.isArray(result?.data))
             throw new Error('Invalid upstream response');
           const prompt = endpoint === 'embeddings' ? result.usage?.prompt_tokens : result.usage?.input_tokens;
@@ -230,13 +296,7 @@ export async function registerExtensions(app: FastifyInstance) {
           status = lifecycle ? lifecycle.finish(result) : 200;
           return reply.header('Cache-Control','no-store').send(result);
         } finally {
-          const latencyMs = Date.now() - started;
-          recordRequest(request, {
-            key, alias: resolution.alias, strategy: resolution.strategy, endpoint: '/v1/' + endpoint,
-            providerId: provider.id, providerName: provider.name, model: model.model_id,
-            status: status === 200 ? 'success' : 'error', httpStatus: timeout.aborted ? 504 : status,
-            usage, latencyMs, stream: streaming, attempts: [{ provider: provider.name, model: model.model_id, ok: status === 200, latencyMs }],
-          });
+          account();
         }
       } catch (error) {
         const failure = error instanceof ApiError ? error : timeout.aborted

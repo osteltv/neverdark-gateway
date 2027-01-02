@@ -10,7 +10,7 @@ const dataDir = mkdtempSync(join(tmpdir(), 'ndg-test-'));
 process.env.NDG_DATA_DIR = dataDir;
 process.env.LOG_LEVEL = 'silent';
 
-const upstreamState = { failNext: 0 };
+const upstreamState = { failNext: 0, waiting:0, disconnected:0 };
 
 function startUpstream(): Promise<{ server: http.Server; port: number }> {
   const server = http.createServer(async (req, res) => {
@@ -77,6 +77,19 @@ function startUpstream(): Promise<{ server: http.Server; port: number }> {
         return res.end('data: {"type":"response.completed","response":{"object":"response","id":"resp_stream","status":"completed","output":[],"usage":{"input_tokens":1,"output_tokens":2}}}\n\n');
       }
       if (url.pathname === '/v1/responses') {
+        if (parsed.input==='hold') {
+          upstreamState.waiting++;
+          res.once('close',()=>{ upstreamState.disconnected++; });
+          return;
+        }
+        if (parsed.input==='private failure') {
+          res.writeHead(503);
+          return res.end('private upstream details');
+        }
+        if (parsed.input==='background check' && (parsed.background!==false || parsed.store!==false)) {
+          res.writeHead(400);
+          return res.end();
+        }
         const tool = parsed.tool_choice?.name;
         const output = tool ? [{id:'fc_retained',type:'function_call',name:tool,arguments:'{}',call_id:'call1'}] : [];
         return res.end(JSON.stringify({ object:'response', id:tool?'resp_call':'resp_next',status:'completed',store:parsed.store,output,
@@ -534,6 +547,8 @@ describe('gateway end to end', () => {
       expect((await send('responses',{input:[{role:'user',content:[{type:'input_image',detail:'bad',image_url:'data:image/png;base64,AA=='}]}]})).status).toBe(400);
       const caps=async (bearer:string)=>(await call(base,'/v1/gateway/capabilities',{bearer})).json;
       expect((await caps(apiKey)).capabilities.responses).toBe(true);
+      expect((await caps(apiKey)).capabilities).toMatchObject({localBackgroundResponses:true,hostedResponseTools:false});
+      expect((await caps(limited.json.key)).capabilities.localBackgroundResponses).toBe(false);
       expect((await caps(limited.json.key)).capabilities.responses).toBe(false);
       const follow = {previous_response_id:result.id,input:[{type:'function_call_output',call_id:'call1',output:'ok'}]};
       const next = await (await turn(follow)).json() as any;
@@ -566,6 +581,34 @@ describe('gateway end to end', () => {
       expect((await turn(ref)).status).toBe(404);
       expect((await list('',apiKey,result.id)).status).toBe(404);
       expect((await turn(follow)).status).toBe(404);
+      // Exercise cancellation over real sockets, using a dedicated key and the normal rate limiter.
+      const worker=other.json.key;
+      const launch=(input:string,fields:object={})=>turn({input,background:true,...fields},worker);
+      const poll=(id:string,method='GET',bearer=worker)=>call(base,'/v1/responses/'+id+
+        (method==='POST'?'/cancel':''),{method,bearer,body:method==='GET'?undefined:{}});
+      expect((await send('responses',{input:'test',background:true})).status).toBe(400);
+      expect((await launch('test',{stream:true})).status).toBe(400);
+      expect((await launch('test',{store:false})).status).toBe(400);
+      const jobs=await Promise.all(['hold','hold'].map(async input=>(await (await launch(input)).json()) as any));
+      const [one,two]=jobs.map(j=>j.id);
+      expect(one).not.toBe(two);
+      await expect.poll(()=>upstreamState.waiting).toBe(2);
+      expect((await launch('excess')).status).toBe(429);
+      expect((await poll(one)).json).toMatchObject({status:'in_progress',background:true,usage:null});
+      expect((await poll(one,'DELETE')).status).toBe(409);
+      expect((await poll(one,'POST',apiKey)).status).toBe(404);
+      expect((await poll(one,'GET',apiKey)).status).toBe(404);
+      for (const id of [one,one,two]) expect((await poll(id,'POST')).json.status).toBe('cancelled');
+      await expect.poll(()=>upstreamState.disconnected).toBe(2);
+      expect((await poll(one)).json.status).toBe('cancelled');
+      expect((await launch('test',{previous_response_id:one})).status).toBe(404);
+      const background=await (await launch('background check',{store:true})).json() as any;
+      expect(background).toMatchObject({status:'in_progress',store:true,background:true});
+      await expect.poll(async ()=>(await poll(background.id)).json.status).toBe('completed');
+      expect((await poll(background.id,'POST')).json).toMatchObject({id:background.id,status:'completed'});
+      const failed=await (await launch('private failure')).json() as any;
+      await expect.poll(async ()=>(await poll(failed.id)).json.status).toBe('failed');
+      expect((await poll(failed.id)).text).not.toContain('private upstream details');
       const refusal={type:'refusal',refusal:'Unable to answer.'};
       const replay={type:'message',role:'assistant',status:'completed',content:[refusal]};
       expect((await send('responses',{input:[replay,{role:'user',content:'try another'}]})).status).toBe(200);
