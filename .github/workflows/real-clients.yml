@@ -1,0 +1,32 @@
+name: Real coding clients
+on:
+  push:
+    branches: [windows-onboarding-menu-91ea9755ca]
+permissions:
+  contents: read
+jobs:
+  clients:
+    if: github.repository == 'osteltv/neverdark-gateway' && contains(github.event.head_commit.message, '[client-acceptance]')
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Claude Code via local Messages
+        run: |
+          irm https://claude.ai/install.ps1 | iex
+          $env:NDG_CLAUDE = "$HOME\.local\bin\claude.exe"
+          & $env:NDG_CLAUDE --version
+          node scripts/acceptance.mjs claude-code
+      - name: Grok Build via local Chat Completions
+        if: ${{ !cancelled() }}
+        run: |
+          irm https://x.ai/cli/unified/install.ps1 | iex
+          $env:NDG_GROK = "$HOME\.grok\bin\grok.exe"
+          & $env:NDG_GROK --version
+          node scripts/acceptance.mjs grok-build

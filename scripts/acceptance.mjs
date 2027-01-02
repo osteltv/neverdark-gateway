@@ -89,6 +89,17 @@ function startUpstream() {
       res.writeHead(200, { 'content-type': 'application/json' });
       return res.end(JSON.stringify({ data: [{ id: 'alpha' }, { id: 'beta' }] }));
     }
+    if (url.pathname === '/v1/chat/completions' && server.marker) {
+      if (parsed.model !== 'alpha') return res.writeHead(404).end();
+      const usage = { prompt_tokens:10, completion_tokens:4, total_tokens:14 };
+      const message = { role:'assistant', content:server.marker };
+      console.log('Fixture received chat, streaming:', parsed.stream);
+      if (!parsed.stream) return res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify({choices:[{index:0,message,finish_reason:'stop'}],usage}));
+      res.writeHead(200,{'content-type':'text/event-stream'});
+      for (const chunk of [{choices:[{index:0,delta:message,finish_reason:null}]},{choices:[{index:0,delta:{},finish_reason:'stop'}],usage}])
+        res.write('data: '+JSON.stringify(chunk)+'\n\n');
+      return res.end('data: [DONE]\n\n');
+    }
     if (url.pathname === '/v1/chat/completions') {
       res.writeHead(200, { 'content-type': 'application/json' });
       return res.end(
@@ -365,6 +376,13 @@ async function runClientSuite(state, upstream) {
     eq(provider.status, 201, 'POST /api/providers status');
   });
 
+  if (only === 'claude-code' || only === 'grok-build') {
+    if (process.env.RUNNER_ENVIRONMENT !== 'github-hosted') throw Error('Requires disposable VM');
+    const {exerciseClient} = await import('./real-clients.mjs');
+    await check(only, () => exerciseClient(only,base,jar,call,dataDir,upstream.server));
+    return;
+  }
+
   await check('scenario 1 — registers a custom client, issues its key and attributes a real request to it', async () => {
     const created = await call(base, '/api/clients', { method: 'POST', jar, body: { name: 'My Website' } });
     eq(created.status, 201, 'POST /api/clients status');
@@ -529,7 +547,7 @@ try {
     if (!only || only === 'all') {
       await runClientSuite(state, upstream);
     }
-  } else if (only === 'clients') {
+  } else if (['clients','claude-code','grok-build'].includes(only)) {
     gateway = await startGateway(dataDir, port);
     const setup = await call(gateway.base, '/api/auth/setup', { method: 'POST', body: { username: USERNAME, password: PASSWORD } });
     const jar = { cookie: setup.setCookie.map((entry) => entry.split(';')[0]).join('; '), csrf: setup.json.csrfToken };

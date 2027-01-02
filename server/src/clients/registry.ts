@@ -70,6 +70,7 @@ function openaiSurface(root: string) {
  */
 export function listClientDefinitions(baseUrl: string, options: RegistryOptions = {}): ClientDefinition[] {
   const root = baseUrl.replace(/\/+$/, '');
+  const local = /^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/.test(root);
   const openaiBase = openaiSurface(root);
   const model = options.exampleModel?.trim() ? options.exampleModel.trim() : null;
 
@@ -95,11 +96,33 @@ export function listClientDefinitions(baseUrl: string, options: RegistryOptions 
       status: 'documented',
       summary: 'Point Claude Code at the gateway with the Anthropic-compatible endpoint.',
       connect: 'ANTHROPIC_BASE_URL plus ANTHROPIC_AUTH_TOKEN in the environment.',
-      filename: 'shell',
-      language: 'bash',
-      body: `export ANTHROPIC_BASE_URL="${root}"\nexport ANTHROPIC_AUTH_TOKEN="$NEVERDARK_API_KEY"\n\n# Then run as usual\nclaude`,
+      filename: 'PowerShell',
+      language: 'powershell',
+      body: local && model && /^[a-zA-Z0-9._:@/-]+$/.test(model) ? [
+        '$env:ANTHROPIC_BASE_URL = "' + root + '"',
+        '$env:ANTHROPIC_AUTH_TOKEN = $env:NEVERDARK_API_KEY',
+        '$env:CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1"',
+        'claude --model "' + model + '"',
+      ].join('\n') : null,
       notes:
         'Claude Code reads ANTHROPIC_BASE_URL and ANTHROPIC_AUTH_TOKEN from the environment. Model names you pass with --model are resolved through your Routes, so use an alias you created there.',
+    },
+    {
+      id: 'grok-build',
+      name: 'Grok Build',
+      category: 'coding-agent',
+      status: 'documented',
+      summary: 'Use a dedicated local Grok Build configuration with Chat Completions.',
+      connect: 'Set GROK_HOME to a separate empty directory and NEVERDARK_API_KEY to the dedicated client key.',
+      filename: '$GROK_HOME/config.toml',
+      language: 'toml',
+      body: local && model && !/[\x00-\x1f\x7f]/.test(model) ? [
+        '[models]', 'default = "neverdark"', '', '[model.neverdark]',
+        'name = "Neverdark Gateway"', 'model = ' + JSON.stringify(model),
+        'base_url = ' + JSON.stringify(openaiBase), 'api_backend = "chat_completions"',
+        'env_key = "NEVERDARK_API_KEY"', 'supports_backend_search = false',
+      ].join('\n') : null,
+      notes: !local ? 'Use the loopback gateway.' : model ? 'Check the model before running grok -m neverdark. Do not overwrite an existing configuration.' : NO_MODEL_NOTE,
     },
     {
       id: 'codex-cli',
