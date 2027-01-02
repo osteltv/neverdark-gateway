@@ -13,7 +13,7 @@ $data = Join-Path $env:APPDATA 'Neverdark Gateway\data'
 if ((Test-Path $target) -or (Test-Path 'HKCU:\Software\Neverdark Gateway')) { throw 'Expected no existing installation' }
 $icon = (Resolve-Path desktop/build-resources/icon.ico).Path
 $script = (Resolve-Path packaging/windows/installer.nsi).Path
-$files = @('Neverdark Gateway.exe','resources\app.asar','resources\payload\node.exe',
+$files = @('Neverdark Gateway.exe','electron_wer.dll','resources\app.asar','resources\payload\node.exe',
   'resources\payload\app\server\index.mjs','resources\payload\app\server\recover.mjs','resources\payload\app\web\dist\index.html',
   'resources\payload\update-public-key.txt')
 New-Item -ItemType Directory -Force -Path $data | Out-Null

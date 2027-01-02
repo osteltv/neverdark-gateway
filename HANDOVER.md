@@ -1773,3 +1773,6 @@ A development push marked [windows-acceptance] runs scripts/accept-install.ps1 a
 
 ### 13.98 First installed run
 Run 53255021546 passed fresh installation, restart and functional checks, then reinstall failed. Wait for the complete uninstaller process tree, require the whole program directory to disappear and check the prior-version upgrade independently.
+
+### 13.99 Installer cleanup
+VM run 53255713597 isolated electron_wer.dll left after uninstall. Remove only that known Electron file, check staged entries against cleanup rules, exercise the file in the inert fixture, and simulate interrupted activation on the disposable VM. Use relative Node manifest paths in the temporary 0.2.2 staging script.

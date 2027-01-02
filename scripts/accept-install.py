@@ -30,6 +30,14 @@ cancelled = threading.Event()
 
 
 class Provider(BaseHTTPRequestHandler):
+    def handle(self):
+        # Chromium may close an idle preconnected socket on shutdown.
+        try:
+            super().handle()
+        except ConnectionResetError:
+            if getattr(self,'requestline',None):
+                raise
+
     def log_message(self, *args):
         pass
 
@@ -286,6 +294,18 @@ if __name__=='__main__':
         login(False)
         verify()
         stop()
+        if not upgrade:
+            # Simulate interruption between the two same-volume NSIS renames.
+            backup=target.with_name(target.name+'.ndg-previous')
+            assert not backup.exists() and not record.exists()
+            target.rename(backup)
+            install(current)
+            assert not backup.exists()
+            start(current)
+            login(False)
+            verify()
+            stop()
+            print('PASS interrupted directory swap recovery')
         remove()
         browser.close()
     up.shutdown()

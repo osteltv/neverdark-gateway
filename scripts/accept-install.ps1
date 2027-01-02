@@ -15,7 +15,16 @@ if (!(Test-Path $nsis)) {
 }
 npm ci --no-audit --no-fund
 if ($LASTEXITCODE) { throw 'Workspace dependencies failed' }
-bash packaging/windows/stage.sh
+if ($Previous) {
+  # Git Bash /d/... is not a Windows Node path. Use the current staging script's
+  # relative require in a throwaway sibling script, leaving 0.2.2 sources intact.
+  $legacy = Get-Content packaging/windows/stage.sh -Raw
+  $legacy.Replace('$ROOT/package.json','./package.json').Replace("`r`n","`n") |
+    Set-Content packaging/windows/accept-stage.sh -Encoding utf8NoBOM -NoNewline
+  bash packaging/windows/accept-stage.sh
+} else {
+  bash packaging/windows/stage.sh
+}
 if ($LASTEXITCODE) { throw 'Staging failed' }
 Push-Location desktop
 npm ci --no-audit --no-fund
@@ -24,7 +33,13 @@ npm run dist
 if ($LASTEXITCODE) { throw 'Desktop build failed' }
 Pop-Location
 $stage = (Resolve-Path releases/windows/win-unpacked).Path
-Get-ChildItem -LiteralPath $stage | ForEach-Object { Write-Output "STAGED $($_.Name)" }
+# Refuse new runtime files that would block later upgrades or reinstall.
+if (!$Previous) {
+  $rules = Get-Content packaging/windows/installer.nsi -Raw
+  foreach ($entry in Get-ChildItem -LiteralPath $stage) {
+    if (!$rules.Contains(('"${directory}\' + $entry.Name + '"'))) { throw "Missing cleanup rule for $($entry.Name)" }
+  }
+}
 $icon = (Resolve-Path desktop/build-resources/icon.ico).Path
 $script = (Resolve-Path packaging/windows/installer.nsi).Path
 $out = Join-Path $env:RUNNER_TEMP "Neverdark-Gateway-Setup-$version.exe"

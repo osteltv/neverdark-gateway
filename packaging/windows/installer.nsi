@@ -106,6 +106,7 @@ FunctionEnd
   Delete "${directory}\d3dcompiler_47.dll"
   Delete "${directory}\dxcompiler.dll"
   Delete "${directory}\dxil.dll"
+  Delete "${directory}\electron_wer.dll"
   Delete "${directory}\ffmpeg.dll"
   Delete "${directory}\icudtl.dat"
   Delete "${directory}\libEGL.dll"
