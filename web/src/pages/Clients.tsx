@@ -1,3 +1,4 @@
+import { AgentSetup } from './AgentSetup.tsx';
 import { clientStatus } from '../i18n/client-status.ts';
 import { budgetHelp, MessageError } from '../i18n/messages.ts';
 import { terminalSession } from '../lib/terminalSession.ts';
@@ -220,6 +221,8 @@ function ClientCard({ client, onChanged, onKey }: { client: GatewayClient; onCha
           </div>
         )}
 
+        {client.category==='custom' && client.key?.enabled &&
+          <AgentSetup key={[client.key.id,client.key.prefix,client.key.budgetUsd,client.key.spendUsd].join(':')} client={client} />}
         {client.usage && client.usage.requests > 0 ? <UsageRow client={client} /> : null}
 
         {client.detected != null && (
@@ -306,7 +309,7 @@ export default function Clients() {
   const [registerOpen, setRegisterOpen] = useState(false);
   const [pick, setPick] = useState(CUSTOM_OPTION);
   const [name, setName] = useState('');
-  const [budget, setBudget] = useState('');
+  const [budget, setBudget] = useState('0');
   const [registering, setRegistering] = useState(false);
   const toast = useToast();
 
@@ -354,7 +357,7 @@ export default function Clients() {
     setRegisterOpen(false);
     setPick(CUSTOM_OPTION);
     setName('');
-    setBudget('');
+    setBudget('0');
   };
 
   /**
@@ -382,7 +385,9 @@ export default function Clients() {
         return;
       }
 
-      const clientName = clients.find((client) => client.id === pick)?.name ?? pick;
+      const picked=clients.find(client=>client.id===pick);
+      if (picked?.key) throw new MessageError('Key already issued');
+      const clientName = picked?.name ?? pick;
       const issued = await post<{ key?: string }>(`/api/clients/${encodeURIComponent(pick)}/provision`, { budgetUsd });
       if (issued.key) {
         setRevealed({ name: clientName, key: issued.key });
@@ -537,7 +542,7 @@ export default function Clients() {
             <Select value={pick} onChange={(event) => setPick(event.target.value)} autoFocus>
               <option value={CUSTOM_OPTION}>{t('Custom app')}</option>
               {clients.map((client) => (
-                <option key={client.id} value={client.id}>
+                <option key={client.id} value={client.id} disabled={Boolean(client.key)}>
                   {client.name}
                   {client.key ? ' · ' + t('Key already issued') : ''}
                 </option>

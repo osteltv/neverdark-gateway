@@ -1747,3 +1747,6 @@ The real HTTP fixture checks HTTP 400 with zero tool executions for invalid argu
 
 ### 13.90 Client verification
 POST /v1/gateway/agent/verify takes client and optional model. Only this rate-limited check accepts exhausted dedicated credentials for diagnosis. Discovery and dispatch still enforce spend limits. 16 client tests and server typecheck passed.
+
+### 13.91 Local client setup
+Clients defaults new registrations to zero, shows a loopback-only check and copyable secret-free configuration for custom clients. Verification is a temporary credential check only. 10 localization tests, web typecheck, build and Edge workflow passed. New translations await native review.

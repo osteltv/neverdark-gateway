@@ -217,6 +217,32 @@ def exercise(browser, base):
     assert attempts == [{"version":"9.9.9","sha256":"a"*64}]
     print("PASS recovered installer requires an explicit action bound to version and digest")
     print("PASS 44 languages, navigation, direction, layout, reload and invalid preference fallback")
+    page.goto("/clients")
+    page.get_by_role("button", name="Register client", exact=True).click()
+    page.get_by_placeholder("my-app").fill("Fixture agent")
+    expect(page.get_by_placeholder("25")).to_have_value("0")
+    page.get_by_role("button", name="Register client · Issue key", exact=True).click()
+    secret = page.locator(".scrim code").inner_text()
+    page.keyboard.press("Escape")
+    setup = page.locator("details").filter(has=page.locator('input[type="password"]'))
+    setup.locator("summary").click()
+    field = setup.locator("input")
+    test = setup.get_by_role("button", name="Test connection", exact=True)
+    field.fill("invalid")
+    test.click()
+    expect(setup.get_by_role("status")).to_contain_text("Check the key and base URL.")
+    field.fill(secret)
+    test.click()
+    expect(setup.get_by_role("status")).to_contain_text("Budget reached")
+    expect(field).to_have_value("")
+    example = json.loads(setup.locator("pre").inner_text())
+    assert example["client"] == "fixture-agent" and example["verify"] == base + "/v1/gateway/agent/verify"
+    assert secret not in json.dumps(example)
+    page.once("dialog",lambda dialog:dialog.accept())
+    page.get_by_role("button",name="Revoke key",exact=True).first.click()
+    expect(setup).to_have_count(0)
+    assert context.request.get(base+"/v1/gateway/agent",headers={"Authorization":"Bearer "+secret}).status == 401
+    print("PASS custom agent registration, invalid key, zero-budget verification, safe configuration and revocation")
     context.close()
 
 

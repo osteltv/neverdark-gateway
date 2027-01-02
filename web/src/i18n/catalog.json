@@ -331,7 +331,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.",
       "Coding agents": "Coding agents",
-      "Editors": "Editors"
+      "Editors": "Editors",
+      "Test only the client key locally. No provider request is sent.": "Test only the client key locally. No provider request is sent."
     },
     "requests": {
       "one": "{count} request",
@@ -670,7 +671,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Lo prófáìlì Codex CLI ọ̀tọ̀ nínú tẹ́mínà Cursor. Èyí kò so Cursor Chat pọ̀, kò sì pín kọ́kọ́rọ́ pẹ̀lú Cursor.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Ṣàyẹ̀wò URL àti àwòṣe. Má ṣe kọ lé ètò tó wà lórí. Lo PowerShell tí o gbẹ́kẹ̀ lé nìkan. Ìbéèrè lè ná owó.",
       "Coding agents": "Àwọn aṣojú kíkọ kóòdù",
-      "Editors": "Àwọn olóòtú"
+      "Editors": "Àwọn olóòtú",
+      "Test only the client key locally. No provider request is sent.": "Dán kọ́kọ́rọ́ oníbàárà nìkan wò lórí ẹ̀rọ yìí. A kò fi ìbéèrè ránṣẹ́ sí olùpèsè."
     },
     "requests": {
       "one": "Ìbéèrè {count}",
@@ -1009,7 +1011,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Используйте отдельный профиль Codex CLI в терминале Cursor. Это не подключает Cursor Chat и не передаёт ключ в Cursor.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Проверьте URL и модель. Не перезаписывайте настройки. Используйте только доверенную среду PowerShell. Запросы могут быть платными.",
       "Coding agents": "Агенты программирования",
-      "Editors": "Редакторы"
+      "Editors": "Редакторы",
+      "Test only the client key locally. No provider request is sent.": "Локальная проверка только клиентского ключа. Запрос к провайдеру не отправляется."
     },
     "requests": {
       "one": "{count} запрос",
@@ -1350,7 +1353,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Utilisez un profil Codex CLI distinct dans le terminal Cursor. Cela ne connecte pas Cursor Chat et ne partage aucune clé avec Cursor.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Vérifiez l’URL et le modèle. Ne remplacez jamais vos réglages. Utilisez un PowerShell de confiance. Les requêtes peuvent être payantes.",
       "Coding agents": "Agents de programmation",
-      "Editors": "Éditeurs"
+      "Editors": "Éditeurs",
+      "Test only the client key locally. No provider request is sent.": "Seule la clé du client est vérifiée localement. Aucune requête n’est envoyée au fournisseur."
     },
     "requests": {
       "one": "{count} requête",
@@ -1689,7 +1693,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Usa un perfil separado de Codex CLI en la terminal de Cursor. Esto no conecta Cursor Chat ni comparte claves con Cursor.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Verifica la URL y el modelo. No sobrescribas ajustes. Usa solo PowerShell de confianza. Las solicitudes pueden generar cargos.",
       "Coding agents": "Agentes de programación",
-      "Editors": "Editores"
+      "Editors": "Editores",
+      "Test only the client key locally. No provider request is sent.": "Solo se comprueba la clave del cliente en este equipo. No se envían solicitudes al proveedor."
     },
     "requests": {
       "one": "{count} solicitud",
@@ -2028,7 +2033,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Use um perfil separado do Codex CLI no terminal do Cursor. Isso não conecta o Cursor Chat nem compartilha chaves com o Cursor.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Confira a URL e o modelo. Nunca sobrescreva configurações. Use apenas PowerShell confiável. Solicitações podem gerar cobranças.",
       "Coding agents": "Agentes de programação",
-      "Editors": "Editores"
+      "Editors": "Editores",
+      "Test only the client key locally. No provider request is sent.": "Apenas a chave do cliente é verificada localmente. Nenhum pedido é enviado ao fornecedor."
     },
     "requests": {
       "one": "{count} pedido",
@@ -2367,7 +2373,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Separates Codex-CLI-Profil im Cursor-Terminal verwenden. Cursor Chat wird nicht verbunden und Cursor erhält keinen Schlüssel.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "URL und Modell prüfen. Vorhandene Einstellungen nie überschreiben. Nur vertrauenswürdige PowerShell verwenden. Anfragen können kostenpflichtig sein.",
       "Coding agents": "Programmieragenten",
-      "Editors": "Editoren"
+      "Editors": "Editoren",
+      "Test only the client key locally. No provider request is sent.": "Nur der Clientschlüssel wird lokal geprüft. Es wird keine Anfrage an den Anbieter gesendet."
     },
     "requests": {
       "one": "{count} Anfrage",
@@ -2706,7 +2713,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Usa un profilo Codex CLI separato nel terminale Cursor. Non collega Cursor Chat né condivide chiavi con Cursor.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Verifica URL e modello. Non sovrascrivere le impostazioni. Usa solo PowerShell affidabile. Le richieste possono comportare costi.",
       "Coding agents": "Agenti di programmazione",
-      "Editors": "Editor di codice"
+      "Editors": "Editor di codice",
+      "Test only the client key locally. No provider request is sent.": "Viene verificata localmente solo la chiave del client. Nessuna richiesta viene inviata al fornitore."
     },
     "requests": {
       "one": "{count} richiesta",
@@ -3045,7 +3053,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Gebruik een apart Codex CLI-profiel in de Cursor-terminal. Cursor Chat wordt niet gekoppeld en Cursor ontvangt geen sleutel.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Controleer URL en model. Overschrijf nooit instellingen. Gebruik alleen vertrouwde PowerShell. Verzoeken kunnen geld kosten.",
       "Coding agents": "Programmeeragenten",
-      "Editors": "Code-editors"
+      "Editors": "Code-editors",
+      "Test only the client key locally. No provider request is sent.": "Alleen de clientsleutel wordt lokaal gecontroleerd. Er gaat geen verzoek naar de aanbieder."
     },
     "requests": {
       "one": "{count} verzoek",
@@ -3384,7 +3393,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Użyj osobnego profilu Codex CLI w terminalu Cursor. Nie łączy to z Cursor Chat ani nie udostępnia klucza aplikacji Cursor.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Sprawdź URL i model. Nie nadpisuj ustawień. Używaj tylko zaufanego PowerShell. Żądania mogą kosztować.",
       "Coding agents": "Agenci programistyczni",
-      "Editors": "Edytory"
+      "Editors": "Edytory",
+      "Test only the client key locally. No provider request is sent.": "Lokalnie sprawdzany jest tylko klucz klienta. Do dostawcy nie jest wysyłane żadne żądanie."
     },
     "requests": {
       "one": "{count} żądanie",
@@ -3725,7 +3735,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Використовуйте окремий профіль Codex CLI у терміналі Cursor. Це не підключає Cursor Chat і не передає ключ у Cursor.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Перевірте URL і модель. Не перезаписуйте налаштування. Використовуйте лише довірене середовище PowerShell. Запити можуть бути платними.",
       "Coding agents": "Агенти програмування",
-      "Editors": "Редактори"
+      "Editors": "Редактори",
+      "Test only the client key locally. No provider request is sent.": "Локально перевіряється лише ключ клієнта. Запит до постачальника не надсилається."
     },
     "requests": {
       "one": "{count} запит",
@@ -4066,7 +4077,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Cursor terminalinde ayrı bir Codex CLI profili kullanın. Bu işlem Cursor Chat’i bağlamaz ve Cursor ile anahtar paylaşmaz.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "URL ve modeli kontrol edin. Ayarların üzerine yazmayın. Yalnızca güvenilir PowerShell kullanın. İstekler ücretli olabilir.",
       "Coding agents": "Kodlama aracıları",
-      "Editors": "Düzenleyiciler"
+      "Editors": "Düzenleyiciler",
+      "Test only the client key locally. No provider request is sent.": "Yalnızca istemci anahtarı yerel olarak doğrulanır. Sağlayıcıya istek gönderilmez."
     },
     "requests": {
       "one": "{count} istek",
@@ -4405,7 +4417,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "استخدم ملف تعريف Codex CLI منفصلًا في طرفية Cursor. لن يتصل Cursor Chat ولن يُشارك مفتاح مع Cursor.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "تحقق من الرابط والنموذج. لا تستبدل الإعدادات الحالية. استخدم PowerShell موثوقًا فقط. قد تُفرض رسوم على الطلبات.",
       "Coding agents": "وكلاء البرمجة",
-      "Editors": "المحررات"
+      "Editors": "المحررات",
+      "Test only the client key locally. No provider request is sent.": "يُفحص مفتاح العميل فقط على هذا الجهاز. لا يُرسل أي طلب إلى المزوّد."
     },
     "requests": {
       "one": "طلب واحد",
@@ -4748,7 +4761,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "השתמשו בפרופיל Codex CLI נפרד במסוף Cursor. הפעולה לא מחברת את Cursor Chat ולא משתפת מפתח עם Cursor.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "בדקו כתובת ומודל. אין לדרוס הגדרות. השתמשו רק בסביבת PowerShell מהימנה. בקשות עשויות לעלות כסף.",
       "Coding agents": "סוכני תכנות",
-      "Editors": "עורכי קוד"
+      "Editors": "עורכי קוד",
+      "Test only the client key locally. No provider request is sent.": "רק מפתח הלקוח נבדק במכשיר הזה. לא נשלחת בקשה לספק."
     },
     "requests": {
       "one": "בקשה אחת",
@@ -5088,7 +5102,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Cursor टर्मिनल में अलग Codex CLI प्रोफ़ाइल का उपयोग करें। इससे Cursor Chat नहीं जुड़ता और Cursor से कुंजी साझा नहीं होती।",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "URL और मॉडल जाँचें। मौजूदा सेटिंग न बदलें। भरोसेमंद PowerShell ही इस्तेमाल करें। अनुरोधों पर शुल्क लग सकता है।",
       "Coding agents": "कोडिंग एजेंट",
-      "Editors": "संपादक"
+      "Editors": "संपादक",
+      "Test only the client key locally. No provider request is sent.": "इस डिवाइस पर केवल क्लाइंट कुंजी जाँची जाती है। प्रदाता को कोई अनुरोध नहीं भेजा जाता।"
     },
     "requests": {
       "one": "{count} अनुरोध",
@@ -5427,7 +5442,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Cursor টার্মিনালে আলাদা Codex CLI প্রোফাইল ব্যবহার করুন। এতে Cursor Chat সংযুক্ত হয় না বা Cursor-কে কী দেওয়া হয় না।",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "URL ও মডেল যাচাই করুন। সেটিংস মুছবেন না। শুধু বিশ্বস্ত PowerShell ব্যবহার করুন। অনুরোধে খরচ হতে পারে।",
       "Coding agents": "কোডিং এজেন্ট",
-      "Editors": "সম্পাদক"
+      "Editors": "সম্পাদক",
+      "Test only the client key locally. No provider request is sent.": "এই ডিভাইসে শুধু ক্লায়েন্ট কী যাচাই করা হয়। সরবরাহকারীকে কোনো অনুরোধ পাঠানো হয় না।"
     },
     "requests": {
       "one": "{count}টি অনুরোধ",
@@ -5766,7 +5782,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Cursor ٹرمینل میں الگ Codex CLI پروفائل استعمال کریں۔ اس سے Cursor Chat نہیں جڑتا اور Cursor کو کلید نہیں ملتی۔",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "URL اور ماڈل دیکھیں۔ موجودہ ترتیبات پر نہ لکھیں۔ صرف قابل اعتماد PowerShell استعمال کریں۔ درخواستوں پر خرچ ہو سکتا ہے۔",
       "Coding agents": "پروگرامنگ ایجنٹ",
-      "Editors": "مدیرانِ کوڈ"
+      "Editors": "مدیرانِ کوڈ",
+      "Test only the client key locally. No provider request is sent.": "اس آلے پر صرف کلائنٹ کی کلید کی جانچ ہوتی ہے۔ فراہم کنندہ کو کوئی درخواست نہیں بھیجی جاتی۔"
     },
     "requests": {
       "one": "{count} درخواست",
@@ -6105,7 +6122,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "在 Cursor 终端中使用单独的 Codex CLI 配置。此操作不会连接 Cursor Chat，也不会向 Cursor 提供密钥。",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "检查 URL 和模型。切勿覆盖已有设置。仅使用可信的 PowerShell。请求可能产生费用。",
       "Coding agents": "编程智能体",
-      "Editors": "编辑器"
+      "Editors": "编辑器",
+      "Test only the client key locally. No provider request is sent.": "仅在本机验证客户端密钥。不会向提供商发送请求。"
     },
     "requests": {
       "one": "{count} 个请求",
@@ -6444,7 +6462,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "在 Cursor 終端機使用獨立的 Codex CLI 設定檔。這不會連接 Cursor Chat，也不會與 Cursor 共用金鑰。",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "確認 URL 和模型。切勿覆寫現有設定。僅使用可信任的 PowerShell。請求可能產生費用。",
       "Coding agents": "程式設計代理",
-      "Editors": "編輯器"
+      "Editors": "編輯器",
+      "Test only the client key locally. No provider request is sent.": "僅在本機驗證用戶端金鑰。不會向供應商傳送要求。"
     },
     "requests": {
       "one": "{count} 個請求",
@@ -6783,7 +6802,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Cursor のターミナルで専用の Codex CLI プロファイルを使います。Cursor Chat への接続や Cursor とのキー共有は行いません。",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "URL とモデルを確認し、既存設定を上書きしないでください。信頼できる PowerShell のみ使用してください。リクエストは有料の場合があります。",
       "Coding agents": "コーディングエージェント",
-      "Editors": "エディター"
+      "Editors": "エディター",
+      "Test only the client key locally. No provider request is sent.": "クライアントキーのみをローカルで確認します。プロバイダーにはリクエストを送りません。"
     },
     "requests": {
       "one": "リクエスト {count} 件",
@@ -7122,7 +7142,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Cursor 터미널에서 별도 Codex CLI 프로필을 사용하세요. Cursor Chat을 연결하거나 Cursor에 키를 전달하지 않습니다.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "URL과 모델을 확인하세요. 기존 설정을 덮어쓰지 마세요. 신뢰하는 PowerShell만 사용하세요. 요청에 비용이 들 수 있습니다.",
       "Coding agents": "코딩 에이전트",
-      "Editors": "편집기"
+      "Editors": "편집기",
+      "Test only the client key locally. No provider request is sent.": "이 기기에서 클라이언트 키만 확인합니다. 제공업체에 요청을 보내지 않습니다."
     },
     "requests": {
       "one": "요청 {count}건",
@@ -7461,7 +7482,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Gunakan profil Codex CLI terpisah di terminal Cursor. Ini tidak menghubungkan Cursor Chat atau membagikan kunci kepada Cursor.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Periksa URL dan model. Jangan timpa pengaturan. Gunakan hanya PowerShell tepercaya. Permintaan dapat dikenai biaya.",
       "Coding agents": "Agen pemrograman",
-      "Editors": "Penyunting"
+      "Editors": "Penyunting",
+      "Test only the client key locally. No provider request is sent.": "Hanya kunci klien yang diperiksa secara lokal. Tidak ada permintaan yang dikirim ke penyedia."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -7800,7 +7822,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Gunakan profil Codex CLI berasingan dalam terminal Cursor. Ini tidak menyambungkan Cursor Chat atau berkongsi kunci dengan Cursor.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Semak URL dan model. Jangan timpa tetapan. Gunakan PowerShell yang dipercayai sahaja. Permintaan mungkin dikenakan caj.",
       "Coding agents": "Ejen pengekodan",
-      "Editors": "Penyunting"
+      "Editors": "Penyunting",
+      "Test only the client key locally. No provider request is sent.": "Hanya kunci klien disemak pada peranti ini. Tiada permintaan dihantar kepada penyedia."
     },
     "requests": {
       "one": "{count} permintaan",
@@ -8139,7 +8162,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Tumia wasifu tofauti wa Codex CLI kwenye terminali ya Cursor. Hii haiunganishi Cursor Chat wala kushiriki ufunguo na Cursor.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Angalia URL na modeli. Usiandike juu ya mipangilio. Tumia PowerShell inayoaminika tu. Maombi yanaweza kutozwa.",
       "Coding agents": "Mawakala wa programu",
-      "Editors": "Vihariri"
+      "Editors": "Vihariri",
+      "Test only the client key locally. No provider request is sent.": "Ufunguo wa mteja pekee hukaguliwa kwenye kifaa hiki. Hakuna ombi linalotumwa kwa mtoa huduma."
     },
     "requests": {
       "one": "Ombi {count}",
@@ -8478,7 +8502,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Dùng hồ sơ Codex CLI riêng trong cửa sổ dòng lệnh Cursor. Cách này không kết nối Cursor Chat hay chia sẻ khóa với Cursor.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Kiểm tra URL và mô hình. Không ghi đè cài đặt. Chỉ dùng PowerShell đáng tin cậy. Yêu cầu có thể mất phí.",
       "Coding agents": "Tác nhân lập trình",
-      "Editors": "Trình soạn thảo"
+      "Editors": "Trình soạn thảo",
+      "Test only the client key locally. No provider request is sent.": "Chỉ kiểm tra khóa máy khách trên thiết bị này. Không gửi yêu cầu đến nhà cung cấp."
     },
     "requests": {
       "one": "{count} yêu cầu",
@@ -8817,7 +8842,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Jiri profaịlụ Codex CLI dị iche na teminal Cursor. Nke a anaghị ejikọ Cursor Chat ma ọ bụ nye Cursor igodo.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Lelee URL na ụdị. Edekwala n’elu ntọala dị ugbu a. Jiri naanị PowerShell a tụkwasịrị obi. Arịrịọ nwere ike iri ego.",
       "Coding agents": "Ndị enyemaka ide koodu",
-      "Editors": "Ndị ndezi"
+      "Editors": "Ndị ndezi",
+      "Test only the client key locally. No provider request is sent.": "Naanị igodo onye ahịa ka a na-enyocha na ngwaọrụ a. A naghị ezigara onye na-enye ọrụ arịrịọ."
     },
     "requests": {
       "one": "Arịrịọ {count}",
@@ -9156,7 +9182,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Yi amfani da bayanin Codex CLI na daban a tashar Cursor. Wannan ba ya haɗa Cursor Chat ko ba Cursor maɓalli.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Duba URL da samfuri. Kada a rubuta bisa saitunan da ake da su. Yi amfani da PowerShell amintacce kawai. Buƙatu na iya jawo kuɗi.",
       "Coding agents": "Wakilan rubuta lamba",
-      "Editors": "Masu gyara lamba"
+      "Editors": "Masu gyara lamba",
+      "Test only the client key locally. No provider request is sent.": "Ana duba maɓallin abokin ciniki kawai a wannan na’ura. Ba a aika buƙata ga mai ba da sabis ba."
     },
     "requests": {
       "one": "Buƙata {count}",
@@ -9495,7 +9522,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Sebenzisa iphrofayela ehlukile ye-Codex CLI kutheminali ye-Cursor. Lokhu akuxhumi i-Cursor Chat futhi akuniki i-Cursor ukhiye.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Hlola i-URL nemodeli. Ungabhali phezu kwezilungiselelo. Sebenzisa i-PowerShell ethembekile kuphela. Izicelo zingabiza imali.",
       "Coding agents": "Ama-ejenti okubhala ikhodi",
-      "Editors": "Abahleli bekhodi"
+      "Editors": "Abahleli bekhodi",
+      "Test only the client key locally. No provider request is sent.": "Kuhlolwa ukhiye weklayenti kuphela kule divayisi. Asikho isicelo esithunyelwa kumhlinzeki."
     },
     "requests": {
       "one": "Isicelo esisodwa",
@@ -9834,7 +9862,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Sebenzisa iprofayile eyahlukileyo ye-Codex CLI kwitheminali ye-Cursor. Oku akuqhagamsheli i-Cursor Chat okanye kwabelane ngesitshixo ne-Cursor.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Jonga i-URL nemodeli. Sukubhala phezu kweesetingi. Sebenzisa kuphela i-PowerShell ethembekileyo. Izicelo zingabiza imali.",
       "Coding agents": "Iiarhente zokubhala ikhowudi",
-      "Editors": "Abahleli bekhowudi"
+      "Editors": "Abahleli bekhowudi",
+      "Test only the client key locally. No provider request is sent.": "Kukhangelwa kuphela isitshixo somxhasi kwesi sixhobo. Akukho sicelo sithunyelwa kumnikezeli."
     },
     "requests": {
       "one": "Isicelo esinye",
@@ -10173,7 +10202,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Gebruik ’n aparte Codex CLI-profiel in die Cursor-terminaal. Dit koppel nie Cursor Chat of deel ’n sleutel met Cursor nie.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Kontroleer URL en model. Moet nooit instellings oorskryf nie. Gebruik net vertroude PowerShell. Versoeke kan geld kos.",
       "Coding agents": "Programmeeragente",
-      "Editors": "Redigeerders"
+      "Editors": "Redigeerders",
+      "Test only the client key locally. No provider request is sent.": "Slegs die kliëntsleutel word plaaslik nagegaan. Geen versoek word aan die verskaffer gestuur nie."
     },
     "requests": {
       "one": "{count} versoek",
@@ -10512,7 +10542,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "በCursor ተርሚናል ውስጥ የተለየ የCodex CLI መገለጫ ይጠቀሙ። ይህ Cursor Chatን አያገናኝም፣ ቁልፍም ለCursor አያጋራም።",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "URL እና ሞዴሉን ያረጋግጡ። ያሉትን ቅንብሮች አይተኩ። የታመነ PowerShell ብቻ ይጠቀሙ። ጥያቄዎች ዋጋ ሊያስከፍሉ ይችላሉ።",
       "Coding agents": "የኮድ ወኪሎች",
-      "Editors": "አርታዒዎች"
+      "Editors": "አርታዒዎች",
+      "Test only the client key locally. No provider request is sent.": "በዚህ መሣሪያ ላይ የደንበኛው ቁልፍ ብቻ ይረጋገጣል። ወደ አገልግሎት ሰጪው ጥያቄ አይላክም።"
     },
     "requests": {
       "one": "{count} ጥያቄ",
@@ -10851,7 +10882,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "در پایانهٔ Cursor از نمایهٔ جداگانهٔ Codex CLI استفاده کنید. این کار Cursor Chat را متصل نمی‌کند و کلیدی به Cursor نمی‌دهد.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "نشانی و مدل را بررسی کنید. تنظیمات را بازنویسی نکنید. تنها از PowerShell مطمئن استفاده کنید. درخواست‌ها ممکن است هزینه داشته باشند.",
       "Coding agents": "عامل‌های برنامه‌نویسی",
-      "Editors": "ویرایشگرها"
+      "Editors": "ویرایشگرها",
+      "Test only the client key locally. No provider request is sent.": "فقط کلید کلاینت روی این دستگاه بررسی می‌شود. هیچ درخواستی به ارائه‌دهنده ارسال نمی‌شود."
     },
     "requests": {
       "one": "{count} درخواست",
@@ -11190,7 +11222,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "ใช้โปรไฟล์ Codex CLI แยกในเทอร์มินัล Cursor วิธีนี้ไม่เชื่อมต่อ Cursor Chat หรือส่งคีย์ให้ Cursor",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "ตรวจ URL และโมเดล ห้ามเขียนทับการตั้งค่าเดิม ใช้ PowerShell ที่เชื่อถือได้เท่านั้น คำขออาจมีค่าใช้จ่าย",
       "Coding agents": "เอเจนต์เขียนโค้ด",
-      "Editors": "ตัวแก้ไข"
+      "Editors": "ตัวแก้ไข",
+      "Test only the client key locally. No provider request is sent.": "ตรวจสอบเฉพาะคีย์ของไคลเอนต์บนอุปกรณ์นี้ โดยไม่ส่งคำขอไปยังผู้ให้บริการ"
     },
     "requests": {
       "one": "{count} คำขอ",
@@ -11529,7 +11562,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Χρησιμοποιήστε ξεχωριστό προφίλ Codex CLI στο τερματικό Cursor. Δεν συνδέεται το Cursor Chat ούτε κοινοποιείται κλειδί στο Cursor.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Ελέγξτε URL και μοντέλο. Μην αντικαθιστάτε ρυθμίσεις. Χρησιμοποιήστε μόνο έμπιστο PowerShell. Ενδέχεται να υπάρξουν χρεώσεις.",
       "Coding agents": "Πράκτορες προγραμματισμού",
-      "Editors": "Επεξεργαστές"
+      "Editors": "Επεξεργαστές",
+      "Test only the client key locally. No provider request is sent.": "Ελέγχεται τοπικά μόνο το κλειδί του πελάτη. Δεν αποστέλλεται αίτημα στον πάροχο."
     },
     "requests": {
       "one": "{count} αίτημα",
@@ -11868,7 +11902,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Folosește un profil Codex CLI separat în terminalul Cursor. Nu conectează Cursor Chat și nu partajează cheia cu Cursor.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Verifică URL-ul și modelul. Nu suprascrie setările. Folosește doar PowerShell de încredere. Cererile pot costa.",
       "Coding agents": "Agenți de programare",
-      "Editors": "Editoare"
+      "Editors": "Editoare",
+      "Test only the client key locally. No provider request is sent.": "Se verifică local doar cheia clientului. Nu se trimite nicio cerere furnizorului."
     },
     "requests": {
       "one": "{count} cerere",
@@ -12208,7 +12243,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "V terminálu Cursor použijte samostatný profil Codex CLI. Nepřipojí se Cursor Chat ani se s Cursor nesdílí klíč.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Ověřte URL a model. Nepřepisujte nastavení. Používejte jen důvěryhodný PowerShell. Požadavky mohou být placené.",
       "Coding agents": "Programovací agenti",
-      "Editors": "Editory"
+      "Editors": "Editory",
+      "Test only the client key locally. No provider request is sent.": "Místně se ověří pouze klíč klienta. Poskytovateli se neodešle žádný požadavek."
     },
     "requests": {
       "one": "{count} požadavek",
@@ -12548,7 +12584,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Använd en separat Codex CLI-profil i Cursor-terminalen. Det ansluter inte Cursor Chat eller delar någon nyckel med Cursor.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Kontrollera URL och modell. Skriv aldrig över inställningar. Använd bara betrodd PowerShell. Anrop kan kosta pengar.",
       "Coding agents": "Kodagenter",
-      "Editors": "Redigerare"
+      "Editors": "Redigerare",
+      "Test only the client key locally. No provider request is sent.": "Endast klientnyckeln kontrolleras lokalt. Ingen begäran skickas till leverantören."
     },
     "requests": {
       "one": "{count} förfrågan",
@@ -12887,7 +12924,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Brug en separat Codex CLI-profil i Cursor-terminalen. Det forbinder ikke Cursor Chat eller deler en nøgle med Cursor.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Kontrollér URL og model. Overskriv aldrig indstillinger. Brug kun betroet PowerShell. Kald kan koste penge.",
       "Coding agents": "Kodeagenter",
-      "Editors": "Redigeringsværktøjer"
+      "Editors": "Redigeringsværktøjer",
+      "Test only the client key locally. No provider request is sent.": "Kun klientnøglen kontrolleres lokalt. Der sendes ingen anmodning til udbyderen."
     },
     "requests": {
       "one": "{count} anmodning",
@@ -13226,7 +13264,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Käytä erillistä Codex CLI -profiilia Cursorin päätteessä. Tämä ei yhdistä Cursor Chatia eikä jaa avainta Cursorille.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Tarkista URL ja malli. Älä korvaa asetuksia. Käytä vain luotettua PowerShelliä. Pyynnöt voivat maksaa.",
       "Coding agents": "Ohjelmointiagentit",
-      "Editors": "Muokkaimet"
+      "Editors": "Muokkaimet",
+      "Test only the client key locally. No provider request is sent.": "Vain asiakasohjelman avain tarkistetaan paikallisesti. Palveluntarjoajalle ei lähetetä pyyntöä."
     },
     "requests": {
       "one": "{count} pyyntö",
@@ -13565,7 +13604,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Bruk en egen Codex CLI-profil i Cursor-terminalen. Dette kobler ikke til Cursor Chat eller deler en nøkkel med Cursor.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Sjekk URL og modell. Ikke overskriv innstillinger. Bruk kun pålitelig PowerShell. Forespørsler kan koste penger.",
       "Coding agents": "Kodeagenter",
-      "Editors": "Redigeringsverktøy"
+      "Editors": "Redigeringsverktøy",
+      "Test only the client key locally. No provider request is sent.": "Bare klientnøkkelen kontrolleres lokalt. Ingen forespørsel sendes til leverandøren."
     },
     "requests": {
       "one": "{count} forespørsel",
@@ -13904,7 +13944,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Користите посебан Codex CLI профил у терминалу Cursor. Ово не повезује Cursor Chat и не дели кључ са Cursor-ом.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Проверите URL и модел. Не преписујте подешавања. Користите само поуздан PowerShell. Захтеви се могу наплатити.",
       "Coding agents": "Програмерски агенти",
-      "Editors": "Уређивачи"
+      "Editors": "Уређивачи",
+      "Test only the client key locally. No provider request is sent.": "Локално се проверава само кључ клијента. Добављачу се не шаље захтев."
     },
     "requests": {
       "one": "{count} захтев",
@@ -14244,7 +14285,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Koristite zaseban Codex CLI profil u terminalu Cursor. Ovo ne povezuje Cursor Chat ni ne dijeli ključ s Cursorom.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Provjerite URL i model. Ne prepisujte postavke. Koristite samo pouzdan PowerShell. Zahtjevi se mogu naplatiti.",
       "Coding agents": "Agenti za programiranje",
-      "Editors": "Uređivači"
+      "Editors": "Uređivači",
+      "Test only the client key locally. No provider request is sent.": "Lokalno se provjerava samo ključ klijenta. Pružatelju se ne šalje zahtjev."
     },
     "requests": {
       "one": "{count} zahtjev",
@@ -14584,7 +14626,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Használjon külön Codex CLI-profilt a Cursor termináljában. Ez nem csatlakoztatja a Cursor Chatet, és nem oszt meg kulcsot a Cursorral.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Ellenőrizze az URL-t és a modellt. Ne írja felül a beállításokat. Csak megbízható PowerShellt használjon. A kérések pénzbe kerülhetnek.",
       "Coding agents": "Programozóügynökök",
-      "Editors": "Szerkesztők"
+      "Editors": "Szerkesztők",
+      "Test only the client key locally. No provider request is sent.": "Csak az ügyfélkulcs ellenőrzése történik helyben. A szolgáltató nem kap kérést."
     },
     "requests": {
       "one": "{count} kérés",
@@ -14923,7 +14966,8 @@
       "Use a separate Codex CLI profile in the Cursor terminal. This does not connect Cursor Chat or share a key with Cursor.": "Gumamit ng hiwalay na profile ng Codex CLI sa terminal ng Cursor. Hindi nito ikinokonekta ang Cursor Chat o ibinabahagi ang key sa Cursor.",
       "Check the URL and model. Never overwrite existing settings. Use trusted PowerShell only. Requests may cost money.": "Suriin ang URL at modelo. Huwag patungan ang mga setting. Gumamit lang ng mapagkakatiwalaang PowerShell. Maaaring may bayad ang mga kahilingan.",
       "Coding agents": "Mga ahente sa pag-code",
-      "Editors": "Mga editor"
+      "Editors": "Mga editor",
+      "Test only the client key locally. No provider request is sent.": "Ang susi lang ng kliyente ang sinusuri sa device na ito. Walang kahilingang ipinapadala sa provider."
     },
     "requests": {
       "one": "{count} kahilingan",
