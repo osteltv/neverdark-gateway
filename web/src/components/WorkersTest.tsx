@@ -12,7 +12,7 @@ export function WorkersTest({ provider, refresh }: { provider: Provider; refresh
   async function test() {
     if (!model.trim() || pending || !window.confirm([
       t('Send these arguments? This may change external data or incur charges.'),
-      provider.baseUrl, JSON.stringify({ model: model.trim(), messages: [{ role: 'user', content: 'Reply OK' }], max_tokens: 1 })
+      t('Test connection'), provider.baseUrl, JSON.stringify({ model: model.trim(), max_tokens: 1 })
     ].join('\n'))) return;
     setPending(true);
     setStatus(undefined);
@@ -28,8 +28,8 @@ export function WorkersTest({ provider, refresh }: { provider: Provider; refresh
     }
   }
   return <div className="min-w-0 space-y-2 p-3">
-    <label className="block text-xs">{t('Model')} · Cloudflare Workers AI
-      <Input dir="ltr" value={model} disabled={pending} placeholder="@cf/…" onChange={event => {
+    <label className="block text-xs">{t('Model')} · <bdi>{provider.name}</bdi>
+      <Input dir="ltr" value={model} disabled={pending} onChange={event => {
         setModel(event.target.value);
         setStatus(undefined);
       }} />
@@ -37,6 +37,6 @@ export function WorkersTest({ provider, refresh }: { provider: Provider; refresh
     <Button size="sm" loading={pending} disabled={!model.trim()} onClick={() => void test()}>{t('Test connection')}</Button>
     {status !== undefined && <p role="status" className="text-xs">{status === 200 ? t('Last test passed') :
       t('Last test failed') + ' · ' + (status === 400 || status === 404 ? t('Model') + ' · ' + t('Unavailable') : t(failureKey(status))) +
-      (status ? ' · HTTP ' + status : '')}</p>}
+      (status ? ' · ' + status : '')}</p>}
   </div>;
 }
