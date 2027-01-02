@@ -15,6 +15,9 @@ exports[`requires translated JSX for catalog labels and control descriptions 1`]
   "components/UpdateBanner.tsx": [
     "· Neverdark Gateway",
   ],
+  "components/WorkersTest.tsx": [
+    "@cf/…",
+  ],
   "components/onboarding/StepClient.tsx": [
     "A–Z a–z 0–9 . _ &amp; + ( ) ' -",
     "my-app",

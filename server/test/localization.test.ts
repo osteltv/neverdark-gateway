@@ -150,7 +150,7 @@ it('requires translated JSX for catalog labels and control descriptions', () => 
     'https://example.com/mcp', 'Authorization: Bearer', '/v1 ·', '(USD)', '\u2066unlimited\u2069',
     'p95 ·', '· μ', '→ /v1', 'API','/<model>','anthropic','OpenAI API','Anthropic Messages','Google Gemini',
     'https://api.openai.com/v1','https://api.anthropic.com','https://generativelanguage.googleapis.com',
-    'sk-…','· USD /','ID','ctx','USD /','USD / 1M','· API','/v1/','USD',
+    '@cf/…','sk-…','· USD /','ID','ctx','USD /','USD / 1M','· API','/v1/','USD',
     'A–Z a–z 0–9 . : - _','fast','default','· Enter ↵','· Shift+Enter ↵',
     '· Ollama', '· LM Studio', 'http://127.0.0.1:11434/v1', 'http://127.0.0.1:1234/v1',
     'A–Z a–z 0–9 - _', 'openai', 'Anthropic', 'finish_reason ·', 'Neverdark Gateway',

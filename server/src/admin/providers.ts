@@ -1,4 +1,4 @@
-import { workersAI } from '../providers/cloudflare.ts';
+import { EmptyWorkersCatalog, workersAI, workersModelId } from '../providers/cloudflare.ts';
 import { UpstreamError } from '../providers/http.ts';
 import type { FastifyInstance } from 'fastify';
 import { db, id, nowMs } from '../db.ts';
@@ -29,6 +29,7 @@ function providerOrigin(value:unknown):string | null {
 
 function publicProvider(provider: ProviderRow) {
   const models = listModels(provider.id);
+  const cloud = provider.kind === 'openai' && workersAI(provider.base_url);
   return {
     id: provider.id,
     name: provider.name,
@@ -42,7 +43,8 @@ function publicProvider(provider: ProviderRow) {
     modelCount: models.length,
     enabledModelCount: models.filter((model) => model.enabled).length,
     // Evidence from the last explicit connection test, kept across restarts.
-    workersAI: provider.kind === 'openai' && workersAI(provider.base_url),
+    workersAI: cloud,
+    ...(cloud && { testModels: models.filter(m => m.enabled && workersModelId(m.model_id)).map(m => m.model_id) }),
     lastTestOk: provider.last_test_ok === null ? null : Boolean(provider.last_test_ok),
     lastTestAt: provider.last_test_at,
     lastTestError: provider.last_test_error,
@@ -134,17 +136,22 @@ export async function registerProviderRoutes(app: FastifyInstance): Promise<void
       notes: typeof body.notes === 'string' ? body.notes : undefined,
     });
 
+    let skipped = 0;
+    let syncStatus: number | undefined;
     let modelsSynced = 0;
     let syncError: string | null = null;
     if (body.syncModels !== false) {
       try {
-        const models = await syncProviderModels(provider);
+        const models = await syncProviderModels(provider, () => { skipped++; });
         modelsSynced = models.length;
       } catch (error) {
-        syncError = error instanceof Error ? error.message : String(error);
+        if (provider.kind === 'openai' && workersAI(provider.base_url)) {
+          syncStatus = error instanceof EmptyWorkersCatalog ? 0 : error instanceof UpstreamError ? error.status : 502;
+          syncError = 'Workers AI discovery failed.';
+        } else syncError = error instanceof Error ? error.message : String(error);
       }
     }
-    return reply.code(201).send({ provider: publicProvider(provider), modelsSynced, syncError });
+    return reply.code(201).send({ provider: publicProvider(provider), modelsSynced, syncError, syncStatus, ...(skipped && { skipped }) });
   });
 
   app.patch('/api/providers/:id', async (request, reply) => {
@@ -295,10 +302,15 @@ export async function registerProviderRoutes(app: FastifyInstance): Promise<void
     const { id: providerId } = request.params as { id: string };
     const provider = getProvider(providerId);
     if (!provider) return reply.code(404).send({ error: { message: 'Provider not found.' } });
+    let skipped = 0;
     try {
-      const models = await syncProviderModels(provider);
-      return reply.send({ models: models.map(publicModel), count: models.length });
+      const models = await syncProviderModels(provider, () => { skipped++; });
+      return reply.send({ models: models.map(publicModel), count: models.length, ...(skipped && { skipped }) });
     } catch (error) {
+      if (provider.kind === 'openai' && workersAI(provider.base_url)) {
+        const status = error instanceof UpstreamError ? error.status : 502;
+        return reply.code(502).send({ error: { message: 'Workers AI discovery failed.', code: error instanceof EmptyWorkersCatalog ? 'workers_empty' : 'workers_discovery_' + status } });
+      }
       return reply.code(502).send({ error: { message: error instanceof Error ? error.message : String(error) } });
     }
   });

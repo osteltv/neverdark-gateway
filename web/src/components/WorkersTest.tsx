@@ -3,10 +3,14 @@ import { t } from '../i18n/index.ts';
 import { failureKey } from '../i18n/failures.ts';
 import { post } from '../lib/api.ts';
 import type { Provider } from '../lib/types.ts';
-import { Button, Input } from './ui.tsx';
+import { Button, Input, Select } from './ui.tsx';
 
 export function WorkersTest({ provider, refresh }: { provider: Provider; refresh: () => Promise<unknown> }) {
-  const [model, setModel] = useState('');
+  const saved = provider.testModels ?? [];
+  const [choice, setChoice] = useState<string>();
+  const [manual, setManual] = useState('');
+  const selected = choice === '' || (choice && saved.includes(choice)) ? choice : saved[0] ?? '';
+  const model = selected || manual;
   const [pending, setPending] = useState(false);
   const [status, setStatus] = useState<number>();
   async function test() {
@@ -29,11 +33,18 @@ export function WorkersTest({ provider, refresh }: { provider: Provider; refresh
   }
   return <div className="min-w-0 space-y-2 p-3">
     <label className="block text-xs">{t('Model')} · <bdi>{provider.name}</bdi>
-      <Input dir="ltr" value={model} disabled={pending} onChange={event => {
-        setModel(event.target.value);
+      {saved.length > 0 && <Select dir="ltr" value={selected} disabled={pending} onChange={event => {
+        setChoice(event.target.value);
         setStatus(undefined);
-      }} />
+      }}>
+        {saved.map(id => <option key={id} value={id}>{id}</option>)}
+        <option value="">+ {t('Model')}</option>
+      </Select>}
     </label>
+    {!selected && <Input aria-label={t('Model')} placeholder="@cf/…" dir="ltr" value={manual} disabled={pending} onChange={event => {
+        setManual(event.target.value);
+        setStatus(undefined);
+      }} />}
     <Button size="sm" loading={pending} disabled={!model.trim()} onClick={() => void test()}>{t('Test connection')}</Button>
     {status !== undefined && <p role="status" className="text-xs">{status === 200 ? t('Last test passed') :
       t('Last test failed') + ' · ' + (status === 400 || status === 404 ? t('Model') + ' · ' + t('Unavailable') : t(failureKey(status))) +

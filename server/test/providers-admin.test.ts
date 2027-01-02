@@ -277,7 +277,9 @@ describe('provider administration over HTTP', () => {
         const query = new URL(url).searchParams;
         expect(query.get('task')).toBe('Text Generation');
         const page = Number(query.get('page'));
-        return Response.json({success:true,result:[{id:'uuid',name:page === 1 ? model : '@cf/test/second'}],result_info:{page,total_pages:2}});
+        return Response.json({success:true,result:page === 1
+          ? [{id:'uuid',name:model},{name:'not-an-inference-id'},{name:'@cf/image/one',task:{name:'Text to Image'}}]
+          : [{name:model},{name:'@cf/test/second'}], result_info:{page:String(page),total_pages:2}});
       }
       expect(url).toBe(root+'/v1/chat/completions');
       expect(init?.method).toBe('POST');
@@ -290,6 +292,9 @@ describe('provider administration over HTTP', () => {
       const sync = await action('sync');
       expect(sync.json.models.map((m:any)=>m.modelId).sort()).toEqual([model,'@cf/test/second']);
       expect(calls).toHaveLength(2);
+      expect(sync.json.skipped).toBe(2);
+      const saved = async () => (await call(base, '/api/providers', {jar})).json.providers.find((p:any)=>p.id===provider.id);
+      expect((await saved()).testModels).toEqual([model,'@cf/test/second']);
       const confirm = {model,confirmInference:true};
       expect((await action('test',confirm)).json.ok).toBe(true);
       for (status of [401,403,400,404,429]) {
@@ -300,8 +305,19 @@ describe('provider administration over HTTP', () => {
       status = 503;
       const failed = await action('sync');
       expect(failed.status).toBe(502);
+      expect(failed.json.error.code).toBe('workers_discovery_503');
+      expect(failed.json.error.message).toBe("Workers AI discovery failed.");
+      expect((await saved()).testModels).toEqual([model,'@cf/test/second']);
       expect(JSON.stringify(failed.json)).not.toContain(secret);
       expect(calls).toHaveLength(9);
+      status = 403;
+      expect((await action('sync')).json.error.code).toBe('workers_discovery_403');
+      globalThis.fetch = async (input,init) => String(input).startsWith(base+'/') ? original(input,init) :
+        Response.json({success:true,result:[{name:'unsupported'}]});
+      expect((await action('sync')).json.error.code).toBe('workers_empty');
+      expect((await saved()).testModels).toEqual([model,'@cf/test/second']);
+      await call(base, '/api/models/'+sync.json.models[0].id, {method:'PATCH',jar,body:{enabled:false}});
+      expect((await saved()).testModels).toEqual([sync.json.models[1].modelId]);
       globalThis.fetch = async (input,init) => String(input).startsWith(base+'/') ? original(input,init) :
         Response.json({success:false, errors:[{message:secret}]});
       expect((await action('test',confirm)).json).toMatchObject({ok:false,status:502});

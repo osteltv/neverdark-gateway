@@ -136,6 +136,7 @@ export interface Adapter {
   listModels(
     provider: ProviderRow,
     signal: AbortSignal,
+    onSkipped?: () => void,
   ): Promise<{ id: string; displayName?: string; contextWindow?: number; inputPrice?: number; outputPrice?: number }[]>;
   probe(provider: ProviderRow, signal: AbortSignal, model?: string): Promise<void>;
 }

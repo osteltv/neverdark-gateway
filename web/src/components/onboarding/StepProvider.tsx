@@ -3,7 +3,7 @@ import { t, metric } from '../../i18n/index.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, PlugZap, TriangleAlert } from 'lucide-react';
 import { Badge, Button, Field, Input, Select, StatusDot, cn, useToast } from '../ui.tsx';
-import { get, post } from '../../lib/api.ts';
+import { ApiRequestError, get, post } from '../../lib/api.ts';
 import { formatMs, relativeTime } from '../../lib/format.ts';
 import type { Preset, Provider } from '../../lib/types.ts';
 import type { StepProps } from './shared.tsx';
@@ -54,12 +54,13 @@ export function StepProvider({ data, refresh }: StepProps) {
     }
   }, [refresh]);
 
+  const workers = form.kind === 'openai' && /^https:\/\/api\.cloudflare\.com\//i.test(form.baseUrl.trim());
   const create = async () => {
     setSaving(true);
     try {
-      const result = await post<{ provider: Provider }>('/api/providers', {
+      const result = await post<{ provider: Provider; syncStatus?: number; skipped?: number }>('/api/providers', {
         name: form.name.trim(),
-        syncModels: false,
+        syncModels: workers,
         kind: form.kind,
         baseUrl: form.baseUrl.trim(),
         apiKey: form.apiKey.trim() || undefined,
@@ -69,6 +70,9 @@ export function StepProvider({ data, refresh }: StepProps) {
       await refresh();
       // The provider is stored; ask it directly whether it answers.
       if (!result.provider.workersAI) await test(result.provider);
+      else if (result.syncStatus === 0) toast.push({subject:'Saved',message:'No models discovered'}, 'info');
+      else if (result.syncStatus) toast.push({subject:'Saved',message:'Discovery failed',cause:new ApiRequestError('',result.syncStatus)}, 'error');
+      else if (result.skipped) toast.push({message:'Skipped',count:result.skipped}, 'info');
     } catch (error) {
       toast.push({subject:'Providers', message:'Creation failed', cause:error}, 'error');
     } finally {
@@ -202,7 +206,7 @@ export function StepProvider({ data, refresh }: StepProps) {
           <div className="mt-3.5 flex items-center gap-2">
             <Button variant="primary" size="sm" onClick={() => void create()} loading={saving} disabled={!form.name.trim() || !form.baseUrl.trim()}>
               <PlugZap className="h-3.5 w-3.5" />
-              {form.baseUrl.includes('api.cloudflare.com/') ? t('Save') : t('Add and test')}
+              {workers ? t('Save') + ' · ' + t('Sync') : t('Add and test')}
             </Button>
             {providers.length > 0 ? (
               <Button variant="ghost" size="sm" onClick={() => {setForm(EMPTY_FORM); setAdding(false);}} disabled={saving}>

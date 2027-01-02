@@ -88,6 +88,37 @@ def exercise(browser, base):
     expect(page).to_have_url(base + "/")
     print("PASS failed step and exit writes preserve input and retry succeeds")
 
+    models = ["@cf/test/first", "@cf/test/second"]
+    fixture = dict(id="workers", name="workers", kind="openai", enabled=True, workersAI=True,
+                   baseUrl="https://api.cloudflare.com/client/v4/accounts/fixture/ai/v1",
+                   testModels=models, modelCount=2, enabledModelCount=2, hasApiKey=True, lastTestOk=None)
+    page.route("**/api/providers", lambda r: r.fulfill(json={"providers":[fixture],"circuits":[]}))
+    tests = []
+    def probe(route):
+        tests.append(route.request.post_data_json)
+        route.fulfill(json={"ok":True})
+    page.route("**/api/providers/workers/test", probe)
+    page.goto("/providers")
+    selector = page.get_by_role("combobox", name=re.compile("Model.*workers"))
+    button = page.get_by_role("button", name="Test connection", exact=True)
+    expect(selector).to_have_value(models[0])
+    expect(button).to_be_enabled()
+    page.once("dialog", lambda d: d.dismiss())
+    button.click()
+    assert not tests
+    selector.select_option(models[1])
+    page.once("dialog", lambda d: d.accept())
+    button.click()
+    expect(page.get_by_text("Last test passed", exact=True).first).to_be_visible()
+    assert tests == [{"model":models[1],"confirmInference":True}]
+    selector.select_option("")
+    page.get_by_placeholder("@cf/…").fill("@cf/test/manual")
+    expect(button).to_be_enabled()
+    page.unroute("**/api/providers/workers/test")
+    page.unroute("**/api/providers")
+    page.goto("/")
+    print("PASS Workers AI saved selection, consent and manual fallback")
+
     state = {"state": "idle", "autoCheck": True, "installedVersion": "0.2.3"}
     page.route("**/api/system/updates", lambda route: route.fulfill(json={"update": state}))
     page.reload()

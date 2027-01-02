@@ -130,13 +130,18 @@ export default function Providers() {
         });
         toast.push({subject:'Providers', message:'Saved'}, 'success');
       } else {
-        const result = await post<{ provider: Provider; modelsSynced: number; syncError: string | null }>('/api/providers', form);
+        const result = await post<{ provider: Provider; modelsSynced: number; syncError: string | null; syncStatus?: number; skipped?: number }>('/api/providers', form);
         if (!form.syncModels) {
           toast.push({subject:'Provider',message:'Saved without connecting'}, 'success');
+        } else if (result.syncStatus === 0) {
+          toast.push({subject:'Saved',message:'No models discovered'}, 'info');
         } else if (result.syncError) {
-          toast.push({subject:'Saved',message:'Discovery failed',note:result.provider.workersAI ? 'Models' : 'Check the key and base URL.'}, 'error');
+          toast.push({subject:'Saved',message:'Discovery failed',...(result.provider.workersAI
+            ? {cause:new ApiRequestError('',result.syncStatus ?? 502)}
+            : {note:'Check the key and base URL.' as const})}, 'error');
         } else {
           toast.push({subject:'Provider',message:'Created',countLabel:'Models',count:result.modelsSynced}, 'success');
+          if (result.skipped) toast.push({message:'Skipped',count:result.skipped}, 'info');
         }
       }
       closeForm();
@@ -473,8 +478,9 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
   const sync = async () => {
     setSyncing(true);
     try {
-      const result = await post<{ count: number }>(`/api/providers/${provider.id}/sync`);
+      const result = await post<{ count: number; skipped?: number }>(`/api/providers/${provider.id}/sync`);
       toast.push({message:'Models',count:result.count}, 'success');
+      if (result.skipped) toast.push({message:'Skipped',count:result.skipped}, 'info');
       await load();
       await onChanged();
     } catch (error) {

@@ -1,4 +1,4 @@
-import { workersAI, workersModels } from './cloudflare.ts';
+import { workersAI, workersModelId, workersModels } from './cloudflare.ts';
 import { agentEvents } from './eventStream.ts';
 import { decryptSecret } from '../crypto.ts';
 import type { Adapter, ChatRequest, ChatResult, FinishReason, ProviderRow, StreamEvent, ToolCall } from '../types.ts';
@@ -237,8 +237,8 @@ export const openaiAdapter: Adapter = {
     yield { type: 'finish', reason: mapFinish(finish, sawTool) };
   },
 
-  async listModels(provider, signal) {
-    if (workersAI(provider.base_url)) return workersModels(provider.base_url, headers(provider), signal);
+  async listModels(provider, signal, onSkipped) {
+    if (workersAI(provider.base_url)) return workersModels(provider.base_url, headers(provider), signal, onSkipped);
     const res = await fetch(joinUrl(provider.base_url, 'models'), { headers: headers(provider), redirect: 'error', signal });
     if (!res.ok) throw await upstreamFailure(res);
     const json = (await res.json()) as any;
@@ -265,7 +265,7 @@ export const openaiAdapter: Adapter = {
   async probe(provider, signal, model?: string) {
     if (workersAI(provider.base_url)) {
       if (!headers(provider).authorization) throw new UpstreamError('Workers AI credentials required.', 401, false);
-      if (!model || !/^@[\w.-]+\/[\w./:-]+$/.test(model)) throw new UpstreamError('Select a Workers AI model.', 400, false);
+      if (!model || !workersModelId(model)) throw new UpstreamError('Select a Workers AI model.', 400, false);
       await this.chat(provider, { model, messages: [{ role: 'user', content: 'Reply OK' }], max_tokens: 1 }, signal);
       return;
     }

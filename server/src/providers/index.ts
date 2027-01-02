@@ -156,11 +156,11 @@ export function findModel(providerId: string, modelId: string): ModelRow | undef
 }
 
 /** Refresh the model catalogue for a provider from its own discovery endpoint. */
-export async function syncProviderModels(provider: ProviderRow): Promise<ModelRow[]> {
+export async function syncProviderModels(provider: ProviderRow, onSkipped?: () => void): Promise<ModelRow[]> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 20_000);
   try {
-    const discovered = await ADAPTERS[provider.kind].listModels(provider, controller.signal);
+    const discovered = await ADAPTERS[provider.kind].listModels(provider, controller.signal, onSkipped);
     return db.transaction(() => {
       const current = getProvider(provider.id);
       if (!current || current.updated_at !== provider.updated_at)

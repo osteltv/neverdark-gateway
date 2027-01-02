@@ -27,6 +27,9 @@ export function failureKey(status?: number | null, code?: string): Message {
 export function safeFeedback(error: unknown, t: (key: Message) => string): string {
   if (error instanceof MessageError) return t(error.key);
   if (!(error instanceof ApiRequestError)) return '';
+  if (error.code === 'workers_empty') return t('No models discovered');
+  const upstream = /^workers_discovery_(\d{3})$/.exec(error.code);
+  if (upstream) return t(failureKey(Number(upstream[1]))) + ' · HTTP ' + upstream[1];
   // Older admin endpoints return a message without a stable code.
   const message = error.message;
   if (message.startsWith('Provider name must be')) return t('Name') + ' · 2–32 · A–Z a–z 0–9 - _';
