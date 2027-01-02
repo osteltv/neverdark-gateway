@@ -1844,3 +1844,11 @@ Invoke-PrivateChannel prepare
 ### 13.105 Central update distribution
 
 See packaging/distribution/README.md for the managed S3 and CloudFront channel, production signing, conditional publication and enrollment. This supersedes §13.104 for worldwide delivery. Infrastructure provisioning, production signing, publication and stock-client acceptance remain pending. Existing 0.2.4 and original 0.2.5 installations require one-time channel enrollment.
+
+## Auto-route on the development branch
+
+In Routes, choose Auto-route, approve destinations and save an alias. Use that alias as the model in Chat Completions, Playground or the generic text agent. Keep manual targets for native Responses and other endpoints. Existing aliases and client grants stay in place.
+
+Automatic selection uses the current enabled, verified OpenAI-compatible provider registry and binds approval to the endpoint. Only explicitly zero-priced models with the required chat features qualify. Review missing feature declarations under provider models. Prefer loopback, use observed health and latency, and try at most four targets. Only retry explicit retryable HTTP 429/503 before output. Never replay ambiguous failures. Keep the zero-budget key gate intact.
+
+Local checks passed (83 focused tests, server/web typechecks, web build and Edge UI suite). Fixtures exercise authenticated agent routing, cancellation, timeout, partial streams, pricing and destination changes. No external agent certification. Context filtering checks requested output against known windows without a full prompt tokenizer. Next work is independent coding-client tool-loop acceptance and model-specific context accounting.

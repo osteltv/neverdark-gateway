@@ -91,6 +91,7 @@ function body(provider: ProviderRow, req: ChatRequest, stream: boolean): string 
   if (req.stop !== undefined) payload.stop = req.stop;
   if (req.tools?.length) payload.tools = req.tools;
   if (req.tool_choice !== undefined) payload.tool_choice = req.tool_choice;
+  if (req.response_format) payload.response_format = req.response_format;
   if (req.user) payload.user = req.user;
   void provider;
   return JSON.stringify(payload);
@@ -154,13 +155,14 @@ export const openaiAdapter: Adapter = {
       throw error;
     })) as any;
     const choice = json?.choices?.[0];
-    if (workersAI(provider.base_url) && (json?.error || json?.success === false ||
+    if ((req.automatic || workersAI(provider.base_url)) && (json?.error || json?.success === false ||
         !Array.isArray(json?.choices) || !choice?.finish_reason || choice?.message?.role !== 'assistant' ||
         (typeof choice.message.content !== 'string' && !choice.message.tool_calls?.length && typeof choice.message.reasoning_content !== 'string')))
-      throw new UpstreamError('Invalid Workers AI completion.', 502, false);
+      throw new UpstreamError('Invalid provider completion.', 502, false);
     if (req.strictAgent && (json?.error || !Array.isArray(json?.choices) || json.choices.length!==1 || !validAgentChoice(choice,false)))
       throw new UpstreamError('Invalid agent completion',502,false);
-    if (req.strictAgent) agentText(provider)(choice.message.content,true);
+    if (req.automatic) agentText(provider)(JSON.stringify(choice.message),true);
+    else if (req.strictAgent) agentText(provider)(choice.message.content,true);
     const toolCalls = parseToolCalls(choice?.message?.tool_calls);
     const text = typeof choice?.message?.content === 'string'
       ? choice.message.content
@@ -190,7 +192,7 @@ export const openaiAdapter: Adapter = {
     let finish: string | null = null;
     let sawTool = false;
     let usage: { prompt_tokens: number; completion_tokens: number; total_tokens: number } | null = null;
-    const filter=req.strictAgent ? agentText(provider) : null;
+    const filter=req.strictAgent || req.automatic ? agentText(provider) : null;
     const events=req.strictAgent ? agentEvents(res.body) : sseData(res.body);
     for await (const data of events) {
       if (data==='[DONE]') { if (req.strictAgent) break; continue; }
@@ -199,10 +201,10 @@ export const openaiAdapter: Adapter = {
       try {
         chunk = JSON.parse(data);
       } catch {
-        if (req.strictAgent || workersAI(provider.base_url)) throw new UpstreamError('Malformed provider stream',502,false);
+        if (req.strictAgent || req.automatic || workersAI(provider.base_url)) throw new UpstreamError('Malformed provider stream',502,false);
         continue;
       }
-      if (workersAI(provider.base_url) && (chunk?.error || chunk?.success === false)) throw new UpstreamError('Workers AI stream failed.', 502, false);
+      if ((req.automatic || workersAI(provider.base_url)) && (chunk?.error || chunk?.success === false)) throw new UpstreamError('Provider stream failed.', 502, false);
       if (req.strictAgent && (chunk?.error || !Array.isArray(chunk?.choices) || chunk.choices.length>1 ||
           (chunk.choices.length && (!validAgentChoice(chunk.choices[0],true) || finish))))
         throw new UpstreamError('Agent stream failed',502,false);
@@ -230,7 +232,7 @@ export const openaiAdapter: Adapter = {
       }
       if (choice.finish_reason) finish = choice.finish_reason;
     }
-    if (req.strictAgent && !finish) throw new UpstreamError('Incomplete provider stream',502,false);
+    if ((req.strictAgent || req.automatic) && !finish) throw new UpstreamError('Incomplete provider stream',502,false);
     const tail=filter?.('',true);
     if (tail) yield {type:'text',text:tail};
     if (usage) yield { type: 'usage', usage };
@@ -255,6 +257,16 @@ export const openaiAdapter: Adapter = {
           id: String(item?.id ?? item?.name ?? '').replace(/^models\//, ''),
           displayName: item?.display_name ?? item?.name,
           contextWindow: item?.context_window ?? item?.context_length ?? undefined,
+          // OpenRouter publishes parameter and modality metadata. Do not infer from model names.
+          chatFeatures: withPrices && item.architecture?.output_modalities?.includes('text') &&
+            item.architecture?.input_modalities?.includes('text') ? [
+              'chat/completions',
+              ...['tools','tool_choice'].filter(p => item.supported_parameters?.includes(p)),
+              ...(item.architecture.input_modalities.includes('image') ? ['image_url'] : []),
+              ...(item.supported_parameters?.includes('structured_outputs') ? ['json_schema'] : []),
+            ] : undefined,
+          autoBlocked: withPrices && (inputPrice !== 0 || outputPrice !== 0 ||
+            Object.values(item.pricing ?? {}).some(v => !/^(0|0\.0+)$/.test(String(v)))),
           inputPrice,
           outputPrice,
         };

@@ -171,6 +171,9 @@ addColumnIfMissing('api_keys', 'client', 'TEXT');
 // Whether a model's prices were actually configured. Rows created before this
 // column existed keep the default and are treated as priced, so an operator can
 // confirm them; only a model the gateway could not price at discovery is marked.
+addColumnIfMissing('models', 'chat_features', "TEXT");
+addColumnIfMissing('models', 'discovered_features', "TEXT NOT NULL DEFAULT '[]'");
+addColumnIfMissing('models', 'auto_blocked', "INTEGER NOT NULL DEFAULT 0");
 addColumnIfMissing('models', 'endpoints', "TEXT NOT NULL DEFAULT '[]'");
 addColumnIfMissing('models', 'priced', 'INTEGER NOT NULL DEFAULT 1');
 

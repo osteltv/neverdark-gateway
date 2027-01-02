@@ -1,3 +1,4 @@
+import { autoTargets, chatFeatures, localProvider, scopeFor, verified } from '../autoRouting.ts';
 import { EmptyWorkersCatalog, workersAI, workersModelId } from '../providers/cloudflare.ts';
 import { UpstreamError } from '../providers/http.ts';
 import type { FastifyInstance } from 'fastify';
@@ -62,6 +63,7 @@ function publicModel(model: ModelRow) {
     contextWindow: model.context_window,
     inputPrice: model.input_price,
     outputPrice: model.output_price,
+    chatFeatures: JSON.parse(model.chat_features ?? model.discovered_features ?? "[]"),
     endpoints: JSON.parse(model.endpoints ?? '[]'),
     priced: Boolean(model.priced),
     enabled: Boolean(model.enabled),
@@ -69,7 +71,16 @@ function publicModel(model: ModelRow) {
 }
 
 const VALID_KINDS: ProviderKind[] = ['openai', 'anthropic', 'google'];
-const VALID_STRATEGIES = ['priority', 'cheapest', 'fastest', 'balanced'];
+const VALID_STRATEGIES = ['priority', 'cheapest', 'fastest', 'balanced', 'auto'];
+
+function validateScopes(targets: RouteTarget[]) {
+  for (const scope of targets) {
+    const p=typeof scope?.providerId==='string' && getProvider(scope.providerId);
+    if (!p || !verified(p) || scope.model!=='*' || scopeFor(p).destination!==scope.destination)
+      return 'Select verified destinations again.';
+  }
+  return autoTargets(targets).length ? null : 'No eligible zero-cost chat models.';
+}
 
 function parseTargets(raw: string): RouteTarget[] {
   try {
@@ -352,6 +363,9 @@ export async function registerProviderRoutes(app: FastifyInstance): Promise<void
     const inputPrice = typeof body.inputPrice === 'number' ? Math.max(0, body.inputPrice) : existing.input_price;
     const outputPrice = typeof body.outputPrice === 'number' ? Math.max(0, body.outputPrice) : existing.output_price;
     const enabled = typeof body.enabled === 'boolean' ? body.enabled : Boolean(existing.enabled);
+    if (body.chatFeatures !== undefined && (getProvider(existing.provider_id)?.kind !== 'openai' ||
+        !Array.isArray(body.chatFeatures) || !body.chatFeatures.every((f:string)=>chatFeatures.includes(f))))
+      return reply.code(400).send({error:{message:'Unsupported chat capability.'}});
     if (body.endpoints !== undefined && (getProvider(existing.provider_id)?.kind !== 'openai' ||
         !Array.isArray(body.endpoints) || !body.endpoints.every((entry: unknown) => typeof entry === 'string' && ENDPOINTS.includes(entry))))
       return reply.code(400).send({ error: { message: 'Unsupported model endpoint.' } });
@@ -362,6 +376,8 @@ export async function registerProviderRoutes(app: FastifyInstance): Promise<void
     db.transaction(() => {
       if (pricing) updateModelPricing(modelRowId, inputPrice, outputPrice, enabled);
       else if (body.enabled !== undefined) db.prepare('UPDATE models SET enabled = ? WHERE id = ?').run(Number(enabled), modelRowId);
+      if (body.chatFeatures !== undefined)
+        db.prepare('UPDATE models SET chat_features=? WHERE id=?').run(JSON.stringify(body.chatFeatures),modelRowId);
       if (body.endpoints !== undefined)
         db.prepare('UPDATE models SET endpoints = ? WHERE id = ?').run(JSON.stringify(body.endpoints), modelRowId);
     })();
@@ -381,13 +397,17 @@ export async function registerProviderRoutes(app: FastifyInstance): Promise<void
     const rows = db.prepare('SELECT * FROM routes ORDER BY alias ASC').all() as RouteRow[];
     const providers = new Map(listProviders().map((provider) => [provider.id, provider.name]));
     return reply.send({
+      automatic: listProviders().filter(verified).map(p => ({
+        ...scopeFor(p), local: localProvider(p), name:p.name, count:autoTargets([scopeFor(p)]).length
+      })),
       routes: rows.map((row) => ({
+        ...(row.strategy==='auto' && {scopes:parseTargets(row.targets)}),
         id: row.id,
         alias: row.alias,
         strategy: row.strategy,
         enabled: Boolean(row.enabled),
         description: row.description,
-        targets: (JSON.parse(row.targets) as RouteTarget[]).map((target) => ({
+        targets: (row.strategy==="auto" ? autoTargets(parseTargets(row.targets)) : parseTargets(row.targets)).map((target) => ({
           ...target,
           providerName: providers.get(target.providerId) ?? 'unknown',
           circuit: circuitStatus(target),
@@ -409,7 +429,7 @@ export async function registerProviderRoutes(app: FastifyInstance): Promise<void
       return reply.code(400).send({ error: { message: `Strategy must be one of ${VALID_STRATEGIES.join(', ')}.` } });
     }
     if (targets.length === 0) return reply.code(400).send({ error: { message: 'Add at least one target.' } });
-    const invalid = validateTargets(targets);
+    const invalid = strategy === 'auto' ? validateScopes(targets) : validateTargets(targets);
     if (invalid) return reply.code(400).send({ error: { message: invalid } });
     if (db.prepare('SELECT 1 FROM routes WHERE alias = ?').get(alias)) {
       return reply.code(409).send({ error: { message: `An alias named "${alias}" already exists.` } });
@@ -418,7 +438,7 @@ export async function registerProviderRoutes(app: FastifyInstance): Promise<void
       id('rte'),
       alias,
       strategy,
-      JSON.stringify(targets),
+      JSON.stringify(strategy === 'auto' ? targets.map(t => scopeFor(getProvider(t.providerId)!)) : targets),
       body.enabled === false ? 0 : 1,
       typeof body.description === 'string' ? body.description : null,
       nowMs(),
@@ -457,14 +477,16 @@ export async function registerProviderRoutes(app: FastifyInstance): Promise<void
     if (!VALID_STRATEGIES.includes(strategy)) {
       return reply.code(400).send({ error: { message: `Strategy must be one of ${VALID_STRATEGIES.join(', ')}.` } });
     }
+    if ((existing.strategy==='auto') !== (strategy==='auto') && !Array.isArray(body.targets))
+      return reply.code(400).send({error:{message:'Select targets when changing routing mode.'}});
     const targets = Array.isArray(body.targets) ? (body.targets as RouteTarget[]) : existingTargets;
     if (targets.length === 0) return reply.code(400).send({ error: { message: 'Add at least one target.' } });
-    const invalid = validateTargets(targets);
+    const invalid = strategy === 'auto' ? validateScopes(targets) : validateTargets(targets);
     if (invalid) return reply.code(400).send({ error: { message: invalid } });
     const enabled = typeof body.enabled === 'boolean' ? (body.enabled ? 1 : 0) : existing.enabled;
     db.prepare('UPDATE routes SET strategy = ?, targets = ?, enabled = ?, description = ?, updated_at = ? WHERE id = ?').run(
       strategy,
-      JSON.stringify(targets),
+      JSON.stringify(strategy === 'auto' ? targets.map(t => scopeFor(getProvider(t.providerId)!)) : targets),
       enabled,
       body.description === undefined ? existing.description : body.description,
       nowMs(),

@@ -256,3 +256,11 @@ Insomnia Desktop 13.3.0 exercised the generic HTTP contract through a loopback c
   inputs, badges and modals.
 - Numbers, ids and endpoints use the mono font token; prose uses the sans token.
 - Two themes, one implementation — see **Themes** above. Dark is the default; a new screen must be checked in both.
+
+## Auto-route on the development branch
+
+In Routes, choose Auto-route, approve destinations and save an alias. Use that alias as the model in Chat Completions, Playground or the generic text agent. Keep manual targets for native Responses and other endpoints. Existing aliases and client grants stay in place.
+
+Automatic selection uses the current enabled, verified OpenAI-compatible provider registry and binds approval to the endpoint. Only explicitly zero-priced models with the required chat features qualify. Review missing feature declarations under provider models. Prefer loopback, use observed health and latency, and try at most four targets. Only retry explicit retryable HTTP 429/503 before output. Never replay ambiguous failures. Keep the zero-budget key gate intact.
+
+Local checks passed (83 focused tests, server/web typechecks, web build and Edge UI suite). Fixtures exercise authenticated agent routing, cancellation, timeout, partial streams, pricing and destination changes. No external agent certification. Context filtering checks requested output against known windows without a full prompt tokenizer. Next work is independent coding-client tool-loop acceptance and model-specific context accounting.

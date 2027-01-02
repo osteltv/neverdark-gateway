@@ -94,7 +94,7 @@ export function StepRoute({ data, refresh }: StepProps) {
             </Field>
             <Field label={t('Strategy')}>
               <Select value={strategy} onChange={(event) => setStrategy(event.target.value as Strategy)}>
-                {strategies.map((id) => (
+                {strategies.filter(id=>id!=='auto').map((id) => (
                   <option key={id} value={id}>
                     {strategyLabel(id)}
                   </option>

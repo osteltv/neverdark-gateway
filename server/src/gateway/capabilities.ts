@@ -117,7 +117,7 @@ export function buildCapabilities(identity: GatewayIdentity): GatewayCapabilitie
     contextWindow: null,
     inputPrice: null,
     outputPrice: null,
-    priced: routeTargetsPriced(route.targets),
+    priced: route.strategy==='auto' ? resolveRoute(route.alias).targets.length>0 : routeTargetsPriced(route.targets),
   }));
   for (const provider of listProviders()) {
     if (!provider.enabled) continue;
@@ -193,7 +193,7 @@ export function buildCapabilities(identity: GatewayIdentity): GatewayCapabilitie
     },
     limits: [
       'Additional endpoints require per-model permission and a single target. Responses are stateless by default. Set X-NDG-Local-Continuation: true to retain terminal responses (GET or DELETE /v1/responses/{id}) in memory for up to 15 minutes (32 turns globally, 1 MiB per chain). Media and Responses require unbudgeted keys.',
-      'Chat response_format is not translated. Responses text.format and top_logprobs are forwarded to the selected provider without a guarantee of model support.',
+      'Auto-route supports verified, explicitly scoped zero-cost chat models only. Chat response_format is forwarded only for eligible automatic chat targets. Responses text.format and top_logprobs are forwarded to the selected provider without a guarantee of model support.',
       'GET /v1/responses/{id}/input_items lists locally retained inputs. item_reference resolves retained output IDs for the same credential and target only. Local background:true requires the same opt-in header and no streaming. Poll GET /v1/responses/{id}. Cancel with POST /v1/responses/{id}/cancel. Cancellation aborts local work but cannot reverse upstream charges. No hosted tools, remote files or upstream storage.',
       'MCP servers are discovered as metadata. The gateway does not invoke their tools on a client behalf.',
       'Model prices are editable references, so every cost figure is an estimate.',

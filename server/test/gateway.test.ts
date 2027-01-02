@@ -289,6 +289,130 @@ describe('gateway end to end', () => {
     upstream.close();
   });
 
+  it('routes an authenticated coding client only to approved, verified zero-cost models', async () => {
+    const { db } = await import('../src/db.ts');
+    const { resolveRoute, resetCircuits, executeChat, recordFailure } = await import('../src/routing.ts');
+    const hits:string[]=[];
+    let failure=0;
+    const fixture=http.createServer(async(req,res)=>{
+      let raw='';
+      for await (const c of req) raw+=c;
+      if(req.url?.endsWith('/models')) {
+        res.setHeader('Content-Type','application/json');
+        return res.end(JSON.stringify({data:[{id:'coder', context_length:4096}]}));
+      }
+      const body=JSON.parse(raw);
+      hits.push(req.url!);
+      if(failure) {
+        const status=failure;
+        failure=0;
+        if(status===999) {
+          res.writeHead(200,{'content-type':'text/event-stream'});
+          return res.end('data: {"choices":[{"index":0,"delta":{"content":"partial"}}]}\n\n');
+        }
+        res.writeHead(status);
+        return res.end('private diagnostic');
+      }
+      const usage={prompt_tokens:2,completion_tokens:1,total_tokens:3};
+      if(body.stream) {
+        res.writeHead(200,{'content-type':'text/event-stream'});
+        return res.end('data: '+JSON.stringify({choices:[{index:0,delta:{content:'ok'},finish_reason:'stop'}],usage})+'\n\ndata: [DONE]\n\n');
+      }
+      res.setHeader('content-type','application/json');
+      res.end(JSON.stringify({choices:[{index:0,message:{role:'assistant',content:'ok'},finish_reason:'stop'}],usage}));
+    });
+    await new Promise<void>(done=>fixture.listen(0,'127.0.0.1',done));
+    const admin=async(path:string,body?:unknown,method=body?'POST':'GET')=>call(base,'/api/'+path,{jar,method,body});
+    const ids:string[]=[];
+    try {
+      for(const name of ['autofirst','autosecond']) {
+        const baseUrl='http://127.0.0.1:'+(fixture.address() as AddressInfo).port+'/'+name;
+        const p=(await admin('providers',{name,kind:'openai',baseUrl})).json.provider;
+        expect((await admin('routes')).json.automatic.some((o:any)=>o.providerId===p.id)).toBe(false);
+        expect((await admin('providers/'+p.id+'/test',{})).json.ok).toBe(true);
+        const m=(await admin('providers/'+p.id+'/models')).json.models[0];
+        ids.push(m.id);
+        await admin('models/'+m.id,{chatFeatures:['chat/completions','stream']},'PATCH');
+      }
+      const targets=(await admin('routes')).json.automatic.filter((o:any)=>o.name.startsWith('auto'));
+      expect(targets).toHaveLength(2);
+      const route={alias:'autocode',strategy:'auto',targets};
+      expect((await admin('routes',route)).status).toBe(400);
+      for(const id of ids) await admin('models/'+id,{inputPrice:0,outputPrice:0},'PATCH');
+      expect((await admin('routes',route)).status).toBe(201);
+      const model=route.alias;
+      const messages=[{role:'user' as const,content:'private prompt'}];
+      const chat={model,messages};
+      const routes=(extra={})=>resolveRoute(model,{...chat,...extra}).targets;
+      expect(routes()).toHaveLength(2);
+      expect(routes({max_tokens:4096})).toHaveLength(0);
+      expect(routes({tools:[{}]})).toHaveLength(0);
+      expect(routes({response_format:{type:'json_schema'}})).toHaveLength(0);
+      expect(routes({messages:[{content:[{type:'image_url'}]}]})).toHaveLength(0);
+      await admin('models/'+ids[1],{chatFeatures:['chat/completions','tools','stream','image_url','json_schema']},'PATCH');
+      expect(routes({tools:[{}],response_format:{type:'json_schema'}})).toHaveLength(1);
+      await admin('models/'+ids[0],{inputPrice:1},'PATCH');
+      expect(routes()).toHaveLength(1);
+      await admin('models/'+ids[0],{inputPrice:0},'PATCH');
+      const key=(await admin('clients/codex-cli/provision',{budgetUsd:'unlimited',rotate:true})).json.key;
+      const send=(stream=false,credential=key)=>fetch(base+'/v1/gateway/agent/chat/completions',{
+        method:'POST',headers:{authorization:'Bearer '+credential,'content-type':'application/json'},body:JSON.stringify({...chat,stream})
+      });
+      const zero=(await admin('keys',{name:'zero-auto',budgetUsd:0})).json.key;
+      expect((await call(base,'/v1/chat/completions',{method:'POST',bearer:zero,body:chat})).status).toBe(402);
+      expect(hits).toHaveLength(0);
+      failure=503;
+      const result=await send();
+      expect(result.status).toBe(200);
+      expect(new Set(hits).size).toBe(2);
+      const row=db.prepare("SELECT attempts,strategy FROM requests WHERE alias='autocode' ORDER BY ts DESC LIMIT 1").get() as any;
+      expect(row.strategy).toBe('auto');
+      expect(JSON.parse(row.attempts)).toHaveLength(2);
+      expect(row.attempts).not.toMatch(/private/);
+      failure=429;
+      expect(await (await send(true)).text()).toContain('ok');
+      expect(hits).toHaveLength(4);
+      failure=400;
+      expect((await send()).ok).toBe(false);
+      expect(hits).toHaveLength(5);
+      failure=999;
+      await (await send(true)).text();
+      expect(hits).toHaveLength(6);
+      resetCircuits();
+      const { ADAPTERS } = await import('../src/providers/index.ts');
+      const stalled = vi.spyOn(ADAPTERS.openai, 'chat').mockImplementation(async (_provider, _request, signal) =>
+        new Promise<never>((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), {once:true})));
+      try {
+        const cancel = new AbortController();
+        const pending = executeChat(chat, resolveRoute(model,chat), cancel.signal, 1000);
+        cancel.abort();
+        await expect(pending).rejects.toThrow();
+        await expect(executeChat(chat, resolveRoute(model,chat), new AbortController().signal, 15)).rejects.toThrow();
+        expect(stalled).toHaveBeenCalledTimes(2);
+      } finally {
+        stalled.mockRestore();
+        resetCircuits();
+      }
+      const signal=AbortSignal.abort();
+      await expect(executeChat(chat,resolveRoute(model,chat),signal,500)).rejects.toThrow();
+      expect(hits).toHaveLength(6);
+      resetCircuits();
+      const first=routes()[0];
+      for(let i=0;i<3;i++)recordFailure(first,'fixture');
+      expect(routes()).toHaveLength(1);
+      resetCircuits();
+      expect(routes()).toHaveLength(2);
+      db.prepare('UPDATE providers SET last_test_ok=0 WHERE id=?').run(first.providerId);
+      expect(routes()).toHaveLength(1);
+      db.prepare("UPDATE providers SET last_test_ok=1, base_url='https://changed.invalid/v1' WHERE id=?").run(first.providerId);
+      expect(routes()).toHaveLength(1);
+    } finally {
+      resetCircuits();
+      db.prepare("DELETE FROM routes WHERE alias='autocode'").run();
+      fixture.close();
+    }
+  });
+
   it('rejects requests without a gateway key', async () => {
     const res = await call(base, '/v1/chat/completions', { method: 'POST', body: { model: 'mock/alpha', messages: [] } });
     expect(res.status).toBe(401);

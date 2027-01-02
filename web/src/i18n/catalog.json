@@ -2,6 +2,7 @@
   "en": {
     "name": "English",
     "messages": {
+      "Auto-route": "Auto-route",
       "Language": "Language",
       "Overview": "Overview",
       "Playground": "Playground",
@@ -342,6 +343,7 @@
   "yo": {
     "name": "Èdè Yorùbá",
     "messages": {
+      "Auto-route": "Ìtọ́sọ́nà aládàáṣe",
       "Language": "Èdè",
       "Overview": "Àkópọ̀",
       "Playground": "Ibi ìdánwò",
@@ -682,6 +684,7 @@
   "ru": {
     "name": "Русский",
     "messages": {
+      "Auto-route": "Автомаршрутизация",
       "Language": "Язык",
       "Overview": "Обзор",
       "Playground": "Песочница",
@@ -1024,6 +1027,7 @@
   "fr": {
     "name": "Français",
     "messages": {
+      "Auto-route": "Routage automatique",
       "Language": "Langue",
       "Overview": "Vue d’ensemble",
       "Playground": "Bac à sable",
@@ -1364,6 +1368,7 @@
   "es": {
     "name": "Español",
     "messages": {
+      "Auto-route": "Enrutamiento automático",
       "Language": "Idioma",
       "Overview": "Resumen",
       "Playground": "Área de pruebas",
@@ -1704,6 +1709,7 @@
   "pt": {
     "name": "Português",
     "messages": {
+      "Auto-route": "Roteamento automático",
       "Language": "Idioma",
       "Overview": "Visão geral",
       "Playground": "Área de testes",
@@ -2044,6 +2050,7 @@
   "de": {
     "name": "Deutsch",
     "messages": {
+      "Auto-route": "Automatische Weiterleitung",
       "Language": "Sprache",
       "Overview": "Übersicht",
       "Playground": "Testbereich",
@@ -2384,6 +2391,7 @@
   "it": {
     "name": "Italiano",
     "messages": {
+      "Auto-route": "Instradamento automatico",
       "Language": "Lingua",
       "Overview": "Panoramica",
       "Playground": "Area di prova",
@@ -2724,6 +2732,7 @@
   "nl": {
     "name": "Nederlands",
     "messages": {
+      "Auto-route": "Automatische routering",
       "Language": "Taal",
       "Overview": "Overzicht",
       "Playground": "Testomgeving",
@@ -3064,6 +3073,7 @@
   "pl": {
     "name": "Polski",
     "messages": {
+      "Auto-route": "Automatyczny routing",
       "Language": "Język",
       "Overview": "Przegląd",
       "Playground": "Środowisko testowe",
@@ -3406,6 +3416,7 @@
   "uk": {
     "name": "Українська",
     "messages": {
+      "Auto-route": "Автоматична маршрутизація",
       "Language": "Мова",
       "Overview": "Огляд",
       "Playground": "Пісочниця",
@@ -3748,6 +3759,7 @@
   "tr": {
     "name": "Türkçe",
     "messages": {
+      "Auto-route": "Otomatik yönlendirme",
       "Language": "Dil",
       "Overview": "Genel bakış",
       "Playground": "Deneme alanı",
@@ -4088,6 +4100,7 @@
   "ar": {
     "name": "العربية",
     "messages": {
+      "Auto-route": "التوجيه التلقائي",
       "Language": "اللغة",
       "Overview": "نظرة عامة",
       "Playground": "ساحة التجربة",
@@ -4432,6 +4445,7 @@
   "he": {
     "name": "עברית",
     "messages": {
+      "Auto-route": "ניתוב אוטומטי",
       "Language": "שפה",
       "Overview": "סקירה כללית",
       "Playground": "סביבת ניסוי",
@@ -4773,6 +4787,7 @@
   "hi": {
     "name": "हिन्दी",
     "messages": {
+      "Auto-route": "स्वचालित रूटिंग",
       "Language": "भाषा",
       "Overview": "अवलोकन",
       "Playground": "परीक्षण क्षेत्र",
@@ -5113,6 +5128,7 @@
   "bn": {
     "name": "বাংলা",
     "messages": {
+      "Auto-route": "স্বয়ংক্রিয় রাউটিং",
       "Language": "ভাষা",
       "Overview": "সারসংক্ষেপ",
       "Playground": "পরীক্ষার স্থান",
@@ -5453,6 +5469,7 @@
   "ur": {
     "name": "اردو",
     "messages": {
+      "Auto-route": "خودکار روٹنگ",
       "Language": "زبان",
       "Overview": "جائزہ",
       "Playground": "آزمائشی جگہ",
@@ -5793,6 +5810,7 @@
   "zh-Hans": {
     "name": "简体中文",
     "messages": {
+      "Auto-route": "自动路由",
       "Language": "语言",
       "Overview": "概览",
       "Playground": "试验场",
@@ -6133,6 +6151,7 @@
   "zh-Hant": {
     "name": "繁體中文",
     "messages": {
+      "Auto-route": "自動路由",
       "Language": "語言",
       "Overview": "總覽",
       "Playground": "測試區",
@@ -6473,6 +6492,7 @@
   "ja": {
     "name": "日本語",
     "messages": {
+      "Auto-route": "自動ルーティング",
       "Language": "言語",
       "Overview": "概要",
       "Playground": "プレイグラウンド",
@@ -6813,6 +6833,7 @@
   "ko": {
     "name": "한국어",
     "messages": {
+      "Auto-route": "자동 라우팅",
       "Language": "언어",
       "Overview": "개요",
       "Playground": "테스트 공간",
@@ -7153,6 +7174,7 @@
   "id": {
     "name": "Bahasa Indonesia",
     "messages": {
+      "Auto-route": "Perutean otomatis",
       "Language": "Bahasa",
       "Overview": "Ringkasan",
       "Playground": "Ruang uji",
@@ -7493,6 +7515,7 @@
   "ms": {
     "name": "Bahasa Melayu",
     "messages": {
+      "Auto-route": "Penghalaan automatik",
       "Language": "Bahasa",
       "Overview": "Gambaran keseluruhan",
       "Playground": "Ruang ujian",
@@ -7833,6 +7856,7 @@
   "sw": {
     "name": "Kiswahili",
     "messages": {
+      "Auto-route": "Uelekezaji otomatiki",
       "Language": "Lugha",
       "Overview": "Muhtasari",
       "Playground": "Eneo la majaribio",
@@ -8173,6 +8197,7 @@
   "vi": {
     "name": "Tiếng Việt",
     "messages": {
+      "Auto-route": "Định tuyến tự động",
       "Language": "Ngôn ngữ",
       "Overview": "Tổng quan",
       "Playground": "Khu thử nghiệm",
@@ -8513,6 +8538,7 @@
   "ig": {
     "name": "Asụsụ Ìgbò",
     "messages": {
+      "Auto-route": "Nduzi akpaka",
       "Language": "Asụsụ",
       "Overview": "Nchịkọta",
       "Playground": "Ebe nnwale",
@@ -8853,6 +8879,7 @@
   "ha": {
     "name": "Harshen Hausa",
     "messages": {
+      "Auto-route": "Turawa ta atomatik",
       "Language": "Harshe",
       "Overview": "Taƙaitaccen bayani",
       "Playground": "Wurin gwaji",
@@ -9193,6 +9220,7 @@
   "zu": {
     "name": "isiZulu",
     "messages": {
+      "Auto-route": "Ukuqondisa okuzenzakalelayo",
       "Language": "Ulimi",
       "Overview": "Ukubuka konke",
       "Playground": "Indawo yokuhlola",
@@ -9533,6 +9561,7 @@
   "xh": {
     "name": "isiXhosa",
     "messages": {
+      "Auto-route": "Ukwalathisa okuzenzekelayo",
       "Language": "Ulwimi",
       "Overview": "Isishwankathelo",
       "Playground": "Indawo yovavanyo",
@@ -9873,6 +9902,7 @@
   "af": {
     "name": "Afrikaans",
     "messages": {
+      "Auto-route": "Outomatiese roetering",
       "Language": "Taal",
       "Overview": "Oorsig",
       "Playground": "Toetsarea",
@@ -10213,6 +10243,7 @@
   "am": {
     "name": "አማርኛ",
     "messages": {
+      "Auto-route": "ራስ-ሰር ማዘዋወር",
       "Language": "ቋንቋ",
       "Overview": "አጠቃላይ እይታ",
       "Playground": "የሙከራ ቦታ",
@@ -10553,6 +10584,7 @@
   "fa": {
     "name": "فارسی",
     "messages": {
+      "Auto-route": "مسیریابی خودکار",
       "Language": "زبان",
       "Overview": "نمای کلی",
       "Playground": "محیط آزمایش",
@@ -10893,6 +10925,7 @@
   "th": {
     "name": "ไทย",
     "messages": {
+      "Auto-route": "การกำหนดเส้นทางอัตโนมัติ",
       "Language": "ภาษา",
       "Overview": "ภาพรวม",
       "Playground": "พื้นที่ทดลอง",
@@ -11233,6 +11266,7 @@
   "el": {
     "name": "Ελληνικά",
     "messages": {
+      "Auto-route": "Αυτόματη δρομολόγηση",
       "Language": "Γλώσσα",
       "Overview": "Επισκόπηση",
       "Playground": "Χώρος δοκιμών",
@@ -11573,6 +11607,7 @@
   "ro": {
     "name": "Română",
     "messages": {
+      "Auto-route": "Rutare automată",
       "Language": "Limbă",
       "Overview": "Prezentare generală",
       "Playground": "Spațiu de testare",
@@ -11914,6 +11949,7 @@
   "cs": {
     "name": "Čeština",
     "messages": {
+      "Auto-route": "Automatické směrování",
       "Language": "Jazyk",
       "Overview": "Přehled",
       "Playground": "Testovací prostředí",
@@ -12255,6 +12291,7 @@
   "sv": {
     "name": "Svenska",
     "messages": {
+      "Auto-route": "Automatisk dirigering",
       "Language": "Språk",
       "Overview": "Översikt",
       "Playground": "Testmiljö",
@@ -12595,6 +12632,7 @@
   "da": {
     "name": "Dansk",
     "messages": {
+      "Auto-route": "Automatisk routing",
       "Language": "Sprog",
       "Overview": "Oversigt",
       "Playground": "Testmiljø",
@@ -12935,6 +12973,7 @@
   "fi": {
     "name": "Suomi",
     "messages": {
+      "Auto-route": "Automaattinen reititys",
       "Language": "Kieli",
       "Overview": "Yleiskatsaus",
       "Playground": "Testiympäristö",
@@ -13275,6 +13314,7 @@
   "nb": {
     "name": "Norsk",
     "messages": {
+      "Auto-route": "Automatisk ruting",
       "Language": "Språk",
       "Overview": "Oversikt",
       "Playground": "Testområde",
@@ -13615,6 +13655,7 @@
   "sr": {
     "name": "Српски",
     "messages": {
+      "Auto-route": "Аутоматско усмеравање",
       "Language": "Језик",
       "Overview": "Преглед",
       "Playground": "Пробно окружење",
@@ -13956,6 +13997,7 @@
   "hr": {
     "name": "Hrvatski",
     "messages": {
+      "Auto-route": "Automatsko usmjeravanje",
       "Language": "Jezik",
       "Overview": "Pregled",
       "Playground": "Probno okruženje",
@@ -14297,6 +14339,7 @@
   "hu": {
     "name": "Magyar",
     "messages": {
+      "Auto-route": "Automatikus útválasztás",
       "Language": "Nyelv",
       "Overview": "Áttekintés",
       "Playground": "Tesztkörnyezet",
@@ -14637,6 +14680,7 @@
   "fil": {
     "name": "Filipino",
     "messages": {
+      "Auto-route": "Awtomatikong pagruruta",
       "Language": "Wika",
       "Overview": "Pangkalahatang-ideya",
       "Playground": "Lugar ng pagsubok",

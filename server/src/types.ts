@@ -33,6 +33,8 @@ export interface ToolDef {
 export interface ChatRequest {
   /** Gateway-internal validation flag, never sent upstream. */
   strictAgent?: boolean;
+  automatic?: boolean;
+  response_format?: {type:string; [key:string]:unknown};
   model: string;
   messages: ChatMessage[];
   temperature?: number;
@@ -97,12 +99,16 @@ export interface ModelRow {
   output_price: number;
   /** 0 when no price is configured, so this model's usage cannot be costed. */
   endpoints?: string;
+  chat_features?: string | null;
+  discovered_features?: string;
+  auto_blocked?: number;
   priced: number;
   enabled: number;
   created_at: number;
 }
 
 export interface RouteTarget {
+  destination?: string;
   providerId: string;
   model: string;
 }
@@ -110,7 +116,7 @@ export interface RouteTarget {
 export interface RouteRow {
   id: string;
   alias: string;
-  strategy: 'priority' | 'cheapest' | 'fastest' | 'balanced';
+  strategy: 'priority' | 'cheapest' | 'fastest' | 'balanced' | 'auto';
   targets: string;
   enabled: number;
   description: string | null;
@@ -137,6 +143,6 @@ export interface Adapter {
     provider: ProviderRow,
     signal: AbortSignal,
     onSkipped?: () => void,
-  ): Promise<{ id: string; displayName?: string; contextWindow?: number; inputPrice?: number; outputPrice?: number }[]>;
+  ): Promise<{ id: string; chatFeatures?: string[]; autoBlocked?: boolean; displayName?: string; contextWindow?: number; inputPrice?: number; outputPrice?: number }[]>;
   probe(provider: ProviderRow, signal: AbortSignal, model?: string): Promise<void>;
 }

@@ -42,7 +42,7 @@ export async function registerPlaygroundRoutes(app: FastifyInstance): Promise<vo
       stream: true,
     };
 
-    const resolution = resolveRoute(model);
+    const resolution = resolveRoute(model, chatRequest);
     if (resolution.targets.length === 0) {
       return reply.code(404).send({ error: { message: `Nothing serves "${model}". Add a provider model or a route alias.` } });
     }

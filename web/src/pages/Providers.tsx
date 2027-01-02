@@ -502,7 +502,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
     }
   };
 
-  const update = async (model: Model, patchBody: Partial<Pick<Model, 'inputPrice' | 'outputPrice' | 'enabled' | 'endpoints'>>) => {
+  const update = async (model: Model, patchBody: Partial<Pick<Model, 'inputPrice' | 'outputPrice' | 'enabled' | 'endpoints' | 'chatFeatures'>>) => {
     setModels((current) => current.map((item) => (item.id === model.id ? { ...item, ...patchBody } : item)));
     try {
       const saved = await patch<{ model: Model }>('/api/models/' + model.id, patchBody);
@@ -605,6 +605,15 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
               {provider.kind === 'openai' && <details className="mt-2 text-xs text-slate-500">
                 <summary className="cursor-pointer">{t('Access control')} · API</summary>
                 <p>{t('Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.')}</p>
+                <div className="mt-2">{t('Auto-route')} · {t('Access control')} · $0</div>
+                {['chat/completions','stream','tools','tool_choice','image_url','json_object','json_schema'].map(feature => {
+                  const current = model.chatFeatures ?? [];
+                  return <label key={feature} className="block py-1">
+                    <input type="checkbox" checked={current.includes(feature)} onChange={e=>void update(model,{
+                      chatFeatures:e.target.checked ? [...current,feature] : current.filter(f=>f!==feature)
+                    })} /> <bdi>{feature}</bdi>
+                  </label>;
+                })}
                 {['responses', 'embeddings', 'images/generations', 'audio/speech', 'audio/transcriptions', 'audio/translations', 'images/edits', 'images/variations'].map(endpoint => {
                   const enabled = model.endpoints ?? [];
                   return <label key={endpoint} className="block py-1">

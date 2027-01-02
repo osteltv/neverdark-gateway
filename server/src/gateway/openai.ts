@@ -63,8 +63,9 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
     void identity;
     const created = Math.floor(Date.now() / 1000);
     const models: Record<string, unknown>[] = [];
-    const routes = db.prepare('SELECT alias FROM routes WHERE enabled = 1 ORDER BY alias').all() as { alias: string }[];
+    const routes = db.prepare('SELECT alias, strategy FROM routes WHERE enabled = 1 ORDER BY alias').all() as { alias: string; strategy:string }[];
     for (const route of routes) {
+      if (route.strategy === 'auto' && !resolveRoute(route.alias).targets.length) continue;
       models.push({ id: route.alias, object: 'model', created, owned_by: 'neverdark-gateway' });
     }
     for (const provider of listProviders()) {
@@ -103,7 +104,25 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
       return reply.code(payload.status).send(payload.body);
     }
 
-    const resolution = resolveRoute(body.model);
+    const raw = request.body as Record<string,unknown>;
+    const resolution = resolveRoute(body.model,{...body,response_format:raw.response_format as ChatRequest['response_format']});
+    if (resolution.strategy === 'auto') {
+      if ((raw.max_tokens != null && !Number.isSafeInteger(raw.max_tokens)) ||
+          (raw.max_completion_tokens != null && !Number.isSafeInteger(raw.max_completion_tokens)) ||
+          (raw.max_tokens != null && raw.max_completion_tokens != null) ||
+          raw.n != null && raw.n !== 1 || raw.modalities != null && (!Array.isArray(raw.modalities) || raw.modalities.some(v=>v!=='text')) ||
+          raw.audio != null || raw.functions != null || raw.parallel_tool_calls != null ||
+          raw.tools != null && (!Array.isArray(raw.tools) || raw.tools.some(t=>t?.type!=='function'))) {
+        return reply.code(400).send({error:{code:'unsupported_parameter',message:'Unsupported automatic chat request.'}});
+      }
+      body.response_format=raw.response_format as ChatRequest['response_format'];
+      if (!resolution.targets.length) {
+        recordRequest(request,{key:identity,alias:resolution.alias,strategy:'auto',endpoint,status:'error',
+          httpStatus:503,error:'No eligible automatic target',latencyMs:Date.now()-started,stream:!!body.stream,attempts:[]});
+        return reply.code(503).send({error:{code:'no_eligible_model',
+        message:'No verified, enabled zero-cost model meets this route and request. Check model capabilities and access.'}});
+      }
+    }
     if (resolution.targets.length === 0 || (agent && (resolution.alias ? !knownAgentTargets(resolution.targets) : !explicitAgentTarget(body.model)))) {
       const message = `No route, provider model or alias named "${body.model}". Add a model in Providers or create an alias in Routes.`;
       return reply.code(404).send({ error: { message, type: 'model_not_found', code: 'model_not_found' } });
@@ -120,9 +139,10 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
     const id = completionId();
     const created = Math.floor(Date.now() / 1000);
 
+    const attempts: ExecutionTrace['attempts'] = [];
     if (!body.stream) {
       try {
-        const { result, trace } = await executeChat(body, resolution, signal, config.upstreamTimeoutMs);
+        const { result, trace } = await executeChat(body, resolution, signal, config.upstreamTimeoutMs, attempts);
         cleanup();
         const latencyMs = Date.now() - started;
         recordRequest(request, {
@@ -167,7 +187,7 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
           error: payload.body.error.message,
           latencyMs,
           stream: false,
-          attempts: [],
+          attempts,
         });
         return reply.code(payload.status).send(payload.body);
       }

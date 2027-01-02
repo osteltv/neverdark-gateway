@@ -19,7 +19,7 @@ import {
   cn,
 } from '../components/ui.tsx';
 import { del, get, patch, post } from '../lib/api.ts';
-import type { GatewayRoute, Model, Provider } from '../lib/types.ts';
+import type { AutoScope, GatewayRoute, Model, Provider } from '../lib/types.ts';
 
 import { strategies, strategyHint, strategyLabel, type Strategy } from '../i18n/strategy.ts';
 
@@ -39,6 +39,8 @@ export default function RoutesPage() {
   const [strategy, setStrategy] = useState<Strategy>('priority');
   const [description, setDescription] = useState('');
   const [targets, setTargets] = useState<DraftTarget[]>([]);
+  const [options,setOptions]=useState<(AutoScope & {local:boolean; name:string; count:number})[]>([]);
+  const [approved,setApproved]=useState<AutoScope[]>([]);
   const [saving, setSaving] = useState(false);
   // The route whose enable/disable is in flight, so its switch is not clicked twice.
   const [toggling, setToggling] = useState<string | null>(null);
@@ -49,10 +51,11 @@ export default function RoutesPage() {
     setLoading(true);
     try {
       const [routeRes, providerRes] = await Promise.all([
-        get<{ routes: GatewayRoute[] }>('/api/routes'),
+        get<{ routes: GatewayRoute[]; automatic:typeof options }>('/api/routes'),
         get<{ providers: Provider[] }>('/api/providers'),
       ]);
       setRoutes(routeRes.routes);
+      setOptions(routeRes.automatic ?? []);
       setProviders(providerRes.providers);
       const modelLists = await Promise.all(
         providerRes.providers.map(async (provider) => {
@@ -81,12 +84,20 @@ export default function RoutesPage() {
     [modelsByProvider],
   );
 
+  const automatic=strategy==='auto';
+  const scopes=options.filter(o=>approved.some(a=>a.providerId===o.providerId && a.destination===o.destination));
+  const validAlias=/^[a-z0-9][a-z0-9._:-]{1,63}$/i.test(alias.trim());
+  const invalid = !validAlias ? t('Alias')+' · 2–64 · A–Z a–z 0–9 . : - _'
+    : !editing && routes.some(r=>r.alias===alias.trim()) ? t('Alias already in use.')
+    : automatic ? (scopes.some(o=>o.count) ? '' : t('Verified')+' · '+t('Models')+' · $0 · '+t('Access control'))
+    : !targets.length || targets.some(t=>!t.model.trim()) ? t('Add at least one target.') : '';
   const openCreate = () => {
     setEditing(null);
+    setApproved(options.filter(o=>o.local && o.count));
     setAlias('');
     setStrategy('priority');
     setDescription('');
-    const firstProvider = providers[0];
+    const firstProvider = providers.find(p=>modelsByProvider[p.id]?.length);
     const firstModel = firstProvider ? modelsByProvider[firstProvider.id]?.[0] : undefined;
     setTargets(firstProvider && firstModel ? [{ providerId: firstProvider.id, model: firstModel.modelId }] : []);
     setModalOpen(true);
@@ -94,6 +105,7 @@ export default function RoutesPage() {
 
   const openEdit = (route: GatewayRoute) => {
     setEditing(route);
+    setApproved(route.scopes ?? []);
     setAlias(route.alias);
     setStrategy(route.strategy);
     setDescription(route.description ?? '');
@@ -104,7 +116,8 @@ export default function RoutesPage() {
   const save = async () => {
     setSaving(true);
     try {
-      const body = { alias, strategy, description, targets };
+      const body = { alias:alias.trim(), strategy, description, targets:automatic ?
+        scopes.map(({providerId,model,destination})=>({providerId,model,destination})) : targets };
       if (editing) await patch(`/api/routes/${editing.id}`, body);
       else await post('/api/routes', body);
       toast.push({subject:'Routes',message:editing?'Saved':'Created'}, 'success');
@@ -300,7 +313,7 @@ export default function RoutesPage() {
             <Button variant="ghost" onClick={() => setModalOpen(false)}>
               {t('Cancel')}
             </Button>
-            <Button variant="primary" onClick={() => void save()} loading={saving} disabled={!alias || targets.length === 0}>
+            <Button variant="primary" onClick={() => void save()} loading={saving} disabled={Boolean(invalid)}>
               {editing ? t('Save') : t('Create route')}
             </Button>
           </>
@@ -308,11 +321,14 @@ export default function RoutesPage() {
       >
         <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t('Alias')} hint="A–Z a–z 0–9 . : - _">
-              <Input value={alias} onChange={(event) => setAlias(event.target.value)} placeholder="fast" disabled={Boolean(editing)} />
+            <Field label={t('Alias') + " *"} hint="A–Z a–z 0–9 . : - _">
+              <Input value={alias} onChange={(event) => setAlias(event.target.value)} required minLength={2} maxLength={64} disabled={Boolean(editing)} />
             </Field>
             <Field label={t('Strategy')}>
-              <Select value={strategy} onChange={(event) => setStrategy(event.target.value as Strategy)}>
+              <Select value={strategy} onChange={(event) => {
+                setStrategy(event.target.value as Strategy);
+                if (!editing && !alias && event.target.value === "auto") setAlias("auto");
+              }}>
                 {strategies.map((id) => (
                   <option key={id} value={id}>
                     {strategyLabel(id)}
@@ -327,14 +343,22 @@ export default function RoutesPage() {
             <Textarea value={description} onChange={(event) => setDescription(event.target.value)} className="min-h-[56px]" />
           </Field>
 
-          <div>
+          {automatic ? <div className="space-y-2">
+            <p className="text-sm">{t('Access control')} · {t('Providers')} · /v1/chat/completions</p>
+            {options.map(o=><label key={o.providerId} className="flex items-center gap-3 break-all rounded-xl border border-line p-3 text-sm">
+              <input type="checkbox" checked={scopes.includes(o)} onChange={e=>setApproved(e.target.checked
+                ? [...approved,o] : approved.filter(a=>a.providerId!==o.providerId))}/>
+              <bdi>{o.name}</bdi> · {o.local ? t('Local AI gateway') : new URL(providers.find(p=>p.id===o.providerId)!.baseUrl).origin} · {t('Models')} ({o.count})
+            </label>)}
+            <p className="text-xs text-slate-400">{t('Providers')} → {t('Models')} → {t('Access control')} → {t('Auto-route')}</p>
+          </div> : <div>
             <div className="mb-2 flex items-center justify-between">
               <span className="text-[12.5px] font-medium text-slate-300">{t('Targets')}</span>
               <Button
                 size="sm"
                 variant="subtle"
                 onClick={() => {
-                  const firstProvider = providers[0];
+                  const firstProvider = providers.find(p=>modelsByProvider[p.id]?.length);
                   const firstModel = firstProvider ? modelsByProvider[firstProvider.id]?.[0] : undefined;
                   if (firstProvider && firstModel) setTargets((current) => [...current, { providerId: firstProvider.id, model: firstModel.modelId }]);
                 }}
@@ -348,7 +372,7 @@ export default function RoutesPage() {
               {targets.map((target, index) => {
                 const providerModels = modelsByProvider[target.providerId] ?? [];
                 return (
-                  <div key={index} className="flex items-center gap-2 rounded-xl border border-line bg-panel-2/60 p-2">
+                  <div key={index} className="grid grid-cols-1 items-center gap-2 rounded-xl border border-line bg-panel-2/60 p-2 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,2fr)_auto]">
                     <span className="w-5 shrink-0 text-center font-mono text-[11px] text-slate-600">{index + 1}</span>
                     <Select
                       value={target.providerId}
@@ -357,7 +381,7 @@ export default function RoutesPage() {
                         const firstModel = modelsByProvider[providerId]?.[0]?.modelId ?? '';
                         updateTarget(index, { providerId, model: firstModel });
                       }}
-                      className="w-40"
+                      aria-label={t("Provider")} className="min-w-0"
                     >
                       {providers.map((provider) => (
                         <option key={provider.id} value={provider.id}>
@@ -367,8 +391,9 @@ export default function RoutesPage() {
                     </Select>
                     <Select
                       value={target.model}
+                      aria-label={t("Model")} title={target.model}
                       onChange={(event) => updateTarget(index, { model: event.target.value })}
-                      className="flex-1"
+                      className="min-w-0"
                     >
                       {providerModels.length === 0 ? <option value={target.model}>{target.model || t('No models discovered')}</option> : null}
                       {providerModels.map((model) => (
@@ -405,7 +430,8 @@ export default function RoutesPage() {
                 </div>
               ) : null}
             </div>
-          </div>
+          </div>}
+          {invalid && <p role="status" className="text-xs text-amber-400">{invalid}</p>}
         </div>
       </Modal>
     </>

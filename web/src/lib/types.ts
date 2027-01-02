@@ -19,6 +19,7 @@ export interface Provider {
 }
 
 export interface Model {
+  chatFeatures?: string[];
   endpoints?: string[];
   id: string;
   providerId: string;
@@ -47,10 +48,12 @@ export interface RouteTargetView {
   circuit?: Circuit;
 }
 
+export interface AutoScope { providerId:string; destination:string; model:string }
 export interface GatewayRoute {
+  scopes?: AutoScope[];
   id: string;
   alias: string;
-  strategy: 'priority' | 'cheapest' | 'fastest' | 'balanced';
+  strategy: 'priority' | 'cheapest' | 'fastest' | 'balanced' | 'auto';
   enabled: boolean;
   description: string | null;
   targets: RouteTargetView[];

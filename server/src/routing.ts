@@ -1,9 +1,10 @@
+import { autoTargets, eligible, localProvider, scopeFor, verified } from './autoRouting.ts';
 import { db } from './db.ts';
 import { ADAPTERS, findModel, getProvider, getProviderByName, listModels, listProviders } from './providers/index.ts';
 import type { AttemptRecord, ChatRequest, ChatResult, ModelRow, ProviderRow, RouteRow, RouteTarget, StreamEvent } from './types.ts';
 import { UpstreamError, withTimeout } from './providers/http.ts';
 
-export type Strategy = 'priority' | 'cheapest' | 'fastest' | 'balanced';
+export type Strategy = 'priority' | 'cheapest' | 'fastest' | 'balanced' | 'auto';
 
 export interface Resolution {
   requestedModel: string;
@@ -105,6 +106,30 @@ export function orderTargets(targets: RouteTarget[], strategy: Strategy): RouteT
   if (strategy === 'priority' || targets.length < 2) return targets;
   const metrics = observedMetrics();
 
+  if (strategy === 'auto') {
+    const rank = (a:RouteTarget,b:RouteTarget) => {
+      const x=metrics.get(circuitKey(a)), y=metrics.get(circuitKey(b));
+      const health = circuitStatus(a).failures - circuitStatus(b).failures;
+      if (health) return health;
+      if (!x || !y || x.samples < 3 || y.samples < 3) return Number(!!y && y.samples>=3)-Number(!!x && x.samples>=3);
+      return y.successRate-x.successRate || x.avgLatency-y.avgLatency;
+    };
+    // Prefer local destinations. Try a different provider after a provider outage.
+    const ordered: RouteTarget[]=[];
+    const locals = new Set(listProviders().filter(localProvider).map(p=>p.id));
+    for (const local of [true,false]) {
+      const group=targets.filter(t=>locals.has(t.providerId)===local).sort(rank);
+      const used=new Set<string>();
+      const rest:RouteTarget[]=[];
+      for (const t of group) {
+        (used.has(t.providerId) ? rest : ordered).push(t);
+        used.add(t.providerId);
+      }
+      ordered.push(...rest);
+    }
+    // A large catalog must not multiply one request into an unbounded retry chain.
+    return ordered.slice(0, 4);
+  }
   const scored = targets.map((target) => {
     const metric = metrics.get(circuitKey(target));
     return {
@@ -154,7 +179,7 @@ export function orderTargets(targets: RouteTarget[], strategy: Strategy): RouteT
 }
 
 /** Resolve a requested model name to an ordered list of concrete provider targets. */
-export function resolveRoute(requestedModel: string): Resolution {
+export function resolveRoute(requestedModel: string, request?: ChatRequest): Resolution {
   const route = db.prepare('SELECT * FROM routes WHERE alias = ?').get(requestedModel) as RouteRow | undefined;
   // A disabled alias still reserves its name. Never fall through to a paid model.
   if (route && !route.enabled) return { requestedModel, alias: route.alias, strategy: 'priority', targets: [] };
@@ -164,6 +189,10 @@ export function resolveRoute(requestedModel: string): Resolution {
       targets = JSON.parse(route.targets) as RouteTarget[];
     } catch {
       targets = [];
+    }
+    if (route.strategy === 'auto') {
+      const matching = autoTargets(targets,request).filter(t=>!shouldSkip(t));
+      return {requestedModel,alias:route.alias,strategy:'auto',targets:orderTargets(matching,'auto')};
     }
     const usable = targets.filter((target) => {
       const provider = getProvider(target.providerId);
@@ -227,13 +256,28 @@ function shouldSkip(target: RouteTarget): boolean {
   return status.state === 'open';
 }
 
+function stillEligible(resolution:Resolution,target:RouteTarget,request:ChatRequest,original:ProviderRow) {
+  if (resolution.strategy !== 'auto') return true;
+  const p=getProvider(target.providerId);
+  const m=findModel(target.providerId,target.model);
+  const route=db.prepare("SELECT targets FROM routes WHERE enabled=1 AND alias=? AND strategy='auto'").get(resolution.alias) as {targets:string}|undefined;
+  return !!p && p.updated_at===original.updated_at && verified(p) && scopeFor(p).destination===target.destination && !!m && eligible(m,request)
+    && !!route && JSON.parse(route.targets).some((s:RouteTarget)=>s.providerId===p.id && s.destination===target.destination);
+}
+
+function recoverable(error: unknown) {
+  // Never replay ambiguous network errors, timeouts or a partially emitted stream.
+  return error instanceof UpstreamError && error.retryable && [429,503].includes(error.status);
+}
+
 export async function executeChat(
   request: ChatRequest,
   resolution: Resolution,
   signal: AbortSignal,
   timeoutMs: number,
+  attempts: AttemptRecord[] = [],
 ): Promise<{ result: ChatResult; trace: ExecutionTrace }> {
-  const trace: ExecutionTrace = { alias: resolution.alias, strategy: resolution.strategy, attempts: [] };
+  const trace: ExecutionTrace = { alias: resolution.alias, strategy: resolution.strategy, attempts };
   const candidates = attemptTargets(resolution);
   if (candidates.length === 0) {
     trace.error = `No enabled provider serves model "${request.model}"`;
@@ -242,6 +286,11 @@ export async function executeChat(
 
   let lastError: unknown = null;
   for (const { target, provider } of candidates) {
+    signal.throwIfAborted();
+    if (!stillEligible(resolution,target,request,provider)) {
+      trace.attempts.push({provider:provider.name,model:target.model,ok:false,latencyMs:0,skipped:'unavailable'});
+      continue;
+    }
     if (shouldSkip(target)) {
       trace.attempts.push({ provider: provider.name, model: target.model, ok: false, latencyMs: 0, skipped: 'circuit open' });
       continue;
@@ -250,7 +299,7 @@ export async function executeChat(
     const adapter = ADAPTERS[provider.kind];
     const guard = withTimeout(signal, timeoutMs);
     try {
-      const result = await adapter.chat(provider, { ...request, model: target.model }, guard.signal);
+      const result = await adapter.chat(provider, { ...request, automatic: resolution.strategy==='auto', model: target.model }, guard.signal);
       guard.cancel();
       const latencyMs = Date.now() - started;
       trace.attempts.push({ provider: provider.name, model: target.model, ok: true, latencyMs });
@@ -273,13 +322,13 @@ export async function executeChat(
         trace.error = 'The client stopped the request.';
         throw error;
       }
-      const status = error instanceof UpstreamError ? error.status : 502;
-      const message = error instanceof Error ? error.message : String(error);
+      const status = guard.signal.aborted ? 504 : error instanceof UpstreamError ? error.status : 502;
+      const message = resolution.strategy === 'auto' ? 'Upstream HTTP ' + status : error instanceof Error ? error.message : String(error);
       trace.attempts.push({ provider: provider.name, model: target.model, ok: false, status, latencyMs, error: message });
       if (status === 499) throw error;
       recordFailure(target, message);
-      lastError = error;
-      if (error instanceof UpstreamError && !error.retryable) break;
+      lastError = resolution.strategy === 'auto' ? new UpstreamError(message,status,false) : error;
+      if (resolution.strategy === 'auto' ? guard.signal.aborted || !recoverable(error) : error instanceof UpstreamError && !error.retryable) break;
     }
   }
 
@@ -303,6 +352,11 @@ export async function* executeStream(
 
   let lastError: unknown = null;
   for (const { target, provider } of candidates) {
+    signal.throwIfAborted();
+    if (!stillEligible(resolution,target,request,provider)) {
+      trace.attempts.push({provider:provider.name,model:target.model,ok:false,latencyMs:0,skipped:'unavailable'});
+      continue;
+    }
     if (shouldSkip(target)) {
       trace.attempts.push({ provider: provider.name, model: target.model, ok: false, latencyMs: 0, skipped: 'circuit open' });
       continue;
@@ -312,7 +366,7 @@ export async function* executeStream(
     const guard = withTimeout(signal, timeoutMs);
     let emitted = false;
     try {
-      for await (const event of adapter.stream(provider, { ...request, model: target.model }, guard.signal)) {
+      for await (const event of adapter.stream(provider, { ...request, automatic: resolution.strategy==='auto', model: target.model }, guard.signal)) {
         if (!emitted) {
           emitted = true;
           trace.providerId = provider.id;
@@ -342,17 +396,17 @@ export async function* executeStream(
         trace.error = 'The client stopped the request.';
         throw error;
       }
-      const status = error instanceof UpstreamError ? error.status : 502;
-      const message = error instanceof Error ? error.message : String(error);
+      const status = guard.signal.aborted ? 504 : error instanceof UpstreamError ? error.status : 502;
+      const message = resolution.strategy === 'auto' ? 'Upstream HTTP ' + status : error instanceof Error ? error.message : String(error);
       trace.attempts.push({ provider: provider.name, model: target.model, ok: false, status, latencyMs: Date.now() - started, error: message });
       recordFailure(target, message);
-      lastError = error;
+      lastError = resolution.strategy === 'auto' ? new UpstreamError(message,status,false) : error;
       if (emitted) {
         // Headers are already on the wire. Record the terminal failure in history.
         trace.httpStatus = status;
-        throw error;
+        throw lastError;
       }
-      if (error instanceof UpstreamError && !error.retryable) throw error;
+      if (resolution.strategy === 'auto' ? guard.signal.aborted || !recoverable(error) : error instanceof UpstreamError && !error.retryable) throw lastError;
     }
   }
 

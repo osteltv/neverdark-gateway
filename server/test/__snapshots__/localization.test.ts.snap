@@ -166,7 +166,7 @@ exports[`requires translated JSX for catalog labels and control descriptions 1`]
   ],
   "pages/Routes.tsx": [
     "A–Z a–z 0–9 . : - _",
-    "fast",
+    "· /v1/chat/completions",
   ],
 }
 `;

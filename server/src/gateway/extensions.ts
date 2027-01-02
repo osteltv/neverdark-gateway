@@ -124,7 +124,7 @@ export async function registerExtensions(app: FastifyInstance) {
         if (typeof body?.model !== 'string' || !body.model.trim())
           throw new ApiError(400, 'invalid_request_error', 'A model or route is required.');
         const resolution = resolveRoute(body.model.trim());
-        if (resolution.targets.length !== 1) throw unsupported('Select one explicit provider/model or single-target route.');
+        if (resolution.strategy === 'auto' || resolution.targets.length !== 1) throw unsupported('Select one explicit provider/model or single-target route.');
         const target = resolution.targets[0];
         const provider = getProvider(target.providerId);
         const model = findModel(target.providerId, target.model);

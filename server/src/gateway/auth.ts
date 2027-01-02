@@ -156,6 +156,8 @@ function clientLabel(request: FastifyRequest): string | null {
 export function recordRequest(request: FastifyRequest, log: RequestLog): { costUsd: number; id: string } {
   return db.transaction(() => {
     const result = writeRequest(request,log);
+    if (log.strategy === 'auto' && log.key?.hold)
+      db.prepare('DELETE FROM budget_holds WHERE key_id=? AND request_id=? AND amount=0').run(log.key.id,log.key.hold);
     if (log.key?.hold && log.usage && log.attempts.length === 1 &&
         [log.usage.prompt_tokens,log.usage.completion_tokens].every(n => Number.isSafeInteger(n) && n >= 0) &&
         log.providerId && log.model && findModel(log.providerId,log.model)?.priced)

@@ -94,7 +94,7 @@ export function updateProvider(providerId: string, patch: Partial<CreateProvider
   if (changedEndpoint || apiKey || patch.headers) {
     db.prepare('UPDATE providers SET last_test_at = NULL, last_test_ok = NULL, last_test_error = NULL WHERE id = ?').run(providerId);
   }
-  if (changedEndpoint) db.prepare("UPDATE models SET endpoints = '[]' WHERE provider_id = ?").run(providerId);
+  if (changedEndpoint) db.prepare("UPDATE models SET endpoints = '[]', chat_features = NULL, discovered_features = '[]', auto_blocked = 1 WHERE provider_id = ?").run(providerId);
   return getProvider(providerId);
 }
 
@@ -165,14 +165,19 @@ export async function syncProviderModels(provider: ProviderRow, onSkipped?: () =
       const current = getProvider(provider.id);
       if (!current || current.updated_at !== provider.updated_at)
         throw new Error('Provider changed during discovery. Refresh the current configuration.');
+      // A removed model remains available to its manual routes, never to automatic selection.
+      if (provider.kind === 'openai') db.prepare('UPDATE models SET auto_blocked=1 WHERE provider_id=?').run(provider.id);
       for (const model of discovered) {
-        upsertModel(provider.id, model.id, {
+        const saved = upsertModel(provider.id, model.id, {
           displayName: model.displayName,
           contextWindow: model.contextWindow,
           // Present only for providers that publish prices with their catalogue.
           inputPrice: model.inputPrice,
           outputPrice: model.outputPrice,
         });
+        if (provider.kind === 'openai') db.prepare(
+          "UPDATE models SET auto_blocked=?, discovered_features=?, context_window=COALESCE(context_window,?) WHERE id=?"
+        ).run(Number(!!model.autoBlocked),JSON.stringify(model.chatFeatures ?? []),model.contextWindow ?? null,saved.id);
       }
       return listModels(provider.id);
     }).immediate();
