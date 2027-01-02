@@ -1729,3 +1729,6 @@ Revoke retained Responses and abort active background requests on key rotation, 
 
 ### 13.84 MCP failures
 Expose safe categories and numeric protocol error codes. Preserve tool-level isError results. MCP tests 17/17 and server typecheck passed.
+
+### 13.85 MCP resources
+Admin POST /api/mcp/:id/resources accepts confirmed list, templates and read operations with checkedAt. Reads require a listed URI or exact named variable expansion. MCP tests 18/18 and typecheck passed with isolated transport fixtures.

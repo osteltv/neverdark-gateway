@@ -4,7 +4,7 @@ import http from 'node:http';
 import { EventEmitter } from 'node:events';
 import {destination,postMcp} from '../src/mcpTransport.ts';
 import * as transport from '../src/mcpTransport.ts';
-import {mcpFailure,discoverMcpServer,invokeTool,validator,toolResult} from '../src/mcp.ts';
+import {resourceOperation,mcpFailure,discoverMcpServer,invokeTool,validator,toolResult} from '../src/mcp.ts';
 
 afterEach(() => { vi.restoreAllMocks(); });
 it('rejects local, special, metadata and mapped addresses', async () => {
@@ -228,4 +228,44 @@ it('distinguishes protocol, transport, timeout and malformed replies without for
   expect(await failure()).toMatchObject({error:{code:'mcp_invalid_response'}});
   expect(mcpFailure(null,AbortSignal.abort(new DOMException('','TimeoutError'))).status).toBe(504);
   expect(mcpFailure(null,AbortSignal.abort()).status).toBe(499);
+});
+
+it('isolates concurrent resource sessions, validates pages, preserves read metadata and closes on failure',async()=>{
+  let next=0, duplicate=false,expired=false;
+  const active=new Map<string,number>();
+  const closes:string[]=[];
+  vi.spyOn(transport,'postMcp').mockImplementation(async (_,headers,body,_signal,method)=>{
+    const sid=headers['mcp-session-id']??'session-'+(++next);
+    if(method==='DELETE'){closes.push(sid);active.delete(sid);return new Response(null,{status:204});}
+    const msg=JSON.parse(body);
+    if(!msg.id) return new Response(null,{status:202});
+    expect(msg.id).toBe((active.get(sid)??0)+1);
+    active.set(sid,msg.id);
+    const last=msg.params.cursor!==undefined;
+    if (last) expect(msg.params.cursor).toBe(sid+'-next');
+    if(expired && last) return new Response(null,{status:404});
+    const suffix=last&&!duplicate?'b':'a';
+    const result=msg.method==='initialize'?{protocolVersion:'2025-06-18',capabilities:{resources:{}}}:
+      msg.method==='resources/read'?{contents:[{uri:msg.params.uri,text:'hello',mimeType:'text/plain',annotations:{priority:0}}],_meta:{optional:null}}:
+      msg.method==='resources/templates/list'?{resourceTemplates:[{name:suffix,uriTemplate:'urn:'+suffix+':{id}'}],nextCursor:last?null:sid+'-next'}:
+      {resources:[{name:suffix,uri:'urn:'+suffix}],nextCursor:last?null:sid+'-next'};
+    return Response.json({jsonrpc:'2.0',id:msg.id,result},{headers:{'mcp-session-id':sid}});
+  });
+  const run=(op:'list'|'templates'|'read',uri?:string)=>resourceOperation('https://example.org',{},new AbortController().signal,op,uri,()=>true);
+  const [list,templates,read]=await Promise.all([run('list'),run('templates'),run('read','urn:b')]);
+  expect('resources' in list && list.resources).toHaveLength(2);
+  expect('resourceTemplates' in templates && templates.resourceTemplates).toHaveLength(2);
+  expect(read).toMatchObject({contents:[{uri:'urn:b',text:'hello',annotations:{priority:0}}],_meta:{optional:null}});
+  await expect(run('read','urn:c')).rejects.toThrow(/listed/);
+  const expand=(value:string)=>resourceOperation('https://example.org',{},new AbortController().signal,
+    'read','urn:b:42',()=>true,{uriTemplate:'urn:b:{id}',variables:{id:value}});
+  expect(await expand('42')).toMatchObject({contents:[{uri:'urn:b:42'}]});
+  await expect(expand('43')).rejects.toThrow(/template/);
+  duplicate=true;
+  await expect(run('templates')).rejects.toThrow(/Ambiguous/);
+  duplicate=false;
+  expired=true;
+  await expect(run('list')).rejects.toMatchObject({code:'mcp_session_expired'});
+  expect(active.size).toBe(0);
+  expect(new Set(closes).size).toBe(8);
 });

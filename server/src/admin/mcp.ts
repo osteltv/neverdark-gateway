@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { db, id, nowMs } from '../db.ts';
 import { getAdmin, requireAdmin } from './auth.ts';
 import { decryptSecret, encryptSecret } from '../crypto.ts';
-import { mcpFailure, invokeTool, discoverMcpServer, type McpTool } from '../mcp.ts';
+import { resourceOperation, mcpFailure, invokeTool, discoverMcpServer, type McpTool } from '../mcp.ts';
 
 interface McpRow {
   id: string;
@@ -120,6 +120,40 @@ export async function registerMcpRoutes(app: FastifyInstance): Promise<void> {
       clearTimeout(timer);
       reply.raw.off('close',disconnect);
     }
+  });
+
+  app.post('/api/mcp/:id/resources',{bodyLimit:16384},async(request,reply)=>{
+    if (!requireAdmin(request,reply)) return;
+    reply.header('Cache-Control','no-store');
+    const {id}=request.params as {id:string};
+    const rowFor=()=>db.prepare('SELECT * FROM mcp_servers WHERE id = ?').get(id) as McpRow|undefined;
+    const row=rowFor();
+    const body=request.body as Record<string,unknown>;
+    const op=body?.operation;
+    if (!row?.enabled || row.status!=='connected' || body?.checkedAt!==row.checked_at ||
+        body?.confirmed!==true || (op!=='list' && op!=='templates' && op!=='read') ||
+        (op==='read' && typeof body.uri!=='string') ||
+        (('uriTemplate' in body || 'variables' in body) && (typeof body.uriTemplate!=='string' ||
+          !body.variables || typeof body.variables!=='object' || Array.isArray(body.variables))) ||
+        Object.keys(body).some(k=>!['operation','checkedAt','confirmed'].includes(k) && !(op==='read' && ['uri','uriTemplate','variables'].includes(k))))
+      return reply.code(400).send({error:{message:'Refresh and confirm a resource operation.'}});
+    const controller=new AbortController();
+    const disconnect=()=>controller.abort();
+    reply.raw.once('close',disconnect);
+    const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(20000)]);
+    try {
+      const result=await resourceOperation(row.url,headersFor(row),signal,op,body.uri as string|undefined,()=>{
+        const current=rowFor();
+        return Boolean(getAdmin(request) && current?.enabled && current.status==='connected' &&
+          current.checked_at===row.checked_at && current.url===row.url && current.headers_enc===row.headers_enc);
+      },typeof body.uriTemplate==='string'?{uriTemplate:body.uriTemplate,variables:body.variables as Record<string,string>}:undefined);
+      signal.throwIfAborted();
+      return reply.send(result);
+    } catch(error) {
+      if (reply.raw.destroyed) return;
+      const failure=mcpFailure(error,signal);
+      return reply.code(failure.status).send({error:failure.error});
+    } finally { reply.raw.off('close',disconnect); }
   });
 
   app.post('/api/mcp/:id/call', { bodyLimit: 65536 }, async (request, reply) => {

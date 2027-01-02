@@ -138,6 +138,7 @@ async function openSession(
   url: string,
   headers: Record<string, string>,
   signal: AbortSignal,
+  resources=false,
 ) {
   const init = await rpc(
     url,
@@ -159,26 +160,53 @@ async function openSession(
   try {
     if (!['2024-11-05', '2025-03-26', PROTOCOL_VERSION, '2025-11-25'].includes(init.json?.result?.protocolVersion)) throw new Error('Unsupported MCP protocol version');
     await rpc(url, headers, { jsonrpc: '2.0', method: 'notifications/initialized' }, init.sessionId, signal);
-    const all:any[]=[];
-    const seen=new Set<string>();
-    let cursor:string|undefined;
-    let bytes=0;
     let id=2;
-    do {
-      const page=await rpc(url,headers,{jsonrpc:'2.0',id:id++,method:'tools/list',params:cursor ? {cursor} : {}},init.sessionId,signal);
-      const result=page.json.result;
-      bytes+=Buffer.byteLength(JSON.stringify(result));
-      if (!Array.isArray(result.tools) || bytes>1024*1024 || all.length+result.tools.length>1024)
-        throw new Error('Invalid or oversized tools list');
-      all.push(...result.tools);
-      cursor=result.nextCursor;
-      if (cursor == null) break;
-      if (typeof cursor!=='string' || !cursor || cursor.length>4096 || seen.has(cursor) || seen.size>=31)
-        throw new Error('Invalid MCP pagination');
-      seen.add(cursor);
-    } while (true);
-    if (all.some(tool=>typeof tool?.name!=='string'||!tool.name.trim()) ||
-        new Set(all.map(tool=>tool.name)).size!==all.length) throw new Error('Ambiguous tool catalogue');
+    async function request(method:string,params:object) {
+      signal.throwIfAborted();
+      const requestId=id++;
+      try {
+        const response=await rpc(url,headers,{jsonrpc:'2.0',id:requestId,method,params},init.sessionId,signal);
+        return response.json.result;
+      } catch(error) {
+        if (signal.aborted && init.sessionId) {
+          try {
+            await rpc(url,headers,{jsonrpc:'2.0',method:'notifications/cancelled',params:{requestId}},
+              init.sessionId,AbortSignal.timeout(1000));
+          } catch { /* Cancellation is best effort. Do not replay. */ }
+        }
+        throw error;
+      }
+    }
+    async function list(method:string,field:string,key:string) {
+      const all:any[]=[];
+      const seen=new Set<string>();
+      const identities=new Set<string>();
+      let cursor:string|undefined;
+      let bytes=0;
+      do {
+        const result=await request(method,cursor ? {cursor} : {});
+        bytes+=Buffer.byteLength(JSON.stringify(result));
+        const rows=result[field];
+        if (!Array.isArray(rows) || bytes>1024*1024 || all.length+rows.length>1024)
+          throw new Error('Invalid or oversized MCP list');
+        for (const row of rows) {
+          const identity=row?.[key];
+          if (typeof identity!=='string'||!identity.trim()||identities.has(identity))
+            throw new Error('Ambiguous MCP catalogue');
+          identities.add(identity);
+          all.push(row);
+        }
+        cursor=result.nextCursor;
+        if (cursor == null) return all;
+        if (typeof cursor!=='string' || !cursor.trim() || cursor.length>4096 || seen.has(cursor) || seen.size>=31)
+          throw new Error('Invalid MCP pagination');
+        seen.add(cursor);
+      } while (true);
+    }
+    const caps=init.json.result.capabilities;
+    if (resources && (!caps?.resources || typeof caps.resources!=='object' || Array.isArray(caps.resources)))
+      throw new McpFailure('mcp_unsupported','Server did not advertise resources.',422);
+    const all=resources || (caps && !caps.tools) ? [] : await list('tools/list','tools','name');
     const tools: McpTool[] = all.map((tool: any) => ({
         name: String(tool?.name ?? ''),
         description: String(tool?.description ?? ''),
@@ -189,7 +217,7 @@ async function openSession(
         // forwarding arbitrary icons or vendor metadata to the dashboard.
         definitionHash: createHash('sha256').update(JSON.stringify(tool)).digest('hex'),
     }));
-    return {close, id, sessionId:init.sessionId,serverInfo:init.json.result.serverInfo ?? null,
+    return {close, list, request, sessionId:init.sessionId,serverInfo:init.json.result.serverInfo ?? null,
       protocolVersion:init.json.result.protocolVersion,tools};
   } catch (error) {
     await close();
@@ -382,23 +410,10 @@ export async function invokeTool(url: string, headers: Record<string, string>, t
     if (matches.length !== 1 || !matches[0].executable || JSON.stringify(matches[0]) !== JSON.stringify(tool))
       throw new McpFailure('mcp_changed','Tool changed. Refresh discovery.',409);
     if (signal.aborted || !stillApproved()) throw new McpFailure('mcp_confirmation','Confirmation expired.',409);
-    const negotiated={...headers,'mcp-protocol-version':session.protocolVersion};
-    let called:RpcResponse;
-    try {
-      called=await rpc(url, negotiated, {jsonrpc:'2.0',id:session.id,method:'tools/call',
-        params:{name:tool.name,arguments:input}},session.sessionId,signal);
-      signal.throwIfAborted();
-    } catch (error) {
-      // IDs repeat across independent sessions. Never send an unscoped cancellation.
-      if (signal.aborted && session.sessionId) {
-        try {
-          await rpc(url,negotiated,{jsonrpc:'2.0',method:'notifications/cancelled',
-            params:{requestId:session.id}},session.sessionId,AbortSignal.timeout(1000));
-        } catch { /* Best effort. Closing the session cannot undo remote effects. */ }
-      }
-      throw error;
-    }
-    return toolResult(called.json.result, tool.outputSchema, [...Object.values(headers),session.sessionId ?? '']);
+    const result=await session.request('tools/call',{name:tool.name,arguments:input});
+    signal.throwIfAborted();
+    if (!stillApproved()) throw new McpFailure('mcp_confirmation','Confirmation expired.',409);
+    return toolResult(result, tool.outputSchema, [...Object.values(headers),session.sessionId ?? '']);
   } finally { await session.close(); }
 }
 
@@ -411,7 +426,7 @@ const uri = z.string().max(4096).refine(value => {
 });
 const common = { annotations:metadata.optional(), _meta:metadata.optional() };
 const binary = z.string().min(4).max(1024*1024).refine(data=>Buffer.from(data,'base64').toString('base64')===data);
-const resource = z.object({uri,mimeType:mime.optional(),_meta:metadata.optional(),
+const resource = z.object({annotations:metadata.optional(),uri,mimeType:mime.optional(),_meta:metadata.optional(),
   text:z.string().optional(),blob:binary.optional()}).strict().refine(r=>(r.text===undefined)!==(r.blob===undefined));
 const resultShape = z.object({
   content:z.array(z.discriminatedUnion('type',[
@@ -445,19 +460,7 @@ function checkMedia(data:string,type:string) {
 export function toolResult(raw: unknown, outputSchema?: unknown, secrets:string[] = []) {
   if (Buffer.byteLength(JSON.stringify(raw))>1024*1024) throw new Error('Oversized result');
   const result=resultShape.parse(raw);
-  const sensitive=secrets.map(v=>v.replace(/^Bearer\s+/i,'')).filter(Boolean);
-  function inspect(value:unknown,depth=0) {
-    if (depth>32) throw new Error('Deep result');
-    if (typeof value==='string' && (sensitive.some(secret=>value.includes(secret)) ||
-        /file:\/|[a-z]:\\|\\\\[^\\]+\\|\/(?:home|root|users|etc|var|tmp|proc)\/|(?:Bearer\s+|sk-|ndg_)[\w.-]{8,}|-----BEGIN .*PRIVATE KEY/i.test(value)))
-      throw new Error('Sensitive result');
-    if (value && typeof value==='object') for (const [k,v] of Object.entries(value)) {
-      if (/^(authorization|password|api[_-]?key|access_token|cookie|__proto__|constructor|prototype)$/i.test(k))
-        throw new Error('Sensitive field');
-      inspect(k,depth+1);
-      inspect(v,depth+1);
-    }
-  }
+  const inspect=(value:unknown)=>inspectResult(value,secrets);
   inspect(raw);
   for (const block of result.content) {
     if (block.type==='image'||block.type==='audio') {
@@ -484,4 +487,69 @@ export function toolResult(raw: unknown, outputSchema?: unknown, secrets:string[
   return {...result, structured:result.structuredContent,
     resources:result.content.filter(part=>part.type==='resource'||part.type==='resource_link'),
     text:result.content.filter(part=>part.type==='text').map(part=>part.text).join('\n')};
+}
+
+function inspectResult(raw:unknown,secrets:string[]) {
+  const sensitive=secrets.map(v=>v.replace(/^Bearer\s+/i,'')).filter(Boolean);
+  function inspect(value:unknown,depth=0) {
+    if (depth>32) throw new Error('Deep result');
+    if (typeof value==='string' && (sensitive.some(secret=>value.includes(secret)) ||
+        /file:\/|[a-z]:\\|\\\\[^\\]+\\|\/(?:home|root|users|etc|var|tmp|proc)\/|(?:Bearer\s+|sk-|ndg_)[\w.-]{8,}|-----BEGIN .*PRIVATE KEY/i.test(value)))
+      throw new Error('Sensitive result');
+    if (value && typeof value==='object') for (const [k,v] of Object.entries(value)) {
+      if (/^(authorization|password|api[_-]?key|access_token|cookie|__proto__|constructor|prototype)$/i.test(k))
+        throw new Error('Sensitive field');
+      inspect(k,depth+1);
+      inspect(v,depth+1);
+    }
+  }
+  inspect(raw);
+}
+
+const descriptionFields={name:z.string().min(1),title:z.string().optional(),description:z.string().optional(),
+  mimeType:mime.optional(),...common};
+const listing=z.object({...descriptionFields,uri,size:z.number().int().nonnegative().optional()}).strict();
+const template=z.object({...descriptionFields,uriTemplate:z.string().min(1).max(4096)}).strict();
+
+export async function resourceOperation(url:string,headers:Record<string,string>,signal:AbortSignal,
+    operation:'list'|'templates'|'read',target:string|undefined,approved:()=>boolean,expansion?:{uriTemplate:string;variables:Record<string,string>}) {
+  const session=await openSession(url,headers,signal,true);
+  try {
+    const secrets=[...Object.values(headers),session.sessionId ?? ''];
+    const listingTemplates=operation==='templates' || !!expansion;
+    const entries=listingTemplates ?
+      await session.list('resources/templates/list','resourceTemplates','uriTemplate') :
+      await session.list('resources/list','resources','uri');
+    inspectResult(entries,secrets);
+    signal.throwIfAborted();
+    if (!approved()) throw new McpFailure('mcp_confirmation','Confirmation expired.',409);
+    if (listingTemplates) {
+      const templates=template.array().parse(entries);
+      if (!expansion) return {resourceTemplates:templates};
+      const {uriTemplate,variables}=expansion;
+      const used=new Set<string>();
+      const expanded=uriTemplate.replace(/\{([A-Za-z0-9_]+)\}/g,(_,name)=>{
+        const value=variables[name];
+        if (!Object.hasOwn(variables,name) || typeof value!=='string' || !value ||
+            value==='.' || value==='..' || /[\\/%?#]/.test(value))
+          throw new McpFailure('mcp_template','Invalid template variable.',400);
+        used.add(name);
+        return encodeURIComponent(value);
+      });
+      if (!templates.some(t=>t.uriTemplate===uriTemplate) || !used.size || /[{}]/.test(expanded) ||
+          used.size!==Object.keys(variables).length || expanded!==target || !uri.safeParse(expanded).success)
+        throw new McpFailure('mcp_template','Confirm an advertised simple URI template and its exact expansion.',400);
+    } else {
+      const resources=listing.array().parse(entries);
+      if (operation==='list') return {resources};
+      if (!target || !resources.some(item=>item.uri===target))
+        throw new McpFailure('mcp_unlisted','Confirm a listed resource URI.',400);
+    }
+    const result=await session.request('resources/read',{uri:target});
+    signal.throwIfAborted();
+    if (!approved()) throw new McpFailure('mcp_confirmation','Confirmation expired.',409);
+    const read=z.object({contents:resource.array().max(256),_meta:metadata.optional()}).strict().parse(result);
+    toolResult({content:read.contents.map(resource=>({type:'resource',resource})),_meta:read._meta},undefined,secrets);
+    return read;
+  } finally { await session.close(); }
 }
