@@ -348,12 +348,12 @@ describe('first-class clients', () => {
     expect(err.text).not.toContain('private detail');
     expect(err.text).not.toContain('[DONE]');
     const {db}=await import('../src/db.ts');
-    const events=db.prepare('SELECT client_id,alias,model,usage_reported,status FROM requests WHERE endpoint=? ORDER BY rowid').all(path+'/chat/completions');
+    const events=db.prepare('SELECT client_id,alias,model,usage_reported,status,http_status FROM requests WHERE endpoint=? ORDER BY rowid').all(path+'/chat/completions');
     expect(events).toMatchObject([
       {client_id:'jael',alias:'agent-route',model:'alpha',usage_reported:1},
       {client_id:'jael',model:'alpha',usage_reported:1},
       {client_id:'jael',usage_reported:0},
-      {client_id:'jael',status:'error'},
+      {client_id:'jael',status:'error',http_status:502},
     ]);
     expect(agentHits).toBe(before+4);
     const quiet=await send({stream:true,stream_options:{include_usage:false}});
@@ -374,6 +374,8 @@ describe('first-class clients', () => {
     await live.body!.getReader().read();
     abort.abort();
     await vi.waitFor(()=>expect(cancelled).toBe(true),{timeout:3000});
+    await vi.waitFor(()=>expect(db.prepare('SELECT status,http_status FROM requests WHERE endpoint=? ORDER BY rowid DESC LIMIT 1')
+      .get(path+'/chat/completions')).toMatchObject({status:'error',http_status:499}));
     expect(agentHits).toBe(before+8);
     const rotated=await provision('unlimited',true);
     expect((await send()).status).toBe(401);

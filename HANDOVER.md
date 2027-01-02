@@ -1759,3 +1759,6 @@ Custom clients can save or clear a validated model or alias through the admin-on
 
 ### 13.94 Desktop client import
 Clients exports Postman v2.1 requests with an environment placeholder. Insomnia 13.3 imported six requests from two combined exports by loopback URL. Zero budget denied dispatch. Direct JSON and routed SSE succeeded with an isolated simulated upstream. Client and localization suites 28/28, both typechecks and web build passed.
+
+### 13.95 Stream history
+An interrupted Insomnia stream logged error with 200 after headers. History now captures the terminal failure. HTTP regressions distinguish 502 from 499. Gateway, connectivity and client suites 52/52 and server typecheck passed.

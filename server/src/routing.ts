@@ -347,7 +347,11 @@ export async function* executeStream(
       trace.attempts.push({ provider: provider.name, model: target.model, ok: false, status, latencyMs: Date.now() - started, error: message });
       recordFailure(target, message);
       lastError = error;
-      if (emitted) throw error;
+      if (emitted) {
+        // Headers are already on the wire. Record the terminal failure in history.
+        trace.httpStatus = status;
+        throw error;
+      }
       if (error instanceof UpstreamError && !error.retryable) throw error;
     }
   }
