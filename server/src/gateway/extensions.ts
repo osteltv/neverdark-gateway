@@ -53,7 +53,7 @@ function decodeResponse(data:Buffer,upstreamHeaders:Record<string,string>) {
 function owner(request:FastifyRequest,id:string) {
   const auth=request.headers.authorization;
   const credential=auth?.toLowerCase().startsWith('bearer ') ? auth.slice(7) : String(request.headers['x-api-key']);
-  return sha256(JSON.stringify([id,credential.trim()]));
+  return id+':'+sha256(JSON.stringify([id,credential.trim()]));
 }
 
 export async function registerExtensions(app: FastifyInstance) {

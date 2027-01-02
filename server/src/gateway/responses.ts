@@ -12,6 +12,15 @@ setInterval(() => {
   }
 }, 30000).unref();
 
+// Drop retained turns and abort local background fetches on credential withdrawal.
+export function revokeLocalResponses(keyId:string) {
+  for (const [key,entry] of history) {
+    if (!entry.owner.startsWith(keyId+':')) continue;
+    history.delete(key);
+    entry.controller?.abort();
+  }
+}
+
 export function localResponse(owner:string,id:string,remove:boolean) {
   const key=JSON.stringify([owner,id]);
   const entry=history.get(key);

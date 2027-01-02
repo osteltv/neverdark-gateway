@@ -643,6 +643,22 @@ describe('gateway end to end', () => {
         expect(events).not.toContain('private diagnostics');
         expect(events).not.toContain('event: response.completed');
       }
+      const clientPath='/api/clients/codex-cli';
+      const provisionWorker=async()=> (await call(base,clientPath+'/provision',
+        {jar,method:'POST',body:{budgetUsd:'unlimited',rotate:true}})).json.key;
+      let credential=await provisionWorker();
+      for (const rotate of [true,false]) {
+        const active=await (await turn({input:'hold',background:true},credential)).json() as any;
+        await expect.poll(()=>upstreamState.waiting).toBe(rotate?3:4);
+        const replacement=rotate?await provisionWorker():undefined;
+        if (!rotate) expect((await call(base,clientPath,{jar,method:'DELETE',body:{}})).json.revoked).toBe(1);
+        await expect.poll(()=>upstreamState.disconnected).toBe(rotate?3:4);
+        expect((await poll(active.id,'GET',credential)).status).toBe(401);
+        if (replacement) {
+          expect((await poll(active.id,'GET',replacement)).status).toBe(404);
+          credential=replacement;
+        }
+      }
       const refusal={type:'refusal',refusal:'Unable to answer.'};
       const replay={type:'message',role:'assistant',status:'completed',content:[refusal]};
       expect((await send('responses',{input:[replay,{role:'user',content:'try another'}]})).status).toBe(200);

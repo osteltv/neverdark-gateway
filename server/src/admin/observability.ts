@@ -1,3 +1,4 @@
+import { revokeLocalResponses } from '../gateway/responses.ts';
 import { parseBudget, publicBudget } from '../settings.ts';
 import type { FastifyInstance } from 'fastify';
 import { db, id, nowMs } from '../db.ts';
@@ -170,6 +171,7 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
       typeof body.enabled === 'boolean' ? (body.enabled ? 1 : 0) : existing.enabled,
       keyId,
     );
+    if (body.enabled===false) revokeLocalResponses(keyId);
     return reply.send({ ok: true });
   });
 
@@ -180,6 +182,7 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
     const result = db.prepare('UPDATE api_keys SET key_hash = ?, key_prefix = ? WHERE id = ?')
       .run(replacement.hash, replacement.prefix, id);
     if (!result.changes) return reply.code(404).send({ error: { message: 'Key not found.' } });
+    revokeLocalResponses(id);
     return reply.header('Cache-Control', 'no-store').send({ key: replacement.key });
   });
 
@@ -197,6 +200,7 @@ export async function registerObservabilityRoutes(app: FastifyInstance): Promise
     if (!requireAdmin(request, reply)) return;
     const { id: keyId } = request.params as { id: string };
     db.prepare('DELETE FROM api_keys WHERE id = ?').run(keyId);
+    revokeLocalResponses(keyId);
     return reply.send({ ok: true });
   });
 

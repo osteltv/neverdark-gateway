@@ -1,3 +1,4 @@
+import { revokeLocalResponses } from '../gateway/responses.ts';
 import { parseBudget, publicBudget } from '../settings.ts';
 import type { FastifyInstance } from 'fastify';
 import { db, id, nowMs } from '../db.ts';
@@ -192,6 +193,7 @@ export async function registerClientRoutes(app: FastifyInstance): Promise<void> 
       // Only the hash is stored, so a lost key is replaced rather than recovered.
       const replacement = newGatewayKey();
       db.prepare('UPDATE api_keys SET key_hash = ?, key_prefix = ? WHERE id = ?').run(replacement.hash, replacement.prefix, existing.id);
+      revokeLocalResponses(existing.id);
       return reply.send({ id: existing.id, name: existing.name, key: replacement.key, budgetUsd: publicBudget(budget), rotated: true });
     }
 
@@ -212,8 +214,9 @@ export async function registerClientRoutes(app: FastifyInstance): Promise<void> 
     if (!isKnownClient(clientId)) {
       return reply.code(404).send({ error: { message: 'Unknown client.' } });
     }
-    const result = db.prepare('DELETE FROM api_keys WHERE client = ?').run(clientId);
-    return reply.send({ ok: true, revoked: result.changes });
+    const result = db.prepare('DELETE FROM api_keys WHERE client = ? RETURNING id').pluck().all(clientId) as string[];
+    result.forEach(revokeLocalResponses);
+    return reply.send({ ok: true, revoked: result.length });
   });
 
   // Remove a registration entirely. Presets are part of the gateway, so only a
@@ -230,7 +233,7 @@ export async function registerClientRoutes(app: FastifyInstance): Promise<void> 
         },
       });
     }
-    db.prepare('DELETE FROM api_keys WHERE client = ?').run(clientId);
+    (db.prepare('DELETE FROM api_keys WHERE client = ? RETURNING id').pluck().all(clientId) as string[]).forEach(revokeLocalResponses);
     deleteCustomClient(clientId);
     return reply.send({ ok: true });
   });

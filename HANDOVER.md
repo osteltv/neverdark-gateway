@@ -1723,3 +1723,6 @@ Three-turn local tool replay, malformed outputs, stream identity, cancellation r
 
 ### 13.82 MCP embedded resources
 Accept bounded UTF-8 text and JSON blobs, inspect decoded values and keep original wire content. MCP tests 16/16 and server typecheck passed.
+
+### 13.83 Client credential withdrawal
+Revoke retained Responses and abort active background requests on key rotation, disable, revocation or registration removal. Client, connectivity and gateway suites 48/48 plus server typecheck passed using isolated loopback services.
