@@ -75,7 +75,7 @@ export const AUTO_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const FIRST_AUTO_CHECK_DELAY_MS = 30_000;
 
 /**
- * Automatic checking is off unless the operator turned it on. When it is on, a
+ * When automatic checking is enabled, a
  * check runs shortly after startup and then daily; a check never downloads or
  * installs anything by itself.
  */

@@ -383,7 +383,7 @@ export function UpdateCard({
               <div className="min-w-0">
                 <div className="text-[12px] font-medium text-ink">{t('Check for updates automatically')}</div>
                 <p className="mt-0.5 text-[11.5px] leading-relaxed text-slate-500">
-                  {t('Off by default. Checks at startup and daily. Never downloads or installs automatically.')}
+                  {t('Checks at startup and daily. Never downloads or installs automatically.')}
                 </p>
               </div>
               <Switch

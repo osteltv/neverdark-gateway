@@ -748,7 +748,7 @@ describe('restart, confirmation and recovery', () => {
 });
 
 describe('automatic checking', () => {
-  it('is off by default and does not check on its own', async () => {
+  it('does not contact the feed when disabled', async () => {
     const feed = await startFeed({ manifest: manifestFor() });
     const { manager } = managerFor({ feedUrl: feed.url });
     expect(manager.status().autoCheck).toBe(false);

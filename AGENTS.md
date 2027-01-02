@@ -199,7 +199,7 @@ table, so they survive a restart, and each value is read at the moment it matter
 - **Progress is measured, never simulated.** Percentages come from received bytes against a known size; with no known size
   the percentage is `null` and the interface shows an indeterminate bar. Speed only from real transfer data. No timers.
 - **Nothing happens without an explicit action.** A check never downloads; a download never installs; installation starts
-  only from the operator's `Download and Install`. Automatic checking is off by default.
+  only from the operator's `Download and Install`. Automatic checking defaults on for fresh databases only. Preserve legacy unset and explicit preferences.
 - **Central distribution.** Use packaging/distribution/README.md. Only signed offers and final installers may be globally readable after approval. Keep origin writes private. Never fall back to GitHub Releases.
   Optional NDG_UPDATE_FEED_TOKEN is for same-origin HTTPS only. Never print or package it. Keep the production
   trust anchor unchanged. Only the disposable signed upgrade job may use the isolated test feed and fixture signer.

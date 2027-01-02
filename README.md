@@ -186,8 +186,7 @@ Listening address and port are shown, not editable: they come from `HOST`/`PORT`
 **Updates** live in the same category: the installed version, a **Check for updates** action, the available version, and a
 **Download and Install** step that downloads the installer from the signed release manifest, shows the real bytes and speed,
 verifies the Ed25519 signature and the SHA-256, and then hands the verified installer to the desktop application. Automatic
-checking is off by default and never downloads anything by itself. The production feed is this repository's GitHub Releases
-and no release has been published, so a build will report that no update feed was found rather than inventing one.
+checking runs at startup and daily by default for new installations. Upgrades preserve existing preferences, including an unset preference (off).
 
 The Overview page carries a **Getting started** checklist: administrator account, provider, models, route, client key,
 first successful request. Each step is derived from stored state — a provider row, discovered models, a route, a key bound
@@ -264,7 +263,7 @@ Stated plainly, because a gateway that overstates itself is worse than a small o
 - A first-run checklist derived only from stored configuration and a recorded successful request.
 - A signed in-app updater: Ed25519-signed manifests verified against a public key built into the application, SHA-256
   verification of the downloaded installer before it is kept and again before it runs, real measured download progress,
-  explicit consent before any download or install, automatic checking off by default, and a desktop handoff that stops the
+  explicit consent before any download or install, automatic checking enabled for new installations, and a desktop handoff that stops the
   gateway, runs the verified installer and confirms the new version on the next start. The production feed is unpublished
   (see below).
 
@@ -335,8 +334,7 @@ window. There is no console window and no browser tab; the application is the wi
 - Updates: Settings → About has **Check for updates**. A manifest is trusted only after its Ed25519 signature verifies
   against the public key built into the application, and the downloaded installer's SHA-256 is checked against the signed
   manifest before it is kept and again before it is run. Nothing downloads or installs without your explicit action, and
-  automatic checking is off by default. **No release is published yet**, so checking reports that no feed was found; when
-  a release is published, the update installs over the running application and the next start confirms the new version.
+  automatic checks can be disabled in Settings.
 - The installer's checksum, the source commit it was built from and the acceptance checks that still need a real Windows
   machine are recorded in [`HANDOVER.md`](./HANDOVER.md). **No Windows acceptance run has been performed:** the desktop
   lifecycle was exercised with a Linux package of the same shell under Xvfb, which covers the window, gateway supervision,
@@ -367,7 +365,7 @@ Neverdark Gateway updates itself from a **signed manifest**, and only when you a
   gateway fetches `update-manifest.json` from the latest GitHub Release of this repository, verifies its **Ed25519
   signature** against the public key built into the application, and only then reads the version, platform, download URL and
   SHA-256 it names. A newer, compatible version becomes an offer — in the card and in a notification at the top of the app.
-  Nothing is downloaded by checking. Automatic checking is a setting and is **off by default**.
+  Nothing is downloaded by checking. Automatic checking is enabled by default on new installations.
 - **Download.** **Download and Install** streams the installer to `<data dir>/updates` and reports the bytes it actually
   received, the percentage against the size the server or manifest states, and the measured transfer speed. If no size is
   known the interface shows an indeterminate bar instead of an invented percentage. The SHA-256 is computed while the bytes

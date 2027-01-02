@@ -6,7 +6,7 @@ export const db = new Database(config.dbPath);
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 
-db.exec(`
+const initialSchema = `
 CREATE TABLE IF NOT EXISTS admins (
   id TEXT PRIMARY KEY,
   username TEXT NOT NULL UNIQUE,
@@ -143,7 +143,14 @@ CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
 );
-`);
+`;
+
+db.transaction(() => {
+  // Older installations may have no preference. Keep their implicit opt-out.
+  const fresh = !db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' LIMIT 1").get();
+  db.exec(initialSchema);
+  if (fresh) db.prepare("INSERT INTO settings(key, value) VALUES ('updateAutoCheck', '1')").run();
+}).immediate();
 
 /**
  * Additive migrations for databases created by an earlier version. Each one is

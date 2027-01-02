@@ -125,7 +125,7 @@ export function readOnboardingDismissed(): boolean {
   return getSetting('onboardingDismissed') === '1';
 }
 
-/** Automatic update checking is opt-in; an existing installation keeps it off. */
+/** Only new databases seed this preference. Missing or invalid values stay off. */
 export function readUpdateAutoCheck(): boolean {
   return getSetting('updateAutoCheck') === '1';
 }

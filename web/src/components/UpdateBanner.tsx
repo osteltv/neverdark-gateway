@@ -53,7 +53,7 @@ export function UpdateBanner() {
         if (!cancelled) timer = window.setTimeout(refresh, delay);
       }
     };
-    // Read cached local status only. Checking the remote feed remains opt-in.
+    // Read cached local status only. The server schedules remote checks according to the saved preference.
     void refresh();
     document.addEventListener('visibilitychange', refresh);
     return () => {
