@@ -24,6 +24,7 @@ npm run dist
 if ($LASTEXITCODE) { throw 'Desktop build failed' }
 Pop-Location
 $stage = (Resolve-Path releases/windows/win-unpacked).Path
+Get-ChildItem -LiteralPath $stage | ForEach-Object { Write-Output "STAGED $($_.Name)" }
 $icon = (Resolve-Path desktop/build-resources/icon.ico).Path
 $script = (Resolve-Path packaging/windows/installer.nsi).Path
 $out = Join-Path $env:RUNNER_TEMP "Neverdark-Gateway-Setup-$version.exe"

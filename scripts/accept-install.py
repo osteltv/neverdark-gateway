@@ -69,7 +69,10 @@ class Provider(BaseHTTPRequestHandler):
         event(dict(choices=[dict(index=0, delta=dict(content='fixture'))]))
         if body['messages'][0]['content'] == 'cancel':
             self.connection.settimeout(12)
-            if not self.connection.recv(1):
+            try:
+                if not self.connection.recv(1):
+                    cancelled.set()
+            except ConnectionResetError:
                 cancelled.set()
             return
         event(dict(choices=[dict(index=0, delta={}, finish_reason='stop')]))
@@ -93,13 +96,17 @@ def install(version):
 
 
 def remove():
-    subprocess.run([target/'Uninstall.exe', '/S'], check=True, timeout=90)
+    # NSIS relaunches a temporary copy. Wait for the whole process tree.
+    subprocess.run(['pwsh','-NoProfile','-Command',
+        "$u=Join-Path $env:LOCALAPPDATA 'Programs/Neverdark Gateway/Uninstall.exe'; "
+        "$proc=Start-Process -FilePath $u -ArgumentList '/S' -PassThru -Wait; exit $proc.ExitCode"],
+        check=True, timeout=90)
     for _ in range(120):
-        if not (target/'Neverdark Gateway.exe').exists() and not (target/'Uninstall.exe').exists():
+        if not target.exists():
             break
         time.sleep(.25)
     else:
-        raise RuntimeError('Removal incomplete')
+        raise RuntimeError('Removal incomplete: '+str([x.name for x in target.iterdir()]))
     assert (profile/'data').is_dir()
     print('PASS uninstall retained application profile')
 
@@ -248,6 +255,11 @@ def exercise():
 
 
 if __name__=='__main__':
+    if sys.argv[1]=='upgrade':
+        # Quarantine any leftovers from the fresh test for the lifetime of this VM.
+        for folder in (profile,target):
+            if folder.exists():
+                folder.rename(tmp/('fresh-'+folder.parent.name))
     assert not target.exists() and not profile.exists()
     upgrade=sys.argv[1]=='upgrade'
     previous='0.2.2' if upgrade else current

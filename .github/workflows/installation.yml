@@ -19,22 +19,24 @@ jobs:
         with:
           node-version: '22'
       - name: Build real current installer inside disposable VM
+        id: build
         run: |
           python -m pip install --disable-pip-version-check playwright==1.56.0
           if ($LASTEXITCODE) { throw 'Browser tooling failed' }
           ./scripts/accept-install.ps1 -Build
       - name: Fresh install, restart, removal and reinstall
+        id: fresh
         run: python -u scripts/accept-install.py fresh
-      - name: Preserve fresh test profile separately inside the VM
-        run: |
-          $data = Join-Path $env:APPDATA 'Neverdark Gateway'
-          if (Test-Path $data) { Move-Item -LiteralPath $data -Destination (Join-Path $env:RUNNER_TEMP 'fresh-profile') }
       - uses: actions/checkout@v5
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         with:
           path: prior
           ref: 96ee9bbaf2a1fb4a47ff6cb5cb79e2472034ab00
           persist-credentials: false
       - name: Rebuild 0.2.2 from the previous trusted revision
+        id: previous
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: ./scripts/accept-install.ps1 -Build -Previous
       - name: Upgrade the previous installation with the same candidate bytes
+        if: ${{ !cancelled() && steps.previous.outcome == 'success' }}
         run: python -u scripts/accept-install.py upgrade

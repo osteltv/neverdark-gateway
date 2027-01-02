@@ -1770,3 +1770,6 @@ Insomnia 13.3.0 imported combined exports by loopback URL in Scratch Pad. Two su
 ### 13.97 Disposable Windows installation
 A development push marked [windows-acceptance] runs scripts/accept-install.ps1 and scripts/accept-install.py in a GitHub-hosted Windows Server VM. No installer upload, signing secret or publishing step. Compare the installed public trust key with the corresponding source revision. Use the same candidate for fresh install and upgrade from rebuilt 96ee9bb. Server results do not certify Windows 10/11 or Authenticode. See the job log for the actual digest and outcomes.
 
+
+### 13.98 First installed run
+Run 53255021546 passed fresh installation, restart and functional checks, then reinstall failed. Wait for the complete uninstaller process tree, require the whole program directory to disappear and check the prior-version upgrade independently.
