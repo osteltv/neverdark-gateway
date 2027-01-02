@@ -1,0 +1,88 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Neverdark Gateway read-only internet distribution with a private S3 origin
+Resources:
+  Origin:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      VersioningConfiguration: {Status: Enabled}
+      OwnershipControls:
+        Rules: [{ObjectOwnership: BucketOwnerEnforced}]
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+  Access:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub 'ndg-${AWS::AccountId}-${AWS::Region}'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+  Edge:
+    Type: AWS::CloudFront::Distribution
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        IPV6Enabled: true
+        ViewerCertificate: {CloudFrontDefaultCertificate: true}
+        Origins:
+          - Id: bucket
+            DomainName: !GetAtt Origin.RegionalDomainName
+            OriginAccessControlId: !GetAtt Access.Id
+            S3OriginConfig: {OriginAccessIdentity: ''}
+        DefaultCacheBehavior:
+          TargetOriginId: bucket
+          ViewerProtocolPolicy: https-only
+          AllowedMethods: [GET, HEAD]
+          ForwardedValues: {QueryString: false, Cookies: {Forward: none}}
+          MinTTL: 0
+          DefaultTTL: 0
+          MaxTTL: 31536000
+        CustomErrorResponses:
+          - {ErrorCode: 403, ErrorCachingMinTTL: 0}
+          - {ErrorCode: 404, ErrorCachingMinTTL: 0}
+  Policy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Origin
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: cloudfront.amazonaws.com}
+            Action: s3:GetObject
+            Resource:
+              - !Sub '${Origin.Arn}/windows/update-manifest.json'
+              - !Sub '${Origin.Arn}/windows/Neverdark-Gateway-Setup-*.exe'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Edge}'
+          - Effect: Deny
+            Principal: '*'
+            Action: s3:*
+            Resource: !Sub '${Origin.Arn}/*'
+            Condition:
+              Bool: {aws:SecureTransport: 'false'}
+          - Effect: Deny
+            Principal: '*'
+            Action: s3:PutObject
+            Resource: !Sub '${Origin.Arn}/windows/Neverdark-Gateway-Setup-*.exe'
+            Condition:
+              Null: {'s3:if-none-match': 'true'}
+          - Effect: Deny
+            Principal: '*'
+            Action: s3:PutObject
+            Resource: !Sub '${Origin.Arn}/windows/update-manifest.json'
+            Condition:
+              Null: {'s3:if-none-match': 'true', 's3:if-match': 'true'}
+Outputs:
+  Bucket:
+    Value: !Ref Origin
+  Feed:
+    Value: !Sub 'https://${Edge.DomainName}/windows/update-manifest.json'

@@ -1840,3 +1840,7 @@ Invoke-PrivateChannel prepare
    restarting Gateway. No test flags, key overrides or token are needed. Use Settings to
    check, review, download, install, complete the wizard and confirm 0.2.5 after restart.
    Verify again on a disposable client on the intended network before rollout.
+
+### 13.105 Central update distribution
+
+See packaging/distribution/README.md for the managed S3 and CloudFront channel, production signing, conditional publication and enrollment. This supersedes §13.104 for worldwide delivery. Infrastructure provisioning, production signing, publication and stock-client acceptance remain pending. Existing 0.2.4 and original 0.2.5 installations require one-time channel enrollment.

@@ -81,6 +81,9 @@ fi
 # Only the public verification key may travel with the application. A private
 # signing key in the payload would let anyone sign an update for every install,
 # so the build stops rather than shipping it.
+if [ -n "${NDG_DISTRIBUTION_URL:-}" ]; then
+  node -e "process.stdout.write(require('./desktop/src/distribution.js').distribution(process.env.NDG_DISTRIBUTION_URL))" > "$STAGE/update-feed.txt"
+fi
 PRIVATE_KEY_PATTERN='-----BEGIN [A-Z ]*PRIVATE KEY-----'
 if grep -rlaE "$PRIVATE_KEY_PATTERN" "$STAGE" >/dev/null 2>&1; then
   echo "A private key was found in the staged payload — refusing to package it:" >&2

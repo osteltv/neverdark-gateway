@@ -232,6 +232,10 @@ async function startGateway() {
       // Tells the gateway it is running inside this application, which is the
       // only place an update can be installed from.
       NDG_DESKTOP_SHELL: '1',
+      ...require('./distribution.js').channelEnvironment(process.env, () => {
+        const file = path.join(payloadDir, 'update-feed.txt');
+        return fs.existsSync(file) ? fs.readFileSync(file,'utf8').trim() : '';
+      }),
       ...(fs.existsSync(keyFile) ? { NDG_UPDATE_PUBLIC_KEY_FILE: keyFile } : {}),
     },
   });
