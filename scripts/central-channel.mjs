@@ -21,7 +21,8 @@ export function candidate(feed, version, size, sha256) {
   const base = plan(feed);
   if (version==='0.2.5') check(base.size===size && base.sha256===sha256);
   check(Number.isSafeInteger(size) && size>0 && /^[a-f0-9]{64}$/.test(sha256));
-  return {...base,version,size,sha256,downloadUrl:new URL('Neverdark-Gateway-Setup-'+version+'.exe',feed).href};
+  const minimumVersion = version==='0.2.6' ? '0.2.3' : base.minimumVersion;
+  return {...base,minimumVersion,version,size,sha256,downloadUrl:new URL('Neverdark-Gateway-Setup-'+version+'.exe',feed).href};
 }
 function trusted(doc, feed) {
   check(verifyManifestSignature(doc,trust).ok);

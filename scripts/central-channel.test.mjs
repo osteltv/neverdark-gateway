@@ -4,6 +4,13 @@ import { candidate, endpoint, publish } from './central-channel.mjs';
 import channel from '../desktop/src/distribution.js';
 
 const url='https://dfixture.cloudfront.net/windows/update-manifest.json';
+import { assessManifest } from '../server/src/updates/manifest.ts';
+test('0.2.6 supports direct upgrade from 0.2.3 through 0.2.5',()=>{
+  const offer=candidate(url,'0.2.6',123,'a'.repeat(64));
+  const status=installedVersion=>assessManifest(offer,{installedVersion,platform:'win32-x64',allowHttp:false}).status;
+  for(const v of ['0.2.3','0.2.4','0.2.5']) assert.equal(status(v),'available');
+  for(const v of ['0.2.2','0.2.6']) assert.notEqual(status(v),'available');
+});
 const bytes=Buffer.from('metadata');
 const doc={version:'0.2.5'};
 test('packaged fallback is credential-free and never overrides a custom channel',()=>{

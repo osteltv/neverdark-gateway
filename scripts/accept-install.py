@@ -18,6 +18,7 @@ if (os.name != 'nt' or os.getenv('RUNNER_ENVIRONMENT') != 'github-hosted'
 
 import winreg
 
+baseline = os.environ.get("NDG_TEST_BASELINE", "0.2.4")
 current = json.loads(Path('package.json').read_text())['version']
 target = Path(os.environ['LOCALAPPDATA']) / 'Programs/Neverdark Gateway'
 profile = Path(os.environ['APPDATA']) / 'Neverdark Gateway'
@@ -315,7 +316,7 @@ def private_feed():
     root = f'https://127.0.0.1:{feed.server_port}'
     digest = Path(str(candidate)+'.sha256').read_text().strip().lower()
     manifest.write_text(json.dumps(dict(manifestVersion=1,product='neverdark-gateway',version=current,
-        platform='win32-x64', minimumVersion='0.2.4',downloadUrl=root+'/candidate.exe',
+        platform='win32-x64', minimumVersion=baseline,downloadUrl=root+'/candidate.exe',
         size=candidate.stat().st_size,sha256=digest,notes=None,releasedAt=None)),encoding='utf8')
     subprocess.run(['node','--import','tsx','scripts/update-sign.mjs','--manifest',manifest,
                     '--key',fixture/'test-signing-key.pem'],check=True)
@@ -386,9 +387,9 @@ if __name__=='__main__':
     with sync_playwright() as pw:
         browser=pw.chromium.launch(channel='msedge',headless=True)
         if sys.argv[1]=='signed':
-            install('0.2.4')
+            install(baseline)
             feed,offer=private_feed()
-            start('0.2.4')
+            start(baseline)
             login(True)
             seed()
             apply_private_update(offer)

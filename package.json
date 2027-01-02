@@ -1,6 +1,6 @@
 {
   "name": "neverdark-gateway",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "private": true,
   "type": "module",
   "description": "Neverdark Gateway \u2014 a local-first universal AI gateway for providers, models, coding agents and MCP tools.",

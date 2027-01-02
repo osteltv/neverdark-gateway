@@ -1,0 +1,50 @@
+name: Windows 0.2.6 acceptance
+on:
+  push:
+    branches: [windows-onboarding-menu-91ea9755ca]
+permissions:
+  contents: read
+jobs:
+  signed:
+    if: github.repository == 'osteltv/neverdark-gateway' && contains(github.event.head_commit.message, '[candidate026]')
+    runs-on: windows-2025
+    timeout-minutes: 40
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      NDG_DISTRIBUTION_URL: https://d239z3v0ovmj0k.cloudfront.net/windows/update-manifest.json
+      NDG_TEST_BASELINE: '0.2.3'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: ./scripts/accept-install.ps1 -Build
+      - name: Transfer only encrypted candidate
+        run: |
+          $setup = "$env:RUNNER_TEMP/Neverdark-Gateway-Setup-0.2.6.exe"
+          if ((Get-FileHash $setup).Hash -ne (Get-Content "$setup.sha256")) { throw 'Changed installer' }
+          if ((Get-Content releases/windows/win-unpacked/resources/payload/update-feed.txt -Raw) -cne $env:NDG_DISTRIBUTION_URL) { throw 'Feed mismatch' }
+          go install filippo.io/age/cmd/age@v1.4.0
+          if ($LASTEXITCODE) { throw 'Encryption unavailable' }
+          & "$(go env GOPATH)/bin/age.exe" -r age1pq1r0t2p4255lkzg7vy03skdjnzufu4lxm5nsu3se4zap8a2w5ahn9zvwqcnhgdf2jev4y0996w289ckec9t7tf3jmjxsj96xt32ar6n0xm9f2tcxnx6w6f9x6lqfwg6fkh53mke3thxtykscjaedushxypdzcxw8nvhq463uzjn3p54jw8t0x3fd9jzdq02wvp5hjmyryqg649ql6zq2yvsqq33fnh8g0khxjacfawtj8lqeayteqj43hqtryztxe6pqlt0k9cxqtravl32dtwenung257nx2efya6ahmm0h8fgy5qgcste9gx4f4fzagrjl4jsyv3dgcz02zkdgpxyjw22v2gnnj2v9rv55fz6ejyl0wkksqrsn9n0q8vjtrwtkvvmly6pqpc5vw3jv3zvs2nzvvuwrcxj36ls6gkjvkuj2s28gvr5e62pm9sx6n9kc3qrydc943vqla2tewx0psujzlj3s4uzuc65653ezt5fwd8ts84lq4whfc8ddsmqq732ke39f7jlfy4e7a9qmq9vpdxks6q826xzejfpdpr9lncgn925ge7j9yup35p4ganh2rukcmdw6xsxekerds78kgyk6mk9n5jypg9n96ugwpns534llazpl4dz4e70suv07a3rndkd7v2h2dtc46z7f78kv6ec7u5rk4exqyfsaf7nxcpa5kfvjc28y32v5sagm0v2ywlkz5z7mvgujped7vuvakp9s0us5tfr54slv04w50uqcyncusuddcerge9xswqvqtqwa7ljxndjgvdp6qmte0egwzk0z4tyqmdpurarsx9d7wgexr6dxf282awzxkrqjkzfxqtsaawcuarc445t3fvdryn2p76fxrnhwc25c7z02va02nugetrnwkykfn86729wed4jq5pwwnrs4caj2jvzwg0g3tksdzea32p8l8sw9smc8qhvgmttf6qxhgqq6xn2yu329sdm5rxkqu394wxdsrn02j8y6cdwpq3ck6zk3x8tsrtx8dvvgjst93lalwqstatddlv2rglkgq2f6rjqyjem3lx0evus0c57k4k2ejhvv4halu22pphc6wrmgfnkk5g7rtj29e3z2fps8ncs92naatsadqcnx76545dzj7526lp5pdwpgm8a3yyywnzcjsjkearlunrs7t8gca22udutzvd5gcwx9y6nxvfexzq0n7lfts6gdlfx6jeqrvhxw3zq69lyzxajkrevgvk0y3n6hv6zux0zjulze6lggt648gc6rqfz3fd244qqarynq7fm6v2lysmq33md3rwt9karj5f86thwyujp57tqq8cf8pzapyxautf7l5x9lx3znm0wanjrnzexzz8jyk4y42fcyyawgcl69y0s4r8kprkte3awwjljxz394rhz3mecld6k88typumcfzranxv30zfkzg9r4hfq63e737n8wyzm8cqnvrqskd43qzjvk4jq3qwqnyvkuny55ylt9ce2drvgxxtajmyekagfl7vx8fjjjjvxz5rj6r25wgkh4tkg5mvwes9f2ctfetmr8qpv8v3wfexsj6cjwcvdnjxjqrdkudlyns67qhnwkzkzzq5wg3vfsv3yevjkzzk2jmu9c3xe3rhy87j56w5gkc6cwtwn6wy3xz4dmm29j0yk6vlhcapqyf943g8fsw99wt5tgdwtxzr47phmn9nxphdkd5ayv297zg6dt2r5ulzks3h4f8mc5zlggwgzt7txe2gg2dlyvvlqxj3yxyh6je8eylkv796q7n8dv73muv7d8y33hf6356k8dxagwclznyla2uxazv940yu2k5zwc3h4ajf6mtgju866utvuwca53wcn8g82ersc8c3djsxx55lfsyfxuz5f0k572a0w253vmzd3jqfzss8n8w5u82f229c58z0aulmemcuwqxt7lwp -o "$setup.age" $setup
+          if ($LASTEXITCODE) { throw 'Encryption failed' }
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: encrypted026
+          path: ${{ runner.temp }}/Neverdark-Gateway-Setup-0.2.6.exe.age
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/checkout@v5
+        with:
+          path: prior
+          ref: f778f032ff377963f7894cdc776814d06b617e5e
+          persist-credentials: false
+      - working-directory: prior
+        run: ./scripts/accept-install.ps1 -Build
+      - name: Private signed update from installed 0.2.3 using test trust only
+        run: |
+          python -m pip install --disable-pip-version-check playwright==1.56.0 psutil pywin32
+          if ($LASTEXITCODE) { throw 'Test tooling unavailable' }
+          python -u scripts/accept-install.py signed
