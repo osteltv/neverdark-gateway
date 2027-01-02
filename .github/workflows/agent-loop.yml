@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        client: [pi, opencode]
+        client: [pi, opencode, codex, claude, grok]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -27,7 +27,16 @@ jobs:
         run: |
           package=opencode-ai@1.19.6
           if [ "$NDG_LOOP" = pi ]; then package=@mariozechner/pi-coding-agent@0.73.1; fi
-          npm install --prefix "$RUNNER_TEMP/client" "$package" --no-audit --no-fund
-          npm list --prefix "$RUNNER_TEMP/client" --depth=0
+          if [ "$NDG_LOOP" = codex ]; then package=@openai/codex@0.180.0; fi
+          if [ "$NDG_LOOP" = claude ]; then package=@anthropic-ai/claude-code; fi
+          if [ "$NDG_LOOP" = grok ]; then
+            curl -fsSL https://x.ai/cli/unified/install.sh -o "$RUNNER_TEMP/grok.sh"
+            bash "$RUNNER_TEMP/grok.sh"
+            export PATH="$HOME/.grok/bin:$HOME/.local/bin:$PATH"
+            grok --version
+          else
+            npm install --prefix "$RUNNER_TEMP/client" "$package" --no-audit --no-fund
+            npm list --prefix "$RUNNER_TEMP/client" --depth=0
+          fi
           export PATH="$RUNNER_TEMP/client/node_modules/.bin:$PATH"
           npm test -w server -- test/gateway.test.ts -t "routes an authenticated coding client" --testTimeout=90000

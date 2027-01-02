@@ -1,3 +1,4 @@
+import { findModel } from '../providers/index.ts';
 import { revokeLocalResponses } from '../gateway/responses.ts';
 import { parseBudget, publicBudget } from '../settings.ts';
 import type { FastifyInstance } from 'fastify';
@@ -127,6 +128,9 @@ export async function registerClientRoutes(app: FastifyInstance): Promise<void> 
       "WHERE p.enabled=1 AND p.kind='openai' AND m.enabled=1 AND EXISTS " +
       "(SELECT 1 FROM json_each(COALESCE(m.endpoints,'[]')) WHERE value='responses') ORDER BY name"
     ).pluck().all() as string[];
+    const aliases=db.prepare("SELECT alias FROM routes WHERE enabled=1 AND strategy='auto' ORDER BY alias").pluck().all() as string[];
+    responseModels.unshift(...aliases.filter(alias=>resolveRoute(alias,undefined,target=>
+      JSON.parse(findModel(target.providerId,target.model)?.endpoints ?? '[]').includes('responses')).targets.length));
     const options = { exampleModel: exampleModel(), responseModels };
     // Presets first so the built-in integrations keep their place, then the
     // operator's own registrations in the order they were added.

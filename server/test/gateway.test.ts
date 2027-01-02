@@ -1,3 +1,4 @@
+import { parallelReply } from './parallelLoop.ts';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import http from 'node:http';
 import { mkdtempSync } from 'node:fs';
@@ -252,6 +253,12 @@ describe('gateway end to end', () => {
     upstream = started.server;
     const { buildServer } = await import('../src/index.ts');
     app = await buildServer();
+    if (process.env.NDG_LOOP) app.addHook('onResponse',async(req,reply)=>{
+      if (reply.statusCode>=400 && req.url.startsWith('/v1/')) {
+        const b=req.body as any;
+        console.log('fixture request',req.routeOptions.url,reply.statusCode,Object.keys(b??{}).join(','),b?.tools?.map?.((t:any)=>t.type+':'+t.name).slice(0,15).join(','),b?.max_tokens);
+      }
+    });
     await app.listen({ port: 0, host: '127.0.0.1' });
     const address = app.server.address() as AddressInfo;
     base = `http://127.0.0.1:${address.port}`;
@@ -295,6 +302,7 @@ describe('gateway end to end', () => {
     const hits:string[]=[];
     let failure=0;
     const toolPaths:string[]=[];
+    const parallel=['claude','codex','grok'].includes(process.env.NDG_LOOP ?? '');
     let external=false;
     let observed=false;
     const fn=(id:string)=>({id,type:'function',function:{name:'read',arguments:'{"path":"marker.txt"}'}});
@@ -307,7 +315,7 @@ describe('gateway end to end', () => {
       }
       const body=JSON.parse(raw);
       hits.push(req.url!);
-      const reading=body.tools?.some((t:any)=>t.function.name==='read');
+      const reading=external && parallel ? !!body.tools?.length : body.tools?.some((t:any)=>t.function.name==='read');
       if (external && reading) toolPaths.push(req.url!);
       if(failure && (!external || reading)) {
         const status=failure;
@@ -323,6 +331,10 @@ describe('gateway end to end', () => {
         }
         res.writeHead(status);
         return res.end('private diagnostic');
+      }
+      if(external && parallel && reading) {
+        observed=parallelReply(res,body,req.url!.endsWith('/responses'));
+        return;
       }
       if(req.url?.endsWith('/responses')) {
         res.setHeader('content-type','application/json');
@@ -483,10 +495,12 @@ describe('gateway end to end', () => {
         external=true;
         failure=503;
         observed=false;
-        const ok=await agentLoop(base,key);
+        const client=process.env.NDG_LOOP==='claude'?'claude-code':process.env.NDG_LOOP==='grok'?'grok-build':'codex-cli';
+        const credential=client==='codex-cli'?key:(await admin('clients/'+client+'/provision',{budgetUsd:'unlimited'})).json.key;
+        const ok=await agentLoop(base,credential);
         console.log('agent loop',process.env.NDG_LOOP,{ok,observed,toolPaths});
         expect(observed && ok).toBe(true);
-        expect(toolPaths).toHaveLength(4);
+        expect(toolPaths).toHaveLength(parallel?3:4);
         expect(toolPaths[0]).not.toEqual(toolPaths[1]);
       }
       resetCircuits();

@@ -158,7 +158,7 @@ export async function registerAnthropicRoutes(app: FastifyInstance): Promise<voi
       return reply.code(status).send(anthropicError(error as Error, status));
     }
 
-    const resolution = resolveRoute(body.model);
+    const resolution = resolveRoute(body.model,body);
     if (resolution.targets.length === 0) {
       const message = `No route, provider model or alias named "${body.model}".`;
       return reply.code(404).send({ type: 'error', error: { type: 'not_found_error', message } });
@@ -209,7 +209,7 @@ export async function registerAnthropicRoutes(app: FastifyInstance): Promise<voi
           id,
           type: 'message',
           role: 'assistant',
-          model: trace.model ?? body.model,
+          model: resolution.strategy==='auto' ? body.model : trace.model ?? body.model,
           content,
           stop_reason: stopReason(result.finishReason),
           stop_sequence: null,
@@ -266,7 +266,7 @@ export async function registerAnthropicRoutes(app: FastifyInstance): Promise<voi
     });
 
     const send = (event: string, data: unknown) => reply.raw.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
-    const modelLabel = trace.model ?? body.model;
+    const modelLabel = resolution.strategy==='auto' ? body.model : trace.model ?? body.model;
 
     send('message_start', {
       type: 'message_start',
