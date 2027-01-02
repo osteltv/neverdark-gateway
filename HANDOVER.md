@@ -1793,3 +1793,50 @@ Remaining acceptance needs isolated Windows 10/11 snapshots, interactive wizard 
 ### 13.103 Private updates in 0.2.5
 
 Set NDG_UPDATE_FEED_URL before launching the desktop process. Use a direct HTTPS manifest and installer without redirects. Installed 0.2.4 needs network access without bearer authentication for the first upgrade. From 0.2.5 an optional NDG_UPDATE_FEED_TOKEN authenticates both requests to the same HTTPS origin. Keep credentials out of URLs. Without configuration no public feed is contacted. The signed Windows fixture exercises 0.2.4 to 0.2.5 on isolated HTTPS with test-only process trust. Production publication still needs approved hosting, signing access and network provisioning.
+
+### 13.104 Private 0.2.4 bootstrap (supersedes §12.6 for this build)
+
+Production publication is disabled by default. No endpoint or provider is bundled.
+Use the original 139995492-byte Windows 0.2.5 installer from 56c280b, not a rebuild.
+The deployment CLI pins its digest and checks the packaged and embedded key fingerprints.
+Never stage signing inputs in a served directory or in Git.
+
+1. Provision an empty dedicated private HTTPS directory. Limit GET to authorized networks
+   using network ACLs before uploading anything. Confirm access from the intended Windows
+   network and denial outside it using an innocuous file. Use a trusted certificate, direct
+   responses, no listing, no redirects, no content transformation and no caching of the manifest.
+   Deny hidden files. The server must serve the two final names only. The operator mount must
+   allow file creation, readback, hard links and cleanup of temporary files in this directory.
+   Use a scoped OS login or provider SSO for the mount. Do not give the desktop upload rights.
+2. Set NDG_UPDATE_FEED_URL in the deployment process to the approved HTTPS URL ending in
+   /update-manifest.json. The installer will be its sibling. In PowerShell at the repo root:
+
+~~~powershell
+$exe = "$HOME\Downloads\Neverdark-Gateway-Setup-0.2.5.exe"
+$stage = Join-Path $HOME ("ndg-sign-" + [guid]::NewGuid())
+New-Item -ItemType Directory -Path $stage | Out-Null
+function Invoke-PrivateChannel([string]$Action) {
+  node --import tsx scripts/private-channel.mjs $Action $exe $stage
+  if ($LASTEXITCODE) { throw "Private channel step failed" }
+}
+Invoke-PrivateChannel inspect
+Invoke-PrivateChannel prepare
+~~~
+
+3. Review unsigned.json. Have the existing signer sign canonical.bin as raw Ed25519
+   (no prehash or encoding). Save the detached 64-byte signature as signature.bin in the
+   staging directory and run Invoke-PrivateChannel attach. Alternatively the existing
+   authorized offline signing operator can run scripts/update-sign.mjs on unsigned.json
+   and return update-manifest.json directly to the stage. Do not export the signing key.
+4. Run Invoke-PrivateChannel verify. Set NDG_PRIVATE_ORIGIN_DIR to the authenticated mount
+   pointing to the HTTPS directory. After confirming private ACLs set NDG_PRIVATE_ORIGIN_CONFIRMED
+   to yes in this process only. Run Invoke-PrivateChannel publish. The installer is verified
+   over HTTPS before linking the signed manifest into place. Existing files cannot be replaced.
+   On a readback failure inspect the private origin before retrying. Run Invoke-PrivateChannel
+   check to verify existing served bytes without publishing. For non-mounted storage the
+   authorized operator must use its native create-only upload flow, installer first, then
+   manifest, and run check. No public ACLs, presigned URLs or shared credentials.
+5. For 0.2.4 set the same NDG_UPDATE_FEED_URL in the Windows user environment before fully
+   restarting Gateway. No test flags, key overrides or token are needed. Use Settings to
+   check, review, download, install, complete the wizard and confirm 0.2.5 after restart.
+   Verify again on a disposable client on the intended network before rollout.
