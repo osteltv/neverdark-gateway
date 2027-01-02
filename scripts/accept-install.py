@@ -335,7 +335,7 @@ def apply_private_update(offer):
     request(endpoint+'/download',offer)
     for _ in range(120):
         state = request(endpoint)['update']['state']
-        if state != 'downloading':
+        if state not in ('downloading', 'verifying'):
             break
         time.sleep(.5)
     assert state=='downloaded',state
