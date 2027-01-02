@@ -1732,3 +1732,6 @@ Expose safe categories and numeric protocol error codes. Preserve tool-level isE
 
 ### 13.85 MCP resources
 Admin POST /api/mcp/:id/resources accepts confirmed list, templates and read operations with checkedAt. Reads require a listed URI or exact named variable expansion. MCP tests 18/18 and typecheck passed with isolated transport fixtures.
+
+### 13.86 MCP client output
+Confirmed tool calls accept optional clientFormat chat or responses and callId. Submit clientItem manually only after reviewing data. Content uses JSON text, with no provider call by the admin route. Gateway and MCP tests 41/41, typecheck passed.

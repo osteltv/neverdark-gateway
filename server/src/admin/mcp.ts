@@ -161,7 +161,12 @@ export async function registerMcpRoutes(app: FastifyInstance): Promise<void> {
     const { id } = request.params as { id: string };
     const row = db.prepare('SELECT * FROM mcp_servers WHERE id = ?').get(id) as McpRow | undefined;
     if (!row?.enabled || row.status !== 'connected') return reply.code(409).send({ error: { message: 'Refresh the server first.' } });
-    const body = request.body as { name?: string; arguments?: unknown; confirmed?: boolean; checkedAt?: number };
+    const body = request.body as { name?: string; arguments?: unknown; confirmed?: boolean; checkedAt?: number; clientFormat?:unknown; callId?:unknown };
+    const format=body?.clientFormat;
+    const callId=body?.callId;
+    if ((format!==undefined || callId!==undefined) && ((format!=='chat' && format!=='responses') ||
+        typeof callId!=='string' || !/^[A-Za-z0-9_-]{1,128}$/.test(callId)))
+      return reply.code(400).send({error:{code:'mcp_conversion',message:'Choose chat or responses and supply the original call ID.'}});
     const tool = publicServer(row).tools.find(item => item.name === body?.name);
     if (!tool?.executable || body.confirmed !== true || body.checkedAt !== row.checked_at)
       return reply.code(400).send({ error: { message: 'Refresh and confirm a supported tool.' } });
@@ -177,7 +182,15 @@ export async function registerMcpRoutes(app: FastifyInstance): Promise<void> {
         return Boolean(getAdmin(request) && current?.enabled && current.status==='connected' && current.checked_at===row.checked_at &&
           current.url===row.url && current.headers_enc===row.headers_enc && current.tools===row.tools);
       });
-      return reply.header('Cache-Control', 'no-store').send(result);
+      reply.header('Cache-Control','no-store');
+      if (!format) return reply.send(result);
+      // The operator chooses whether to submit this inert, reversible JSON string.
+      // Exclude the dashboard convenience projections (which duplicate content).
+      const {text,resources,structured,...wire}=result;
+      const encoded=JSON.stringify(wire);
+      const clientItem=format==='chat' ? {role:'tool',tool_call_id:callId,content:encoded}
+        : {type:'function_call_output',call_id:callId,output:encoded};
+      return reply.send({serverId:id,toolName:tool.name,callId,result:wire,clientItem});
     } catch (error) {
       if (reply.raw.destroyed) return;
       const failure=mcpFailure(error,controller.signal);

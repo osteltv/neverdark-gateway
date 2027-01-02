@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import http from 'node:http';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,6 +10,7 @@ const dataDir = mkdtempSync(join(tmpdir(), 'ndg-test-'));
 process.env.NDG_DATA_DIR = dataDir;
 process.env.LOG_LEVEL = 'silent';
 
+let receivedChat:unknown;
 const upstreamState = { failNext: 0, waiting:0, disconnected:0 };
 
 function startUpstream(): Promise<{ server: http.Server; port: number }> {
@@ -118,6 +119,7 @@ function startUpstream(): Promise<{ server: http.Server; port: number }> {
     }
 
     if (url.pathname === '/v1/chat/completions') {
+      receivedChat=parsed.messages;
       if (parsed.stream) {
         res.writeHead(200, { 'content-type': 'text/event-stream' });
         res.write(`data: ${JSON.stringify({ choices: [{ index: 0, delta: { content: 'streamed' } }] })}\n\n`);
@@ -563,9 +565,46 @@ describe('gateway end to end', () => {
       expect((await caps(apiKey)).capabilities).toMatchObject({localBackgroundResponses:true,hostedResponseTools:false});
       expect((await caps(limited.json.key)).capabilities.localBackgroundResponses).toBe(false);
       expect((await caps(limited.json.key)).capabilities.responses).toBe(false);
-      const follow = {previous_response_id:result.id,input:[{type:'function_call_output',call_id:'call1',output:'ok'}]};
+      const {db}=await import('../src/db.ts');
+      const transport=await import('../src/mcpTransport.ts');
+      const mixed={content:[{type:'text',text:'hello'},{type:'resource',resource:{uri:'urn:m',text:'data'}},
+        {type:'resource_link',name:'example',uri:'https://example.org/doc'}],
+        structuredContent:{nullable:null,list:[1,2]},_meta:{trace:'ok'},isError:false};
+      const fixture=vi.spyOn(transport,'postMcp').mockImplementation(async (_,headers,body)=>{
+        const msg=JSON.parse(body);
+        if (!msg.id) return new Response(null,{status:202});
+        const result=msg.method==='initialize'?{protocolVersion:'2025-06-18',capabilities:{tools:{},resources:{}}}:
+          msg.method==='tools/list'?{tools:[{name:'lookup',inputSchema:{type:'object'}}]}:
+          msg.method==='resources/list'?{resources:[{uri:'urn:m',name:'example'}]}:
+          msg.method==='resources/read'?{contents:[mixed.content[1].resource]}:mixed;
+        return Response.json({jsonrpc:'2.0',id:msg.id,result});
+      });
+      db.prepare("INSERT INTO mcp_servers (id,name,url,enabled,status,created_at) VALUES ('fixture','Fixture','https://fixture.example',1,'unchecked',1)").run();
+      const admin=(path:string,body:object)=>call(base,'/api/mcp/fixture/'+path,{jar,method:'POST',body});
+      let item;
+      try {
+        const checkedAt=(await admin('refresh',{})).json.server.checkedAt;
+        const approved={confirmed:true,checkedAt};
+        const options={...approved,name:'lookup',arguments:{},callId:'call1'};
+        expect((await admin('resources',{...approved,operation:'read',uri:'urn:m'})).json.contents).toEqual([mixed.content[1].resource]);
+        expect((await admin('call',{...options,clientFormat:'invalid'})).status).toBe(400);
+        expect((await admin('call',{...options,confirmed:false,clientFormat:'chat'})).status).toBe(400);
+        const chat=(await admin('call',{...options,clientFormat:'chat'})).json;
+        expect(chat).toMatchObject({serverId:'fixture',callId:'call1',toolName:'lookup',result:mixed});
+        const messages=[{role:'user',content:'lookup'},{role:'assistant',content:null,
+          tool_calls:[{id:'call1',type:'function',function:{name:'lookup',arguments:'{}'}}]},chat.clientItem];
+        expect((await send('chat/completions',{model:'mock/alpha',messages})).status).toBe(200);
+        expect(receivedChat).toEqual(messages);
+        expect(JSON.parse(chat.clientItem.content)).toEqual(mixed);
+        item=(await admin('call',{...options,clientFormat:'responses'})).json.clientItem;
+      } finally {
+        fixture.mockRestore();
+        db.prepare("DELETE FROM mcp_servers WHERE id='fixture'").run();
+      }
+      const follow = {previous_response_id:result.id,input:[item]};
       const next = await (await turn(follow)).json() as any;
       expect(next.metadata.input.map((i:any)=>i.type)).toEqual([undefined,'function_call','function_call_output']);
+      expect(JSON.parse(next.metadata.input[2].output)).toEqual(mixed);
       expect(next.metadata.previous).toBeUndefined();
       expect(next.previous_response_id).toBe(result.id);
       const other = await call(base,'/api/keys',{method:'POST',jar,body:{name:'separate',budgetUsd:'unlimited'}});
