@@ -28,5 +28,6 @@ jobs:
           package=opencode-ai
           if [ "$NDG_LOOP" = pi ]; then package=@mariozechner/pi-coding-agent; fi
           npm install --prefix "$RUNNER_TEMP/client" "$package" --no-audit --no-fund
+          npm list --prefix "$RUNNER_TEMP/client" --depth=0
           export PATH="$RUNNER_TEMP/client/node_modules/.bin:$PATH"
           npm test -w server -- test/gateway.test.ts -t "routes an authenticated coding client" --testTimeout=90000

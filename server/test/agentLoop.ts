@@ -24,7 +24,10 @@ export async function agentLoop(base:string,key:string) {
     ['run','--model','ndg/'+model,prompt];
   const run=promisify(execFile);
   try {
-    const result=await run(pi?'pi':'opencode',args,{cwd,env,timeout:55000});
+    const child=run(pi?'pi':'opencode',args,{cwd,env,timeout:40000,killSignal:'SIGKILL'});
+    child.child.stdin?.end();
+    const result=await child;
+    console.log('marker',result.stdout.includes('fixture-marker-581'),result.stderr.includes('fixture-marker-581'));
     return result.stdout.includes('fixture-marker-581');
   } catch (e:any) {
     console.log('client exit',e.code,e.signal,String(e.stderr).match(/invalid|unsupported|not found|configuration|timeout|unauthorized|error|4\d\d|5\d\d/gi)?.slice(0,8));

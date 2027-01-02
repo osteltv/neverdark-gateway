@@ -242,9 +242,12 @@ export async function registerCapabilitiesRoute(app: FastifyInstance): Promise<v
       const {available,key}=agentModels(identity);
       return {object:'gateway.agent',inputs:agentInputs,version:1,client:identity.client,
         chatCompletions:agentBase+'/chat/completions',streaming:true,
-        responseModels:identity.budgetUsd===-1 ? available.filter(model=>model.source==='provider' ? model.endpoints?.includes('responses') :
-          resolveRoute(model.id,undefined,t=>JSON.parse(findModel(t.providerId,t.model)?.endpoints ?? '[]').includes('responses')).strategy==='auto' &&
-          resolveRoute(model.id,undefined,t=>JSON.parse(findModel(t.providerId,t.model)?.endpoints ?? '[]').includes('responses')).targets.length>0).map(model=>model.id) : [],
+        responseModels:identity.budgetUsd===-1 ? available.filter(model=>{
+          if (model.source==='provider') return model.endpoints?.includes('responses');
+          const route=resolveRoute(model.id,undefined,t=>
+            JSON.parse(findModel(t.providerId,t.model)?.endpoints ?? '[]').includes('responses'));
+          return route.strategy==='auto' && route.targets.length>0;
+        }).map(model=>model.id) : [],
         requestsPerMinute:readRateLimit(),budgetUsd:key.budgetUsd,remainingUsd:key.remainingUsd,
         models:available.map(({id,source,priced})=>({id,source,priced}))};
     } catch (error) {

@@ -252,6 +252,12 @@ describe('gateway end to end', () => {
     upstream = started.server;
     const { buildServer } = await import('../src/index.ts');
     app = await buildServer();
+    if(process.env.NDG_LOOP) app.addHook('onResponse',async(request,reply)=>{
+      if(request.url.endsWith('/agent/chat/completions')) {
+        const b=request.body as any;
+        console.log('request schema',reply.statusCode,Object.keys(b).join(','),b.messages?.map((m:any)=>m.role+':'+Object.keys(m).join('/')).join(','),b.max_tokens);
+      }
+    });
     await app.listen({ port: 0, host: '127.0.0.1' });
     const address = app.server.address() as AddressInfo;
     base = `http://127.0.0.1:${address.port}`;
@@ -309,6 +315,11 @@ describe('gateway end to end', () => {
       if(failure) {
         const status=failure;
         failure=0;
+        if(status===998) {
+          res.writeHead(200,{'content-type':'text/event-stream'});
+          return res.end('data: '+JSON.stringify({choices:[{index:0,delta:{tool_calls:[
+            {index:0,id:'partial_call',type:'function',function:{name:'read',arguments:'{'}}]}}]})+'\n\n');
+        }
         if(status===999) {
           res.writeHead(200,{'content-type':'text/event-stream'});
           return res.end('data: {"choices":[{"index":0,"delta":{"content":"partial"}}]}\n\n');
@@ -444,12 +455,19 @@ describe('gateway end to end', () => {
       expect(sse).toContain('read2');
       expect(sse).toContain('marker.txt');
       expect(sse).not.toContain('coder');
+      const beforePartial=hits.length;
+      failure=998;
+      const broken=await ask(messages,true);
+      expect(broken.status).toBe(502);
+      expect(broken.text).not.toContain('partial_call');
+      expect(hits.length).toBe(beforePartial+1);
       if (process.env.NDG_LOOP) {
         const {agentLoop}=await import('./agentLoop.ts');
         resetCircuits();
         external=true;
         failure=503;
         const start=hits.length;
+        console.log('starting loop');
         const ok=await agentLoop(base,key);
         console.log('agent loop',process.env.NDG_LOOP,{ok,observed,paths:hits.slice(start, start+5)});
         expect(observed && ok).toBe(true);
