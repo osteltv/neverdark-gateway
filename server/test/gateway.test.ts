@@ -1,4 +1,4 @@
-import { parallelReply } from './parallelLoop.ts';
+import { parallelReply, reader } from './parallelLoop.ts';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import http from 'node:http';
 import { mkdtempSync } from 'node:fs';
@@ -253,12 +253,6 @@ describe('gateway end to end', () => {
     upstream = started.server;
     const { buildServer } = await import('../src/index.ts');
     app = await buildServer();
-    if (process.env.NDG_LOOP) app.addHook('onResponse',async(req,reply)=>{
-      if (reply.statusCode>=400 && req.url.startsWith('/v1/')) {
-        const b=req.body as any;
-        console.log('fixture request',req.routeOptions.url,reply.statusCode,Object.keys(b??{}).join(','),b?.tools?.map?.((t:any)=>t.type+':'+t.name).slice(0,15).join(','),b?.max_tokens);
-      }
-    });
     await app.listen({ port: 0, host: '127.0.0.1' });
     const address = app.server.address() as AddressInfo;
     base = `http://127.0.0.1:${address.port}`;
@@ -315,7 +309,7 @@ describe('gateway end to end', () => {
       }
       const body=JSON.parse(raw);
       hits.push(req.url!);
-      const reading=external && parallel ? !!body.tools?.length : body.tools?.some((t:any)=>t.function.name==='read');
+      const reading=external && parallel ? !!reader(body) : body.tools?.some((t:any)=>t.function.name==='read');
       if (external && reading) toolPaths.push(req.url!);
       if(failure && (!external || reading)) {
         const status=failure;

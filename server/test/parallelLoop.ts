@@ -1,9 +1,19 @@
 import type { ServerResponse } from 'node:http';
 
 // Only the isolated runner's two temporary files may be requested.
+export function reader(body:any) {
+  const tools=body.tools?.map((t:any)=>t.function ?? t) ?? [];
+  for (const id of ['read','read_file','readfile','exec_command','shell_command','shell']) {
+    const tool=tools.find((t:any)=>t.name?.toLowerCase()===id);
+    if(tool) return tool;
+  }
+}
+
 export function parallelReply(res:ServerResponse, body:any, native:boolean) {
-  const names=body.tools.map((t:any)=>t.function?.name ?? t.name);
-  const name=names.find((n:string)=>['read','read_file','exec_command','shell_command','shell'].includes(n?.toLowerCase()));
+  const tool=reader(body);
+  const name=tool?.name;
+  const fields=Object.keys(tool?.parameters?.properties ?? {});
+  console.log('selected tool',name,fields.join(','));
   const history=native?body.input:body.messages;
   const done=['fixture-marker-581','second-marker-792'].every((value,i)=>history.some((m:any)=>
     (native?m.type==='function_call_output' && m.call_id==='read'+i:m.role==='tool' && m.tool_call_id==='read'+i)
@@ -12,7 +22,8 @@ export function parallelReply(res:ServerResponse, body:any, native:boolean) {
   const calls=files.map((file,i)=>{
     const cmd='cat '+file;
     const args=name==='exec_command'?{cmd}:name==='shell'?{command:['sh','-c',cmd]}:
-      name==='shell_command'?{command:cmd}:name==='Read'?{file_path:file}:{path:file};
+      name==='shell_command'?{command:cmd}:name==='Shell'?{command:cmd}:
+      {[fields.find(k=>/^(file_?path|path|target_file)$/i.test(k)) ?? 'path']:file};
     return {type:'function_call',id:'fc_'+i,call_id:'read'+i,name,arguments:JSON.stringify(args),status:'completed'};
   });
   console.log('fixture',native?'responses':'chat',{stream:body.stream,name,done,results:history.filter((m:any)=>m.role==='tool'||m.type==='function_call_output').length});
