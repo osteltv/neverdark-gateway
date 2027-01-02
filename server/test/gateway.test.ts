@@ -294,6 +294,9 @@ describe('gateway end to end', () => {
     const { resolveRoute, resetCircuits, executeChat, recordFailure } = await import('../src/routing.ts');
     const hits:string[]=[];
     let failure=0;
+    let external=false;
+    let observed=false;
+    const fn=(id:string)=>({id,type:'function',function:{name:'read',arguments:'{"path":"marker.txt"}'}});
     const fixture=http.createServer(async(req,res)=>{
       let raw='';
       for await (const c of req) raw+=c;
@@ -313,7 +316,34 @@ describe('gateway end to end', () => {
         res.writeHead(status);
         return res.end('private diagnostic');
       }
+      if(req.url?.endsWith('/responses')) {
+        res.setHeader('content-type','application/json');
+        return res.end(JSON.stringify({object:'response',id:'resp_auto',model:body.model,status:'completed',output:[]}));
+      }
       const usage={prompt_tokens:2,completion_tokens:1,total_tokens:3};
+      if (body.tools?.some((t:any)=>t.function.name==='read')) {
+        const tool=body.messages.find((m:any)=>m.role==='tool' && m.tool_call_id==='read1');
+        const done=JSON.stringify(tool ?? {}).includes('fixture-marker-581');
+        if (done && body.stream) observed=true;
+        const calls=external?[fn('read1')]:[fn('read1'),fn('read2')];
+        if(process.env.NDG_LOOP==='opencode' && external) calls[0].function.arguments=JSON.stringify({filePath:'marker.txt'});
+        const finish_reason=done?'stop':'tool_calls';
+        const message=done?{role:'assistant',content:'fixture-marker-581'}:{role:'assistant',content:null,tool_calls:calls};
+        if (!body.stream) {
+          res.setHeader('content-type','application/json');
+          return res.end(JSON.stringify({choices:[{index:0,message,finish_reason}],usage}));
+        }
+        res.writeHead(200,{'content-type':'text/event-stream'});
+        const emit=(delta:any,finish_reason:string|null=null)=>res.write('data: '+JSON.stringify({choices:[{index:0,delta,finish_reason}]})+'\n\n');
+        emit({role:'assistant'});
+        if(done) emit({content:'fixture-marker-581'});
+        else {
+          emit({tool_calls:calls.map((c,index)=>({...c,index,function:{name:'read',arguments:'{'}}))});
+          emit({tool_calls:calls.map((c,index)=>({index,function:{arguments:c.function.arguments.slice(1)}})).reverse()});
+        }
+        emit({},finish_reason);
+        return res.end('data: [DONE]\n\n');
+      }
       if(body.stream) {
         res.writeHead(200,{'content-type':'text/event-stream'});
         return res.end('data: '+JSON.stringify({choices:[{index:0,delta:{content:'ok'},finish_reason:'stop'}],usage})+'\n\ndata: [DONE]\n\n');
@@ -396,6 +426,35 @@ describe('gateway end to end', () => {
       const signal=AbortSignal.abort();
       await expect(executeChat(chat,resolveRoute(model,chat),signal,500)).rejects.toThrow();
       expect(hits).toHaveLength(6);
+      resetCircuits();
+      for (const id of ids) await admin('models/'+id,{endpoints:['responses'],chatFeatures:['chat/completions','stream','tools','tool_choice','parallel_tool_calls']},'PATCH');
+      const native=await call(base,'/v1/responses',{method:'POST',bearer:key,body:{model,input:'hello'}});
+      expect(native.json).toMatchObject({model,status:'completed'});
+      const ask=(history:unknown[],stream=false)=>call(base,'/v1/gateway/agent/chat/completions',{method:'POST',bearer:key,
+        body:{model,messages:history,stream,parallel_tool_calls:true,tools:[{type:'function',function:{name:'read'}}]}});
+      const answer=(await ask(messages)).json;
+      expect(answer.model).toBe(model);
+      const assistant=answer.choices[0].message;
+      expect(assistant.tool_calls).toEqual([fn('read1'),fn('read2')]);
+      const outputFor=(id:string)=>({role:'tool',tool_call_id:id,content:'fixture-marker-581'});
+      const complete=[...messages,assistant,outputFor('read2'),outputFor('read1')];
+      expect((await ask([...complete,outputFor('read1')])).status).toBe(400);
+      expect((await ask(complete)).json.choices[0].message.content).toBe('fixture-marker-581');
+      const sse=(await ask(messages,true)).text;
+      expect(sse).toContain('read2');
+      expect(sse).toContain('marker.txt');
+      expect(sse).not.toContain('coder');
+      if (process.env.NDG_LOOP) {
+        const {agentLoop}=await import('./agentLoop.ts');
+        resetCircuits();
+        external=true;
+        failure=503;
+        const start=hits.length;
+        const ok=await agentLoop(base,key);
+        console.log('agent loop',process.env.NDG_LOOP,{ok,observed,paths:hits.slice(start, start+5)});
+        expect(observed && ok).toBe(true);
+        expect(hits[start]).not.toEqual(hits[start+1]);
+      }
       resetCircuits();
       const first=routes()[0];
       for(let i=0;i<3;i++)recordFailure(first,'fixture');

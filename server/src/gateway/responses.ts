@@ -118,6 +118,13 @@ function validateText(text:any) {
     invalid('Expected text, json_object or a named json_schema format.');
 }
 
+export function matchesHistory(owner:string,scope:string,body:Record<string,unknown>) {
+  if (body.previous_response_id!=null)
+    return history.get(JSON.stringify([owner,body.previous_response_id]))?.scope===scope;
+  return !Array.isArray(body.input) || body.input.every(i=>i?.type!=='item_reference' ||
+    [...history.values()].some(e=>e.owner===owner && e.scope===scope && e.result.output?.some((o:any)=>o.id===i.id)));
+}
+
 function retainedOutput(owner:string,scope:string,id:unknown) {
   if (typeof id!=='string' || !id) invalid('An item reference requires an ID.');
   let found;

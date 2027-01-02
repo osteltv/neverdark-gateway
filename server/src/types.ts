@@ -43,6 +43,7 @@ export interface ChatRequest {
   stop?: string | string[];
   stream?: boolean;
   tools?: ToolDef[];
+  parallel_tool_calls?: boolean;
   tool_choice?: unknown;
   user?: string;
 }

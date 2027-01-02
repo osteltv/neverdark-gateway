@@ -1,0 +1,32 @@
+name: Agent loopback
+on:
+  push:
+    branches: [windows-onboarding-menu-91ea9755ca]
+permissions:
+  contents: read
+jobs:
+  tool-loop:
+    if: contains(github.event.head_commit.message, '[agent-loop]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        client: [pi, opencode]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Run isolated coding client
+        env:
+          NDG_LOOP: ${{ matrix.client }}
+        run: |
+          package=opencode-ai
+          if [ "$NDG_LOOP" = pi ]; then package=@mariozechner/pi-coding-agent; fi
+          npm install --prefix "$RUNNER_TEMP/client" "$package" --no-audit --no-fund
+          export PATH="$RUNNER_TEMP/client/node_modules/.bin:$PATH"
+          npm test -w server -- test/gateway.test.ts -t "routes an authenticated coding client" --testTimeout=90000

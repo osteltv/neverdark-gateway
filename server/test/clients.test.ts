@@ -304,10 +304,10 @@ describe('first-class clients', () => {
     const descriptor=await call(base,path,{bearer:token});
     expect(descriptor.json).toMatchObject({client:'jael',version:1,chatCompletions:path+'/chat/completions',streaming:true});
     expect(descriptor.json.models).toContainEqual(expect.objectContaining({id:'mock/alpha',source:'provider'}));
-    expect(descriptor.json.inputs).toMatchObject({roles:['system','user','assistant'],
+    expect(descriptor.json.inputs).toMatchObject({roles:['system','user','assistant','tool'],
       content:['string','text_parts'],streamOptions:['include_usage'],cancel:'disconnect'});
     expect(descriptor.json.inputs.fields).toContain('max_completion_tokens');
-    expect(descriptor.json.inputs.fields).not.toContain('tools');
+    expect(descriptor.json.inputs.fields).toContain('tools');
     expect(descriptor.text).not.toContain(token);
     expect(descriptor.text).not.toContain('sk-test');
     for(const invalid of [{tools:[]},{client:'another'},{stream_options:{include_usage:false}},{stream:true,stream_options:{include_usage:'no'}},

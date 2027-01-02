@@ -38,6 +38,7 @@ function normalizeRequest(body: any): ChatRequest {
     stop: body.stop ?? undefined,
     stream: body.stream === true,
     tools: Array.isArray(body.tools) ? body.tools : undefined,
+    parallel_tool_calls: typeof body.parallel_tool_calls === "boolean" ? body.parallel_tool_calls : undefined,
     tool_choice: body.tool_choice,
     user: typeof body.user === 'string' ? body.user : undefined,
   };
@@ -111,7 +112,7 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
           (raw.max_completion_tokens != null && !Number.isSafeInteger(raw.max_completion_tokens)) ||
           (raw.max_tokens != null && raw.max_completion_tokens != null) ||
           raw.n != null && raw.n !== 1 || raw.modalities != null && (!Array.isArray(raw.modalities) || raw.modalities.some(v=>v!=='text')) ||
-          raw.audio != null || raw.functions != null || raw.parallel_tool_calls != null ||
+          raw.audio != null || raw.functions != null || raw.parallel_tool_calls != null && typeof raw.parallel_tool_calls!=='boolean' ||
           raw.tools != null && (!Array.isArray(raw.tools) || raw.tools.some(t=>t?.type!=='function'))) {
         return reply.code(400).send({error:{code:'unsupported_parameter',message:'Unsupported automatic chat request.'}});
       }
@@ -169,7 +170,7 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
           id,
           object: 'chat.completion',
           created,
-          model: trace.model ?? body.model,
+          model: resolution.strategy==='auto' ? body.model : trace.model ?? body.model,
           choices: [{ index: 0, message, finish_reason: finishFor(result), logprobs: null }],
           usage: result.usage,
         });
@@ -227,7 +228,7 @@ export async function registerOpenAiRoutes(app: FastifyInstance): Promise<void> 
     });
 
     const write = (payload: unknown) => reply.raw.write(`data: ${JSON.stringify(payload)}\n\n`);
-    const modelLabel = trace.model ?? body.model;
+    const modelLabel = resolution.strategy==='auto' ? body.model : trace.model ?? body.model;
     let firstTokenAt: number | null = null;
     let reported = false;
     let usage = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };

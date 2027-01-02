@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import type { ChatRequest, ModelRow, ProviderRow, RouteTarget } from './types.ts';
 import { getProvider, listModels } from './providers/index.ts';
 
-export const chatFeatures = ['chat/completions','stream','tools','tool_choice','image_url','json_object','json_schema'];
+export const chatFeatures = ['chat/completions','stream','tools','tool_choice','parallel_tool_calls','image_url','json_object','json_schema'];
 
 export function localProvider(provider: ProviderRow) {
   let host:string;
@@ -34,6 +34,7 @@ export function eligible(model: ModelRow, request?: ChatRequest): boolean {
   if (request.stream && !features.has('stream')) return false;
   if (request.max_tokens != null && (!Number.isSafeInteger(request.max_tokens) || request.max_tokens < 1 ||
       !model.context_window || request.max_tokens >= model.context_window)) return false;
+  if (request.parallel_tool_calls!=null && !features.has('parallel_tool_calls')) return false;
   if (request.tool_choice != null && !features.has('tool_choice')) return false;
   if ((request.tools?.length || request.tool_choice != null) && !features.has('tools')) return false;
   if (request.response_format != null) {

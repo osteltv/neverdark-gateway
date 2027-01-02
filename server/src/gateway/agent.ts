@@ -21,17 +21,34 @@ export function authenticateAgent(request:FastifyRequest) {
   return identity;
 }
 
-const roles=['system','user','assistant'] as const;
+const roles=['system','user','assistant','tool'] as const;
+const fnName=z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
+const callId=z.string().min(1).max(256);
+const call=z.object({id:callId,type:z.literal('function'),function:z.object({
+  name:fnName,arguments:z.string().refine(value=>{
+    try { const data=JSON.parse(value);return data!==null && typeof data==='object' && !Array.isArray(data); }
+    catch {return false;}
+  })
+}).strict()}).strict();
 const agentRequest=z.object({
   model:z.string().trim().min(1),
   messages:z.array(z.object({
     role:z.enum(roles),
     content:z.union([
-      z.string().min(1),
+      z.string(),
       z.array(z.object({type:z.literal('text'),text:z.string().min(1)}).strict())
         .min(1).transform(parts=>parts.map(part=>part.text).join('')),
-    ]),
+    ]).nullable().optional(),
+    tool_calls:z.array(call).min(1).max(128).optional(),
+    tool_call_id:callId.optional(),
+    name:fnName.optional(),
   }).strict()).min(1),
+  tools:z.array(z.object({type:z.literal('function'),function:z.object({
+    name:fnName,description:z.string().optional(),parameters:z.record(z.string(),z.unknown()).optional(),strict:z.boolean().optional()
+  }).strict()}).strict()).min(1).optional(),
+  tool_choice:z.union([z.enum(['auto','none','required']),z.object({type:z.literal('function'),function:z.object({name:fnName}).strict()}).strict()]).optional(),
+  parallel_tool_calls:z.boolean().optional(),
+  store:z.literal(false).optional(),
   stream:z.boolean().optional(),
   stream_options:z.object({include_usage:z.boolean()}).strict().optional(),
   max_completion_tokens:z.number().int().positive().safe().optional(),
@@ -52,14 +69,31 @@ export function knownAgentTargets(targets:{providerId:string;model:string}[]) {
 export function agentChat(body:unknown) {
   const parsed=agentRequest.safeParse(body);
   if (!parsed.success)
-    throw new ApiError(400,'invalid_request_error','Expected model and text messages. Optional fields: stream, stream_options.include_usage, max_tokens or max_completion_tokens, temperature, top_p.');
-  const {max_completion_tokens,max_tokens,stream_options,...rest}=parsed.data;
+    throw new ApiError(400,'invalid_request_error','Expected a model, text messages and optional function tools. Check call IDs and arguments.');
+  const {store:_store,max_completion_tokens,max_tokens,stream_options,...rest}=parsed.data;
   if (stream_options && !rest.stream)
     throw new ApiError(400,'invalid_request_error','stream_options requires stream=true.');
   if (max_completion_tokens!==undefined && max_tokens!==undefined)
     throw new ApiError(400,'invalid_request_error','Supply only one token limit.');
+  const pending=new Set<string>(), seen=new Set<string>();
+  const invalid=():never=>{throw new ApiError(400,'invalid_tool_history','Supply each function result once, matching its assistant call ID.');};
+  const names=new Set(rest.tools?.map(t=>t.function.name));
+  if (names.size!==(rest.tools?.length ?? 0) || (rest.tool_choice!==undefined || rest.parallel_tool_calls!==undefined) && !names.size ||
+      typeof rest.tool_choice==='object' && !names.has(rest.tool_choice.function.name)) invalid();
+  for (const m of rest.messages) {
+    if (!m.content && !m.tool_calls && m.role!=='tool' || m.role==='tool' && m.content==null || m.tool_calls && m.role!=='assistant') invalid();
+    if (m.role==='tool') {
+      if (!m.tool_call_id || !pending.delete(m.tool_call_id)) invalid();
+    } else if (m.tool_call_id || pending.size) invalid();
+    for (const c of m.tool_calls ?? []) {
+      if (seen.has(c.id)) invalid();
+      seen.add(c.id);
+      pending.add(c.id);
+    }
+  }
+  if (pending.size) invalid();
   return {includeUsage:stream_options?.include_usage ?? true,
-    chat:{...rest,max_tokens:max_tokens ?? max_completion_tokens,strictAgent:true}};
+    chat:{...rest,messages:rest.messages.map(m=>({...m,content:m.content ?? null})),max_tokens:max_tokens ?? max_completion_tokens,strictAgent:true}};
 }
 
 export function explicitAgentTarget(model:string) {

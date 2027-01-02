@@ -179,7 +179,7 @@ export function orderTargets(targets: RouteTarget[], strategy: Strategy): RouteT
 }
 
 /** Resolve a requested model name to an ordered list of concrete provider targets. */
-export function resolveRoute(requestedModel: string, request?: ChatRequest): Resolution {
+export function resolveRoute(requestedModel: string, request?: ChatRequest, accepts?: (target:RouteTarget)=>boolean): Resolution {
   const route = db.prepare('SELECT * FROM routes WHERE alias = ?').get(requestedModel) as RouteRow | undefined;
   // A disabled alias still reserves its name. Never fall through to a paid model.
   if (route && !route.enabled) return { requestedModel, alias: route.alias, strategy: 'priority', targets: [] };
@@ -191,7 +191,7 @@ export function resolveRoute(requestedModel: string, request?: ChatRequest): Res
       targets = [];
     }
     if (route.strategy === 'auto') {
-      const matching = autoTargets(targets,request).filter(t=>!shouldSkip(t));
+      const matching = autoTargets(targets,request).filter(t=>!shouldSkip(t) && (!accepts || accepts(t)));
       return {requestedModel,alias:route.alias,strategy:'auto',targets:orderTargets(matching,'auto')};
     }
     const usable = targets.filter((target) => {

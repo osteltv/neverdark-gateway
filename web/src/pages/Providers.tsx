@@ -606,7 +606,7 @@ function ModelsDrawer({ provider, onClose, onChanged }: { provider: Provider; on
                 <summary className="cursor-pointer">{t('Access control')} · API</summary>
                 <p>{t('Enable only supported endpoints. No test is sent. Unlimited keys may incur charges.')}</p>
                 <div className="mt-2">{t('Auto-route')} · {t('Access control')} · $0</div>
-                {['chat/completions','stream','tools','tool_choice','image_url','json_object','json_schema'].map(feature => {
+                {['chat/completions','stream','tools','tool_choice','parallel_tool_calls','image_url','json_object','json_schema'].map(feature => {
                   const current = model.chatFeatures ?? [];
                   return <label key={feature} className="block py-1">
                     <input type="checkbox" checked={current.includes(feature)} onChange={e=>void update(model,{

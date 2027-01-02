@@ -1,3 +1,4 @@
+import { matchesHistory } from './responses.ts';
 import { responseFrames } from '../providers/eventStream.ts';
 import { sha256 } from '../crypto.ts';
 import { cancelLocal, localInputs, localResponse, prepareResponse } from './responses.ts';
@@ -123,8 +124,28 @@ export async function registerExtensions(app: FastifyInstance) {
         } else if (Buffer.isBuffer(request.body)) throw unsupported('Use application/json.');
         if (typeof body?.model !== 'string' || !body.model.trim())
           throw new ApiError(400, 'invalid_request_error', 'A model or route is required.');
-        const resolution = resolveRoute(body.model.trim());
-        if (resolution.strategy === 'auto' || resolution.targets.length !== 1) throw unsupported('Select one explicit provider/model or single-target route.');
+        // Select a native target once. Retained turns cannot move to another destination.
+        const resolution = resolveRoute(body.model.trim(),undefined,t=>{
+          if (endpoint!=='responses') return false;
+          const m=findModel(t.providerId,t.model);
+          const p=getProvider(t.providerId);
+          if (!m || !p || !JSON.parse(m.endpoints ?? '[]').includes('responses')) return false;
+          const features=new Set(JSON.parse(m.chat_features ?? m.discovered_features ?? '[]'));
+          const input=Array.isArray(body.input)?body.input:[];
+          const format=(body.text as any)?.format?.type;
+          if (body.stream && !features.has('stream') ||
+              (body.tools || input.some(i=>i?.type?.startsWith?.('function_call'))) && !features.has('tools') ||
+              body.parallel_tool_calls!=null && !features.has('parallel_tool_calls') ||
+              body.tool_choice!=null && !features.has('tool_choice') ||
+              input.some(i=>Array.isArray(i?.content) && i.content.some((c:any)=>c?.type==='input_image')) && !features.has('image_url') ||
+              format && format!=='text' && !features.has(format) ||
+              body.max_output_tokens!=null && (!m.context_window || Number(body.max_output_tokens)>=m.context_window)) return false;
+          return matchesHistory(owner(request,key.id),JSON.stringify([p.id,p.base_url,t.model,body.model]),body);
+        });
+        const automatic=resolution.strategy==='auto';
+        if (automatic && !resolution.targets.length)
+          throw unsupported('No eligible automatic target for this endpoint and conversation.');
+        if (!automatic && resolution.targets.length !== 1) throw unsupported('Select one explicit provider/model or single-target route.');
         const target = resolution.targets[0];
         const provider = getProvider(target.providerId);
         const model = findModel(target.providerId, target.model);
@@ -188,6 +209,7 @@ export async function registerExtensions(app: FastifyInstance) {
                 throw new Error('Upstream rejected response');
               }
               const result=decodeResponse(await bounded(upstream,1024*1024),upstreamHeaders);
+              if (automatic) result.model=body.model;
               usage=responseUsage(result);
               workSignal.throwIfAborted();
               status=lifecycle.finish(result);
@@ -250,6 +272,7 @@ export async function registerExtensions(app: FastifyInstance) {
                   event.sequence_number ??= sequence+1;
                   if (!Number.isSafeInteger(event.sequence_number) || event.sequence_number <= sequence) throw new Error('Out of order');
                   sequence = event.sequence_number;
+                  if (automatic && event.response?.model!=null) event.response.model=body.model;
                   if (event.response?.id) {
                     if (typeof event.response.id!=='string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(event.response.id))
                       throw new Error('Invalid stream id');
@@ -298,6 +321,7 @@ export async function registerExtensions(app: FastifyInstance) {
           const result = lifecycle ? decodeResponse(data,upstreamHeaders) : JSON.parse(data.toString('utf8'));
           if (endpoint === 'responses' ? result?.object !== 'response' : transcript ? typeof result?.text !== 'string' : !Array.isArray(result?.data))
             throw new Error('Invalid upstream response');
+          if (automatic) result.model=body.model;
           const prompt = endpoint === 'embeddings' ? result.usage?.prompt_tokens : result.usage?.input_tokens;
           const completion = endpoint === 'embeddings' ? 0 : result.usage?.output_tokens;
           if (!media && endpoint !== 'images/generations' && [prompt, completion].every(n => Number.isSafeInteger(n) && n >= 0))

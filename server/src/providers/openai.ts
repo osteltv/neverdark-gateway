@@ -90,6 +90,7 @@ function body(provider: ProviderRow, req: ChatRequest, stream: boolean): string 
   if (req.max_tokens !== undefined) payload.max_tokens = req.max_tokens;
   if (req.stop !== undefined) payload.stop = req.stop;
   if (req.tools?.length) payload.tools = req.tools;
+  if (req.parallel_tool_calls!==undefined) payload.parallel_tool_calls=req.parallel_tool_calls;
   if (req.tool_choice !== undefined) payload.tool_choice = req.tool_choice;
   if (req.response_format) payload.response_format = req.response_format;
   if (req.user) payload.user = req.user;
@@ -119,14 +120,34 @@ function agentText(provider:ProviderRow) {
   };
 }
 
+function checkedCalls(raw:any[],reason:unknown,req:ChatRequest,provider:ProviderRow):ToolCall[] {
+  const ids=new Set(req.messages.flatMap(m=>m.tool_calls?.map(c=>c.id) ?? []));
+  const bad=():never=>{throw new UpstreamError('Invalid or incomplete function calls',502,false);};
+  if (!Array.isArray(raw) || (reason==='tool_calls')!==!!raw.length || raw.length>128 ||
+      req.parallel_tool_calls===false && raw.length>1) bad();
+  for(const call of raw) {
+    const fn=call?.function;
+    if (!call || typeof call.id!=='string' || !call.id || call.id.length>256 || ids.has(call.id) ||
+        call.type!=='function' || typeof fn?.arguments!=='string' || req.tool_choice==='none' ||
+        !req.tools?.some(t=>t.function.name===fn.name)) bad();
+    ids.add(call.id);
+    try {
+      const data=JSON.parse(fn.arguments);
+      if (!data || typeof data!=='object' || Array.isArray(data)) bad();
+      agentText(provider)(JSON.stringify([call.id,fn.name,fn.arguments,data]),true);
+    } catch { bad(); }
+  }
+  return parseToolCalls(raw);
+}
+
 function validAgentChoice(choice:any,stream:boolean) {
   const message=stream?choice?.delta:choice?.message;
   return message && typeof message==='object' && !Array.isArray(message) &&
     (choice.index==null || choice.index===0) && (message.role==null || message.role==='assistant') &&
-    (stream && message.content==null || typeof message.content==='string') &&
-    (message.tool_calls==null || Array.isArray(message.tool_calls) && !message.tool_calls.length) &&
+    ((stream || message.tool_calls?.length) && message.content==null || typeof message.content==='string') &&
+    (message.tool_calls==null || Array.isArray(message.tool_calls)) &&
     message.function_call==null && (stream && choice.finish_reason==null ||
-      ['stop','length','content_filter'].includes(choice.finish_reason));
+      ['stop','length','content_filter','tool_calls'].includes(choice.finish_reason));
 }
 
 function parseToolCalls(raw: any[] | undefined): ToolCall[] {
@@ -161,9 +182,9 @@ export const openaiAdapter: Adapter = {
       throw new UpstreamError('Invalid provider completion.', 502, false);
     if (req.strictAgent && (json?.error || !Array.isArray(json?.choices) || json.choices.length!==1 || !validAgentChoice(choice,false)))
       throw new UpstreamError('Invalid agent completion',502,false);
-    if (req.automatic) agentText(provider)(JSON.stringify(choice.message),true);
-    else if (req.strictAgent) agentText(provider)(choice.message.content,true);
-    const toolCalls = parseToolCalls(choice?.message?.tool_calls);
+    if (req.automatic || req.strictAgent) agentText(provider)(JSON.stringify(choice.message),true);
+    const toolCalls = req.strictAgent || req.automatic
+      ? checkedCalls(choice.message.tool_calls ?? [],choice.finish_reason,req,provider) : parseToolCalls(choice?.message?.tool_calls);
     const text = typeof choice?.message?.content === 'string'
       ? choice.message.content
       : Array.isArray(choice?.message?.content)
@@ -189,6 +210,8 @@ export const openaiAdapter: Adapter = {
     if (!res.ok || !res.body) {
       throw await upstreamFailure(res);
     }
+    const pending = new Map<number,ToolCall>();
+    let argSize=0;
     let finish: string | null = null;
     let sawTool = false;
     let usage: { prompt_tokens: number; completion_tokens: number; total_tokens: number } | null = null;
@@ -205,7 +228,7 @@ export const openaiAdapter: Adapter = {
         continue;
       }
       if ((req.automatic || workersAI(provider.base_url)) && (chunk?.error || chunk?.success === false)) throw new UpstreamError('Provider stream failed.', 502, false);
-      if (req.strictAgent && (chunk?.error || !Array.isArray(chunk?.choices) || chunk.choices.length>1 ||
+      if (filter && (chunk?.error || !Array.isArray(chunk?.choices) || chunk.choices.length>1 ||
           (chunk.choices.length && (!validAgentChoice(chunk.choices[0],true) || finish))))
         throw new UpstreamError('Agent stream failed',502,false);
       if (chunk?.usage) {
@@ -220,6 +243,27 @@ export const openaiAdapter: Adapter = {
       }
       if (Array.isArray(delta.tool_calls)) {
         for (const call of delta.tool_calls) {
+          if (filter) {
+            const i=call?.index;
+            const fail=():never=>{throw new UpstreamError('Invalid streamed function',502,false);};
+            if (!Number.isInteger(i) || i<0 || i>=128 || call.type!=null && call.type!=='function') fail();
+            const item:ToolCall=pending.get(i) ?? {id:'',type:'function',function:{name:'',arguments:''}};
+            const fn=call.function;
+            if (call.id!=null) {
+              if (item.id || typeof call.id!=='string') fail();
+              item.id=call.id;
+            }
+            if (fn?.name!=null) {
+              if (item.function.name || typeof fn.name!=='string') fail();
+              item.function.name=fn.name;
+            }
+            if (fn?.arguments!=null) {
+              if (typeof fn.arguments!=='string' || (argSize+=fn.arguments.length)>1048576) fail();
+              item.function.arguments+=fn.arguments;
+            }
+            pending.set(i,item);
+            continue;
+          }
           const index = call?.index ?? 0;
           if (call?.id || call?.function?.name) {
             sawTool = true;
@@ -233,6 +277,14 @@ export const openaiAdapter: Adapter = {
       if (choice.finish_reason) finish = choice.finish_reason;
     }
     if ((req.strictAgent || req.automatic) && !finish) throw new UpstreamError('Incomplete provider stream',502,false);
+    if (filter) {
+      const calls=checkedCalls(Array.from({length:pending.size},(_,i)=>pending.get(i)),finish,req,provider);
+      for (const [index,c] of calls.entries()) {
+        sawTool=true;
+        yield {type:'tool_start',index,id:c.id,name:c.function.name};
+        yield {type:'tool_args',index,args:c.function.arguments};
+      }
+    }
     const tail=filter?.('',true);
     if (tail) yield {type:'text',text:tail};
     if (usage) yield { type: 'usage', usage };
