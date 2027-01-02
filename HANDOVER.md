@@ -1756,3 +1756,6 @@ Two HTTP clients exercise concurrent routing, streaming, usage attribution, sess
 
 ### 13.93 Saved local configurations
 Custom clients can save or clear a validated model or alias through the admin-only agent-target endpoint. Configuration examples exclude secrets. Saved choices never change external files or override requests. Verification lasts one minute in the view and checks the key only. Admin expiry and key revocation are independent. Client and localization tests 27/27, both typechecks, web build and Edge passed. Next test the configuration with an independent desktop application and an isolated upstream. No direct Jael or Cursor Chat acceptance.
+
+### 13.94 Desktop client import
+Clients exports Postman v2.1 requests with an environment placeholder. Insomnia 13.3 imported six requests from two combined exports by loopback URL. Zero budget denied dispatch. Direct JSON and routed SSE succeeded with an isolated simulated upstream. Client and localization suites 28/28, both typechecks and web build passed.

@@ -560,3 +560,21 @@ it('checks loopback Codex identity and model without redirects before launch',as
   expect(script.indexOf('$info.responseModels')).toBeLessThan(script.indexOf('codex --profile'));
   expect(terminalSession(codexProfile('https://example.org/v1','model')!)).not.toContain('GetAsync');
 });
+
+it('exports loopback-only agent requests with an explicit target and no embedded credentials',async()=>{
+  const {agentCollection}=await import('../../web/src/lib/agentCollection.ts');
+  const root='http://127.0.0.1:8123';
+  expect(agentCollection(root,'editor').item).toHaveLength(2);
+  for(const origin of ['https://example.org','http://me@localhost','http://localhost/path'])
+    expect(()=>agentCollection(origin,'editor')).toThrow();
+  const model='fixture/{{other}}{%tag%}';
+  const {item}=agentCollection(root,'editor',model);
+  expect(item).toHaveLength(4);
+  expect(JSON.parse(item[0].request.body!.raw)).toEqual({client:'editor',model});
+  for(const [index,entry] of item.slice(2).entries()){
+    expect(entry.request.url).toBe(root+'/v1/gateway/agent/chat/completions');
+    expect(entry.request.header[0].value).toBe('Bearer {{NEVERDARK_API_KEY}}');
+    expect(entry.request.body!.raw).not.toContain('{{');
+    expect(JSON.parse(entry.request.body!.raw)).toMatchObject({model,stream:index===1});
+  }
+});

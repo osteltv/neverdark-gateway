@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, CopyButton, Select } from '../components/ui.tsx';
+import { agentCollection } from '../lib/agentCollection.ts';
 import { patch } from '../lib/api.ts';
 import { formatUsd } from '../lib/format.ts';
 import { requestCount, t } from '../i18n/index.ts';
 import type { GatewayClient } from '../lib/types.ts';
 
+const collectionFormat='Postman v2.1';
 const configurationKey='NEVERDARK_API_KEY';
 
 type Target = {id:string;source:'route'|'provider';priced:boolean};
@@ -69,6 +71,7 @@ export function AgentSetup({client,onChanged}:{client:GatewayClient;onChanged:()
   if (!local) return <p>{t('Check the key and base URL.')}</p>;
   const target=check?.models.find(item=>item.id===model);
   const configured=target?.id ?? (!check && model===client.agentTarget ? model : undefined);
+  const collection=agentCollection(location.origin,client.id,configured);
   const configuration=JSON.stringify({client:client.id,discovery:base,verify:base+'/verify',
     endpoint:base+'/chat/completions',headers:{Authorization:'Bearer <'+configurationKey+'>','Content-Type':'application/json'},
     ...(configured?{body:{model:configured,stream:true,messages:[{role:'user',content:'<TEXT>'}]}}:{})},null,2);
@@ -110,6 +113,10 @@ export function AgentSetup({client,onChanged}:{client:GatewayClient;onChanged:()
     <p>{t('API key')} → <bdi dir="ltr">{configurationKey}</bdi> · {t('Client')} → <bdi>{client.id}</bdi></p>
     <div className="flex flex-wrap items-center gap-2">{t('Configuration')} · {t('API key')} ✕
       <CopyButton value={configuration} />
+      <a className="text-ember-400 underline" download="neverdark.postman_collection.json"
+        href={'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(collection,null,2))}>
+        {t('Download')} · <bdi>{collectionFormat}</bdi>
+      </a>
     </div>
     <pre className="max-w-full overflow-auto bg-sunken p-2" dir="ltr">{configuration}</pre>
   </details>;
